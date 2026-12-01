@@ -1,0 +1,7 @@
+{
+  "_comment": "Albie's territory (creep), read by scripts/world/garden_world.gd and scripts/ui/deploy_bar.gd. First guesses until playtests. bloom_radius: how far a Creep Bloom spreads the creep (metres; a bloom can link to creep up to this far away). claimed_nest_radius: creep a destroyed nest leaves behind.",
+  "bloom_radius": 8.0,
+  "bloom_cost": 12,
+  "bloom_hp": 40,
+  "claimed_nest_radius": 8.0
+}

@@ -30,6 +30,9 @@ Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01
   - Buds can be moved free **between surges only**; uprooting refunds 50%.
 - **Enemy jobs:** rats rush Albie · roaches chew buds · gnats fly over blockers to hit Creep Blooms.
 - **Nests:** must be reached by expanding; destroying one claims its ground.
+  - As built (12/1): surges climb out of the nests only. On B1F the west nest is ~36 m from Albie and the east one ~52 m. A Creep Bloom spreads 8 m, so reaching the west nest takes about 4 blooms.
+  - Destroying a nest pays +40 Biomass and +60 XP and leaves an 8 m patch of Albie's creep. When both are gone, the Rat King leaves its lair and marches on Albie.
+  - Numbers live in `data/vermin.json` and `data/creep.json`.
 - **Waves:** 3 escalating surges, then the **Rat King**.
 - **Economy:** **Biomass only** (spent on buds, blooms and upgrades). XP from kills (bud kills count) → level-ups → mutations.
 - **Pacing:**

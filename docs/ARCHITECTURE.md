@@ -38,10 +38,12 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 |---|---|
 | `data/scope.json` (read by `data/scope.gd`, **Scope**) | Which systems are on (`Scope.on("flag")`) |
 | `data/economy.tres` (**EconomyConfig**) | Economy numbers (costs, rates) |
+| `data/vermin.json` (read by `surge/vermin.gd`, **Vermin**) | Vermin types and stats, **enemy jobs**, ranges, nest bounty, Rat King numbers |
+| `data/creep.json` (read by `world/garden_world.gd`) | Creep Bloom radius / cost / HP, claimed-nest creep radius |
+| `scripts/data/data_file.gd` (**DataFile**) | Shared JSON reader: `DataFile.load_json(path)`, `DataFile.num(path, key, default)` |
 | `garden/plant_catalog.gd` (**PlantCatalog**) | Plant forms, strains, traits, mutations, graft parts. Code-built for now: **move to data in week 2** |
 | `skills/skill_book.gd` (**SkillBook**) | Spell numbers (code-built) |
 | `assets/environment/plates/*.json` | Floors: plates, walk polygons, nests, boss, exits |
-| `surge/vermin.gd` (**Vermin**) `TYPES` | Vermin stats (rat, roach, gnat, nest, rat_king). Code-built: **move to data** |
 
 ## How the pieces talk
 - **Placing a plant:** `Planting` checks `GardenWorld.is_on_connected_creep` → `GardenNetwork.try_spend` → `PlantLab.new_seedling` + `spawn_plant` → a **GardenPlant** node (`world/garden_plant.gd`) that fights by itself.
@@ -54,13 +56,13 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 - `plate_room.gd` (1,000+ lines) and `plant_lab.gd` (~870) do too much. Don't grow them; split pieces out when touching them.
 - Two "hero" concepts (Player = Will, GardenHeart = core) where the design has one (Albie).
 - The network graph (nodes / edges / severing / backup) is heavier than the design needs.
-- Balance numbers are spread across code (`Vermin.TYPES`, `PlantCatalog`, `SkillBook`, constants at file tops).
+- Balance numbers are still partly in code (`PlantCatalog`, `SkillBook`, constants at file tops). Vermin and creep numbers moved to `data/` on 12/1.
 - 13 GDScript warnings (shadowed names, an unused parameter, an integer division).
 
 ## Rework map: old → Albie Must Eat (week 2+)
 | Old | New | Notes |
 |---|---|---|
-| Player (Will, walks) + GardenHeart (core) | **Albie** (rooted hero **and** the core) | Open: build Albie as a new node that replaces both, or turn the Heart into Albie and retire the Player |
+| Player (Will, walks) + GardenHeart (core) | **Albie** (rooted hero **and** the core) | Done 12/1 (`albie` in `scope.json`): the Player node is drawn as Albie and stays on the Heart's spot; the Heart is hidden and its HP is Albie's HP |
 | Seed Shot auto-attack | Albie's auto seed spit | Reuse `_update_auto_attack` / `Fx.projectile` |
 | F7–F9 spells (WillSkills) | **Big Bite**, **Tongue Grab** | Reuse WillSkills' targeting / cooldown plumbing |
 | Nature energy, upkeep, upgrades costing Nature | **Biomass only** | `GardenNetwork` / `EconomyConfig` |

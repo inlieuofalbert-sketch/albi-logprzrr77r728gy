@@ -225,7 +225,8 @@ func _update_attack(delta: float) -> void:
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 	if _attack_target == null:
 		return
-	if not is_instance_valid(_attack_target) or _attack_target.is_dead() or PlayerProgress.hp <= 0.0:
+	if not is_instance_valid(_attack_target) or _attack_target.is_dead() or PlayerProgress.hp <= 0.0 \
+			or (_rooted and not _albie_alive()):
 		_attack_target = null
 		_clear_destination()
 		return
@@ -275,7 +276,7 @@ func _update_auto_attack(delta: float) -> void:
 	if not auto_attack or _attack_target != null or _has_destination or _is_moving:
 		return
 	if PlayerProgress.hp <= 0.0 or GardenEditMode.active or UIState.menus_open > 0 \
-			or UIState.placing_unit or UIState.targeting_skill:
+			or UIState.placing_unit or UIState.targeting_skill or (_rooted and not _albie_alive()):
 		return
 	_auto_timer -= delta
 	if _auto_timer > 0.0:
@@ -351,6 +352,14 @@ func _play_pose(clip: String) -> void:
 	sprite.play(anim)
 	var frames: int = sprite.sprite_frames.get_frame_count(anim)
 	_cast_time = maxf(0.35, float(frames) / maxf(1.0, sprite.sprite_frames.get_animation_speed(anim)))
+
+
+## Albie mode: Albie's life is the Heart's. Down = no seed spit (regrow comes later).
+func _albie_alive() -> bool:
+	for h: int in GardenNetwork.get_heart_uids():
+		if GardenNetwork.is_heart_alive(int(h)):
+			return true
+	return false
 
 
 ## True while the hero is rooted Albie (not walking Will).

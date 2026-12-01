@@ -1,8 +1,8 @@
 {
-  "_doc": "Long one-pathway tunnel, beat 'em up style: one tileable plate repeated side by side, orthographic scrolling camera. Points are plate pixels [x, y, height_m] (+ optional segment index for markers). Layers: plate (back), water mask (animated), front_image (railing, drawn over characters). See scripts/world/plate_room.gd. segment_images swaps variants in (nest breaches at copies 1 and 8 = where surges come from; the boss lair gate at copy 9 opens when every nest is gone).",
+  "_doc": "Long one-pathway tunnel, beat 'em up style: one tileable plate repeated side by side, orthographic scrolling camera. Points are plate pixels [x, y, height_m] (+ optional segment index for markers). Layers: plate (back), water mask (animated), front_image (railing, drawn over characters). See scripts/world/plate_room.gd. segment_images swaps variants in. Albie layout (2026-12-01): Albie roots in copy 4; nest breaches at copies 3 (west, ~36 m) and 6 (east, ~52 m) are the only places surges come from; the stairs are copy 5; the Rat King's lair gate at copy 7 opens when every nest is gone and the Rat King marches on Albie.",
   "image": "plate_b1f_tunnel_v2.png",
   "front_image": "plate_b1f_tunnel_v2_front.png",
-  "repeat": 10,
+  "repeat": 8,
   "flow": 1,
   "water": [
     [
@@ -52,7 +52,8 @@
     }
   ],
   "remove": [
-    "GardenWorld/HeartB"
+    "GardenWorld/HeartB",
+    "GardenWorld/GrateSouth"
   ],
   "markers": {
     "Actors/Player": [
@@ -71,17 +72,11 @@
       910,
       580,
       0,
-      1
+      3
     ],
     "GardenWorld/GrateNorthEast": [
       910,
       580,
-      0,
-      8
-    ],
-    "GardenWorld/GrateSouth": [
-      1005,
-      668,
       0,
       6
     ],
@@ -105,16 +100,16 @@
     ]
   },
   "segment_images": {
-    "1": "plate_b1f_tunnel_nest_v1.png",
-    "8": "plate_b1f_tunnel_nest_v1.png",
+    "3": "plate_b1f_tunnel_nest_v1.png",
+    "6": "plate_b1f_tunnel_nest_v1.png",
     "5": "plate_b1f_tunnel_stairs_v1.png",
-    "9": "plate_b1f_tunnel_lair_v1.png"
+    "7": "plate_b1f_tunnel_lair_v1.png"
   },
   "segment_fronts": {
-    "1": "plate_b1f_tunnel_nest_v1_front.png",
-    "8": "plate_b1f_tunnel_nest_v1_front.png",
+    "3": "plate_b1f_tunnel_nest_v1_front.png",
+    "6": "plate_b1f_tunnel_nest_v1_front.png",
     "5": "plate_b1f_tunnel_stairs_v1_front.png",
-    "9": "plate_b1f_tunnel_lair_v1_front.png"
+    "7": "plate_b1f_tunnel_lair_v1_front.png"
   },
   "segment_walk": {
     "5": [
@@ -194,7 +189,7 @@
         ]
       }
     ],
-    "9": [
+    "7": [
       {
         "name": "lair_walk",
         "points": [
@@ -322,7 +317,7 @@
     },
     {
       "name": "lair_gate",
-      "segment": 9,
+      "segment": 7,
       "rect": [
         645,
         470,
@@ -349,7 +344,7 @@
         517
       ]
     ],
-    "9": [
+    "7": [
       [
         0,
         458,
@@ -384,7 +379,7 @@
         920,
         330,
         455,
-        1
+        3
       ],
       "side": "west"
     },
@@ -395,7 +390,7 @@
         920,
         330,
         455,
-        8
+        6
       ],
       "side": "east"
     }
@@ -403,7 +398,7 @@
   "boss": {
     "type": "rat_king",
     "hp": 500,
-    "segment": 9,
+    "segment": 7,
     "spawn": [
       790,
       560,
@@ -415,8 +410,8 @@
       465
     ],
     "open_image": "plate_b1f_tunnel_lair_open_v1.png",
-    "open_message": "The lair gate bursts open! THE RAT KING crawls out of the east end of the tunnel!",
-    "defeat_message": "The Rat King falls! The stairs down to B2F are unsealed.",
+    "open_message": "The lair gate bursts open! THE RAT KING crawls out, and it can smell Albie!",
+    "defeat_message": "The Rat King falls! The Sewer Tunnels are Albie's.",
     "unlocks": [
       "stairs_b2f"
     ],

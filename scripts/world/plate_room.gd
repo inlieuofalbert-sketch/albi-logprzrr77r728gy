@@ -281,8 +281,15 @@ func _on_nest_destroyed(_v: Vermin, killer: String, entrance: SurgeEntrance, glo
 		t.tween_property(glow.material_override, "shader_parameter/strength", 0.0, 1.5)
 		t.tween_callback(glow.queue_free)
 	var where: String = (" " + side) if side != "" else ""
-	GardenNetwork.log_event("Nest destroyed! No more vermin from the%s tunnel." % where, Color(0.6, 1.0, 0.55))
-	PlayerProgress.add_xp(60)   ## [DEFAULT] nest bounty
+	GardenNetwork.log_event("Nest destroyed! No more vermin from the%s tunnel. +%d Biomass" % [where, Vermin.NEST_BOUNTY_BIOMASS], Color(0.6, 1.0, 0.55))
+	GardenNetwork.add_biomass(Vermin.NEST_BOUNTY_BIOMASS)   # nests pay big (data/vermin.json)
+	PlayerProgress.add_xp(Vermin.NEST_BOUNTY_XP)
+	# Albie mode: the nest's ground becomes Albie's creep (a forward patch to plant on).
+	var world: GardenWorld = GardenWorld.find(get_tree())
+	if Scope.on("albie") and world != null and is_instance_valid(entrance):
+		var r: float = DataFile.num(GardenWorld.CREEP_DATA, "claimed_nest_radius", 8.0)
+		if world.claim_ground(entrance.global_position, r) != 0:
+			GardenNetwork.log_event("The nest's ground is Albie's now.", Color(0.6, 1.0, 0.55))
 	var left: int = 0
 	for node: Node in get_tree().get_nodes_in_group(&"vermin"):
 		var other := node as Vermin

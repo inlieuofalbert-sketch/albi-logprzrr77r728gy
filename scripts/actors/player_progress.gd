@@ -84,7 +84,7 @@ func add_xp(amount: int) -> void:
 		level += 1
 		hp = max_hp()
 		sp = max_sp()
-		GardenNetwork.log_event("Will reached Lv %d!" % level, Color(1.0, 0.9, 0.4))
+		GardenNetwork.log_event("%s reached Lv %d!" % ["Albie" if Scope.on("albie") else "Will", level], Color(1.0, 0.9, 0.4))
 	progress_changed.emit()
 
 

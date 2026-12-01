@@ -117,3 +117,32 @@ New problems:
 13. The SP bar is still shown though Albie has no spells yet. Keep it if Big Bite / Tongue Grab use SP; hide it otherwise.
 14. The lunge pose plays on every seed spit. It reads as a bite; revisit when Big Bite gets its own animation.
 15. Albie can't reach the nests and the Rat King stays in its lair, so a run can't be finished in Albie mode yet. Planned: nests claim ground + Albie spreads to them; the boss comes to Albie.
+
+## 2026-12-01 (later): enemy jobs, nests claim ground, the Rat King comes to Albie
+**How:** F5, debug Biomass (Shift+F10), two minor surges (Ctrl+F10), the west nest killed by buds, the east one with Ctrl+N, then the Rat King fight. A second run checked the fixes.
+
+| Check | Result |
+|---|---|
+| New layout | ✅ West nest one screen west of Albie (~36 m), east nest past the stairs (~52 m), lair right after it; the floor is 8 copies long |
+| Spreading | ✅ 4 Creep Blooms (8 m each, 48 Biomass) reached the west nest |
+| Killing a nest with buds | ✅ 3 Acid Vats + a Needle Spitter melted it (400 → 0 in ~50 s) once the last vat stood within range |
+| Nest bounty + claimed ground | ✅ "+40 Biomass", +60 XP (Albie levelled up), creep now covers the old nest; the next nest's vermin still come |
+| Rats → Albie | ✅ Ran past a Needle Spitter and bit Albie |
+| Roaches → buds | ✅ Killed the Needle Spitter, then walked off west toward the Acid Vats (nearest buds) |
+| Gnats → Creep Blooms | ✅ Flew past rats and buds to the far east bloom and ate it ("Gnats ate a Creep Bloom!") |
+| Rat King | ✅ Lair opens when both nests are gone; it marches ~80 m to Albie, stops for a Cactus Brute in its way, calls rats, goes berserk at half HP, and can be killed ("The Sewer Tunnels are Albie's.") |
+| Albie down | ✅ At 0 HP he stops spitting; healed (Shift+F11) he fights again |
+| Errors | ✅ 0 errors, 0 warnings |
+
+Fixed during the test:
+- The Rat King stopped 2.1 m away, out of the Cactus Brute's 1.6 m reach, so blockers never hurt it. Boss reach is now 1.5 m (`data/vermin.json`).
+- At 0 HP Albie kept spitting seeds. He now stops while down.
+- Level-ups still said "Will reached Lv N!"; now "Albie".
+
+New problems:
+16. **Surge pacing:** the first surge comes after 10–15 minutes, longer than the whole layer should last. Needs the 3-surge pacing (next task candidate).
+17. **Albie down = stuck:** outside a surge nothing revives him, and with no nests left there are no more surges. Soft-lock until "regrow on death".
+18. The first buds landed ~7 m from the nest, just out of range, and nothing told me. A hint when a bud can reach the nest would help (parking lot).
+19. With only debug kills (Ctrl+N), the claimed ground links back to the nearest creep however far, drawing a long faint root line along the floor. In normal play the link is short.
+20. Test 1: the Rat King (500 HP) killed Albie (300 HP) with only 2 seedlings near him. Boss balance needs the real buds + Big Bite.
+21. Buds hanging off a dead Albie show "(inactive)". Expected for now.

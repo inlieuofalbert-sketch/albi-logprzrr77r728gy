@@ -317,7 +317,7 @@ func _show_report(r: Dictionary) -> void:
 	var kills: Dictionary = r["kills"]
 	var kill_parts: PackedStringArray = []
 	for type_id: String in kills.keys():
-		kill_parts.append("%d %s" % [int(kills[type_id]), String(Vermin.TYPES[type_id]["name"])])
+		kill_parts.append("%d %s" % [int(kills[type_id]), String(Vermin.type_data(type_id).get("name", type_id))])
 	var kill_text: String = ", ".join(kill_parts) if not kill_parts.is_empty() else "none"
 	var lines: PackedStringArray = [
 		"Minor surge %d · %d waves" % [int(r["surge"]), int(r["waves"])],

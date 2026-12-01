@@ -1,0 +1,36 @@
+{
+  "_comment": "Vermin balance, read by scripts/surge/vermin.gd. All numbers are first guesses until playtests. 'job' (Albie mode): albie = rush Albie, only blockers (taunting buds) stop them; buds = hunt the nearest bud anywhere on the floor; blooms = fly over everything to the nearest Creep Bloom, then buds, then Albie. Colors are [r, g, b] placeholders for vermin without sprites.",
+  "aggro_range": 3.0,
+  "taunt_range": 4.5,
+  "attack_reach": 1.3,
+  "heart_reach": 1.6,
+  "bloom_reach": 1.3,
+  "heart_damage_mult": 0.5,
+  "types": {
+    "rat": {"name": "Mutant Rat", "hp": 30, "speed": 3.2, "damage": 4, "interval": 0.8, "armor": 0.0, "flying": false, "color": [0.45, 0.32, 0.22], "size": 0.35, "job": "albie"},
+    "roach": {"name": "Armored Roach", "hp": 60, "speed": 2.2, "damage": 6, "interval": 1.0, "armor": 0.5, "flying": false, "color": [0.18, 0.14, 0.1], "size": 0.45, "job": "buds"},
+    "gnat": {"name": "Sewer Gnat", "hp": 18, "speed": 4.0, "damage": 3, "interval": 0.7, "armor": 0.0, "flying": true, "color": [0.55, 0.35, 0.75], "size": 0.25, "job": "blooms"},
+    "nest": {"name": "Vermin Nest", "hp": 400, "speed": 0.0, "damage": 0, "interval": 99.0, "armor": 0.25, "flying": false, "color": [0.4, 0.2, 0.5], "size": 1.1, "static": true},
+    "rat_king": {"name": "The Rat King", "hp": 500, "speed": 2.0, "damage": 8, "interval": 1.8, "armor": 0.15, "flying": false, "color": [0.35, 0.22, 0.15], "size": 1.0, "boss": true, "frames": 8, "job": "albie"}
+  },
+  "nest": {
+    "acid_mult": 2.0,
+    "bounty_biomass": 40,
+    "bounty_xp": 60
+  },
+  "boss": {
+    "aggro": 11.0,
+    "leash": 26.0,
+    "reach": 1.5,
+    "summon_every": 16.0,
+    "summon_count": 2,
+    "enrage_at": 0.5,
+    "enrage_mult": 1.4,
+    "hunt_speed_mult": 1.4,
+    "heart_damage_mult": 1.0
+  },
+  "guard": {
+    "aggro": 6.0,
+    "leash": 14.0
+  }
+}

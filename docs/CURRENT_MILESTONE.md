@@ -18,7 +18,8 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 - [x] Albie mode (`albie` in `scope.json`): the Heart becomes rooted Albie: his sprite on the Heart, HUD "Albie Lv N" on the Heart's HP, auto seed-spit from his mouth, hurt feedback, A/D pan + Space to recentre (placeholder sprite until PixelLab)
 - [ ] Start with 3 buds + mid-run seed offers for the other 2; move buds between surges only
 - [ ] Big Bite + Tongue Grab
-- [ ] Enemy jobs (rats → Albie, roaches → buds, gnats → Creep Blooms); nests claim ground
+- [x] Enemy jobs (rats → Albie, roaches → buds, gnats → Creep Blooms); nests claim ground; nests moved within reach (~36 m / ~52 m); the Rat King marches on Albie (numbers in `data/vermin.json`, `data/creep.json`)
+- [ ] Surge pacing: 3 escalating surges in 7–10 minutes (the timer is 10–15 min now)
 - [ ] The 6 mutations + level-up offer screen (pauses the game)
 - [ ] Regrow on death → fresh run; attempt counter
 - [ ] Feel pass + first AI sounds

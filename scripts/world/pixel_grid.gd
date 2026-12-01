@@ -49,4 +49,5 @@ func save_screenshot() -> void:
 	DirAccess.make_dir_recursive_absolute(dir)
 	var path: String = dir.path_join("shot_%d.png" % Time.get_ticks_msec())
 	img.save_png(path)
+	img.save_png(dir.path_join("latest.png"))   # always the newest shot (handy for test tools)
 	print("Screenshot saved: ", path)

@@ -17,3 +17,5 @@ Ideas that are good but **not now**. Add new ideas here instead of building them
 | Garden Edit Mode tools, Hub / Codex tabs | Old systems | Not before launch scope |
 | Music | SFX first | After the first sound pass |
 | Story pass on Story_Foundation_v4 (to fit runs) | Not needed for the demo | Before layer 2 |
+| Creep as a band along the tunnel (not circles), drawn to match the plantable area | Circles work for now; ties into the creep-visibility problems (#1, #2) | Creep visibility fix / look-B repaint |
+| Show a bud's reach against the nest (e.g. the nest glows when a placed bud can hit it) | First playtest showed buds landing just out of nest range | Feel pass |

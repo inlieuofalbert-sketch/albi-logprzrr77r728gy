@@ -1,46 +1,94 @@
 class_name Vermin
 extends CharacterBody3D
 ## A mutated sewer creature that climbs up during a surge (placeholder art).
-## Types (all [DEFAULT] numbers):
+## Types and numbers live in data/vermin.json:
 ##   rat:   fast ground swarmer
 ##   roach: armored ground unit (takes half damage except from acid / Corrosive Blend)
-##   gnat:  flying; only plants that can hit flying (Needle Spitter) and Will can hurt it
-## Behaviour: attack a nearby plant or Will (Cactus Brutes taunt), otherwise head
-## for the nearest living Heart and attack it. Ground vermin chew through root
-## segments they stand on (sever after a few seconds).
+##   gnat:  flying; only plants that can hit flying (Needle Spitter) and the hero can hurt it
+##   nest:  a breach in the tunnel wall; never moves; surges climb out of it
+##   rat_king: the B1F boss, waits in its lair until every nest is gone
+## Albie mode ("job" in the data): rats rush Albie (only blockers stop them),
+## roaches hunt buds, gnats fly to Creep Blooms; the Rat King marches on Albie.
+## Classic mode: attack a nearby plant or Will (Cactus Brutes taunt), otherwise head
+## for the nearest living Heart and attack it.
 
 signal died(vermin: Vermin, killer_kind: String)
 
-const TYPES: Dictionary = {
-	"rat":   {"name": "Mutant Rat",   "hp": 30.0, "speed": 3.2, "damage": 4.0, "interval": 0.8, "armor": 0.0, "flying": false, "color": Color(0.45, 0.32, 0.22), "size": 0.35},
-	"roach": {"name": "Armored Roach", "hp": 60.0, "speed": 2.2, "damage": 6.0, "interval": 1.0, "armor": 0.5, "flying": false, "color": Color(0.18, 0.14, 0.1), "size": 0.45},
-	"gnat":  {"name": "Sewer Gnat",   "hp": 18.0, "speed": 4.0, "damage": 3.0, "interval": 0.7, "armor": 0.0, "flying": true,  "color": Color(0.55, 0.35, 0.75), "size": 0.25},
-	## A nest breach in the tunnel wall (painted in the plate). Never moves or attacks;
-	## destroying it stops surges from that side. Acid (acid vats) melts it double.
-	"nest":  {"name": "Vermin Nest",  "hp": 400.0, "speed": 0.0, "damage": 0.0, "interval": 99.0, "armor": 0.25, "flying": false, "color": Color(0.4, 0.2, 0.5), "size": 1.1, "static": true},
-	## B1F floor boss. Waits in its lair (opens when every nest is gone), chases Will
-	## when he comes close, calls rats, and goes berserk at half HP. Strip: 8 frames,
-	## 0-3 walk, 4-7 bite.
-	"rat_king": {"name": "The Rat King", "hp": 500.0, "speed": 2.0, "damage": 8.0, "interval": 1.8, "armor": 0.15, "flying": false, "color": Color(0.35, 0.22, 0.15), "size": 1.0, "boss": true, "frames": 8},
-}
-const NEST_ACID_MULT: float = 2.0   ## [DEFAULT] "acid vats melt nests"
-const AGGRO_RANGE: float = 3.0
-const TAUNT_RANGE: float = 4.5
-const ATTACK_REACH: float = 1.3
-const HEART_REACH: float = 1.6
-const ROOT_BITE_SECONDS: float = 2.5   ## [DEFAULT] time on a root before it's severed
+const DATA_PATH := "res://data/vermin.json"
+const ROOT_BITE_SECONDS: float = 2.5   ## [DEFAULT] time on a root before it's severed (parked system)
 const FLY_HEIGHT: float = 1.6
-const HEART_DAMAGE_MULT: float = 0.5   ## [DEFAULT] Hearts are tough: vermin deal half damage to them
-## Floor boss [DEFAULT]s.
-const BOSS_AGGRO: float = 11.0        ## notices Will this close
-const BOSS_LEASH: float = 26.0        ## won't chase further than this from its lair
-const BOSS_REACH: float = 2.1
-const BOSS_SUMMON_EVERY: float = 16.0 ## calls rats while fighting
-const BOSS_SUMMON_COUNT: int = 2
-const BOSS_ENRAGE_AT: float = 0.5     ## berserk below this HP fraction
-## Guard packs (floor monsters that hold a spot instead of joining surges) [DEFAULT]s.
-const GUARD_AGGRO: float = 6.0
-const GUARD_LEASH: float = 14.0
+
+## Loaded from data/vermin.json on first use (values here are fallbacks).
+static var TYPES: Dictionary = {}
+static var AGGRO_RANGE: float = 3.0
+static var TAUNT_RANGE: float = 4.5
+static var ATTACK_REACH: float = 1.3
+static var HEART_REACH: float = 1.6
+static var BLOOM_REACH: float = 1.3
+static var HEART_DAMAGE_MULT: float = 0.5   ## Hearts / Albie are tough: vermin deal half damage
+static var NEST_ACID_MULT: float = 2.0      ## "acid vats melt nests"
+static var NEST_BOUNTY_BIOMASS: int = 40
+static var NEST_BOUNTY_XP: int = 60
+static var BOSS_AGGRO: float = 11.0         ## classic: notices Will this close
+static var BOSS_LEASH: float = 26.0         ## classic: won't chase further than this from its lair
+static var BOSS_REACH: float = 2.1
+static var BOSS_SUMMON_EVERY: float = 16.0  ## calls rats while fighting / marching
+static var BOSS_SUMMON_COUNT: int = 2
+static var BOSS_ENRAGE_AT: float = 0.5      ## berserk below this HP fraction
+static var BOSS_ENRAGE_MULT: float = 1.4
+static var BOSS_HUNT_SPEED: float = 1.4     ## Albie mode: speed multiplier while marching on Albie
+static var BOSS_HEART_MULT: float = 1.0     ## the boss bites Albie at full strength
+static var GUARD_AGGRO: float = 6.0
+static var GUARD_LEASH: float = 14.0
+static var _config_loaded: bool = false
+
+
+## Reads data/vermin.json once.
+static func load_config() -> void:
+	if _config_loaded:
+		return
+	_config_loaded = true
+	var d: Dictionary = DataFile.load_json(DATA_PATH)
+	TYPES = {}
+	var types: Dictionary = d.get("types", {})
+	for id: String in types.keys():
+		var t: Dictionary = (types[id] as Dictionary).duplicate()
+		var c: Variant = t.get("color", [0.5, 0.5, 0.5])
+		if c is Array and (c as Array).size() >= 3:
+			t["color"] = Color(float(c[0]), float(c[1]), float(c[2]))
+		elif not (c is Color):
+			t["color"] = Color(0.5, 0.5, 0.5)
+		TYPES[id] = t
+	AGGRO_RANGE = float(d.get("aggro_range", AGGRO_RANGE))
+	TAUNT_RANGE = float(d.get("taunt_range", TAUNT_RANGE))
+	ATTACK_REACH = float(d.get("attack_reach", ATTACK_REACH))
+	HEART_REACH = float(d.get("heart_reach", HEART_REACH))
+	BLOOM_REACH = float(d.get("bloom_reach", BLOOM_REACH))
+	HEART_DAMAGE_MULT = float(d.get("heart_damage_mult", HEART_DAMAGE_MULT))
+	var nest: Dictionary = d.get("nest", {})
+	NEST_ACID_MULT = float(nest.get("acid_mult", NEST_ACID_MULT))
+	NEST_BOUNTY_BIOMASS = int(nest.get("bounty_biomass", NEST_BOUNTY_BIOMASS))
+	NEST_BOUNTY_XP = int(nest.get("bounty_xp", NEST_BOUNTY_XP))
+	var boss: Dictionary = d.get("boss", {})
+	BOSS_AGGRO = float(boss.get("aggro", BOSS_AGGRO))
+	BOSS_LEASH = float(boss.get("leash", BOSS_LEASH))
+	BOSS_REACH = float(boss.get("reach", BOSS_REACH))
+	BOSS_SUMMON_EVERY = float(boss.get("summon_every", BOSS_SUMMON_EVERY))
+	BOSS_SUMMON_COUNT = int(boss.get("summon_count", BOSS_SUMMON_COUNT))
+	BOSS_ENRAGE_AT = float(boss.get("enrage_at", BOSS_ENRAGE_AT))
+	BOSS_ENRAGE_MULT = float(boss.get("enrage_mult", BOSS_ENRAGE_MULT))
+	BOSS_HUNT_SPEED = float(boss.get("hunt_speed_mult", BOSS_HUNT_SPEED))
+	BOSS_HEART_MULT = float(boss.get("heart_damage_mult", BOSS_HEART_MULT))
+	var guard: Dictionary = d.get("guard", {})
+	GUARD_AGGRO = float(guard.get("aggro", GUARD_AGGRO))
+	GUARD_LEASH = float(guard.get("leash", GUARD_LEASH))
+
+
+## The data for one vermin type (name, hp, speed...), or {} if unknown.
+static func type_data(kind: String) -> Dictionary:
+	load_config()
+	return TYPES.get(kind, {})
+
 
 var type_id: String = "rat"
 var data: Dictionary = {}
@@ -50,6 +98,8 @@ var flying: bool = false
 
 var _target: Node3D = null       # GardenPlant or Player
 var _target_heart: int = 0
+var _target_bloom: int = 0       # Albie mode: a Creep Bloom (gnats)
+var _speed_bonus: float = 1.0    # the Rat King marches faster
 var _retarget_timer: float = 0.0
 var _attack_timer: float = 0.0
 var _bite_timer: float = 0.0
@@ -75,7 +125,7 @@ var _rage_mult: float = 1.0
 
 func setup(kind: String) -> void:
 	type_id = kind
-	data = TYPES[kind]
+	data = type_data(kind)
 	max_hp = float(data["hp"])
 	hp = max_hp
 	flying = bool(data["flying"])
@@ -197,11 +247,14 @@ func _physics_process(delta: float) -> void:
 		if _stun_timer <= 0.0:
 			_update_label()
 		return
+	if is_boss() and _job() == "albie":
+		_boss_hunt(delta)
+		return
 	if is_boss() or _guard:
 		_guard_process(delta)
 		return
 	_retarget_timer -= delta
-	if _retarget_timer <= 0.0 or not _target_valid():
+	if _retarget_timer <= 0.0 or not _goal_valid():
 		_retarget_timer = 0.5
 		_pick_target()
 
@@ -209,6 +262,9 @@ func _physics_process(delta: float) -> void:
 	var reach: float = ATTACK_REACH
 	if _target_valid():
 		goal = _target.global_position
+	elif _target_bloom != 0 and _bloom_alive():
+		goal = GardenWorld.find(get_tree()).get_node_position(_target_bloom)
+		reach = BLOOM_REACH
 	elif _target_heart != 0:
 		goal = GardenWorld.find(get_tree()).get_node_position(_target_heart)
 		reach = HEART_REACH
@@ -243,7 +299,7 @@ func take_damage(amount: float, source: String = "") -> void:
 	_update_label()
 	if is_boss() and not _enraged and hp > 0.0 and hp <= max_hp * BOSS_ENRAGE_AT:
 		_enraged = true
-		_rage_mult = 1.4
+		_rage_mult = BOSS_ENRAGE_MULT
 		_summon_timer = BOSS_SUMMON_EVERY   # calls rats right away
 		if _sprite != null:
 			_sprite.modulate = Color(1.0, 0.75, 0.75)
@@ -284,7 +340,87 @@ func is_dead() -> bool:
 	return _dead
 
 
+## What this vermin goes for: "albie", "buds", "blooms" (Albie mode, from the data),
+## or "any" (classic: whatever is close, then the Heart).
+func _job() -> String:
+	if not Scope.on("albie"):
+		return "any"
+	return String(data.get("job", "albie"))
+
+
 func _pick_target() -> void:
+	_target_bloom = 0
+	var job: String = _job()
+	if job == "any":
+		_pick_target_classic()
+		return
+	_target = null
+	_target_heart = 0
+	# Blockers: a taunting bud (Cactus Brute) close by stops ground vermin. Gnats fly over.
+	if not flying:
+		_target = _nearest_plant(TAUNT_RANGE, true)
+		if _target != null:
+			return
+	match job:
+		"buds":
+			_target = _nearest_plant(INF, false)
+		"blooms":
+			var world: GardenWorld = GardenWorld.find(get_tree())
+			if world != null:
+				_target_bloom = world.nearest_bloom(global_position)
+			if _target_bloom == 0:
+				_target = _nearest_plant(INF, false)
+	if _target == null and _target_bloom == 0:
+		_target_heart = _nearest_heart()
+
+
+## Nearest living bud within `limit` (only taunting ones if `taunters_only`), or null.
+func _nearest_plant(limit: float, taunters_only: bool) -> GardenPlant:
+	var best: GardenPlant = null
+	var best_d: float = limit
+	for node: Node in get_tree().get_nodes_in_group(&"garden_plant"):
+		var plant := node as GardenPlant
+		if plant == null or plant.is_dead() or (taunters_only and not plant.taunts()):
+			continue
+		var d: float = _flat_dist(plant.global_position)
+		if d <= best_d:
+			best_d = d
+			best = plant
+	return best
+
+
+## Nearest living Heart (= Albie in Albie mode), or 0.
+func _nearest_heart() -> int:
+	var world: GardenWorld = GardenWorld.find(get_tree())
+	if world == null:
+		return 0
+	var best: int = 0
+	var best_d: float = INF
+	for h: int in GardenNetwork.get_heart_uids():
+		if not GardenNetwork.is_heart_alive(h):
+			continue
+		var d: float = _flat_dist(world.get_node_position(h))
+		if d < best_d:
+			best_d = d
+			best = h
+	return best
+
+
+func _bloom_alive() -> bool:
+	var world: GardenWorld = GardenWorld.find(get_tree())
+	return world != null and world.is_creep_bloom(_target_bloom)
+
+
+## True while the current target (bud, hero, bloom or Heart) still exists.
+func _goal_valid() -> bool:
+	if _target_valid():
+		return true
+	if _target_bloom != 0:
+		return _bloom_alive()
+	return _target_heart != 0 and GardenNetwork.is_heart_alive(_target_heart)
+
+
+func _pick_target_classic() -> void:
 	_target = null
 	var best_d: float = AGGRO_RANGE
 	# Cactus Brutes taunt from a bit further away.
@@ -333,12 +469,14 @@ func _hit_current_target() -> void:
 		else:
 			PlayerProgress.take_damage(dmg)
 			Fx.damage_number(get_tree(), _target.global_position + Vector3.UP * 1.7, dmg, Color(1.0, 0.85, 0.85))
+	elif _target_bloom != 0 and _bloom_alive():
+		GardenWorld.find(get_tree()).damage_bloom(_target_bloom, dmg)
 	elif _target_heart != 0 and GardenNetwork.is_heart_alive(_target_heart):
-		GardenNetwork.damage_heart(_target_heart, dmg * HEART_DAMAGE_MULT)
+		GardenNetwork.damage_heart(_target_heart, dmg * (BOSS_HEART_MULT if is_boss() else HEART_DAMAGE_MULT))
 
 
 func _move_toward(goal: Vector3, delta: float) -> void:
-	var speed: float = float(data["speed"]) * _slow_mult * _rage_mult
+	var speed: float = float(data["speed"]) * _slow_mult * _rage_mult * _speed_bonus
 	var next: Vector3 = goal
 	var floor_room: PlateRoom = _floor_room()
 	if floor_room != null and not flying:
@@ -464,6 +602,42 @@ func _guard_process(delta: float) -> void:
 			_summon_timer = 0.0
 			_summon_rats()
 	var goal: Vector3 = _target.global_position
+	if _flat_dist(goal) > reach:
+		_move_toward(goal, delta)
+		_stay_on_floor()
+		_attack_timer = 0.0
+	else:
+		velocity = Vector3.ZERO
+		SideSprite.face(_sprite, goal.x - global_position.x)
+		_attack_timer += delta
+		if _attack_timer >= float(data["interval"]) / _rage_mult:
+			_attack_timer = 0.0
+			if _sprite != null and _sprite.sprite_frames.has_animation(&"attack"):
+				_sprite.play(&"attack")
+			_hit_current_target()
+
+
+## Albie mode: the boss leaves its lair and marches on Albie, calling its brood as it
+## comes. A taunting bud (Cactus Brute) in its way gets bitten first.
+func _boss_hunt(delta: float) -> void:
+	_speed_bonus = BOSS_HUNT_SPEED
+	_target = _nearest_plant(TAUNT_RANGE, true)
+	_target_bloom = 0
+	_target_heart = 0 if _target != null else _nearest_heart()
+	var goal: Vector3
+	var reach: float = BOSS_REACH
+	if _target != null:
+		goal = _target.global_position
+	elif _target_heart != 0:
+		goal = GardenWorld.find(get_tree()).get_node_position(_target_heart)
+		reach = BOSS_REACH + 0.4   # Albie is big
+	else:
+		velocity = Vector3.ZERO
+		return
+	_summon_timer += delta
+	if _summon_timer >= BOSS_SUMMON_EVERY / _rage_mult:
+		_summon_timer = 0.0
+		_summon_rats()
 	if _flat_dist(goal) > reach:
 		_move_toward(goal, delta)
 		_stay_on_floor()

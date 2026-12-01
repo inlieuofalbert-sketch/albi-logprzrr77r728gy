@@ -16,7 +16,7 @@ const ROOT_KNOT_CREEP_RADIUS: float = 3.0   ## [DEFAULT]
 const MAX_LINK_DISTANCE: float = 6.0        ## [DEFAULT] longest new root segment
 const MIN_NODE_SPACING: float = 1.0         ## [DEFAULT]
 const ROOT_KNOT_COST_BIOMASS: int = 5       ## [DEFAULT]
-const CREEP_BLOOM_RADIUS: float = 4.5       ## [DEFAULT] creep zone a Creep Bloom spreads
+const CREEP_DATA := "res://data/creep.json"   ## bloom radius / cost / HP, claimed nest radius
 const CREEP_BLOOM_STRIP: String = "res://assets/sprites/plants/creep_bloom.png"
 const IVY_COST_BIOMASS: int = 5             ## [DEFAULT]
 const PICK_DISTANCE: float = 0.9            ## How close the cursor must be to pick a root/knot.
@@ -73,6 +73,19 @@ static func find(tree: SceneTree) -> GardenWorld:
 	return tree.get_first_node_in_group(GROUP) as GardenWorld
 
 
+## How far a Creep Bloom spreads the creep (data/creep.json).
+static func bloom_radius() -> float:
+	return DataFile.num(CREEP_DATA, "bloom_radius", 4.5)
+
+
+static func bloom_cost() -> int:
+	return int(DataFile.num(CREEP_DATA, "bloom_cost", 12))
+
+
+static func bloom_max_hp() -> float:
+	return DataFile.num(CREEP_DATA, "bloom_hp", 40.0)
+
+
 # ---------------------------------------------------------------------------
 # Registration (Hearts call this; Root Knots and ivy are created here)
 # ---------------------------------------------------------------------------
@@ -125,10 +138,11 @@ func is_in_build_range(pos: Vector3, will_pos: Vector3) -> bool:
 	return false
 
 
-## Nearest connected Heart or Root Knot within MAX_LINK_DISTANCE (0 if none).
+## Nearest connected Heart or Root Knot that reaches `pos`: within MAX_LINK_DISTANCE,
+## or inside that node's own creep (a Creep Bloom reaches as far as its creep). 0 if none.
 func find_link_target(pos: Vector3, exclude_uid: int = 0) -> int:
 	var best_uid: int = 0
-	var best_dist: float = MAX_LINK_DISTANCE
+	var best_dist: float = INF
 	for uid: int in _positions.keys():
 		if uid == exclude_uid or not _is_live(uid):
 			continue
@@ -136,7 +150,8 @@ func find_link_target(pos: Vector3, exclude_uid: int = 0) -> int:
 		if kind != GardenNetwork.NodeKind.HEART and kind != GardenNetwork.NodeKind.JUNCTION:
 			continue
 		var d: float = _flat_distance(pos, _positions[uid])
-		if d <= best_dist:
+		var reach: float = maxf(MAX_LINK_DISTANCE, float(_creep_radius.get(uid, 0.0)))
+		if d <= reach and d < best_dist:
 			best_dist = d
 			best_uid = uid
 	return best_uid
@@ -284,18 +299,21 @@ func add_root_knot(pos: Vector3, free: bool = false, radius: float = ROOT_KNOT_C
 	var uid: int = GardenNetwork.add_node(GardenNetwork.NodeKind.JUNCTION)
 	register_node(uid, pos, radius, draw_knot)
 	GardenNetwork.connect_nodes(target, uid)
+	relink_orphans()   # creep is back here: cut-off buds and blooms reconnect
 	return uid
 
 
 ## Creep Bloom: a plant that spreads the creep zone (a bigger Root Knot with its
 ## own sprite). Paid for by the caller. Returns its uid (0 if it can't link).
 var _blooms: Dictionary = {}   # uid -> AnimatedSprite3D
+var _bloom_hp: Dictionary = {}   # uid -> float (gnats eat blooms)
 
 
 func add_creep_bloom(pos: Vector3) -> int:
-	var uid: int = add_root_knot(pos, true, CREEP_BLOOM_RADIUS, false)
+	var uid: int = add_root_knot(pos, true, bloom_radius(), false)
 	if uid == 0:
 		return 0
+	_bloom_hp[uid] = bloom_max_hp()
 	var s: AnimatedSprite3D = SideSprite.make(CREEP_BLOOM_STRIP, 4, 4.0)
 	if s != null:
 		add_child(s)
@@ -313,6 +331,94 @@ func is_creep_bloom(uid: int) -> bool:
 
 func get_blooms() -> Array:
 	return _blooms.keys()
+
+
+## Nearest Creep Bloom to `pos` (0 if there are none). Gnats go for these.
+func nearest_bloom(pos: Vector3) -> int:
+	var best: int = 0
+	var best_d: float = INF
+	for uid: int in _blooms.keys():
+		var d: float = _flat_distance(pos, _positions.get(uid, pos))
+		if d < best_d:
+			best_d = d
+			best = uid
+	return best
+
+
+func bloom_hp(uid: int) -> float:
+	return float(_bloom_hp.get(uid, 0.0))
+
+
+## A vermin bites a Creep Bloom. At 0 HP the bloom dies and its creep withers;
+## anything that hung off it goes dark until creep reaches it again.
+func damage_bloom(uid: int, amount: float) -> void:
+	if not _blooms.has(uid):
+		return
+	var hp: float = float(_bloom_hp.get(uid, bloom_max_hp())) - amount
+	var pos: Vector3 = _positions.get(uid, Vector3.ZERO)
+	Fx.damage_number(get_tree(), pos + Vector3.UP * 1.3, amount, Color(1.0, 0.75, 0.45))
+	var s := _blooms[uid] as AnimatedSprite3D
+	if is_instance_valid(s):
+		s.modulate = Color(1.0, 0.55, 0.55)
+		var t: Tween = s.create_tween()
+		t.tween_property(s, "modulate", Color.WHITE, 0.25)
+	if hp > 0.0:
+		_bloom_hp[uid] = hp
+		return
+	GardenNetwork.log_event("Gnats ate a Creep Bloom! Its creep withers.", Color(1.0, 0.5, 0.4))
+	Fx.play(get_tree(), "hit_spark", pos + Vector3.UP * 0.6, 14.0)
+	remove_root_knot(uid)
+
+
+## Blooms grow back to full health (after a surge).
+func heal_blooms() -> void:
+	for uid: int in _blooms.keys():
+		_bloom_hp[uid] = bloom_max_hp()
+
+
+## A destroyed nest's ground becomes Albie's: a patch of creep linked to the
+## nearest live creep (however far). Returns its uid (0 if there's no live creep).
+func claim_ground(pos: Vector3, radius: float) -> int:
+	var best: int = 0
+	var best_d: float = INF
+	for uid: int in _positions.keys():
+		if not _is_live(uid):
+			continue
+		var kind: int = GardenNetwork.get_kind(uid)
+		if kind != GardenNetwork.NodeKind.HEART and kind != GardenNetwork.NodeKind.JUNCTION:
+			continue
+		var d: float = _flat_distance(pos, _positions[uid])
+		if d < best_d:
+			best_d = d
+			best = uid
+	if best == 0:
+		return 0
+	var uid: int = GardenNetwork.add_node(GardenNetwork.NodeKind.JUNCTION)
+	register_node(uid, pos, radius, false)
+	GardenNetwork.connect_nodes(best, uid)
+	relink_orphans()
+	return uid
+
+
+## Buds and blooms cut off from Albie (the bloom they hung from was eaten) grab
+## the nearest live creep that reaches them. Chains relight in a few passes.
+func relink_orphans() -> void:
+	for _pass: int in 8:
+		var changed: bool = false
+		for uid: int in _positions.keys():
+			if not GardenNetwork.has_graph_node(uid):
+				continue
+			var kind: int = GardenNetwork.get_kind(uid)
+			if kind == GardenNetwork.NodeKind.HEART or kind == GardenNetwork.NodeKind.IVY:
+				continue
+			if GardenNetwork.get_status(uid) != GardenNetwork.Status.INACTIVE:
+				continue
+			var link: int = find_link_target(_positions[uid], uid)
+			if link != 0:
+				GardenNetwork.connect_nodes(link, uid)
+				changed = true
+		if not changed:
+			return
 
 
 func bloom_sprite(uid: int) -> AnimatedSprite3D:
@@ -364,8 +470,10 @@ func remove_root_knot(uid: int) -> void:
 		if is_instance_valid(s):
 			s.queue_free()
 		_blooms.erase(uid)
+	_bloom_hp.erase(uid)
 	unregister_node(uid)
 	GardenNetwork.remove_node(uid)  # Also removes its root segments.
+	relink_orphans()   # whatever hung off it looks for other creep
 	_refresh_visuals()
 
 

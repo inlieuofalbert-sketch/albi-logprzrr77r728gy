@@ -98,7 +98,9 @@ func start_surge() -> void:
 	if phase == Phase.ACTIVE:
 		return
 	if get_tree().get_nodes_in_group(SurgeEntrance.GROUP).is_empty():
-		push_warning("SurgeDirector: no SurgeEntrance in the scene; surge skipped.")
+		# Albie mode: surges climb out of nests, so no nests left = no more surges.
+		if not Scope.on("albie"):
+			push_warning("SurgeDirector: no SurgeEntrance in the scene; surge skipped.")
 		_reset_countdown()
 		return
 	surge_number += 1
@@ -213,6 +215,10 @@ func _end_surge(result: String) -> void:
 	var part_id: String = part_ids[(surge_number - 1) % part_ids.size()]
 	PlantLab.add_part(part_id, 1)
 	PlantLab.on_surge_completed()
+
+	var world: GardenWorld = GardenWorld.find(get_tree())
+	if world != null:
+		world.heal_blooms()   # surviving Creep Blooms grow back between surges
 
 	var revived: int = 0
 	for h: int in GardenNetwork.get_heart_uids():

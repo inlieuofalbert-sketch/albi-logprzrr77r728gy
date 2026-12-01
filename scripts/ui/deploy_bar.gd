@@ -14,7 +14,6 @@ static var instance: Planting
 
 const SEEDS: PackedStringArray = ["cactus_brute", "needle_spitter", "flesh_eater", "blood_drinker", "acid_vat", "creep_bloom"]
 const BLOOM_ID: String = "creep_bloom"
-const BLOOM_COST: Vector2i = Vector2i(12, 0)     ## [DEFAULT] Biomass, Nature
 const SPROUT_SECONDS: float = 3.0                ## [DEFAULT]
 const UPROOT_REFUND: float = 0.5                 ## [DEFAULT]
 ## Strip art per seed: [file in assets/sprites/plants, frame count].
@@ -99,7 +98,7 @@ func seed_description(i: int) -> String:
 		"flesh_eater": return "Heavy melee. Eating vermin gives Biomass."
 		"blood_drinker": return "Drains vermin and heals nearby plants."
 		"acid_vat": return "Splash damage that eats through armor. Melts nests."
-		"creep_bloom": return "Spreads the garden zone %.1f m around itself, so you can plant further out." % GardenWorld.CREEP_BLOOM_RADIUS
+		"creep_bloom": return "Spreads the garden zone %.1f m around itself, so you can plant further out." % GardenWorld.bloom_radius()
 	return ""
 
 
@@ -108,7 +107,7 @@ func seed_cost(i: int) -> Vector2i:
 	if i < 0:
 		return Vector2i.ZERO
 	if SEEDS[i] == BLOOM_ID:
-		return BLOOM_COST
+		return Vector2i(GardenWorld.bloom_cost(), 0)   # data/creep.json
 	var form: UnitFormData = PlantLab.catalog.forms.get(SEEDS[i])
 	var c := Vector2i(form.grow_biomass, form.grow_energy) if form != null else Vector2i(25, 10)
 	if not Scope.on("nature_energy"):
@@ -427,10 +426,14 @@ func _fill_plant_menu(p: GardenPlant) -> void:
 
 func _fill_bloom_menu() -> void:
 	_menu_box.add_child(_title("Creep Bloom"))
-	_menu_box.add_child(_text("Spreads the garden zone %.1f m around itself." % GardenWorld.CREEP_BLOOM_RADIUS))
-	var refund: int = int(round(float(BLOOM_COST.x) * UPROOT_REFUND))
-	var up: Button = _button("Uproot  +%d Biomass" % refund)
 	var uid: int = _menu_bloom_uid
+	var world_now: GardenWorld = GardenWorld.find(get_tree())
+	var hp_text: String = ""
+	if world_now != null and world_now.is_creep_bloom(uid):
+		hp_text = "HP %d / %d  ·  " % [ceili(world_now.bloom_hp(uid)), int(GardenWorld.bloom_max_hp())]
+	_menu_box.add_child(_text(hp_text + "Spreads the garden zone %.1f m around itself. Gnats eat blooms." % GardenWorld.bloom_radius()))
+	var refund: int = int(round(float(GardenWorld.bloom_cost()) * UPROOT_REFUND))
+	var up: Button = _button("Uproot  +%d Biomass" % refund)
 	up.pressed.connect(func() -> void:
 		var world: GardenWorld = GardenWorld.find(get_tree())
 		if world != null and world.is_creep_bloom(uid):
@@ -515,7 +518,7 @@ func _start_ghost(id: String) -> void:
 			_ghost.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
 			_ghost.no_depth_test = true
 			_ghost_holder.add_child(_ghost)
-	var r: float = GardenWorld.CREEP_BLOOM_RADIUS
+	var r: float = GardenWorld.bloom_radius()
 	if id != BLOOM_ID:
 		var stats: Dictionary = PlantLab.effective_stats(PlantLab.new_seedling(id))
 		r = float(stats.get("range", 2.0))

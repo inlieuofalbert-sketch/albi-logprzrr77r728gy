@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-01: enemy jobs, nests claim ground, the Rat King comes to Albie (week 2)
+- **Enemy jobs** (Albie mode): rats rush Albie and only blockers (Cactus Brutes) stop them; roaches hunt the nearest bud anywhere on the floor; gnats fly over everything to the nearest Creep Bloom.
+- **Creep Blooms** have HP (40) and can be eaten; their creep withers. Buds and blooms that hung off an eaten bloom go dark until creep reaches them again, then reconnect. Blooms heal after each surge. The bloom menu shows HP.
+- **Bloom reach** 4.5 → 8 m, and a bloom links to any creep it stands in, so a chain of blooms can reach a nest.
+- **Nests moved within reach** (`b1f_tunnel.json`, data only): west nest at copy 3 (~36 m from Albie), east nest at copy 6 (~52 m), the lair at copy 7, the floor 8 copies long. The floor grate in copy 6 is gone, so surges climb out of the nests only and stop once both are dead.
+- **Destroying a nest** pays +40 Biomass and +60 XP and claims its ground (an 8 m patch of Albie's creep).
+- **The Rat King marches on Albie** when the lair opens (1.4× speed), bites blockers in its way, calls rats as it comes, and bites Albie at full strength. Its reach is now 1.5 m so blockers can hit back.
+- **Data files:** new `data/vermin.json` (vermin types, jobs, ranges, nest bounty, boss numbers) and `data/creep.json` (bloom radius / cost / HP, claimed-nest radius), read through the new `DataFile` helper.
+- Albie stops spitting while he's down (0 HP); level-ups say "Albie reached Lv N!".
+- Dev: Ctrl+J also saves `screenshots/latest.png`. Added the missing `scope.gd.uid` to the repo.
+- Tested in-game: see `docs/PLAYTEST_LOG.md` (problems 16–21).
+
 ## 2026-12-01: Albie mode (week 2)
 - New `albie` switch in `data/scope.json` (on). The Grove Heart becomes **Albie**, the rooted hero:
   - Albie stands on the Heart's spot and never moves; the old Heart model is hidden. His HP **is** the Heart's HP.

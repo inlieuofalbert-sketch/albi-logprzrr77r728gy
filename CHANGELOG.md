@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01: scope freeze
+- New `data/scope.json` + `scripts/data/scope.gd` (`Scope.on("flag")`): parked systems stay in the code but are switched off.
+- Off for December: Garden Edit Mode (E), Root Nursery window (L), Grove Heart Mutate/Breed/Graft, travel between floors (B2F), Will's F7–F9 spells, vermin severing roots.
+- The Grove Heart menu now only shows its health.
+- Tested in-game (see `docs/PLAYTEST_LOG.md`). Found: Will can't walk into the B1F stairwell (likely a pathfinding regression).
+
 ## 2026-12-01: `baseline-2026-12-01`
 Restore point taken the day the game was redirected from *Magical Gardener* to *Albie Must Eat*.
 

@@ -10,7 +10,7 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 - [x] Test the untested 11/30 work (planting hotbar, auto-attack, pathfinding): all working; 8 problems logged in `PLAYTEST_LOG.md` (2026-12-01)
 - [x] `GAME_DESIGN.md`, `CURRENT_MILESTONE.md`, `CLAUDE.md`, `PARKING_LOT.md`, `ASSET_LICENSES.md`
 - [ ] `ARCHITECTURE.md` (after the code audit)
-- [ ] Scope freeze: switch off parked systems (Nursery / roster / loadout UI, B2F access, old spells)
+- [x] Scope freeze: parked systems switched off via `data/scope.json` (Garden Edit Mode, Root Nursery window, Heart Mutate/Graft, floor travel to B2F, F7–F9 spells, root severing)
 - [ ] A full baseline playthrough to the Rat King without debug keys; record a video
 
 ## Week 2 (Dec 8–14): make it satisfying

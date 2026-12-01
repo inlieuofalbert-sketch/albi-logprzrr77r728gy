@@ -438,6 +438,11 @@ func _fill_bloom_menu() -> void:
 
 func _fill_heart_menu(h: GardenHeart) -> void:
 	_menu_box.add_child(_title("Grove Heart"))
+	if not Scope.on("heart_mutate_graft"):
+		# Parked (scope freeze): no Mutate / Breed / Graft, just the Heart's health.
+		_menu_box.add_child(_text("HP %d / %d  ·  the heart of the garden: keep it alive" % [
+			ceili(GardenNetwork.get_heart_hp(h.uid)), int(GardenNetwork.get_heart_max_hp(h.uid))]))
+		return
 	_menu_box.add_child(_text("HP %d / %d  ·  plants here are mutated, bred and grafted" % [
 		ceili(GardenNetwork.get_heart_hp(h.uid)), int(GardenNetwork.get_heart_max_hp(h.uid))]))
 	var row := HBoxContainer.new()

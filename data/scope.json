@@ -1,0 +1,9 @@
+{
+  "_comment": "December 2026 scope freeze (Locked Decisions + docs/PARKING_LOT.md). true = system on, false = switched off. Missing keys count as on.",
+  "garden_edit_mode": false,
+  "root_nursery_window": false,
+  "heart_mutate_graft": false,
+  "floor_travel": false,
+  "will_spells": false,
+  "root_severing": false
+}

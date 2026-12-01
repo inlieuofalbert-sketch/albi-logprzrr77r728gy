@@ -35,3 +35,19 @@ One entry per test session. For outside players, record what they **did** (confu
 - Seams across the whole B1F and B2F (the section played looked clean).
 - Heart pulse reduction (looks calm, not measured).
 - Floor travel / boss after these changes (tested before 11/30).
+
+---
+
+## 2026-12-01 (later): Claude tests the scope freeze
+**Change:** `data/scope.json` switches off six parked systems (`scripts/data/scope.gd` reads it).
+
+| Check | Result |
+|---|---|
+| Game starts, no errors | ✅ 0 errors; F7–F9 slots are now empty (spells off) |
+| E (Garden Edit Mode), L (Root Nursery) | ✅ Nothing opens |
+| Grove Heart menu | ✅ Just "HP · the heart of the garden: keep it alive", no Mutate/Breed/Graft; the empty space is gone too |
+| Root severing | ✅ A full surge with a Creep Bloom root: the root stayed green, no "Roots severed" in the report |
+| Stairs to B2F (parked) | ⚠️ **Not verified:** Will couldn't walk into the stairwell at all (click-to-move does nothing there; WASD stops at the railing). Travel is parked anyway, but this looks like a **regression from the 11/30 pathfinding / walk-area clamp**; it may be the same thing that blocks vermin on the east side. Logged for the walk-area pass |
+
+New problem to add to the list:
+9. **The stairwell area on B1F isn't walkable for Will** (see above).

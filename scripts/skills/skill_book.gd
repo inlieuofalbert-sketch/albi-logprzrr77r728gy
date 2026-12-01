@@ -9,6 +9,8 @@ var skills: Array[SkillData] = []
 func _init() -> void:
 	# Hotbar F1–F6 are the plants (see Planting); Will's few spells sit on F7–F9.
 	# Seed Shot is now Will's auto-attack (player.gd), not a hotbar spell.
+	if not Scope.on("will_spells"):
+		return   # Parked (scope freeze): F7–F8 become Big Bite / Tongue Grab in week 2.
 	_add(7, "mend", "Mend", "Restores health to one plant.",
 		SkillData.Target.PLANT, "heal_plant", 10, 6.0, 0, 10.0, 30.0, 5.0)
 	_add(8, "root_lash", "Root Lash", "A root whips up under one vermin: damage, and it's slowed.",

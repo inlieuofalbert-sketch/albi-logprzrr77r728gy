@@ -78,6 +78,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if not key.pressed or key.echo:
 		return
+	if not Scope.on("root_nursery_window") and not _open:
+		return   # Parked (scope freeze): L does nothing.
 	if _modal_open:
 		if key.physical_keycode == KEY_ESCAPE or key.physical_keycode == KEY_L:
 			get_viewport().set_input_as_handled()  # Mandatory: can't be dismissed.

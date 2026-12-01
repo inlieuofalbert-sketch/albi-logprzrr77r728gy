@@ -52,7 +52,7 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if UIState.menus_open > 0:
+	if UIState.menus_open > 0 or not Scope.on("garden_edit_mode"):
 		return
 	if event is InputEventKey:
 		var key := event as InputEventKey

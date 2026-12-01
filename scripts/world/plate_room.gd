@@ -622,9 +622,13 @@ func _check_exits() -> void:
 			var open: bool = _unlocked.has(gate)
 			if open and e.has("open_message"):
 				msg = String(e["open_message"])
+			var parked: bool = e.has("to") and not Scope.on("floor_travel")
+			if parked and open:
+				# Parked (scope freeze): the demo is one layer, so no travel to other floors.
+				msg = String(e.get("parked_message", "The way on is caved in. (This demo ends on this floor.)"))
 			if msg != "":
 				GardenNetwork.log_event(msg, Color(1.0, 0.85, 0.45))
-			if e.has("to") and (open or not bool(e.get("locked", false))):
+			if e.has("to") and not parked and (open or not bool(e.get("locked", false))):
 				_exit_inside[key] = true
 				travel(e["to"])
 				return

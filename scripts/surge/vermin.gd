@@ -381,7 +381,7 @@ func _move_toward(goal: Vector3, delta: float) -> void:
 
 
 func _chew_roots(delta: float) -> void:
-	if flying:
+	if flying or not Scope.on("root_severing"):
 		return
 	var world: GardenWorld = GardenWorld.find(get_tree())
 	if world == null:

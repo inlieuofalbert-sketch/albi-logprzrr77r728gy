@@ -199,3 +199,27 @@ Findings:
 24. In a normal surge Albie's automatic seed spit kills most rats before they come within 10 m, so Tongue Grab rarely has a target. The abilities shine on bigger targets (roaches, the Rat King, its brood). Consider a longer tongue, or weaker auto-spit, in the balance pass.
 25. Albie alone (no buds) still loses to the Rat King even with Big Bite. Intended: the boss is a bud + bite fight. Recheck once there are real buds and mutations.
 26. The "Tongue Grab" slot text is cramped; icons will fix it (parking lot).
+
+## 2026-12-01 (later): the 6 mutations + level-up offers
+**How:** F5; Shift+F12 for level-ups; new debug key Ctrl+R (rat at the mouse; Ctrl+Shift+R a roach) to set up each mutation; Ctrl+N for the Rat King; F11 to test the reset on regrow.
+
+| Check | Result |
+|---|---|
+| Offer screen | ✅ Level-up pauses the game: "[Evolution available] Lv 2: choose what Albie becomes", 3 cards with path, name, one-line text, [1]/[2]/[3]. Click or keys 1–3 |
+| First offer | ✅ One per path (Bone Spitter · Bramble Border · Shared Reflex) |
+| Later offers | ✅ Drawn from the unpicked ones; no repeats; with nothing left a level-up just levels up |
+| Picked list | ✅ "Mutations: …" above the ability slots; the System line in the feed ("[Mutation acquired: …] …") |
+| Second Helping | ✅ "CHOMP! +3" then "Second helping!": the bite is ready again at once |
+| Bone Spitter | ✅ A bite kill sprays shards (−18) into nearby vermin |
+| Shared Reflex | ✅ A purple "!" over the nearby Needle Spitter as it strikes |
+| Seeking Roots | ✅ A bloom east of Albie sends creep ~14 m further east (vs 8 m) and less backwards |
+| Bramble Border | ✅ A rat walking into the creep: "Entangled!" and stunned |
+| Borrowed Tongue | ✅ With nothing near Albie, the tongue fired from a far Needle Spitter and pulled a roach to it; misses show the range ring at Albie and at every bud |
+| Regrow | ✅ Mutations clear; the list is empty after "Germination attempt #N." |
+| Errors | ✅ 0 errors, 0 warnings |
+
+Findings:
+27. The Rat King stops to fight a Cactus Brute just outside Big Bite's 3.2 m reach, so you can't bite it there. Blocker placement matters (good), but it may feel bad: consider a bit more reach in the balance pass.
+28. A first Seeking Roots test planted the second bud oddly far away and one placement failed silently (see 23). Placement messages need a look.
+29. The mutation list label is small and low-contrast (UI pass).
+30. XP: every kill now gives 5 XP (buds too) and levels need 60 / 100 / 140 / 180 XP. That should put the first pick after surge 1 and about 4 picks in the layer. Unverified in a real run yet.

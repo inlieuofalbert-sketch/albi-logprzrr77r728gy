@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-01: the 6 mutations + level-up offers (week 2)
+- **Offer screen:** every level-up pauses the game and shows 3 cards (path, name, one line); pick with a click or 1 / 2 / 3. The run's first offer has one per path; later ones draw from the unpicked; no repeats. The pick posts its System line to the feed ("[Mutation acquired: …]") and joins the "Mutations:" list above the ability slots.
+- **The demo six** (Mutation_System_v1):
+  - **Second Helping:** a Big Bite kill makes the next bite ready at once (2.5 s window, once).
+  - **Bone Spitter:** Big Bite kills spray 5 shards (18 damage) at vermin within 6 m.
+  - **Seeking Roots:** new Creep Blooms make a smaller patch plus one long runner outward (about 14 m forward instead of 8).
+  - **Bramble Border:** the first ground vermin to walk into each creep patch each wave is tangled for 2 s.
+  - **Shared Reflex:** Big Bite makes every bud within 7 m of the target strike once ("!").
+  - **Borrowed Tongue:** Tongue Grab can fire from any bud (7 m), pulling the prey to that bud; misses show every source's range. Bosses are still too heavy.
+- **XP (Albie mode):** every kill counts as Albie's (buds included, Locked rule), 5 XP each; levels cost 60, 100, 140, 180… (`data/mutations.json`).
+- Mutations reset with the run on regrow. New `PlayerProgress.leveled_up` signal.
+- Dev: **Ctrl+R** spawns a rat at the mouse (Ctrl+Shift+R a roach); Ctrl+J now works on pause screens.
+- System lines for Bone Spitter, Bramble Border and Borrowed Tongue are Claude's drafts (the others are from the doc); Will to rewrite.
+- Tested in-game: see `docs/PLAYTEST_LOG.md` (findings 27–30).
+
 ## 2026-12-01: Big Bite + Tongue Grab (week 2)
 - **Q Big Bite:** a stalk lunge at a vermin within 3.2 m. 70 damage that ignores armour, 4 s cooldown. A kill gives +3 Biomass ("CHOMP! +3") and counts for Albie's XP. Spark and a small camera shake.
 - **E Tongue Grab:** a pink tongue shoots out to a vermin within 10 m, latches, drags it 1.7 m in front of Albie and stuns it for 1.2 s (set-up for a bite). 7 s cooldown. Bosses are "Too heavy to pull!" (no cooldown spent).

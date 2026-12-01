@@ -200,8 +200,11 @@ func _on_vermin_died(v: Vermin, killer: String) -> void:
 		PlantLab.add_material(mat, 1)
 		var mats: Dictionary = _stats["materials"]
 		mats[mat] = int(mats.get(mat, 0)) + 1
-	if killer == "will" or killer == "bite":
-		PlayerProgress.add_xp(5)   ## [DEFAULT] per vermin the hero finishes himself
+	if Scope.on("albie"):
+		# Bud kills count as Albie's kills (Mutation_System_v1 universal rule).
+		PlayerProgress.add_xp(int(DataFile.num(Mutations.DATA_PATH, "xp_per_kill", 5.0)))
+	elif killer == "will":
+		PlayerProgress.add_xp(5)   ## [DEFAULT] per vermin Will finishes himself
 
 
 func _end_surge(result: String) -> void:

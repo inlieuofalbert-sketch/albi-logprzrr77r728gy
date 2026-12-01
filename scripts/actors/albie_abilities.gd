@@ -17,6 +17,11 @@ var _cfg: Dictionary = {}
 var _cooldown: Dictionary = {"bite": 0.0, "tongue": 0.0}
 var _tongue: MeshInstance3D
 var _tongue_target: Vermin = null
+var _tongue_src: Node3D = null        # Albie, or a bud with Borrowed Tongue
+var _tongue_mouth: float = 1.9        # height of that source's "mouth"
+var _tongue_land: float = 1.7         # where the prey lands in front of it
+var _followup_left: float = 0.0       # Second Helping: time left for the free bite
+var _extra_rings: Array[MeshInstance3D] = []
 var _tongue_tip: Vector3 = Vector3.ZERO
 var _tongue_time: float = 0.0
 var _ring: MeshInstance3D
@@ -61,12 +66,20 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	for id: String in _cooldown.keys():
 		_cooldown[id] = maxf(0.0, float(_cooldown[id]) - delta)
+	if _followup_left > 0.0:
+		_followup_left -= delta
+		if _followup_left <= 0.0:   # the free bite went unused: back to the normal wait
+			var window: float = Mutations.num("second_helping", "window_sec", 2.5)
+			_cooldown["bite"] = maxf(0.0, float(_bite_cfg().get("cooldown", 4.0)) - window)
 	_update_chips()
 	_update_tongue(delta)
 	if _ring_time > 0.0:
 		_ring_time -= delta
 		_ring.global_position = Vector3(albie.global_position.x, albie.global_position.y + 0.05, albie.global_position.z)
 		_ring.visible = _ring_time > 0.0
+		if _ring_time <= 0.0:
+			for r: MeshInstance3D in _extra_rings:
+				r.visible = false
 
 
 # ---------------------------------------------------------------------------
@@ -86,6 +99,8 @@ func try_bite() -> void:
 		_show_reach(reach)
 		_say("Nothing in reach", Color(0.85, 0.85, 0.85))
 		return
+	var followup: bool = _followup_left > 0.0   # Second Helping's free bite
+	_followup_left = 0.0
 	_cooldown["bite"] = float(c.get("cooldown", 4.0))
 	albie.play_cast(v.global_position)
 	_lunge(v.global_position, float(c.get("lunge_metres", 0.9)))
@@ -95,7 +110,16 @@ func try_bite() -> void:
 	var room: PlateRoom = PlateRoom.instance
 	if room != null:
 		room.add_shake(0.35)
+	var bite_pos: Vector3 = v.global_position
+	if Mutations.has("shared_reflex"):
+		_shared_reflex(v, bite_pos)
 	if v.is_dead():
+		if Mutations.has("bone_spitter"):
+			_bone_shards(bite_pos)
+		if Mutations.has("second_helping") and not followup:
+			_cooldown["bite"] = 0.0
+			_followup_left = Mutations.num("second_helping", "window_sec", 2.5)
+			_say("Second helping!", Color(0.98, 0.6, 0.55))
 		var bonus: int = int(c.get("bonus_biomass_on_kill", 3))
 		if bonus > 0:
 			GardenNetwork.add_biomass(bonus)
@@ -121,6 +145,52 @@ func _lunge(at: Vector3, metres: float) -> void:
 	t.tween_property(s, "position", Vector3.ZERO, 0.2).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_QUAD)
 
 
+## Shared Reflex: every bud near the bite strikes once (the target, or if it's
+## already dead, the vermin nearest that bud).
+func _shared_reflex(target: Vermin, at: Vector3) -> void:
+	var r: float = Mutations.num("shared_reflex", "radius", 7.0)
+	for n: Node in get_tree().get_nodes_in_group(&"garden_plant"):
+		var p := n as GardenPlant
+		if p == null or p.is_dead() or _flat(p.global_position, at) > r:
+			continue
+		var t: Vermin = target if is_instance_valid(target) and not target.is_dead() else _nearest_vermin(p.global_position, r)
+		if t != null:
+			p.reflex_strike(t)
+
+
+## Bone Spitter: a Big Bite kill sprays shards at the nearest vermin around it.
+## (Shards are a secondary attack: they don't set off anything else.)
+func _bone_shards(at: Vector3) -> void:
+	var r: float = Mutations.num("bone_spitter", "radius", 6.0)
+	var dmg: float = Mutations.num("bone_spitter", "damage", 18.0)
+	var count: int = int(Mutations.num("bone_spitter", "shards", 5.0))
+	var near: Array = []
+	for n: Node in get_tree().get_nodes_in_group(&"vermin"):
+		var v := n as Vermin
+		if v != null and not v.is_dead() and not v.is_static() and _flat(v.global_position, at) <= r:
+			near.append(v)
+	near.sort_custom(func(a: Vermin, b: Vermin) -> bool: return _flat(a.global_position, at) < _flat(b.global_position, at))
+	for i: int in mini(count, near.size()):
+		var v: Vermin = near[i]
+		Fx.projectile(get_tree(), "seed", at + Vector3.UP * 0.6, v.global_position + Vector3.UP * 0.4, 20.0, func() -> void:
+			if is_instance_valid(v) and not v.is_dead():
+				v.take_damage(dmg, "shard"))
+
+
+func _nearest_vermin(from: Vector3, r: float) -> Vermin:
+	var best: Vermin = null
+	var best_d: float = r
+	for n: Node in get_tree().get_nodes_in_group(&"vermin"):
+		var v := n as Vermin
+		if v == null or v.is_dead() or v.is_static():
+			continue
+		var d: float = _flat(v.global_position, from)
+		if d <= best_d:
+			best_d = d
+			best = v
+	return best
+
+
 # ---------------------------------------------------------------------------
 # Tongue Grab
 # ---------------------------------------------------------------------------
@@ -133,16 +203,32 @@ func try_tongue() -> void:
 		_say("Tongue Grab: %.1f s" % float(_cooldown["tongue"]), Color(0.8, 0.8, 0.8))
 		return
 	var rng: float = float(c.get("range", 10.0))
-	var v: Vermin = _pick(rng)
-	if v == null:
+	var sources: Array = [{"node": albie, "range": rng, "mouth": Player.ALBIE_MOUTH_HEIGHT,
+		"land": float(c.get("land_distance", 1.7))}]
+	if Mutations.has("borrowed_tongue"):
+		for n: Node in get_tree().get_nodes_in_group(&"garden_plant"):
+			var p := n as GardenPlant
+			if p != null and not p.is_dead() and not p.is_sprouting():
+				sources.append({"node": p, "range": Mutations.num("borrowed_tongue", "bud_range", 7.0),
+					"mouth": 0.8, "land": Mutations.num("borrowed_tongue", "bud_land_distance", 1.2)})
+	var pick: Dictionary = _pick_with_sources(sources)
+	if pick.is_empty():
 		_show_reach(rng)
+		if sources.size() > 1:
+			_show_source_rings(sources)
 		_say("Nothing in range", Color(0.85, 0.85, 0.85))
 		return
+	var v: Vermin = pick["vermin"]
 	if v.is_boss() and not bool(c.get("can_grab_bosses", false)):
 		_say("Too heavy to pull!", Color(1.0, 0.7, 0.5))
 		return
+	var src: Dictionary = pick["source"]
 	_cooldown["tongue"] = float(c.get("cooldown", 7.0))
-	albie.play_cast(v.global_position)
+	_tongue_src = src["node"]
+	_tongue_mouth = float(src["mouth"])
+	_tongue_land = float(src["land"])
+	if _tongue_src == albie:
+		albie.play_cast(v.global_position)
 	_tongue_target = v
 	_tongue_tip = _mouth()
 	_tongue_time = 0.0
@@ -155,7 +241,8 @@ func _update_tongue(delta: float) -> void:
 		return
 	var c: Dictionary = _tongue_cfg()
 	var v: Vermin = _tongue_target
-	if not is_instance_valid(v) or v.is_dead():
+	if not is_instance_valid(v) or v.is_dead() or not is_instance_valid(_tongue_src) \
+			or (_tongue_src is GardenPlant and (_tongue_src as GardenPlant).is_dead()):
 		_tongue_target = null
 		_tongue.visible = false
 		return
@@ -169,8 +256,9 @@ func _update_tongue(delta: float) -> void:
 	else:
 		if prev < out_time:
 			# Latched: a little damage, then the yank.
-			var to := Vector3(v.global_position.x - albie.global_position.x, 0.0, v.global_position.z - albie.global_position.z)
-			var land: Vector3 = albie.global_position + to.normalized() * float(c.get("land_distance", 1.7))
+			var from: Vector3 = _tongue_src.global_position
+			var to := Vector3(v.global_position.x - from.x, 0.0, v.global_position.z - from.z)
+			var land: Vector3 = from + to.normalized() * _tongue_land
 			v.take_damage(float(c.get("damage", 5.0)), "will")
 			if is_instance_valid(v) and not v.is_dead():
 				v.yank_to(land, pull, float(c.get("stun_seconds", 1.2)))
@@ -222,6 +310,68 @@ func _pick(reach: float) -> Vermin:
 	return best if best != null else near
 
 
+## Tongue target and which source fires: the vermin nearest the cursor that some
+## source can reach (nearest such source fires); else Albie's nearest in range.
+func _pick_with_sources(sources: Array) -> Dictionary:
+	var aim: Vector3 = _mouse_ground()
+	var aim_radius: float = float(_cfg.get("aim_radius", 2.5))
+	var best: Dictionary = {}
+	var best_d: float = INF
+	for n: Node in get_tree().get_nodes_in_group(&"vermin"):
+		var v := n as Vermin
+		if v == null or v.is_dead() or v.is_static():
+			continue
+		var d_aim: float = _flat(v.global_position, aim)
+		if d_aim > aim_radius or d_aim >= best_d:
+			continue
+		var src: Dictionary = _nearest_source(v, sources)
+		if not src.is_empty():
+			best_d = d_aim
+			best = {"vermin": v, "source": src}
+	if not best.is_empty():
+		return best
+	var v2: Vermin = _pick(float(sources[0]["range"]))
+	return {"vermin": v2, "source": sources[0]} if v2 != null else {}
+
+
+func _nearest_source(v: Vermin, sources: Array) -> Dictionary:
+	var best: Dictionary = {}
+	var best_d: float = INF
+	for s: Dictionary in sources:
+		var d: float = _flat(v.global_position, (s["node"] as Node3D).global_position)
+		if d <= float(s["range"]) and d < best_d:
+			best_d = d
+			best = s
+	return best
+
+
+## Borrowed Tongue: show every bud's tongue range too.
+func _show_source_rings(sources: Array) -> void:
+	var i: int = 0
+	for s: Dictionary in sources:
+		if s["node"] == albie:
+			continue
+		while _extra_rings.size() <= i:
+			var ring := MeshInstance3D.new()
+			ring.mesh = TorusMesh.new()
+			ring.material_override = _ring.material_override
+			ring.layers = 2
+			ring.top_level = true
+			add_child(ring)
+			_extra_rings.append(ring)
+		var ring_i: MeshInstance3D = _extra_rings[i]
+		var tm := ring_i.mesh as TorusMesh
+		var r: float = float(s["range"])
+		tm.inner_radius = maxf(0.1, r - 0.06)
+		tm.outer_radius = r
+		var p: Vector3 = (s["node"] as Node3D).global_position
+		ring_i.global_position = Vector3(p.x, p.y + 0.05, p.z)
+		ring_i.visible = true
+		i += 1
+	for j: int in range(i, _extra_rings.size()):
+		_extra_rings[j].visible = false
+
+
 ## Where the mouse points on the floor (Albie's height).
 func _mouse_ground() -> Vector3:
 	var cam: Camera3D = get_viewport().get_camera_3d()
@@ -234,7 +384,10 @@ func _mouse_ground() -> Vector3:
 	return hit if hit != null else albie.global_position
 
 
+## Where the tongue starts: Albie's mouth, or the bud that's firing it.
 func _mouth() -> Vector3:
+	if _tongue_target != null and is_instance_valid(_tongue_src):
+		return _tongue_src.global_position + Vector3.UP * _tongue_mouth
 	return albie.global_position + Vector3.UP * Player.ALBIE_MOUTH_HEIGHT
 
 

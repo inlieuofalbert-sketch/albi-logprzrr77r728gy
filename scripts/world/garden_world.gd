@@ -126,6 +126,21 @@ func is_on_connected_creep(pos: Vector3) -> bool:
 	return false
 
 
+## The live creep node whose patch contains `pos` (nearest centre), or 0.
+func creep_node_at(pos: Vector3) -> int:
+	var best: int = 0
+	var best_d: float = INF
+	for uid: int in _positions.keys():
+		var radius: float = float(_creep_radius[uid])
+		if radius <= 0.0 or not _is_live(uid):
+			continue
+		var d: float = _flat_distance(pos, _positions[uid])
+		if d <= radius and d < best_d:
+			best_d = d
+			best = uid
+	return best
+
+
 ## Placement range rule (Stage 4): within R_will of Will OR within R_heart of a connected Heart.
 func is_in_build_range(pos: Vector3, will_pos: Vector3) -> bool:
 	var econ: EconomyConfig = GardenNetwork.economy
@@ -309,11 +324,30 @@ var _blooms: Dictionary = {}   # uid -> AnimatedSprite3D
 var _bloom_hp: Dictionary = {}   # uid -> float (gnats eat blooms)
 
 
+var _runners: Dictionary = {}  # bloom uid -> runner uid (Seeking Roots)
+
+
 func add_creep_bloom(pos: Vector3) -> int:
-	var uid: int = add_root_knot(pos, true, bloom_radius(), false)
+	# Seeking Roots: a smaller patch at the bloom plus one long runner outward
+	# (away from the creep it hangs off).
+	var seeking: bool = Mutations.has("seeking_roots")
+	var parent: int = find_link_target(pos) if seeking else 0
+	var radius: float = bloom_radius() * (Mutations.num("seeking_roots", "bloom_radius_mult", 0.6) if seeking else 1.0)
+	var uid: int = add_root_knot(pos, true, radius, false)
 	if uid == 0:
 		return 0
 	_bloom_hp[uid] = bloom_max_hp()
+	if seeking and parent != 0:
+		var side: float = signf(pos.x - get_node_position(parent).x)
+		if side == 0.0:
+			side = 1.0
+		var full: float = bloom_radius()
+		var runner_pos: Vector3 = pos + Vector3(side * full * Mutations.num("seeking_roots", "runner_offset_mult", 1.0), 0.0, 0.0)
+		var runner: int = GardenNetwork.add_node(GardenNetwork.NodeKind.JUNCTION)
+		register_node(runner, runner_pos, full * Mutations.num("seeking_roots", "runner_radius_mult", 0.75), false)
+		GardenNetwork.connect_nodes(uid, runner)
+		_runners[uid] = runner
+		relink_orphans()
 	var s: AnimatedSprite3D = SideSprite.make(CREEP_BLOOM_STRIP, 4, 4.0)
 	if s != null:
 		add_child(s)
@@ -471,6 +505,11 @@ func remove_root_knot(uid: int) -> void:
 			s.queue_free()
 		_blooms.erase(uid)
 	_bloom_hp.erase(uid)
+	if _runners.has(uid):   # a Seeking Roots runner dies with its bloom
+		var runner: int = int(_runners[uid])
+		_runners.erase(uid)
+		unregister_node(runner)
+		GardenNetwork.remove_node(runner)
 	unregister_node(uid)
 	GardenNetwork.remove_node(uid)  # Also removes its root segments.
 	relink_orphans()   # whatever hung off it looks for other creep

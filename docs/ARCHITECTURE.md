@@ -40,6 +40,7 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 | `data/economy.tres` (**EconomyConfig**) | Economy numbers (costs, rates) |
 | `data/vermin.json` (read by `surge/vermin.gd`, **Vermin**) | Vermin types and stats, **enemy jobs**, ranges, nest bounty, Rat King numbers |
 | `data/abilities.json` (read by `actors/albie_abilities.gd`, **AlbieAbilities**) | Big Bite and Tongue Grab: keys, reach, damage, cooldowns, pull / stun times |
+| `data/mutations.json` (read by `mutations/mutations.gd`, **Mutations**) | The 6 demo mutations (text, System lines, numbers), paths, offer size, Albie's XP curve and XP per kill |
 | `data/surges.json` (read by `surge/surge_director.gd`, **SurgeDirector**) | Albie-mode surge pacing: calm time before each surge, waves, warning, overtime growth |
 | `data/creep.json` (read by `world/garden_world.gd`) | Creep Bloom radius / cost / HP, claimed-nest creep radius |
 | `scripts/data/data_file.gd` (**DataFile**) | Shared JSON reader: `DataFile.load_json(path)`, `DataFile.num(path, key, default)` |
@@ -70,6 +71,6 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 | Nature energy, upkeep, upgrades costing Nature | **Biomass only** | `GardenNetwork` / `EconomyConfig` |
 | GardenPlant forms | Albie's **buds** | Same nodes; reskin later |
 | Root severing / backup / inactive | Off (`scope.json`); likely removed later | |
-| PlantLab mutations / grafts / nursery | **Mutation offers** on level-up (`Mutation_System_v1`) | New, small system; data-driven |
+| PlantLab mutations / grafts / nursery | **Mutation offers** on level-up (`Mutation_System_v1`) | Done 12/1: **Mutations** (`mutations/mutations.gd`, static run state, reset by RunState) + **MutationDirector** (`mutations/mutation_director.gd`, child of Albie: offer screen, Bramble Border). Effects live where they act: Big Bite / Tongue Grab in AlbieAbilities, Seeking Roots in GardenWorld, Shared Reflex via `GardenPlant.reflex_strike` |
 | Surge timer (12 min first surge) | Pacing from the design (first pressure within ~2 min) | Done 12/1: `data/surges.json` (first surge at 1:00) |
 | Knockout → walk back | **Regrow** → fresh run | Done 12/1: **RunState** (`run/run_state.gd`, under the tree root) watches Albie's HP, shows the regrow moment, resets `GardenNetwork` / `PlantLab` / `PlayerProgress` (`reset_run()`) and reloads the level |

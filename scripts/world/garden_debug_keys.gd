@@ -5,6 +5,7 @@ extends Node
 ##   Shift+F10  +50 Biomass, +30 Nature, +2 of each surge material
 ##   F11  damages the first living Heart by 40 · Shift+F11 revives all Hearts
 ##   Ctrl+N  destroy every nest (opens the boss lair) · Ctrl+U unlock every exit on this floor
+##   Ctrl+R  spawn a rat at the mouse (Ctrl+Shift+R: a roach), for testing bites and mutations
 ##   Tab  Will walks to and attacks the nearest vermin (or nest)
 ##   Alt+F10  spawn one of each plant with concept art next to the Grove Heart
 ##   F12  toggles day / night (ivy +2 ↔ +1 per endpoint) · Shift+F12 Will +1 level · Ctrl+F12 finish queues/mutations/cocoons · Alt+F12 +100 XP to every plant
@@ -19,7 +20,7 @@ func _ready() -> void:
 	_label = Label.new()
 	_label.add_theme_font_size_override("font_size", 16)
 	_label.position = Vector2(16, 16)
-	_label.text = "F1–F6: plant (click the glowing zone) · click a plant: upgrade/move/uproot · Albie spits seeds by himself (click / Tab to pick a target) · Q Big Bite · E Tongue Grab (aim with the mouse) · A/D pan the view (Space: back to Albie) · parked systems: data/scope.json   ·   Debug: Ctrl+N nests · Ctrl+U stairs · Ctrl+F10 surge now (Ctrl+F11 skip to warning) · F10 bite a root (Shift: +50 Biomass +30 Nature +2 surge materials) · F11 hurt Albie (Shift: heal) · F12 day/night (Shift: Will +1 lvl · Ctrl: finish growing, mutations, cocoons · Alt: +100 plant XP)"
+	_label.text = "F1–F6: plant (click the glowing zone) · click a plant: upgrade/move/uproot · Albie spits seeds by himself (click / Tab to pick a target) · Q Big Bite · E Tongue Grab (aim with the mouse) · level-ups offer mutations (click or 1/2/3) · A/D pan the view (Space: back to Albie) · parked systems: data/scope.json   ·   Debug: Ctrl+N nests · Ctrl+R rat at the mouse (Shift: roach) · Ctrl+U stairs · Ctrl+F10 surge now (Ctrl+F11 skip to warning) · F10 bite a root (Shift: +50 Biomass +30 Nature +2 surge materials) · F11 hurt Albie (Shift: heal) · F12 day/night (Shift: +1 level · Ctrl: finish growing, mutations, cocoons · Alt: +100 plant XP)"
 	_label.visible = false   # Ctrl+H shows the controls / debug keys.
 	canvas.add_child(_label)
 
@@ -42,6 +43,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key.keycode == KEY_N and key.ctrl_pressed:
 		if PlateRoom.instance != null:
 			PlateRoom.instance.debug_destroy_nests()   # opens the boss lair
+		get_viewport().set_input_as_handled()
+		return
+	if key.keycode == KEY_R and key.ctrl_pressed:
+		_spawn_at_mouse("roach" if key.shift_pressed else "rat")   # test prey for bites / mutations
 		get_viewport().set_input_as_handled()
 		return
 	match key.keycode:
@@ -128,3 +133,25 @@ func _attack_nearest_vermin() -> void:
 			best = v
 	if best != null:
 		player.attack(best)
+
+
+## Debug: a vermin at the mouse, on the walkable floor (it then does its job).
+func _spawn_at_mouse(kind: String) -> void:
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var room: PlateRoom = PlateRoom.home()
+	if cam == null or room == null:
+		return
+	var hero := get_tree().get_first_node_in_group(&"player") as Node3D
+	var floor_y: float = hero.global_position.y if hero != null else 0.0
+	var m: Vector2 = get_viewport().get_mouse_position()
+	var hit: Variant = Plane(Vector3.UP, floor_y).intersects_ray(cam.project_ray_origin(m), cam.project_ray_normal(m))
+	if hit == null:
+		return
+	var p: Vector3 = hit
+	var c: Vector2 = room.closest_walkable(Vector2(p.x, p.z))
+	var v := Vermin.new()
+	v.setup(kind)
+	v.room = room
+	var world: Node = GardenWorld.find(get_tree())
+	(world if world != null else get_tree().current_scene).add_child(v)
+	v.global_position = Vector3(c.x, floor_y, c.y)

@@ -107,6 +107,9 @@ func _ready() -> void:
 		abilities.name = "AlbieAbilities"
 		abilities.albie = self
 		add_child(abilities)
+		var mutations := MutationDirector.new()   # level-up offers, Bramble Border
+		mutations.name = "MutationDirector"
+		add_child(mutations)
 		sprite_dir = ALBIE_SPRITE_DIR
 		click_to_move_enabled = false
 		keyboard_movement_enabled = false   # A/D and the arrows pan the camera instead (PlateRoom)

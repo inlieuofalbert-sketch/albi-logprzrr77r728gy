@@ -37,6 +37,7 @@ Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01
   - Destroying a nest pays +40 Biomass and +60 XP and leaves an 8 m patch of Albie's creep. When both are gone, the Rat King leaves its lair and marches on Albie.
   - Numbers live in `data/vermin.json` and `data/creep.json`.
 - **Waves:** 3 escalating surges, then the **Rat King**.
+- **Mutations (as built 12/1):** each level-up pauses the game and offers 3 of the 6 demo mutations (the first offer one per path); pick with a click or 1/2/3. Every kill gives 5 XP; levels cost 60, 100, 140, 180… XP (aim: ~4 picks per layer). All in `data/mutations.json`.
 - **Economy:** **Biomass only** (spent on buds, blooms and upgrades). XP from kills (bud kills count) → level-ups → mutations.
 - **Pacing:**
   - 0–2 min: first meal

@@ -6,6 +6,8 @@ extends Node
 signal progress_changed()
 signal knocked_out()
 signal revived()
+## Every level gained (Albie mode: a mutation offer follows).
+signal leveled_up(new_level: int)
 
 const KNOCKOUT_SECONDS: float = 5.0   ## [DEFAULT] Will gets back up at a Heart.
 
@@ -84,6 +86,10 @@ func _process(delta: float) -> void:
 
 ## XP needed to go from `lvl` to `lvl + 1`. [DEFAULT] simple curve, tune later.
 func xp_to_next(lvl: int) -> int:
+	if Scope.on("albie"):
+		# data/mutations.json: tuned for about 4 mutation picks per layer.
+		var c: Dictionary = DataFile.load_json("res://data/mutations.json").get("xp_curve", {})
+		return int(c.get("base", 60)) + int(c.get("per_level", 40)) * (lvl - 1)
 	return 100 * lvl
 
 
@@ -95,6 +101,7 @@ func add_xp(amount: int) -> void:
 		hp = max_hp()
 		sp = max_sp()
 		GardenNetwork.log_event("%s reached Lv %d!" % ["Albie" if Scope.on("albie") else "Will", level], Color(1.0, 0.9, 0.4))
+		leveled_up.emit(level)
 	progress_changed.emit()
 
 

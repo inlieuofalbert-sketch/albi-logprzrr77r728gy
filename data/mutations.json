@@ -1,0 +1,49 @@
+{
+  "_comment": "Mutation_System_v1 demo pool (Locked Decision 17) and offer rules (18). Read by scripts/mutations/*.gd and the systems they change. 'system' = the deadpan System line shown when picked (DRAFTS: Second Helping, Seeking Roots and Shared Reflex use the doc's drafts; the rest are Claude's drafts for Will to rewrite). xp_curve (Albie mode): XP for the next level = base + per_level x (level - 1), tuned for about 4 picks in a 7-10 minute layer. xp_per_kill: every vermin kill counts as Albie's (buds included). Numbers are first guesses until playtests.",
+  "xp_curve": {"base": 60, "per_level": 40},
+  "xp_per_kill": 5,
+  "offer_size": 3,
+  "paths": {
+    "devourer": {"name": "Devourer", "question": "How do I eat?", "color": [0.98, 0.5, 0.5]},
+    "rootwright": {"name": "Rootwright", "question": "How do I grow?", "color": [0.6, 0.92, 0.45]},
+    "broodmind": {"name": "Broodmind", "question": "How do I think?", "color": [0.88, 0.6, 1.0]}
+  },
+  "mutations": {
+    "second_helping": {
+      "path": "devourer", "name": "Second Helping",
+      "text": "A Big Bite kill lets you bite again right away (once).",
+      "system": "Your previous meal has been classified as an appetizer.",
+      "window_sec": 2.5
+    },
+    "bone_spitter": {
+      "path": "devourer", "name": "Bone Spitter",
+      "text": "Big Bite kills spray bone shards at nearby vermin.",
+      "system": "Leftovers have been repurposed as ammunition.",
+      "shards": 5, "radius": 6.0, "damage": 18
+    },
+    "seeking_roots": {
+      "path": "rootwright", "name": "Seeking Roots",
+      "text": "New Creep Blooms send one long runner outward instead of spreading evenly.",
+      "system": "The municipal sewer system is now classified as an internal organ.",
+      "bloom_radius_mult": 0.6, "runner_offset_mult": 1.0, "runner_radius_mult": 0.75
+    },
+    "bramble_border": {
+      "path": "rootwright", "name": "Bramble Border",
+      "text": "The first ground vermin to cross into each patch of creep each wave gets tangled for a moment.",
+      "system": "Trespassers will be held for questioning. And digestion.",
+      "entangle_sec": 2.0
+    },
+    "shared_reflex": {
+      "path": "broodmind", "name": "Shared Reflex",
+      "text": "Big Bite makes every bud near the target strike once.",
+      "system": "You are no longer outnumbered. You are the number.",
+      "radius": 7.0
+    },
+    "borrowed_tongue": {
+      "path": "broodmind", "name": "Borrowed Tongue",
+      "text": "Tongue Grab can fire from any bud, pulling prey to that bud. Bosses are still too heavy.",
+      "system": "Your tongue is now available at all locations.",
+      "bud_range": 7.0, "bud_land_distance": 1.2
+    }
+  }
+}

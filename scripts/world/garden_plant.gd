@@ -150,6 +150,18 @@ func _physics_process(delta: float) -> void:
 
 ## Re-reads stats after a graft, evolution or graft removal (keeps the HP ratio,
 ## or full HP after evolving), updates upkeep and the label.
+## Shared Reflex (mutation): strike `target` once, wherever it is. A reflex, not
+## a normal attack: it doesn't wait for the attack timer.
+func reflex_strike(target: Vermin) -> void:
+	if _dead or _form == null or is_sprouting() or target == null or target.is_dead():
+		return
+	var status: int = GardenNetwork.get_status(uid)
+	if status == GardenNetwork.Status.INACTIVE:
+		return
+	Fx.damage_number(get_tree(), global_position + Vector3.UP * (visual_height() + 0.2), 0.0, Color(0.9, 0.6, 1.0), "!")
+	_attack(target, status)
+
+
 func refresh_stats() -> void:
 	var ratio: float = hp / maxf(1.0, max_hp)
 	_stats = PlantLab.effective_stats(plant)

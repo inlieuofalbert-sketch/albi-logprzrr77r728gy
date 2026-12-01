@@ -14,6 +14,7 @@ var _mat: ShaderMaterial
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # Ctrl+J works on pause screens too (offers, regrow)
 	layer = 0
 	_mat = ShaderMaterial.new()
 	_mat.shader = SHADER

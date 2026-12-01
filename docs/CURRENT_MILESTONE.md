@@ -21,7 +21,7 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 - [x] Enemy jobs (rats → Albie, roaches → buds, gnats → Creep Blooms); nests claim ground; nests moved within reach (~36 m / ~52 m); the Rat King marches on Albie (numbers in `data/vermin.json`, `data/creep.json`)
 - [x] Surge pacing: 3 scripted surges (1:00 rats · ~2:50 + roaches · ~5:00 + gnats), then bigger overtime surges until both nests are dead (`data/surges.json`)
 - [ ] The 6 mutations + level-up offer screen (pauses the game)
-- [ ] Regrow on death → fresh run; attempt counter
+- [x] Regrow on death → fresh run; attempt counter (`scripts/run/run_state.gd`, saved in `user://albie_runs.json`)
 - [ ] Feel pass + first AI sounds
 - [ ] Albie's PixelLab sprite in-game (side view: idle / lunge bite / hurt); style-anchor scene; `ART_BIBLE.md`
 - [ ] 1–2 friends' sanity checks

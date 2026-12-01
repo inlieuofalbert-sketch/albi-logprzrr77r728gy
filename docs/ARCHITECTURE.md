@@ -71,4 +71,4 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 | Root severing / backup / inactive | Off (`scope.json`); likely removed later | |
 | PlantLab mutations / grafts / nursery | **Mutation offers** on level-up (`Mutation_System_v1`) | New, small system; data-driven |
 | Surge timer (12 min first surge) | Pacing from the design (first pressure within ~2 min) | Done 12/1: `data/surges.json` (first surge at 1:00) |
-| Knockout → walk back | **Regrow** → fresh run | |
+| Knockout → walk back | **Regrow** → fresh run | Done 12/1: **RunState** (`run/run_state.gd`, under the tree root) watches Albie's HP, shows the regrow moment, resets `GardenNetwork` / `PlantLab` / `PlayerProgress` (`reset_run()`) and reloads the level |

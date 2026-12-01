@@ -143,8 +143,10 @@ func skip_to_warning() -> void:
 
 func _update_active(delta: float) -> void:
 	# Every Heart down: the surge ends at once, vermin swarm back down with their prize.
+	# Albie mode: Albie is dead, RunState regrows him into a fresh run instead.
 	if GardenNetwork.get_living_heart_count() == 0:
-		_end_surge("overrun")
+		if not Scope.on("albie"):
+			_end_surge("overrun")
 		return
 	# Spawning the current wave.
 	if not _spawn_queue.is_empty():

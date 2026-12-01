@@ -141,7 +141,7 @@ Fixed during the test:
 
 New problems:
 16. **Surge pacing:** the first surge comes after 10–15 minutes, longer than the whole layer should last. Needs the 3-surge pacing (next task candidate).
-17. **Albie down = stuck:** outside a surge nothing revives him, and with no nests left there are no more surges. Soft-lock until "regrow on death".
+17. ~~**Albie down = stuck**~~ Fixed 12/1 by regrow on death.
 18. The first buds landed ~7 m from the nest, just out of range, and nothing told me. A hint when a bud can reach the nest would help (parking lot).
 19. With only debug kills (Ctrl+N), the claimed ground links back to the nearest creep however far, drawing a long faint root line along the floor. In normal play the link is short.
 20. Test 1: the Rat King (500 HP) killed Albie (300 HP) with only 2 seedlings near him. Boss balance needs the real buds + Big Bite.
@@ -164,3 +164,20 @@ New problems:
 New problems:
 22. **Turtling is too safe through surge 3:** with 5 buds around him and no spreading, Albie never dropped below 294/300. Pressure only comes from overtime growth. Revisit surge sizes once Big Bite and mutations exist (they add power too); the numbers are in `data/surges.json`.
 23. Two placements failed next to existing buds and the message said "Plant inside the glowing garden zone" even where the creep showed. The spacing rule may be reporting the wrong reason.
+
+## 2026-12-01 (later): regrow on death
+**How:** F5; changed the run first (+50 Biomass, a Cactus Brute, both nests destroyed with Ctrl+N, Albie to Lv 2, the Rat King out); killed Albie with F11. Second death mid-surge (Ctrl+F10, then F11). Then two fresh sessions (F8, F5).
+
+| Check | Result |
+|---|---|
+| Regrow moment | ✅ The game pauses and fades to dark: "Albie withers." / "Germination attempt #2." (~3 s), then a fresh run fades in |
+| Fresh run | ✅ Lv 1, 300/300 HP, 60 Biomass, no buds, both nests back, no Rat King, "Next surge in 1:00" |
+| Death mid-surge | ✅ No "overrun" report and no revive; straight to the regrow moment |
+| Feed line | ✅ "Germination attempt #3." at the start of the new run |
+| Counter persists | ✅ Next session showed #4, the one after #5 (saved in `user://albie_runs.json`) |
+| Errors | ✅ 0 errors, 0 warnings |
+
+Notes:
+- The soft-lock from problem 17 is gone: a dead Albie always regrows.
+- Every launch counts as a new attempt (it's "runs started", not "deaths"). Fine for now; the Seed Archive may want deaths separately.
+- The screenshot key (Ctrl+J) doesn't fire during the regrow moment because the game is paused.

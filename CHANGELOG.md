@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-01: regrow on death (week 2)
+- New **RunState** (`scripts/run/run_state.gd`), created by Albie and kept under the tree root so it outlives the level.
+  - When Albie's HP hits 0, the game pauses for a short regrow moment: "Albie withers." / "Germination attempt #N." (no game-over screen; Locked Decision 24).
+  - Then a fresh run: the level reloads, and `GardenNetwork`, `PlantLab` and `PlayerProgress` reset through new `reset_run()` functions, along with the UI flags.
+- The attempt counter is saved in `user://albie_runs.json` and carries over between sessions. Each run starts with "Germination attempt #N." in the feed.
+- Albie mode: dying mid-surge no longer ends the surge with a revive; the regrow takes over. This fixes the soft-lock (playtest problem 17).
+- Tested in-game: see `docs/PLAYTEST_LOG.md`.
+
 ## 2026-12-01: surge pacing for the 7–10 minute layer (week 2)
 - New `data/surges.json` (Albie mode): three scripted surges, then overtime.
   - Surge 1 at 1:00: rats only.

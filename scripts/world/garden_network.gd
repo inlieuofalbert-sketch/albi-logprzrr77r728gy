@@ -51,6 +51,23 @@ func _ready() -> void:
 	energy = float(economy.start_energy)
 
 
+## A fresh run (RunState): forget every node and root, start Biomass over.
+## Uids keep counting up so nothing from the old level can collide.
+func reset_run() -> void:
+	_kinds.clear()
+	_primary_heart.clear()
+	_upkeep.clear()
+	_heart_hp.clear()
+	_heart_max_hp.clear()
+	_edges.clear()
+	_adjacency.clear()
+	_status.clear()
+	biomass = economy.start_biomass
+	energy = float(economy.start_energy)
+	network_changed.emit()
+	resources_changed.emit(biomass, energy)
+
+
 func _process(delta: float) -> void:
 	var net_per_min: float = get_energy_rate_per_min() - get_upkeep_per_min()
 	var before: float = energy

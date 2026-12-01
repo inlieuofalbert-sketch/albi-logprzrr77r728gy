@@ -17,6 +17,16 @@ const SP_REGEN_PER_SEC: float = 1.5   ## [DEFAULT] always on (no pause, no sitti
 var _knockout_timer: float = 0.0
 
 
+## A fresh run (RunState): back to level 1, full health.
+func reset_run() -> void:
+	level = 1
+	xp = 0
+	hp = max_hp()
+	sp = max_sp()
+	_knockout_timer = 0.0
+	progress_changed.emit()
+
+
 ## [DEFAULT] Will's basic-attack damage (staff swat) grows with level.
 func attack_damage() -> float:
 	return 8.0 + 2.0 * level

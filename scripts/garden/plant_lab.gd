@@ -71,6 +71,19 @@ func _ready() -> void:
 			parts[id] = 1   # [DEBUG] one of each graft part until rewards are tuned
 
 
+## A fresh run (RunState): no buds placed, stored or queued.
+func reset_run() -> void:
+	nurseries.clear()
+	storage.clear()
+	placed.clear()
+	placed_nodes.clear()
+	saved_lines.clear()
+	pending_mutations.clear()
+	surge_active = false
+	surge_ready_count = 0
+	_nursery_count = 0
+
+
 func _process(delta: float) -> void:
 	for uid: int in nurseries.keys():
 		var queue: Array = nurseries[uid]["queue"]

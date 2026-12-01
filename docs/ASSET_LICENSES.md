@@ -1,0 +1,46 @@
+# Asset register
+
+Every asset in the game, where it came from, and the terms it's used under. **Required** for the Steam AI disclosure and before release.
+Add a row whenever an asset is added or replaced. "AI" = generated with an AI tool.
+
+> **Terms check (do before release, and whenever a tool's terms change).** The notes below record what each tool's own pages said when checked. They are not legal advice.
+> - **ChatGPT (OpenAI):** check OpenAI's current Terms of Use for ownership of outputs.
+> - **PixelLab:** its site says commercial use rights on all tiers, and that you keep ownership of what you create; it also requires following the Open RAIL-M licence (checked 2026-12-01).
+> - **AI audio tool:** to be chosen; record its commercial terms here before using any sound.
+
+## Art in the game
+| Asset (game file) | Source / original | Tool | Date | AI | Edits | Terms |
+|---|---|---|---|---|---|---|
+| `assets/environment/plates/plate_b1f_*`, `plate_b2f_*` (+ `_front`) | `plates/source/*_chatgpt_v1.png`, `*_floorfix_chatgpt_v1.png` | ChatGPT | 2026-11-30 | Yes | Seam fitting / floor fixes with `tools/seam_fit.py`; front layers cut | ChatGPT terms |
+| `assets/sprites/vermin/rat.png`, `roach.png`, `gnat.png` | `vermin/source/vermin_sheet_chatgpt_v1.png` | ChatGPT | 2026-11-30 | Yes | Cut with `tools/strip.py` | ChatGPT terms |
+| `assets/sprites/vermin/rat_king.png` | `vermin/source/rat_king_sheet_v1.png` | ChatGPT | 2026-11-30 | Yes | Cut with `tools/boss_strip.py` | ChatGPT terms |
+| `assets/sprites/plants/cactus.png`, `seed_bulb.png`, `thorn_vine.png` | `plants/source/plants_sheet_chatgpt_v1.png` | ChatGPT | 2026-11-30 | Yes | Cut with `tools/strip.py` | ChatGPT terms |
+| `assets/sprites/plants/blood_drinker.png`, `acid_vat.png` | `plants/source/plants2_sheet_chatgpt_v1.png` | ChatGPT | 2026-11-30 | Yes | Cut with `tools/strip.py` | ChatGPT terms |
+| `assets/sprites/plants/creep_bloom.png` | `plants/source/creep_bloom_sheet_v1.png` | ChatGPT (image supplied by Will) | 2026-11-30 | Yes | Cut by alpha into a 4-frame strip | ChatGPT terms |
+| `assets/sprites/garden/grove_heart.png`, `creep_patch.png` | `garden/source/*_chatgpt_v1.png` | ChatGPT | 2026-11-30 | Yes | Shrunk with `tools/sprite_native.py` | ChatGPT terms |
+| `assets/sprites/fx/*.png` | `fx/source/fx_sheet_chatgpt_v1.png` | ChatGPT | 2026-11-30 | Yes | Cut with `tools/strip.py` (glow mode) | ChatGPT terms |
+| `assets/ui/kit/*.png` | `ui/kit/source/ui_kit_chatgpt_v1.png` | ChatGPT | 2026-11-30 | Yes | Cut into pieces | ChatGPT terms |
+| `assets/ui/icons/skill_f1..f9.png`, `assets/ui/portrait_will.png` | Cut from `environment/concept/concept_surge_32bit_labyrinth.png` | ChatGPT | 2026-11-30 | Yes | Cropped | ChatGPT terms |
+| `assets/ui/icons/res_*.png`, `icon_heart.png` | ChatGPT UI art (see `assets/ui/SOURCE.md`) | ChatGPT | 2026-11-30 | Yes | Cropped | ChatGPT terms |
+| `assets/characters/will_v2/*` | `will_v2/source/will_sheet_chatgpt_v1.png` | ChatGPT | 2026-11-30 | Yes | `tools/side_sheet.py` | ChatGPT terms (old hero; to be replaced by Albie) |
+| `assets/characters/will/*` | Will's own project *The Mage's Journey* (character "Aren") | Will's own asset | n/a | Unknown: Will to confirm how Aren was made | Unchanged | Will's own |
+
+## Concepts and references (not shipped in the game)
+| File | Tool | Date | AI | Notes |
+|---|---|---|---|---|
+| `assets/characters/albie/concept/albie_master_v1.png` | ChatGPT | 2026-12-01 | Yes | Albie's master sheet; reference for PixelLab |
+| `assets/characters/albie/concept/albie_eye_options_v1.png` | ChatGPT | 2026-12-01 | Yes | Eye study |
+| `assets/environment/concept/art_direction_B_light_from_above_v1.png` | ChatGPT | 2026-12-01 | Yes | Chosen art direction |
+| `assets/environment/concept/style_test_A_*`, `style_test_C_*` | ChatGPT | 2026-12-01 | Yes | Rejected lighting tests |
+| `assets/environment/concept/concept_*`, `assets/environment/style_tests/*`, `assets/environment/sewer_f1_s1/captures/*` | ChatGPT (+ engine captures) | 2026-11-30 | Yes | Old Magical Gardener concepts and tests |
+
+## Audio
+| Asset | Tool | Date | AI | Edits | Terms |
+|---|---|---|---|---|---|
+| (none yet) | | | | | |
+
+## Code and tools
+| What | Source | Licence |
+|---|---|---|
+| Godot Engine 4.7.2 | godotengine.org | MIT (include Godot's licence text in the credits / about screen) |
+| `scripts/`, `shaders/`, `tools/` | Written for this project (Will + Claude) | Project-owned |

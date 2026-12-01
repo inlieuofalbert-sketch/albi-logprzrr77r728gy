@@ -1,0 +1,54 @@
+# Albie Must Eat — Game Design (one page)
+
+Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01). If this page and that doc disagree, **that doc wins**.
+
+## Identity
+- **Title:** Albie Must Eat (trademark check needed before the Steam page)
+- **Tagline:** Start as a seed. End as an infestation.
+- **Store line:** You don't build an army. You grow one. And every soldier is you.
+- **Tone:** gross-cute, darkly funny. A deadpan LitRPG "System" speaks rarely. Little to no humans.
+- **Pillars:**
+  1. You are the monster.
+  2. Your territory is your body.
+  3. Everything is food.
+
+## Albie
+- **Who he is:** a carnivorous monster plant, he/him, and a hive mind. Every defender plant ("bud") is part of him; mutations can grow extra heads.
+- **Look:** a toothy head on a thorny stalk, a pink petal ruff, slit-pupil amber eyes on stalks, thorned vine arms tipped with glowing blooms, roots in sewer muck. No pot; never coming out of a pipe.
+- **Rooted:** he auto-spits seeds.
+- **Abilities:** **Big Bite** (stalk lunge, bonus Biomass on a kill) and **Tongue Grab** (yank prey or a nest core into reach).
+
+## Structure: roguelite
+- **One run = one climb:** Sewer Tunnels → Steam Vaults → Ghost Line → Live Line → Foundations → Surface (ending). 7–10 minutes per layer.
+- **Shuffling:** hand-made tunnel sections in shuffled order, with random nests, enemy mixes and offers. **No procedural maps.**
+- **Death:** regrow ("Germination attempt #N.") → a fresh run from layer 1.
+- **Between runs:** the **Seed Archive**. Milestone unlocks add options, not power. No second currency. Built after December.
+
+## Core loop (layer 1 demo)
+- **Buds:** start with Cactus Brute (blocker), Needle Spitter (shooter) and Acid Vat (area damage). Flesh Eater and Blood Drinker show up as mid-run seed offers.
+  - Buds are planted only on connected creep; Creep Blooms extend the creep.
+  - Buds can be moved free **between surges only**; uprooting refunds 50%.
+- **Enemy jobs:** rats rush Albie · roaches chew buds · gnats fly over blockers to hit Creep Blooms.
+- **Nests:** must be reached by expanding; destroying one claims its ground.
+- **Waves:** 3 escalating surges, then the **Rat King**.
+- **Economy:** **Biomass only** (spent on buds, blooms and upgrades). XP from kills (bud kills count) → level-ups → mutations.
+- **Pacing:**
+  - 0–2 min: first meal
+  - 2–4: mutation 1 + roaches
+  - 4–6: mutation 2 + nests and gnats
+  - 6–8: mutation 3 + mixed surge
+  - 8–10: mutation 4 + Rat King
+
+## Mutations (see Mutation_System_v1)
+- **Paths:** Devourer (how I eat) · Rootwright (how I grow) · Broodmind (how I think). Lureweaver is parked.
+- **Demo pool:** Second Helping, Bone Spitter, Seeking Roots, Bramble Border, Shared Reflex, Borrowed Tongue. The Broodmind ones work with any bud.
+- **Offers:** level-up pauses the game; pick 1 of 3; the first offer is one per path; no repeats.
+
+## Art and audio
+- **Look B, "light from above":** dark, grimy sewer; cold shafts through ceiling grates (overlay layer); muted backgrounds; high-contrast characters.
+- **Tools:**
+  - Albie sprites: PixelLab
+  - plates and concepts: ChatGPT
+  - Steam capsule: AI-made and polished by Will
+  - audio: AI-generated
+- **Every asset** goes in `docs/ASSET_LICENSES.md`, with an honest Steam AI disclosure.

@@ -1,0 +1,47 @@
+# Current milestone: December 2026, playable layer 1
+
+Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that strangers finish and want to replay.
+**Done = Claude tested it in-game; Will approves weekly.**
+
+## Week 1 (Dec 1–7): stabilize and simplify
+- [x] Git repo + `.gitignore`; tag `baseline-2026-12-01`
+- [ ] Private GitHub backup (`albie-must-eat`) pushed
+- [ ] A fresh clone runs; a Windows export runs
+- [ ] Test the untested 11/30 work (planting hotbar, auto-attack, pathfinding) and audit known bugs
+- [x] `GAME_DESIGN.md`, `CURRENT_MILESTONE.md`, `CLAUDE.md`, `PARKING_LOT.md`, `ASSET_LICENSES.md`
+- [ ] `ARCHITECTURE.md` (after the code audit)
+- [ ] Scope freeze: switch off parked systems (Nursery / roster / loadout UI, B2F access, old spells)
+- [ ] A full baseline playthrough to the Rat King without debug keys; record a video
+
+## Week 2 (Dec 8–14): make it satisfying
+- [ ] Biomass-only economy; start with 3 buds + mid-run seed offers for the other 2; move buds between surges only
+- [ ] Big Bite + Tongue Grab
+- [ ] Enemy jobs (rats → Albie, roaches → buds, gnats → Creep Blooms); nests claim ground
+- [ ] The 6 mutations + level-up offer screen (pauses the game)
+- [ ] Regrow on death → fresh run; attempt counter
+- [ ] Feel pass + first AI sounds
+- [ ] Albie's PixelLab sprite in-game (side view: idle / lunge bite / hurt); style-anchor scene; `ART_BIBLE.md`
+- [ ] 1–2 friends' sanity checks
+
+## Week 3 (Dec 15–21): playtest and polish
+- [ ] 3–5 new players, watched silently; log in `PLAYTEST_LOG.md`
+- [ ] Fix the top 3 problems
+- [ ] Repaint the tunnel plates in look B (keep the layout) + the light-shaft overlay
+- [ ] Readable HP / Biomass / XP / wave UI; pause, restart; boss entrance and death feedback; audio mix
+
+## Week 4 (Dec 22–28): validate
+- [ ] A Windows build to 5–10 fresh genre fans
+- [ ] Fix crashes and blockers; pacing at 7–10 minutes
+- [ ] A 30-second gameplay capture; first capsule experiments
+- [ ] Study 15–20 comparable Steam games
+- [ ] A written **go / iterate / pivot** decision + the next milestone
+
+## Forbidden this month
+- breeding / grafting UIs
+- the Seed Archive
+- hybrid / apex / cursed mutations
+- new layers or procedural maps
+- inventories or new currencies
+- multiplayer
+- big rewrites
+- batches of new bud sprites

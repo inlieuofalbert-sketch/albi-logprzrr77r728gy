@@ -7,7 +7,7 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 - [x] Git repo + `.gitignore`; tag `baseline-2026-12-01`
 - [ ] Private GitHub backup (`albie-must-eat`) pushed
 - [ ] A fresh clone runs; a Windows export runs
-- [ ] Test the untested 11/30 work (planting hotbar, auto-attack, pathfinding) and audit known bugs
+- [x] Test the untested 11/30 work (planting hotbar, auto-attack, pathfinding): all working; 8 problems logged in `PLAYTEST_LOG.md` (2026-12-01)
 - [x] `GAME_DESIGN.md`, `CURRENT_MILESTONE.md`, `CLAUDE.md`, `PARKING_LOT.md`, `ASSET_LICENSES.md`
 - [ ] `ARCHITECTURE.md` (after the code audit)
 - [ ] Scope freeze: switch off parked systems (Nursery / roster / loadout UI, B2F access, old spells)

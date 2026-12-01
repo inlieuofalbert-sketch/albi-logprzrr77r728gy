@@ -146,3 +146,21 @@ New problems:
 19. With only debug kills (Ctrl+N), the claimed ground links back to the nearest creep however far, drawing a long faint root line along the floor. In normal play the link is short.
 20. Test 1: the Rat King (500 HP) killed Albie (300 HP) with only 2 seedlings near him. Boss balance needs the real buds + Big Bite.
 21. Buds hanging off a dead Albie show "(inactive)". Expected for now.
+
+## 2026-12-01 (later): surge pacing (no debug keys until surge 4)
+**How:** a fresh run with no debug Biomass. I planted a Cactus Brute and a Needle Spitter at the start, an Acid Vat after surge 1, and a Creep Bloom plus a second Needle Spitter after surge 2. I didn't spread toward the nests. Ctrl+F11 skipped the last calm to check overtime.
+
+| Time | What happened |
+|---|---|
+| 0:00 | "Next surge in 1:00" |
+| 0:45 | Warning: "Surge in 0:15: the nests are stirring!" |
+| 1:00 → 1:55 | **Surge 1/3**: 12 rats. +25 Biomass |
+| 1:55 | Report open: the countdown holds ("held") until Collect |
+| 2:50 → 4:10 | **Surge 2/3**: 13 rats, 3 roaches (they chewed the Cactus Brute to 42/200). +30 Biomass |
+| 5:05 → 6:05 | **Surge 3/3**: 16 rats, 3 roaches, gnats (the Needle Spitters shot the gnats down before they reached the bloom) |
+| ~6:45 | **Surge 4 (overtime)**: 35% bigger; rats and a gnat from both nests |
+| — | 0 errors, 0 warnings; report reads "Surge N · 3 waves / Albie held! Every vermin was eaten." |
+
+New problems:
+22. **Turtling is too safe through surge 3:** with 5 buds around him and no spreading, Albie never dropped below 294/300. Pressure only comes from overtime growth. Revisit surge sizes once Big Bite and mutations exist (they add power too); the numbers are in `data/surges.json`.
+23. Two placements failed next to existing buds and the message said "Plant inside the glowing garden zone" even where the creep showed. The spacing rule may be reporting the wrong reason.

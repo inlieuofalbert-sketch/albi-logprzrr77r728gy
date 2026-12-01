@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-01: surge pacing for the 7–10 minute layer (week 2)
+- New `data/surges.json` (Albie mode): three scripted surges, then overtime.
+  - Surge 1 at 1:00: rats only.
+  - Surge 2 about 50 s after surge 1 ends: adds roaches.
+  - Surge 3 about 55 s after surge 2 ends: adds gnats.
+  - Overtime: while a nest still stands, a surge every 40 s calm, each 35% bigger than the last scripted one.
+  - 15 s warning, 18 s max between waves, leftovers retreat after 60 s.
+  - The classic 10–15 minute timer is untouched when `albie` is off.
+- HUD: "Next surge in…", "Surge in 0:15: the nests are stirring!", "SURGE 2/3 — Wave 1/3", "SURGE 4 (overtime)", and "No nests left: no more surges". The report says "Surge N" and "Albie held! Every vermin was eaten."
+- Fix: no crash if the last nest dies while a wave is still spawning.
+- Tested in a fresh run without debug Biomass (see `docs/PLAYTEST_LOG.md`, problems 22–23).
+
 ## 2026-12-01: enemy jobs, nests claim ground, the Rat King comes to Albie (week 2)
 - **Enemy jobs** (Albie mode): rats rush Albie and only blockers (Cactus Brutes) stop them; roaches hunt the nearest bud anywhere on the floor; gnats fly over everything to the nearest Creep Bloom.
 - **Creep Blooms** have HP (40) and can be eaten; their creep withers. Buds and blooms that hung off an eaten bloom go dark until creep reaches them again, then reconnect. Blooms heal after each surge. The bloom menu shows HP.

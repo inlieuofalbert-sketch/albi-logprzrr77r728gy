@@ -1,0 +1,15 @@
+{
+  "_comment": "Albie-mode surge pacing for layer 1 (Locked Decision 25: a 7-10 minute layer; 0-2 first meal, 2-4 roaches, 4-6 nests and gnats, 6-8 mixed surge, 8-10 Rat King). calm_sec = quiet time before that surge (from the start of the run, or from the end of the previous surge). waves = what climbs out of the nests, wave by wave. Once the scripted surges are used up, overtime surges repeat the last one, bigger each time, until both nests are dead: staying put gets harder. Read by scripts/surge/surge_director.gd. First guesses until playtests.",
+  "warning_sec": 15,
+  "wave_gap_sec": 18,
+  "leftover_timeout_sec": 60,
+  "surges": [
+    {"calm_sec": 60, "waves": [{"rat": 3}, {"rat": 4}, {"rat": 5}]},
+    {"calm_sec": 50, "waves": [{"rat": 4}, {"rat": 4, "roach": 1}, {"rat": 5, "roach": 2}]},
+    {"calm_sec": 55, "waves": [{"rat": 5, "gnat": 1}, {"rat": 5, "roach": 1, "gnat": 2}, {"rat": 6, "roach": 2, "gnat": 3}]}
+  ],
+  "overtime": {
+    "calm_sec": 40,
+    "growth_per_surge": 0.35
+  }
+}

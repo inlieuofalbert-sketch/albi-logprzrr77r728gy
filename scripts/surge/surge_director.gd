@@ -17,6 +17,8 @@ signal surge_ended(report: Dictionary)
 enum Phase { COUNTDOWN, WARNING, ACTIVE }
 
 const SPAWN_STAGGER: float = 0.6   ## Seconds between vermin climbing out.
+## Albie mode: the layer's surge plan (timings and waves) lives here.
+const PACING_PATH := "res://data/surges.json"
 
 static var phase: int = Phase.COUNTDOWN
 static var instance: SurgeDirector = null
@@ -80,7 +82,7 @@ func _process(delta: float) -> void:
 			if is_held():
 				return
 			countdown -= delta
-			if phase == Phase.COUNTDOWN and countdown <= GardenNetwork.economy.minor_surge_warning_sec:
+			if phase == Phase.COUNTDOWN and countdown <= _warning_sec():
 				_set_phase(Phase.WARNING)
 				GardenNetwork.log_event("Scratching in the pipes... a vermin surge is coming!", Color(1.0, 0.8, 0.35))
 			if countdown <= 0.0:
@@ -123,13 +125,16 @@ func start_surge() -> void:
 	PlantLab.surge_active = true
 	PlantLab.surge_ready_count = 0
 	_set_phase(Phase.ACTIVE)
-	GardenNetwork.log_event("Minor surge %d! Vermin are climbing out of the grates." % surge_number, Color(1.0, 0.45, 0.35))
+	if Scope.on("albie"):
+		GardenNetwork.log_event("Surge %d! Vermin pour out of the nests." % surge_number, Color(1.0, 0.45, 0.35))
+	else:
+		GardenNetwork.log_event("Minor surge %d! Vermin are climbing out of the grates." % surge_number, Color(1.0, 0.45, 0.35))
 
 
 ## Skips the countdown to the start of the warning (debug Ctrl+F11).
 func skip_to_warning() -> void:
 	if phase == Phase.COUNTDOWN:
-		countdown = GardenNetwork.economy.minor_surge_warning_sec + 0.1
+		countdown = _warning_sec() + 0.1
 
 
 # ---------------------------------------------------------------------------
@@ -137,7 +142,6 @@ func skip_to_warning() -> void:
 # ---------------------------------------------------------------------------
 
 func _update_active(delta: float) -> void:
-	var econ: EconomyConfig = GardenNetwork.economy
 	# Every Heart down: the surge ends at once, vermin swarm back down with their prize.
 	if GardenNetwork.get_living_heart_count() == 0:
 		_end_surge("overrun")
@@ -155,7 +159,7 @@ func _update_active(delta: float) -> void:
 		if _alive == 0 or _wave_timer <= 0.0:
 			_spawn_queue = (_waves[wave_index] as Array).duplicate()
 			wave_index += 1
-			_wave_timer = econ.minor_surge_wave_gap_sec
+			_wave_timer = _wave_gap_sec()
 			_spawn_timer = 0.0
 			if wave_index > 1:
 				GardenNetwork.log_event("Wave %d/%d!" % [wave_index, wave_count], Color(1.0, 0.6, 0.4))
@@ -165,12 +169,15 @@ func _update_active(delta: float) -> void:
 		_end_surge("cleared")
 		return
 	_timeout += delta
-	if _timeout >= econ.minor_surge_timeout_sec:
+	if _timeout >= _timeout_sec():
 		_end_surge("retreated")
 
 
 func _spawn_vermin(type_id: String) -> void:
 	var entrances: Array = get_tree().get_nodes_in_group(SurgeEntrance.GROUP)
+	if entrances.is_empty():
+		_spawn_queue.clear()   # the last nest died mid-surge: nothing left to climb out
+		return
 	var entrance: SurgeEntrance = entrances.pick_random()
 	var v := Vermin.new()
 	v.setup(type_id)
@@ -253,9 +260,83 @@ func _end_surge(result: String) -> void:
 # Helpers
 # ---------------------------------------------------------------------------
 
-## [DEFAULT] wave plan: rats every wave, roaches from the third wave of surge 1,
-## gnats (flying: Needle Spitters and Will) from surge 2.
+## Albie mode: waves from data/surges.json. Classic: the old [DEFAULT] plan below.
 func _plan_waves(n: int) -> Array:
+	if Scope.on("albie"):
+		var planned: Array = _plan_waves_albie(n)
+		if not planned.is_empty():
+			return planned
+	return _plan_waves_classic(n)
+
+
+## Surge n from the scripted list; past the end, the last one grows by
+## growth_per_surge for every overtime surge.
+func _plan_waves_albie(n: int) -> Array:
+	var p: Dictionary = DataFile.load_json(PACING_PATH)
+	var surges: Array = p.get("surges", [])
+	if surges.is_empty():
+		return []
+	var idx: int = mini(n - 1, surges.size() - 1)
+	var mult: float = 1.0
+	if n > surges.size():
+		var overtime: Dictionary = p.get("overtime", {})
+		mult += float(overtime.get("growth_per_surge", 0.35)) * float(n - surges.size())
+	var waves: Array = []
+	for w: Variant in (surges[idx] as Dictionary).get("waves", []):
+		var wave: Array = []
+		for kind: String in (w as Dictionary).keys():
+			if Vermin.type_data(kind).is_empty():
+				push_warning("surges.json: unknown vermin type '%s'" % kind)
+				continue
+			for i: int in ceili(float(w[kind]) * mult):
+				wave.append(kind)
+		wave.shuffle()
+		waves.append(wave)
+	return waves
+
+
+## How many surges the layer scripts before overtime (0 in classic mode).
+func scripted_surges() -> int:
+	if not Scope.on("albie"):
+		return 0
+	return (DataFile.load_json(PACING_PATH).get("surges", []) as Array).size()
+
+
+## Surges climb out of nests; none left = no more surges (Albie mode).
+func nests_left() -> int:
+	return get_tree().get_nodes_in_group(SurgeEntrance.GROUP).size()
+
+
+## Quiet time before surge n (Albie mode).
+func _calm_before(n: int) -> float:
+	var p: Dictionary = DataFile.load_json(PACING_PATH)
+	var surges: Array = p.get("surges", [])
+	if n >= 1 and n <= surges.size():
+		return float((surges[n - 1] as Dictionary).get("calm_sec", 60.0))
+	return float((p.get("overtime", {}) as Dictionary).get("calm_sec", 45.0))
+
+
+func _warning_sec() -> float:
+	if Scope.on("albie"):
+		return DataFile.num(PACING_PATH, "warning_sec", 15.0)
+	return GardenNetwork.economy.minor_surge_warning_sec
+
+
+func _wave_gap_sec() -> float:
+	if Scope.on("albie"):
+		return DataFile.num(PACING_PATH, "wave_gap_sec", 18.0)
+	return GardenNetwork.economy.minor_surge_wave_gap_sec
+
+
+func _timeout_sec() -> float:
+	if Scope.on("albie"):
+		return DataFile.num(PACING_PATH, "leftover_timeout_sec", 60.0)
+	return GardenNetwork.economy.minor_surge_timeout_sec
+
+
+## [DEFAULT] classic wave plan: rats every wave, roaches from the third wave of
+## surge 1, gnats (flying: Needle Spitters and Will) from surge 2.
+func _plan_waves_classic(n: int) -> Array:
 	var waves: Array = []
 	for w: int in range(1, GardenNetwork.economy.minor_surge_waves + 1):
 		var wave: Array = []
@@ -287,6 +368,9 @@ func _regen(delta: float) -> void:
 
 
 func _reset_countdown() -> void:
+	if Scope.on("albie"):
+		countdown = _calm_before(surge_number + 1)
+		return
 	var interval: Vector2 = GardenNetwork.economy.minor_surge_interval_sec
 	countdown = randf_range(interval.x, interval.y)
 

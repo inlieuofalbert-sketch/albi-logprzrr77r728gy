@@ -237,13 +237,26 @@ func _refresh_banner() -> void:
 		]
 		_banner.add_theme_color_override("font_color", colors[_banner_phase][0])
 	var held: String = "   (held)" if _director.is_held() and SurgeDirector.phase != SurgeDirector.Phase.ACTIVE else ""
+	var albie: bool = Scope.on("albie")
 	match SurgeDirector.phase:
 		SurgeDirector.Phase.COUNTDOWN:
-			_banner.text = "Next minor surge in %s%s" % [_clock(_director.countdown), held]
+			if albie and _director.nests_left() == 0:
+				_banner.text = "No nests left: no more surges"
+			elif albie:
+				_banner.text = "Next surge in %s%s" % [_clock(_director.countdown), held]
+			else:
+				_banner.text = "Next minor surge in %s%s" % [_clock(_director.countdown), held]
 		SurgeDirector.Phase.WARNING:
-			_banner.text = "⚠ Surge in %s — ready the garden!%s" % [_clock(_director.countdown), held]
+			_banner.text = ("⚠ Surge in %s: the nests are stirring!%s" if albie
+				else "⚠ Surge in %s — ready the garden!%s") % [_clock(_director.countdown), held]
 		SurgeDirector.Phase.ACTIVE:
-			_banner.text = "MINOR SURGE — Wave %d/%d" % [_director.wave_index, _director.wave_count]
+			if albie:
+				var n: int = _director.surge_number
+				var total: int = _director.scripted_surges()
+				var which: String = ("SURGE %d/%d" % [n, total]) if n <= total else ("SURGE %d (overtime)" % n)
+				_banner.text = "%s — Wave %d/%d" % [which, _director.wave_index, _director.wave_count]
+			else:
+				_banner.text = "MINOR SURGE — Wave %d/%d" % [_director.wave_index, _director.wave_count]
 			_banner.tooltip_text = "Surge %d · %d vermin left" % [_director.surge_number, _director.alive_count()]
 
 
@@ -307,20 +320,21 @@ func _build_report() -> void:
 
 func _show_report(r: Dictionary) -> void:
 	var headline: String
+	var albie: bool = Scope.on("albie")
 	match String(r["result"]):
 		"cleared":
-			headline = "Garden held! Every vermin was dealt with."
+			headline = "Albie held! Every vermin was eaten." if albie else "Garden held! Every vermin was dealt with."
 		"retreated":
-			headline = "The last vermin scurried back down the drains."
+			headline = "The last vermin scurried back into the nests." if albie else "The last vermin scurried back down the drains."
 		_:
-			headline = "The garden was overrun... the Hearts are regrowing."
+			headline = "Albie was overrun... he regrows." if albie else "The garden was overrun... the Hearts are regrowing."
 	var kills: Dictionary = r["kills"]
 	var kill_parts: PackedStringArray = []
 	for type_id: String in kills.keys():
 		kill_parts.append("%d %s" % [int(kills[type_id]), String(Vermin.type_data(type_id).get("name", type_id))])
 	var kill_text: String = ", ".join(kill_parts) if not kill_parts.is_empty() else "none"
 	var lines: PackedStringArray = [
-		"Minor surge %d · %d waves" % [int(r["surge"]), int(r["waves"])],
+		("Surge %d · %d waves" if albie else "Minor surge %d · %d waves") % [int(r["surge"]), int(r["waves"])],
 		headline,
 		"",
 		"Defeated: %s" % kill_text,

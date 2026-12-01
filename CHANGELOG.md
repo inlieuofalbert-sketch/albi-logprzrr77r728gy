@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-01: first natural playthroughs + tuning (week 2)
+- Played two full runs without debug keys (see `docs/PLAYTEST_LOG.md`).
+- **Run clock:** `RunState.run_time` (pauses don't count); beating the Rat King posts "[Layer cleared in m:ss] Attempt #N."
+- **Layout:** the B1F stairwell moved from copy 5 to copy 1 (west of the west nest), so the push east is open floor (data only, `b1f_tunnel.json`).
+- **Albie's seed spit** now goes for the small vermin first; the boss is Big Bite's job. (Before, he spat at the Rat King while its rats ate him.)
+- **Numbers** (all in data files):
+  - surges ~60% bigger, with tighter clumps (`spawn_stagger_sec` 0.35); surge 3 has one gnat fewer per wave than pass 1
+  - rats 3.2 → 3.6 speed
+  - nests 400 → 550 HP
+  - Creep Blooms 40 → 70 HP
+- **Wording:** a dead bud is "X was eaten." and the report says "Buds eaten: N" (no Root Nursery text in Albie mode).
+
 ## 2026-12-01: starting buds, seed offers, moving between surges (week 2)
 - Each run starts with **Cactus Brute (F1), Needle Spitter (F2), Acid Vat (F3)**. F4 / F5 (Flesh-Eater, Blood-Drinker) show as dark "?" slots until found; F6 stays the Creep Bloom. (The hotbar order changed: Acid Vat moved from F5 to F3.)
 - **Seed offers:** after surges 1 and 3, a random seed not yet found turns up for free: "[New seed] A … seed sprouts from the leftovers. Plant it with F5." in the feed, and "New seed: … (F5)" in the surge report.

@@ -21,3 +21,5 @@ Ideas that are good but **not now**. Add new ideas here instead of building them
 | Show a bud's reach against the nest (e.g. the nest glows when a placed bud can hit it) | First playtest showed buds landing just out of nest range | Feel pass |
 | **Open question:** Tongue Grab on a "nest core" (Locked Decision 15). Nests sit 36–52 m away and Albie is rooted, so a 10 m tongue never reaches one; only the Borrowed Tongue mutation (fire from any bud) could. Options: nest cores that pop out when a nest is low and roll toward Albie; or only via Borrowed Tongue | Needs Will's call | Mutations task (Borrowed Tongue) |
 | Ability icons for Big Bite / Tongue Grab (the slots are text for now) | Art pass | With Albie's PixelLab sprite / style anchor |
+| Queue level-up offers until the current wave ends (or a softer entrance) instead of pausing mid-fight | Playtest problem 32; the Locked rule says "pause on level-up" | Will's call after he plays |
+| "Bud under attack" ping (minimap flash / feed line) | Forward buds die unseen (problem 33) | Feel pass |

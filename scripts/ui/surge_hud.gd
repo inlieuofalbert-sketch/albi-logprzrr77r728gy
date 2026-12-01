@@ -359,7 +359,7 @@ func _show_report(r: Dictionary) -> void:
 	lines.append(("Buds: +%d battle XP each" if albie else "Garden plants: +%d battle XP each · cocoons opened") % PlantLab.PLANT_XP_PER_SURGE)
 	if int(r["plants_lost"]) > 0:
 		lines.append(("Plants lost: %d (lines saved: regrow at a Root Nursery)" if Scope.on("root_nursery_window")
-			else "Plants lost: %d") % int(r["plants_lost"]))
+			else ("Buds eaten: %d" if albie else "Plants lost: %d")) % int(r["plants_lost"]))
 	if int(r["roots_severed"]) > 0:
 		lines.append("Roots severed: %d (repair in Garden Edit, tool 3)" % int(r["roots_severed"]))
 	if int(r["hearts_revived"]) > 0:

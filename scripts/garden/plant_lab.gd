@@ -548,8 +548,11 @@ func plant_died(uid: int) -> void:
 		parts[part_id] = int(parts.get(part_id, 0)) + 1
 		GardenNetwork.log_event("Its %s graft was saved (back in inventory)." % (
 			catalog.parts[part_id] as GraftPartData).display_name, Color(0.8, 0.9, 0.6))
-	GardenNetwork.log_event("%s was lost. Its line is saved: regrow at a Root Nursery." % (
-		form.display_name if form != null else "A plant"), Color(1.0, 0.6, 0.4))
+	var bud_name: String = form.display_name if form != null else "A plant"
+	if Scope.on("albie"):
+		GardenNetwork.log_event("%s was eaten." % bud_name, Color(1.0, 0.6, 0.4))
+	else:
+		GardenNetwork.log_event("%s was lost. Its line is saved: regrow at a Root Nursery." % bud_name, Color(1.0, 0.6, 0.4))
 	lab_changed.emit()
 
 

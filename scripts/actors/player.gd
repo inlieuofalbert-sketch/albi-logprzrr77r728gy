@@ -291,15 +291,19 @@ func _update_auto_attack(delta: float) -> void:
 		return
 	_auto_timer = 0.25
 	var best: Vermin = null
-	var best_d: float = attack_range
+	var best_d: float = INF
 	for n: Node in get_tree().get_nodes_in_group(&"vermin"):
 		var v := n as Vermin
 		if v == null or v.is_dead():
 			continue
 		var d: Vector3 = v.global_position - global_position
 		var dist: float = Vector2(d.x, d.z).length()
-		if dist <= best_d:
-			best_d = dist
+		if dist > attack_range:
+			continue
+		# Albie's seed spit goes for the small fry first; the boss is Big Bite's job.
+		var score: float = dist + (100.0 if _rooted and v.is_boss() else 0.0)
+		if score < best_d:
+			best_d = score
 			best = v
 	if best != null:
 		attack(best)

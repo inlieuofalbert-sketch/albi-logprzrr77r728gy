@@ -152,7 +152,7 @@ func _update_active(delta: float) -> void:
 	if not _spawn_queue.is_empty():
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0:
-			_spawn_timer = SPAWN_STAGGER
+			_spawn_timer = DataFile.num(PACING_PATH, "spawn_stagger_sec", SPAWN_STAGGER) if Scope.on("albie") else SPAWN_STAGGER
 			_spawn_vermin(String(_spawn_queue.pop_front()))
 		return
 	# Next wave: when this one is cleared, or after the gap.

@@ -15,6 +15,7 @@ const FADE_OUT: float = 0.9
 static var _instance: RunState = null
 
 var attempt: int = 0
+var run_time: float = 0.0   # seconds played this run (pauses don't count)
 var _regrowing: bool = false
 var _layer: CanvasLayer
 var _shade: ColorRect
@@ -45,9 +46,26 @@ func _exit_tree() -> void:
 		_instance = null
 
 
-func _process(_delta: float) -> void:
+## Seconds played in the current run (0 if there's no run tracker).
+static func elapsed() -> float:
+	return _instance.run_time if _instance != null and is_instance_valid(_instance) else 0.0
+
+
+## "m:ss" for the current run time.
+static func clock_text() -> String:
+	var t: int = int(elapsed())
+	return "%d:%02d" % [floori(t / 60.0), t % 60]
+
+
+## This run's attempt number (0 if there's no run tracker).
+static func attempt_number() -> int:
+	return _instance.attempt if _instance != null and is_instance_valid(_instance) else 0
+
+
+func _process(delta: float) -> void:
 	if _regrowing or get_tree().paused or not Scope.on("albie"):
 		return
+	run_time += delta
 	# Albie's life is the Heart's. Hearts register once the level is up.
 	if GardenNetwork.get_heart_uids().is_empty():
 		return
@@ -80,6 +98,7 @@ func _regrow() -> void:
 	await get_tree().process_frame
 	_reset_run_data()
 	get_tree().paused = false
+	run_time = 0.0
 	get_tree().change_scene_to_file(path)
 	await get_tree().create_timer(0.3).timeout
 	var out: Tween = create_tween()

@@ -238,3 +238,53 @@ Findings:
 | Errors | ✅ 0 errors, 0 warnings |
 
 Note: the seed offer is a free unlock, not a choice (my reading of "random seed offers"). A pick-1-of-2 seed offer would be easy if wanted.
+
+## 2026-12-01 (evening): first natural playthroughs + tuning (Claude, no debug keys unless noted)
+**How:** fresh runs, keyboard and mouse only (Q/E bites, planting, blooms), picking mutations as offered. Times are run time (pauses don't count).
+
+### Run 1 (numbers as they were)
+| Time | What happened |
+|---|---|
+| 1:00–2:05 | Surge 1 (12 rats). Albie **300/300** the whole time |
+| 1:45 | Lv 2 → Second Helping. Blood-Drinker seed after surge 1 |
+| 2:50–4:30 | Surge 2. Albie still 300/300. 2 blooms west |
+| 4:15 | Lv 3 → Bone Spitter |
+| 5:00 | 2 more blooms + **one Acid Vat melted the west nest (400 HP) alone** in under a minute |
+| 5:35 | Lv 4 (nest XP) → Bramble Border |
+| 6:25 | Surge 3 over. Albie still 300/300 |
+| 6:30 | East push blocked: creep can only cross the **stairwell's front strip**, which sits under the hotbar. Used Ctrl+N for the east nest |
+| ~8:00 | Overtime surge ate all 3 buds. **Rat King + its rats killed Albie (300 → 0) in under 20 s**: Albie's seed spit was aiming at the boss in melee while the summoned rats chewed him |
+
+**Changes after run 1:**
+- Surges ~60% bigger and the vermin come out in tighter clumps (`spawn_stagger_sec` 0.35).
+- Rats 3.2 → 3.6 speed.
+- Nest HP 400 → 700.
+- Albie's seed spit prefers small vermin over the boss.
+- **The stairwell moved to copy 1**, west of the west nest, so the way east is open floor.
+- Feed/report: "X was eaten." / "Buds eaten: N" (no more Root Nursery text).
+
+### Run 2 (after those changes)
+| Time | What happened | Albie HP |
+|---|---|---|
+| 1:00–2:10 | Surge 1 (21 rats); the Cactus Brute took real damage | 298 |
+| 1:35 | Lv 2 → Bone Spitter. Blood-Drinker seed | |
+| 2:10–2:50 | 3 blooms west | |
+| 2:50–4:35 | Surge 2 (rats + roaches); the Needle Spitter was eaten, the Cactus Brute nearly | 242 |
+| 3:05 / 4:35 | Lv 3 → Second Helping · Lv 4 → Bramble Border | |
+| 4:40 | Bloom 4 + an Acid Vat 5 m from the west nest | |
+| 5:00–6:55 | Surge 3 (rats, roaches, 9 gnats): **gnats ate every forward bloom, roaches ate the lone vat**; Albie nearly died | **54** |
+| 6:20 | Lv 5 → Shared Reflex. Flesh-Eater seed after surge 3 | |
+| 7:20 | West nest still 685/700; creep out there gone. Rebuilt 3 buds by Albie | 94 |
+| ~8:10 | Overtime surge 4, wave 2; Lv 6 → Borrowed Tongue. Stopped the run here | 103 |
+
+**Read:** surges 1–2 now feel right (a scratch, then real damage to buds). Surge 3 swung too far, mostly because 9 gnats wiped out a 48-Biomass bloom chain in seconds. Mutation pacing is good (picks at 1:35, 3:05, 4:35, 6:20, 8:10). The fail state works: lose the forward line → nests live → overtime grinds you down.
+
+**Changes after run 2 (pass 2):** surge 3 has one gnat fewer per wave (1/2/3); Creep Bloom HP 40 → 70; nest HP 700 → 550.
+
+### New problems
+31. **The seed key toggles:** pressing 6 again while a bloom is armed cancels it. While chaining blooms I cancelled several times by accident. Consider keeping the seed armed after placing, and not toggling.
+32. **A level-up offer pauses the game in the middle of a fight** and swallows the keys pressed meanwhile (expected, but jarring mid-wave). Option: queue offers until the wave ends, or a gentler entrance.
+33. **A lone forward bud dies:** roaches (job: nearest bud) reach the nest-side Acid Vat first. Intended pressure, but the player isn't told. The fix is play (a Cactus Brute beside it) plus feedback (a "bud under attack" ping).
+34. Placement refused just outside Albie's creep (5.5 m) more often than expected; the visible creep art reads bigger than the plantable area (same as problem 2).
+35. Overtime's "The last vermin scurried back into the nests." shows even when no nests are left (wording).
+36. Unverified after pass 2: whether a decent player now clears both nests by ~6–7 min and beats the Rat King by ~9–10. **Will's playtest is the next real data point.**

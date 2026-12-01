@@ -1,5 +1,5 @@
 {
-  "_doc": "Long one-pathway tunnel, beat 'em up style: one tileable plate repeated side by side, orthographic scrolling camera. Points are plate pixels [x, y, height_m] (+ optional segment index for markers). Layers: plate (back), water mask (animated), front_image (railing, drawn over characters). See scripts/world/plate_room.gd. segment_images swaps variants in. Albie layout (2026-12-01): Albie roots in copy 4; nest breaches at copies 3 (west, ~36 m) and 6 (east, ~52 m) are the only places surges come from; the stairs are copy 5; the Rat King's lair gate at copy 7 opens when every nest is gone and the Rat King marches on Albie.",
+  "_doc": "Long one-pathway tunnel, beat 'em up style: one tileable plate repeated side by side, orthographic scrolling camera. Points are plate pixels [x, y, height_m] (+ optional segment index for markers). Layers: plate (back), water mask (animated), front_image (railing, drawn over characters). See scripts/world/plate_room.gd. segment_images swaps variants in. Albie layout (2026-12-01): Albie roots in copy 4; nest breaches at copies 3 (west, ~36 m) and 6 (east, ~52 m) are the only places surges come from; the stairs are copy 1 (west of the west nest, so nothing has to squeeze past them); the Rat King's lair gate at copy 7 opens when every nest is gone and the Rat King marches on Albie.",
   "image": "plate_b1f_tunnel_v2.png",
   "front_image": "plate_b1f_tunnel_v2_front.png",
   "repeat": 8,
@@ -102,17 +102,17 @@
   "segment_images": {
     "3": "plate_b1f_tunnel_nest_v1.png",
     "6": "plate_b1f_tunnel_nest_v1.png",
-    "5": "plate_b1f_tunnel_stairs_v1.png",
+    "1": "plate_b1f_tunnel_stairs_v1.png",
     "7": "plate_b1f_tunnel_lair_v1.png"
   },
   "segment_fronts": {
     "3": "plate_b1f_tunnel_nest_v1_front.png",
     "6": "plate_b1f_tunnel_nest_v1_front.png",
-    "5": "plate_b1f_tunnel_stairs_v1_front.png",
+    "1": "plate_b1f_tunnel_stairs_v1_front.png",
     "7": "plate_b1f_tunnel_lair_v1_front.png"
   },
   "segment_walk": {
-    "5": [
+    "1": [
       {
         "name": "walk_w",
         "points": [
@@ -295,7 +295,7 @@
   "exits": [
     {
       "name": "stairs_b2f",
-      "segment": 5,
+      "segment": 1,
       "rect": [
         440,
         545,
@@ -330,7 +330,7 @@
     }
   ],
   "segment_water": {
-    "5": [
+    "1": [
       [
         0,
         458,
@@ -374,7 +374,7 @@
   "nests": [
     {
       "entrance": "GardenWorld/GrateNorthWest",
-      "hp": 400,
+      "hp": 550,
       "hole": [
         920,
         330,
@@ -385,7 +385,7 @@
     },
     {
       "entrance": "GardenWorld/GrateNorthEast",
-      "hp": 400,
+      "hp": 550,
       "hole": [
         920,
         330,

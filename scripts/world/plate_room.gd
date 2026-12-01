@@ -598,6 +598,8 @@ func _on_boss_defeated(v: Vermin, _killer: String) -> void:
 		_exit_inside[name] = false   # re-announce if Will is standing in it
 	PlayerProgress.add_xp(int(b.get("xp", 300)))   ## [DEFAULT] boss bounty
 	GardenNetwork.log_event(String(b.get("defeat_message", "The floor boss is dead!")), Color(1.0, 0.85, 0.35))
+	if Scope.on("albie"):
+		GardenNetwork.log_event("[Layer cleared in %s] Attempt #%d." % [RunState.clock_text(), RunState.attempt_number()], Color(1.0, 0.85, 0.35))
 
 
 ## The living floor boss (for the HUD bar), or null.

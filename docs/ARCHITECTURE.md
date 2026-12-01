@@ -45,6 +45,8 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 | `data/surges.json` (read by `surge/surge_director.gd`, **SurgeDirector**) | Albie-mode surge pacing: calm time before each surge, waves, warning, overtime growth |
 | `data/creep.json` (read by `world/garden_world.gd`) | Creep Bloom radius / cost / HP, claimed-nest creep radius |
 | `scripts/data/data_file.gd` (**DataFile**) | Shared JSON reader: `DataFile.load_json(path)`, `DataFile.num(path, key, default)` |
+| `scripts/data/look.gd` (**Look**) | Look B settings from `data/look.json`: the background grade (plate shaders, `PlateRoom.apply_look()`, Ctrl+L), the sprite outline (baked by `Art.outline_image` in `SideSprite` and `SpriteSheetLoader`), the light-shaft colour and size (`SunShaft`). See `docs/ART_BIBLE.md` |
+| `scripts/ui/threat_alerts.gd` (**ThreatAlerts**) | Off-screen "under attack" arrows + feed lines; buds and blooms call `ThreatAlerts.report()` when hit. Created by Albie |
 | `garden/plant_catalog.gd` (**PlantCatalog**) | Plant forms, strains, traits, mutations, graft parts. Code-built for now: **move to data in week 2** |
 | `skills/skill_book.gd` (**SkillBook**) | Spell numbers (code-built) |
 | `assets/environment/plates/*.json` | Floors: plates, walk polygons, nests, boss, exits |

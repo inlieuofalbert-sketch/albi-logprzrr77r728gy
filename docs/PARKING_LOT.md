@@ -22,3 +22,8 @@ Ideas that are good but **not now**. Add new ideas here instead of building them
 | **Open question:** Tongue Grab on a "nest core" (Locked Decision 15). Nests sit 36–52 m away and Albie is rooted, so a 10 m tongue never reaches one; only the Borrowed Tongue mutation (fire from any bud) could. Options: nest cores that pop out when a nest is low and roll toward Albie; or only via Borrowed Tongue | Needs Will's call | Mutations task (Borrowed Tongue) |
 | Ability icons for Big Bite / Tongue Grab (the slots are text for now) | Art pass | With Albie's PixelLab sprite / style anchor |
 | Queue level-up offers until the current wave ends (or a softer entrance) instead of pausing mid-fight | Playtest problem 32; the Locked rule says "pause on level-up" | Will's call after he plays |
+| **Seedling quirks:** every bud rolls a random quirk when it sprouts (common / rare / very rare, plus duds) | Will wants breeding to be RNG; this tests "random plants" in December without a breeding screen | Talk with Will (12/1) |
+| **Seed pods:** nests and tougher vermin drop a pod you crack open (jackpot / rare seed / dud) | More luck per run | Talk with Will |
+| Big Bite crits; pay Biomass to reroll mutation cards | More luck per run | Talk with Will |
+| Random run events (flood, golden rat, sinkhole…) | Will asked about "event traits" | Talk with Will |
+| Remove the old pick-your-traits strain templates (`PlantLab.get_active_template`) | Conflicts with "breeding is a roll" | With the breeding rework |

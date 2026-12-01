@@ -20,12 +20,24 @@ uniform float sparkle = 0.55;
 uniform float caustics = 0.18;
 uniform vec3 water_tint : source_color = vec3(0.55, 1.0, 0.95);
 uniform float segment_index = 0.0;   // offsets the noise per copy so repeats differ
+// Look B grade (data/look.json): backgrounds only, so the actors stay bright.
+uniform float grade_saturation = 1.0;
+uniform float grade_brightness = 1.0;
+uniform vec3 grade_tint : source_color = vec3(1.0);
+uniform float grade_tint_amount = 0.0;
+
+vec3 grade(vec3 c) {
+	float lum = dot(c, vec3(0.299, 0.587, 0.114));
+	vec3 g = mix(vec3(lum), c, grade_saturation);
+	g = mix(g, g * grade_tint * 1.35, grade_tint_amount);
+	return g * grade_brightness;
+}
 
 void fragment() {
 	vec2 uv = UV;
 	float m = texture(water_mask, uv).r;
 	if (m < 0.5) {
-		ALBEDO = texture(plate, uv).rgb;
+		ALBEDO = grade(texture(plate, uv).rgb);
 	} else {
 		float t = TIME;
 		vec2 p = uv * vec2(plate_size.x / plate_size.y, 1.0) * 3.0 + vec2(segment_index * 1.7, 0.0);
@@ -55,6 +67,6 @@ void fragment() {
 		float sp = texture(noise, p * vec2(3.0, 9.0) - f2 * 2.0).r;
 		float s = step(0.86, sp) * step(0.5, fract(t * 1.3 + sp * 7.0));
 		c += vec3(0.8, 1.0, 0.95) * s * sparkle;
-		ALBEDO = c;
+		ALBEDO = grade(c);
 	}
 }

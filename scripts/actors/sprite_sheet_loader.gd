@@ -29,7 +29,8 @@ static func load_character(dir: String) -> Dictionary:
 		if img == null:
 			push_warning("SpriteSheetLoader: missing %s in %s" % [clip["path"], dir])
 			continue
-		var tex := ImageTexture.create_from_image(img)
+		var sheet: Image = Art.outline_image(img, cell, Look.outline_color()) if Look.outline_on() else img
+		var tex := ImageTexture.create_from_image(sheet)
 		var count: int = int(clip["frames"])
 		for row: int in ROW_DIRS.size():
 			var anim := StringName("%s_%s" % [clip["anim"], ROW_DIRS[row]])

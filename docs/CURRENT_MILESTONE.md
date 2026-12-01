@@ -25,7 +25,8 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 - [x] First natural playthroughs + two tuning passes (`PLAYTEST_LOG.md`, 12/1 evening): stairwell moved off the path, surges ~60% bigger, nests 550 HP, blooms 70 HP, Albie's spit prefers small vermin
 - [x] Feel pass 1 (no sounds): bite hit-stop + shove, hit flash, off-screen "under attack" warning, bloom chaining, creep art = plantable area
 - [ ] First AI sounds (needs Will's pick of a sound tool + his sign-in)
-- [ ] Albie's PixelLab sprite in-game (side view: idle / lunge bite / hurt); style-anchor scene; `ART_BIBLE.md`
+- [x] `docs/ART_BIBLE.md` + style anchor (`docs/art/style_anchor_v1.png`); look B applied to the placeholder art in-engine (`data/look.json`: background grade, sprite outlines, cold shafts; Ctrl+L compares)
+- [ ] Albie's PixelLab sprite in-game (side view: idle / lunge bite / hurt); needs Will's PixelLab sign-in
 - [ ] 1–2 friends' sanity checks
 
 ## Week 3 (Dec 15–21): playtest and polish

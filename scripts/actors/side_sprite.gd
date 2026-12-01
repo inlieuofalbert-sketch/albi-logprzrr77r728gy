@@ -7,9 +7,20 @@ extends RefCounted
 const METRES_PER_PIXEL: float = 17.5 / 1080.0
 
 
+## The strip's texture: creatures and buds get look B's dark outline baked in
+## (data/look.json); effects (sparks, bursts) stay as drawn.
+static func strip_texture(strip_path: String, frame_count: int) -> Texture2D:
+	var tex: Texture2D = Art.texture(strip_path)
+	if tex == null or frame_count <= 0 or not Look.outline_on() or strip_path.contains("/sprites/fx/"):
+		return tex
+	var cell := Vector2i(tex.get_width() / frame_count, tex.get_height())
+	var outlined: Texture2D = Art.outlined_texture(strip_path, cell)
+	return outlined if outlined != null else tex
+
+
 ## Returns null if the strip is missing (callers keep their placeholder).
 static func make(strip_path: String, frame_count: int, fps: float = 8.0, anim: StringName = &"default") -> AnimatedSprite3D:
-	var tex: Texture2D = Art.texture(strip_path)
+	var tex: Texture2D = strip_texture(strip_path, frame_count)
 	if tex == null or frame_count <= 0:
 		return null
 	var fw: float = float(tex.get_width()) / float(frame_count)
@@ -56,7 +67,7 @@ static func make_clips(strip_path: String, frame_count: int, clips: Dictionary, 
 	var s: AnimatedSprite3D = make(strip_path, frame_count)
 	if s == null:
 		return null
-	var tex: Texture2D = Art.texture(strip_path)
+	var tex: Texture2D = strip_texture(strip_path, frame_count)
 	var fw: float = float(tex.get_width()) / float(frame_count)
 	var fh: float = float(tex.get_height())
 	var frames := SpriteFrames.new()

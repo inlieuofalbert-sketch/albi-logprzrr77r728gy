@@ -60,6 +60,7 @@ extends Node3D
 const FLOOR_THICKNESS: float = 0.2
 const MASK_PX_PER_M: float = 8.0
 const BACKDROP_SHADER: Shader = preload("res://shaders/plate_backdrop.gdshader")
+const FRONT_SHADER: Shader = preload("res://shaders/plate_front.gdshader")
 const BACKDROP_DISTANCE: float = 400.0   # ortho plate quads sit this far behind the camera's focus
 const FRONT_DISTANCE: float = 1.0        # foreground layer: just in front of the camera
 
@@ -693,6 +694,23 @@ func _scroll_camera(delta: float) -> void:
 	_cam.global_position = Vector3(x, y, _cam_xform.origin.z)
 
 
+var _front_mats: Array[ShaderMaterial] = []
+
+
+## Look B background grade (data/look.json) on every plate and foreground layer.
+## Called after the plates are built and when Ctrl+L toggles it.
+func apply_look() -> void:
+	var g: Dictionary = Look.plate_grade()
+	var mats: Array = _bg_mats.values()
+	mats.append_array(_front_mats)
+	for m: Variant in mats:
+		var sm := m as ShaderMaterial
+		if sm == null:
+			continue
+		for k: String in g.keys():
+			sm.set_shader_parameter(k, g[k])
+
+
 ## Camera shake (bites, bosses). Keeps the stronger of the two.
 func add_shake(amount: float) -> void:
 	_shake = maxf(_shake, amount)
@@ -903,6 +921,7 @@ func _setup_background(tex: Texture2D) -> void:
 	if _ortho:
 		_setup_background_quads(tex)
 		_setup_front_quads()
+		apply_look()
 		return
 	var env_node := get_node_or_null(environment_path) as WorldEnvironment
 	if env_node != null and env_node.environment != null:
@@ -995,12 +1014,10 @@ func _setup_front_quads() -> void:
 		var tex: Texture2D = _load_texture(plate_file.get_base_dir().path_join(String(fronts.get(str(seg), file))))
 		if tex == null:
 			continue
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_texture = tex
-		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		mat.alpha_scissor_threshold = 0.5
+		var mat := ShaderMaterial.new()
+		mat.shader = FRONT_SHADER   # alpha-cut + the look-B grade
+		mat.set_shader_parameter("tex", tex)
+		_front_mats.append(mat)
 		var mi := MeshInstance3D.new()
 		var quad := QuadMesh.new()
 		quad.size = Vector2(_seg_width, _ortho_size)

@@ -6,6 +6,7 @@ extends Node
 ##   F11  damages the first living Heart by 40 · Shift+F11 revives all Hearts
 ##   Ctrl+N  destroy every nest (opens the boss lair) · Ctrl+U unlock every exit on this floor
 ##   Ctrl+R  spawn a rat at the mouse (Ctrl+Shift+R: a roach), for testing bites and mutations
+##   Ctrl+L  toggle look B's background grade (data/look.json) to compare with the raw plates
 ##   Tab  Will walks to and attacks the nearest vermin (or nest)
 ##   Alt+F10  spawn one of each plant with concept art next to the Grove Heart
 ##   F12  toggles day / night (ivy +2 ↔ +1 per endpoint) · Shift+F12 Will +1 level · Ctrl+F12 finish queues/mutations/cocoons · Alt+F12 +100 XP to every plant
@@ -20,7 +21,7 @@ func _ready() -> void:
 	_label = Label.new()
 	_label.add_theme_font_size_override("font_size", 16)
 	_label.position = Vector2(16, 16)
-	_label.text = "F1–F6: plant (click the glowing zone) · click a plant: upgrade/move/uproot · Albie spits seeds by himself (click / Tab to pick a target) · Q Big Bite · E Tongue Grab (aim with the mouse) · level-ups offer mutations (click or 1/2/3) · A/D pan the view (Space: back to Albie) · parked systems: data/scope.json   ·   Debug: Ctrl+N nests · Ctrl+R rat at the mouse (Shift: roach) · Ctrl+U stairs · Ctrl+F10 surge now (Ctrl+F11 skip to warning) · F10 bite a root (Shift: +50 Biomass +30 Nature +2 surge materials) · F11 hurt Albie (Shift: heal) · F12 day/night (Shift: +1 level · Ctrl: finish growing, mutations, cocoons · Alt: +100 plant XP)"
+	_label.text = "F1–F6: plant (click the glowing zone) · click a plant: upgrade/move/uproot · Albie spits seeds by himself (click / Tab to pick a target) · Q Big Bite · E Tongue Grab (aim with the mouse) · level-ups offer mutations (click or 1/2/3) · A/D pan the view (Space: back to Albie) · parked systems: data/scope.json   ·   Debug: Ctrl+N nests · Ctrl+R rat at the mouse (Shift: roach) · Ctrl+L look B grade on/off · Ctrl+U stairs · Ctrl+F10 surge now (Ctrl+F11 skip to warning) · F10 bite a root (Shift: +50 Biomass +30 Nature +2 surge materials) · F11 hurt Albie (Shift: heal) · F12 day/night (Shift: +1 level · Ctrl: finish growing, mutations, cocoons · Alt: +100 plant XP)"
 	_label.visible = false   # Ctrl+H shows the controls / debug keys.
 	canvas.add_child(_label)
 
@@ -47,6 +48,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if key.keycode == KEY_R and key.ctrl_pressed:
 		_spawn_at_mouse("roach" if key.shift_pressed else "rat")   # test prey for bites / mutations
+		get_viewport().set_input_as_handled()
+		return
+	if key.keycode == KEY_L and key.ctrl_pressed:
+		Look.graded = not Look.graded   # compare look B's background grade with the raw plates
+		for r: Variant in PlateRoom.floors.values():
+			if is_instance_valid(r):
+				(r as PlateRoom).apply_look()
+		GardenNetwork.log_event("Look B background grade: %s" % ("on" if Look.graded else "off"), Color(0.8, 0.85, 0.9))
 		get_viewport().set_input_as_handled()
 		return
 	match key.keycode:

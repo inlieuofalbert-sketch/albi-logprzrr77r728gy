@@ -1,0 +1,32 @@
+{
+  "_comment": "Look B 'light from above' (chosen 12/1, docs/GAME_DESIGN.md 'Art and audio'), applied to the current placeholder art. See docs/ART_BIBLE.md. 'plate' grades the painted tunnel backgrounds only (actors stay bright): look B's mock has about half the saturation of the current plates. 'outline' is baked onto every creature and bud sprite when it loads (not effects). 'shafts' recolours the light shafts from warm to cold daylight. Ctrl+L toggles the plate grade in-game for comparison.",
+  "enabled": true,
+  "plate": {
+    "saturation": 0.6,
+    "brightness": 0.86,
+    "tint": [
+      0.62,
+      0.74,
+      0.7
+    ],
+    "tint_amount": 0.22
+  },
+  "outline": {
+    "enabled": true,
+    "color": [
+      0.06,
+      0.035,
+      0.04
+    ]
+  },
+  "shafts": {
+    "color": [
+      0.72,
+      0.86,
+      1.0
+    ],
+    "strength": 0.42,
+    "width": 2.6,
+    "height": 16.0
+  }
+}

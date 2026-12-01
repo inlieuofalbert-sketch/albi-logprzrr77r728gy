@@ -302,3 +302,16 @@ Note: the seed offer is a free unlock, not a choice (my reading of "random seed 
 | Errors | ✅ 0 errors, 0 warnings |
 
 Note: Big Bite does 70 and every normal vermin has 60 HP or less, so the target itself is never knocked back (it dies); the shove matters for the crowd around it.
+
+## 2026-12-01 (evening): look B on the placeholder art
+| Check | Result |
+|---|---|
+| Background grade | ✅ Plates and railings desaturated, darkened and cooled; measured over the play area: saturation 129 → 84, brightness 97 → 85 (the look-B mock is ~75 saturation) |
+| Characters stay bright | ✅ Sprites and UI aren't graded; Albie, buds and vermin now stand out from the stone |
+| Outlines | ✅ 1 px dark outline on Albie, Cactus Brute, Needle Spitter, Acid Vat, rat and roach; effects (sparks) have none |
+| Light shafts | ✅ Cold blue-white, falling from the top of the screen (first try at 9 m ended mid-wall and looked like fog; now 16 m) |
+| Ctrl+L | ✅ Turns the grade off and on live |
+| Load time | ✅ No visible hitch (outlines use engine blits, not a per-pixel script loop) |
+| Errors | ✅ 0 errors, 0 warnings |
+
+Before / after: `docs/art/style_anchor_v1_raw.png` vs `docs/art/style_anchor_v1.png`.

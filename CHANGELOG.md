@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-01: art bible + look B on the placeholder art (week 2)
+- **`docs/ART_BIBLE.md`:** look B rules (value, palette, light, sprites, Albie's identity rules, vermin, plates, effects), what the engine applies, the style anchor, tools and licences, and a plate-repaint prompt template.
+- **Style anchor:** `docs/art/style_anchor_v1.png` (grade on) and `_raw.png` (grade off).
+- **`data/look.json` + `scripts/data/look.gd`:**
+  - background grade on the plates and railings (saturation 0.6, brightness 0.86, cold tint 22%), via `plate_backdrop.gdshader` and the new `plate_front.gdshader`; Ctrl+L toggles it
+  - 1 px dark outline baked onto every creature and bud sprite at load (`Art.outline_image`, engine blits); effects are left alone
+  - light shafts recoloured to cold daylight and stretched to fall from the top of the screen
+- **Design note:** breeding results are rolled, not picked (decided with Will; breeding stays parked). Luck ideas parked for a talk.
+
 ## 2026-12-01: feel pass 1 (week 2, no sounds yet)
 - **Big Bite:** a short hit-stop on impact (0.05 s, 0.09 s on a kill). The chomp shoves every vermin within 1.8 m back 1.2 m and dazes them for 0.35 s (bosses and nests don't budge). Numbers in `data/abilities.json`.
 - **Vermin hit flash:** a quick red flash on every hit.

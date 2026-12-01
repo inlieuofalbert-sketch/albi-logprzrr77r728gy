@@ -53,6 +53,12 @@ Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01
 - **Demo pool:** Second Helping, Bone Spitter, Seeking Roots, Bramble Border, Shared Reflex, Borrowed Tongue. The Broodmind ones work with any bud.
 - **Offers:** level-up pauses the game; pick 1 of 3; the first offer is one per path; no repeats.
 
+## Luck (decided 12/1, mostly not built yet)
+- **Breeding is a roll, not a choice:** you pick the two parents; the seed decides what sprouts and which traits it gets. No picking traits, ever. This settles the open question in Plant_Development_v2 (visible odds vs predictable) and retires the old Root Nursery "choose up to 4 traits" templates.
+- **Breeding itself stays parked** until after the week-4 go decision (December's forbidden list).
+- **Luck in the run today is thin:** only the 3 mutation cards per level-up are a felt roll (the 2-seed pool and spawn entrances barely count). Bud traits are fixed per species.
+- **Ideas to talk through with Will** (parking lot): seedling quirks rolled on sprout, seed pods from nests, Big Bite crits, paid mutation rerolls, random run events.
+
 ## Art and audio
 - **Look B, "light from above":** dark, grimy sewer; cold shafts through ceiling grates (overlay layer); muted backgrounds; high-contrast characters.
 - **Tools:**

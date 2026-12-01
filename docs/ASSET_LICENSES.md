@@ -32,6 +32,7 @@ Add a row whenever an asset is added or replaced. "AI" = generated with an AI to
 | `assets/characters/albie/concept/albie_eye_options_v1.png` | ChatGPT | 2026-12-01 | Yes | Eye study |
 | `assets/environment/concept/art_direction_B_light_from_above_v1.png` | ChatGPT | 2026-12-01 | Yes | Chosen art direction |
 | `assets/environment/concept/style_test_A_*`, `style_test_C_*` | ChatGPT | 2026-12-01 | Yes | Rejected lighting tests |
+| `docs/art/style_anchor_v1.png`, `style_anchor_v1_raw.png` | Engine screenshots (of the AI-made plates and sprites) | 2026-12-01 | Yes (contents) | Style anchor for `docs/ART_BIBLE.md` |
 | `assets/environment/concept/concept_*`, `assets/environment/style_tests/*`, `assets/environment/sewer_f1_s1/captures/*` | ChatGPT (+ engine captures) | 2026-11-30 | Yes | Old Magical Gardener concepts and tests |
 
 ## Audio

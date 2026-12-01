@@ -20,13 +20,20 @@ func _ready() -> void:
 	# edges (no hard cylinder). Looks like the light shafts painted in the plates.
 	var beam := MeshInstance3D.new()
 	var quad := QuadMesh.new()
-	quad.size = Vector2(2.2, 7.0)
+	# Look B: cold daylight falling from the street grates (data/look.json).
+	var w: float = float(Look.shaft("width", 2.2))
+	var h: float = float(Look.shaft("height", 7.0))
+	quad.size = Vector2(w, h)
 	beam.mesh = quad
 	var beam_mat := ShaderMaterial.new()
 	beam_mat.shader = BEAM_SHADER
+	var c: Variant = Look.shaft("color", null)
+	if c is Array:
+		beam_mat.set_shader_parameter("color", Color(float(c[0]), float(c[1]), float(c[2])))
+	beam_mat.set_shader_parameter("strength", float(Look.shaft("strength", 0.35)))
 	beam.material_override = beam_mat
 	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	beam.position.y = 3.5
+	beam.position.y = h * 0.5
 	add_child(beam)
 
 	# Ivy column, hidden until grown.

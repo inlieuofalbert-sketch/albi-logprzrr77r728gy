@@ -1,0 +1,7 @@
+{
+  "_comment": "Albie-mode bud seeds per run (Locked Decision 13): every run starts with 'start'; the 'pool' seeds show up as random seed offers: after each surge listed in 'offer_after_surges', one random seed from the pool that isn't grown yet becomes plantable (announced in the feed and the surge report). Read by scripts/run/run_seeds.gd.",
+  "start": ["cactus_brute", "needle_spitter", "acid_vat"],
+  "pool": ["flesh_eater", "blood_drinker"],
+  "offer_after_surges": [1, 3],
+  "move_between_surges_only": true
+}

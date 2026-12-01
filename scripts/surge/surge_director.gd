@@ -231,6 +231,13 @@ func _end_surge(result: String) -> void:
 	var world: GardenWorld = GardenWorld.find(get_tree())
 	if world != null:
 		world.heal_blooms()   # surviving Creep Blooms grow back between surges
+	# Albie mode: some surges leave a new seed behind (data/seeds.json).
+	var new_seed: String = RunSeeds.on_surge_ended(surge_number)
+	if new_seed != "":
+		var seed_form: UnitFormData = PlantLab.catalog.forms.get(new_seed)
+		var seed_name: String = seed_form.display_name if seed_form != null else new_seed
+		var slot: int = Planting.SEEDS.find(new_seed) + 1
+		GardenNetwork.log_event("[New seed] A %s seed sprouts from the leftovers. Plant it with F%d." % [seed_name, slot], Color(0.75, 0.95, 0.7))
 
 	var revived: int = 0
 	for h: int in GardenNetwork.get_heart_uids():
@@ -255,6 +262,7 @@ func _end_surge(result: String) -> void:
 		"ready_in_storage": PlantLab.surge_ready_count,
 		"materials": _stats["materials"],
 		"part": part_id,
+		"new_seed": new_seed,
 	}
 	_reset_countdown()
 	_set_phase(Phase.COUNTDOWN)

@@ -97,6 +97,7 @@ func _reset_run_data() -> void:
 	PlantLab.reset_run()
 	PlayerProgress.reset_run()
 	Mutations.reset()
+	RunSeeds.reset()
 	UIState.menus_open = 0
 	UIState.dialogue_open = false
 	UIState.cutscene_playing = false

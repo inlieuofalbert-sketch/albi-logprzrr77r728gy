@@ -352,7 +352,11 @@ func _show_report(r: Dictionary) -> void:
 		lines.append("Materials: " + ", ".join(mat_parts))
 	if String(r.get("part", "")) != "" and Scope.on("surge_materials"):
 		lines.append("Graft part: %s" % (PlantLab.catalog.parts[String(r["part"])] as GraftPartData).display_name)
-	lines.append("Garden plants: +%d battle XP each · cocoons opened" % PlantLab.PLANT_XP_PER_SURGE)
+	if String(r.get("new_seed", "")) != "":
+		var seed_id: String = String(r["new_seed"])
+		var form: UnitFormData = PlantLab.catalog.forms.get(seed_id)
+		lines.append("New seed: %s (F%d)" % [form.display_name if form != null else seed_id, Planting.SEEDS.find(seed_id) + 1])
+	lines.append(("Buds: +%d battle XP each" if albie else "Garden plants: +%d battle XP each · cocoons opened") % PlantLab.PLANT_XP_PER_SURGE)
 	if int(r["plants_lost"]) > 0:
 		lines.append(("Plants lost: %d (lines saved: regrow at a Root Nursery)" if Scope.on("root_nursery_window")
 			else "Plants lost: %d") % int(r["plants_lost"]))

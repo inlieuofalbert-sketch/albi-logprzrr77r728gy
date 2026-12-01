@@ -39,15 +39,19 @@ func _process(_delta: float) -> void:
 				continue
 			var i: int = int(s["index"])
 			var reason: String = planting.seed_reason(i)
-			icon.modulate = Color.WHITE if reason == "" else Color(0.4, 0.4, 0.4)
+			var locked: bool = planting.seed_locked(i)
+			# Locked: only the art goes dark (self_modulate), so the "?" on top stays readable.
+			icon.self_modulate = Color(0.08, 0.08, 0.08) if locked else Color.WHITE
+			icon.modulate = Color.WHITE if locked or reason == "" else Color(0.4, 0.4, 0.4)
 			shade.visible = false
-			cd_label.text = ""
+			cd_label.text = "?" if locked else ""
 			armed.visible = planting.selected_seed() == i
 			var c: Vector2i = planting.seed_cost(i)
-			(s["cost_label"] as Label).text = str(c.x)
-			var tip: String = "F%d  %s\n%s\nCost: %d Biomass%s" % [i + 1, planting.seed_name(i), planting.seed_description(i),
+			(s["cost_label"] as Label).text = "" if locked else str(c.x)
+			var tip: String = ("F%d  ???\nA seed you haven't found yet. Seeds turn up after some surges." % (i + 1)) if locked \
+				else "F%d  %s\n%s\nCost: %d Biomass%s" % [i + 1, planting.seed_name(i), planting.seed_description(i),
 				c.x, (" · %d Nature" % c.y) if c.y > 0 else ""]
-			if reason != "":
+			if reason != "" and not locked:
 				tip += "\n\n" + reason
 			(s["button"] as Control).tooltip_text = tip
 		elif _skills != null:

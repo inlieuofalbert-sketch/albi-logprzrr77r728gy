@@ -40,6 +40,7 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 | `data/economy.tres` (**EconomyConfig**) | Economy numbers (costs, rates) |
 | `data/vermin.json` (read by `surge/vermin.gd`, **Vermin**) | Vermin types and stats, **enemy jobs**, ranges, nest bounty, Rat King numbers |
 | `data/abilities.json` (read by `actors/albie_abilities.gd`, **AlbieAbilities**) | Big Bite and Tongue Grab: keys, reach, damage, cooldowns, pull / stun times |
+| `data/seeds.json` (read by `run/run_seeds.gd`, **RunSeeds**) | Starting buds, the seed-offer pool, which surges offer a seed, moving only between surges |
 | `data/mutations.json` (read by `mutations/mutations.gd`, **Mutations**) | The 6 demo mutations (text, System lines, numbers), paths, offer size, Albie's XP curve and XP per kill |
 | `data/surges.json` (read by `surge/surge_director.gd`, **SurgeDirector**) | Albie-mode surge pacing: calm time before each surge, waves, warning, overtime growth |
 | `data/creep.json` (read by `world/garden_world.gd`) | Creep Bloom radius / cost / HP, claimed-nest creep radius |

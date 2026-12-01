@@ -31,6 +31,7 @@ Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01
 - **Buds:** start with Cactus Brute (blocker), Needle Spitter (shooter) and Acid Vat (area damage). Flesh Eater and Blood Drinker show up as mid-run seed offers.
   - Buds are planted only on connected creep; Creep Blooms extend the creep.
   - Buds can be moved free **between surges only**; uprooting refunds 50%.
+  - As built (12/1): hotbar F1 Cactus Brute · F2 Needle Spitter · F3 Acid Vat · F4 / F5 "?" until found · F6 Creep Bloom. After surges 1 and 3 a random missing seed turns up ("New seed: …" in the report). Move is greyed out during surges. Numbers in `data/seeds.json`.
 - **Enemy jobs:** rats rush Albie · roaches chew buds · gnats fly over blockers to hit Creep Blooms.
 - **Nests:** must be reached by expanding; destroying one claims its ground.
   - As built (12/1): surges climb out of the nests only. On B1F the west nest is ~36 m from Albie and the east one ~52 m. A Creep Bloom spreads 8 m, so reaching the west nest takes about 4 blooms.

@@ -2,7 +2,8 @@ class_name Planting
 extends CanvasLayer
 ## Tower-defense planting (on the scene's old "DeployBar" node). Replaces the
 ## Root Nursery queue → storage → loadout → deploy flow with:
-##   F1–F6 (or 1–6, or click the hotbar slot) pick a seed. The garden zone (creep)
+##   F1–F6 (or 1–6, or click the hotbar slot) pick a seed. Albie mode: F1–F3 are the
+##   starting buds; F4 / F5 unlock as seed offers during the run (RunSeeds). The garden zone (creep)
 ##   glows; a see-through plant + its attack range ring follow the mouse.
 ##   Left click on the zone plants it: pay Biomass + Nature, it sprouts in a few
 ##   seconds and then fights. Right click / Esc cancels.
@@ -12,7 +13,7 @@ extends CanvasLayer
 
 static var instance: Planting
 
-const SEEDS: PackedStringArray = ["cactus_brute", "needle_spitter", "flesh_eater", "blood_drinker", "acid_vat", "creep_bloom"]
+const SEEDS: PackedStringArray = ["cactus_brute", "needle_spitter", "acid_vat", "flesh_eater", "blood_drinker", "creep_bloom"]
 const BLOOM_ID: String = "creep_bloom"
 const SPROUT_SECONDS: float = 3.0                ## [DEFAULT]
 const UPROOT_REFUND: float = 0.5                 ## [DEFAULT]
@@ -115,8 +116,15 @@ func seed_cost(i: int) -> Vector2i:
 	return c
 
 
+## True if this seed hasn't turned up yet in the run (Albie mode seed offers).
+func seed_locked(i: int) -> bool:
+	return i >= 0 and i < SEEDS.size() and not RunSeeds.is_unlocked(SEEDS[i])
+
+
 ## "" if it can be planted right now (ignores where), else why not.
 func seed_reason(i: int) -> String:
+	if seed_locked(i):
+		return "Not found yet: this seed turns up as an offer during the run"
 	var c: Vector2i = seed_cost(i)
 	if GardenNetwork.biomass < c.x:
 		return "Need %d more Biomass" % (c.x - GardenNetwork.biomass)
@@ -144,6 +152,9 @@ func select(i: int) -> void:
 		return
 	if _seed == i and _moving.is_empty():
 		cancel()
+		return
+	if seed_locked(i):
+		GardenNetwork.log_event("F%d: that seed hasn't turned up yet." % (i + 1), Color(0.8, 0.8, 0.8))
 		return
 	var why: String = seed_reason(i)
 	if why != "":
@@ -395,7 +406,9 @@ func _fill_plant_menu(p: GardenPlant) -> void:
 		var b: Button = _button("Fully grown")
 		b.disabled = true
 		row.add_child(b)
-	var mv: Button = _button("Move")
+	var mv: Button = _button("Move" if RunSeeds.can_move_now() else "Move\n(after the surge)")
+	mv.disabled = not RunSeeds.can_move_now()
+	mv.tooltip_text = "" if RunSeeds.can_move_now() else "Buds can only be moved between surges."
 	mv.pressed.connect(func() -> void:
 		var from: Vector3 = p.global_position
 		var data: Dictionary = PlantLab.uproot_plant(p.uid)

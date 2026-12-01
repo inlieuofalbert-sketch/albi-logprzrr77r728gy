@@ -223,3 +223,18 @@ Findings:
 28. A first Seeking Roots test planted the second bud oddly far away and one placement failed silently (see 23). Placement messages need a look.
 29. The mutation list label is small and low-contrast (UI pass).
 30. XP: every kill now gives 5 XP (buds too) and levels need 60 / 100 / 140 / 180 XP. That should put the first pick after surge 1 and about 4 picks in the layer. Unverified in a real run yet.
+
+## 2026-12-01 (later): starting buds, seed offers, moving between surges
+**How:** F5; tried F4; a Cactus Brute and a surge (no debug XP); opened the cactus menu mid-surge and after; F11 to regrow.
+
+| Check | Result |
+|---|---|
+| Starting hotbar | ✅ F1 Cactus Brute · F2 Needle Spitter · F3 Acid Vat · F4 / F5 dark with "?" · F6 Creep Bloom |
+| Locked seed | ✅ "F4: that seed hasn't turned up yet." (doesn't give away which); tooltip explains seeds turn up after surges |
+| Seed offer | ✅ After surge 1: report line "New seed: Blood-Drinker (F5)", feed "[New seed] …", F5 shows its art and cost |
+| Moving | ✅ Mid-surge the plant menu shows "Move (after the surge)" greyed; after the surge Move works |
+| Regrow | ✅ F4 / F5 back to "?" |
+| XP pacing (first natural check) | ✅ The first level-up (and mutation offer) came from kills during surge 1, wave 3 (~1:45) |
+| Errors | ✅ 0 errors, 0 warnings |
+
+Note: the seed offer is a free unlock, not a choice (my reading of "random seed offers"). A pick-1-of-2 seed offer would be easy if wanted.

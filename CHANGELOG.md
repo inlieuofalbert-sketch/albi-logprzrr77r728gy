@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01: starting buds, seed offers, moving between surges (week 2)
+- Each run starts with **Cactus Brute (F1), Needle Spitter (F2), Acid Vat (F3)**. F4 / F5 (Flesh-Eater, Blood-Drinker) show as dark "?" slots until found; F6 stays the Creep Bloom. (The hotbar order changed: Acid Vat moved from F5 to F3.)
+- **Seed offers:** after surges 1 and 3, a random seed not yet found turns up for free: "[New seed] A … seed sprouts from the leftovers. Plant it with F5." in the feed, and "New seed: … (F5)" in the surge report.
+- **Moving buds only between surges:** mid-surge the plant menu shows "Move (after the surge)" greyed out. Uproot still works any time.
+- New `data/seeds.json` and **RunSeeds** (`scripts/run/run_seeds.gd`, reset on regrow).
+- Tested in-game: see `docs/PLAYTEST_LOG.md`.
+
 ## 2026-12-01: the 6 mutations + level-up offers (week 2)
 - **Offer screen:** every level-up pauses the game and shows 3 cards (path, name, one line); pick with a click or 1 / 2 / 3. The run's first offer has one per path; later ones draw from the unpicked; no repeats. The pick posts its System line to the feed ("[Mutation acquired: …]") and joins the "Mutations:" list above the ability slots.
 - **The demo six** (Mutation_System_v1):

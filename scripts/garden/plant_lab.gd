@@ -402,7 +402,10 @@ const UPGRADE_COST: Dictionary = {"Mature": Vector2i(30, 10), "Evolved": Vector2
 
 func upgrade_cost(plant: Dictionary) -> Vector2i:
 	var next: String = next_stage(plant)
-	return UPGRADE_COST.get(next, Vector2i.ZERO)
+	var c: Vector2i = UPGRADE_COST.get(next, Vector2i.ZERO)
+	if not Scope.on("nature_energy"):
+		c.y = 0   # Biomass-only economy (Locked Decision 22).
+	return c
 
 
 func upgrade_plant(uid: int) -> bool:

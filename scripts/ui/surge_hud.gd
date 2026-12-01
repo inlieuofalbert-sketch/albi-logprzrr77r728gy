@@ -309,20 +309,22 @@ func _show_report(r: Dictionary) -> void:
 		"Defeated: %s" % kill_text,
 		"Flesh & blood absorbed: +%d Biomass" % int(r["absorbed_biomass"]),
 		"",
-		"Rewards (guaranteed): +%d Biomass · +%d Nature · +%d Will XP" % [
-			int(r["reward_biomass"]), int(r["reward_energy"]), int(r["reward_xp"])],
+		("Rewards (guaranteed): +%d Biomass · +%d Nature · +%d Will XP" % [
+			int(r["reward_biomass"]), int(r["reward_energy"]), int(r["reward_xp"])]) if Scope.on("nature_energy")
+			else ("Rewards (guaranteed): +%d Biomass · +%d XP" % [int(r["reward_biomass"]), int(r["reward_xp"])]),
 	]
 	var mats: Dictionary = r.get("materials", {})
 	var mat_parts: PackedStringArray = []
 	for mid: String in mats.keys():
 		mat_parts.append("%s ×%d" % [(PlantLab.catalog.materials[mid] as MaterialData).display_name, int(mats[mid])])
-	if not mat_parts.is_empty():
+	if not mat_parts.is_empty() and Scope.on("surge_materials"):
 		lines.append("Materials: " + ", ".join(mat_parts))
-	if String(r.get("part", "")) != "":
+	if String(r.get("part", "")) != "" and Scope.on("surge_materials"):
 		lines.append("Graft part: %s" % (PlantLab.catalog.parts[String(r["part"])] as GraftPartData).display_name)
 	lines.append("Garden plants: +%d battle XP each · cocoons opened" % PlantLab.PLANT_XP_PER_SURGE)
 	if int(r["plants_lost"]) > 0:
-		lines.append("Plants lost: %d (lines saved: regrow at a Root Nursery)" % int(r["plants_lost"]))
+		lines.append(("Plants lost: %d (lines saved: regrow at a Root Nursery)" if Scope.on("root_nursery_window")
+			else "Plants lost: %d") % int(r["plants_lost"]))
 	if int(r["roots_severed"]) > 0:
 		lines.append("Roots severed: %d (repair in Garden Edit, tool 3)" % int(r["roots_severed"]))
 	if int(r["hearts_revived"]) > 0:

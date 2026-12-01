@@ -14,7 +14,8 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 - [x] A full baseline playthrough to the Rat King without debug keys (~7:55, see `PLAYTEST_LOG.md`); timelapse in `screenshots/` on the PC
 
 ## Week 2 (Dec 8–14): make it satisfying
-- [ ] Biomass-only economy; start with 3 buds + mid-run seed offers for the other 2; move buds between surges only
+- [x] Biomass-only economy (`nature_energy` / `surge_materials` off in `scope.json`: Nature and materials hidden, buds / upgrades cost Biomass only)
+- [ ] Start with 3 buds + mid-run seed offers for the other 2; move buds between surges only
 - [ ] Big Bite + Tongue Grab
 - [ ] Enemy jobs (rats → Albie, roaches → buds, gnats → Creep Blooms); nests claim ground
 - [ ] The 6 mutations + level-up offer screen (pauses the game)

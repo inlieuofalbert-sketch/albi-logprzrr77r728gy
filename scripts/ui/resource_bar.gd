@@ -54,6 +54,9 @@ func _refresh() -> void:
 	_res_labels[0].text = "×%d" % GardenNetwork.biomass
 	_res_labels[1].text = "×%d" % int(GardenNetwork.energy)
 	_res_labels[2].text = "×%d" % mats
+	if not Scope.on("nature_energy"):
+		_res_holder.tooltip_text = "Biomass %d: eat vermin to get more; spend it on buds, Creep Blooms and upgrades." % GardenNetwork.biomass
+		return
 	_res_holder.tooltip_text = (
 		"Biomass %d · Nature %d · Materials %d\n"
 		+ "Sunlight (%s): +%.0f/min per endpoint × %d connected endpoints = +%.0f/min\n"
@@ -112,10 +115,14 @@ func _build_ui() -> void:
 		ic.position = rr.position + Vector2(0, row_h * i + 2)
 		ic.size = Vector2(row_h - 4, row_h - 4)
 		right.add_child(ic)
+		# Biomass-only economy: Nature and surge materials are hidden while parked.
+		var shown: bool = i == 0 or (i == 1 and Scope.on("nature_energy")) or (i == 2 and Scope.on("surge_materials"))
+		ic.visible = shown
 		var l := HudKit.label("×0", 21)
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l.position = rr.position + Vector2(row_h + 2, row_h * i)
 		l.size = Vector2(rr.size.x - row_h, row_h)
+		l.visible = shown
 		right.add_child(l)
 		_res_labels.append(l)
 

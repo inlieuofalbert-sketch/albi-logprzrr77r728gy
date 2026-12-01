@@ -5,5 +5,7 @@
   "heart_mutate_graft": false,
   "floor_travel": false,
   "will_spells": false,
-  "root_severing": false
+  "root_severing": false,
+  "nature_energy": false,
+  "surge_materials": false
 }

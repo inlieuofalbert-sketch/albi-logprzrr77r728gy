@@ -78,3 +78,18 @@ New problem to add to the list:
 - **The Rat King is won by attrition:** he doesn't heal, so dying twice and walking back still wins. Death costs only walking time; no tension.
 - 7–10 min target: met by accident, for the wrong reasons (walking + attrition, not pressure + choices).
 - **For the Albie rework:** rooted hero + nests that must be reached by *spreading* + surges that start early would fix most of this at once (the plan's week-2 items).
+
+---
+
+## 2026-12-01 (later): Biomass-only economy
+| Check | Result |
+|---|---|
+| Resource panel | ✅ Only Biomass shows (Nature and materials hidden). The panel frame is still sized for 3 rows (cosmetic) |
+| Planting | ✅ Costs Biomass only; slot tooltips show no Nature |
+| Upgrade | ✅ "Upgrade → Mature: 30 Biomass" works; next shows "Evolved: 60 Biomass" |
+| Surge Report | ✅ Rewards show "+25 Biomass · +40 XP"; no Nature, materials or graft part lines |
+| Errors | ✅ 0 |
+
+New nits:
+10. Uproot refunds half of the **planting** cost only (+13), not the upgrade money spent on that bud.
+11. The plant menu keeps its old (taller) size when reopened after an upgrade, leaving empty space.

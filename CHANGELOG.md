@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01: Biomass-only economy (week 2, item 1)
+- `scope.json`: `nature_energy` and `surge_materials` off.
+- Buds, Creep Blooms and upgrades cost Biomass only; the resource panel shows only Biomass (tooltip explains it).
+- Surge Report: no Nature, materials or graft parts; "Plants lost" no longer mentions the Root Nursery.
+- Tested in-game: planting, the Mature upgrade (30 Biomass) and a full surge report.
+
 ## 2026-12-01: scope freeze
 - New `data/scope.json` + `scripts/data/scope.gd` (`Scope.on("flag")`): parked systems stay in the code but are switched off.
 - Off for December: Garden Edit Mode (E), Root Nursery window (L), Grove Heart Mutate/Breed/Graft, travel between floors (B2F), Will's F7–F9 spells, vermin severing roots.

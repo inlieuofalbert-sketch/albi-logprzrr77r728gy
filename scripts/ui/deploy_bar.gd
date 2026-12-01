@@ -110,7 +110,10 @@ func seed_cost(i: int) -> Vector2i:
 	if SEEDS[i] == BLOOM_ID:
 		return BLOOM_COST
 	var form: UnitFormData = PlantLab.catalog.forms.get(SEEDS[i])
-	return Vector2i(form.grow_biomass, form.grow_energy) if form != null else Vector2i(25, 10)
+	var c := Vector2i(form.grow_biomass, form.grow_energy) if form != null else Vector2i(25, 10)
+	if not Scope.on("nature_energy"):
+		c.y = 0   # Biomass-only economy (Locked Decision 22).
+	return c
 
 
 ## "" if it can be planted right now (ignores where), else why not.
@@ -380,7 +383,8 @@ func _fill_plant_menu(p: GardenPlant) -> void:
 	var next: String = PlantLab.next_stage(plant)
 	if next != "":
 		var c: Vector2i = PlantLab.upgrade_cost(plant)
-		var b: Button = _button("Upgrade → %s\n%d Biomass · %d Nature" % [next, c.x, c.y])
+		var price: String = ("%d Biomass · %d Nature" % [c.x, c.y]) if c.y > 0 else ("%d Biomass" % c.x)
+		var b: Button = _button("Upgrade → %s\n%s" % [next, price])
 		b.disabled = not GardenNetwork.can_afford(c.x, c.y)
 		b.pressed.connect(func() -> void:
 			if PlantLab.upgrade_plant(p.uid):

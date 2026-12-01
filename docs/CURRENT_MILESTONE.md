@@ -6,10 +6,10 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 ## Week 1 (Dec 1–7): stabilize and simplify
 - [x] Git repo + `.gitignore`; tag `baseline-2026-12-01`
 - [ ] Private GitHub backup (`albie-must-eat`) pushed
-- [ ] A fresh clone runs; a Windows export runs
+- [ ] A fresh clone runs; a Windows export runs (Windows preset created with `*.json` included; **needs the Godot 4.7.2 export templates downloaded**, waiting on Will's OK)
 - [x] Test the untested 11/30 work (planting hotbar, auto-attack, pathfinding): all working; 8 problems logged in `PLAYTEST_LOG.md` (2026-12-01)
 - [x] `GAME_DESIGN.md`, `CURRENT_MILESTONE.md`, `CLAUDE.md`, `PARKING_LOT.md`, `ASSET_LICENSES.md`
-- [ ] `ARCHITECTURE.md` (after the code audit)
+- [x] `ARCHITECTURE.md`: how the code fits together + the old → Albie rework map
 - [x] Scope freeze: parked systems switched off via `data/scope.json` (Garden Edit Mode, Root Nursery window, Heart Mutate/Graft, floor travel to B2F, F7–F9 spells, root severing)
 - [x] A full baseline playthrough to the Rat King without debug keys (~7:55, see `PLAYTEST_LOG.md`); timelapse in `screenshots/` on the PC
 

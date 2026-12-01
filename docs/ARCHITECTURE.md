@@ -1,0 +1,71 @@
+# Architecture
+
+How the code fits together **as of 2026-12-01** (the Magical Gardener prototype after the scope freeze). The design target is *Albie Must Eat* (`docs/GAME_DESIGN.md`); the last section maps old pieces to the rework.
+
+Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and billboard pixel sprites, and an orthographic camera tilted down 40°.
+
+## Scene: `scenes/main/Main.tscn`
+| Node | Script | Job |
+|---|---|---|
+| `NavigationRegion3D/PlateRoom` | `world/plate_room.gd` (**PlateRoom**) | Loads a floor from JSON (`assets/environment/plates/*.json`): painted plates, front layers, water, walkable polygons, nests, boss, exits, floor travel. Owns the A* walk grid (`find_path`, `closest_walkable`) |
+| `NavigationRegion3D/SewerBlockout` | `world/sewer_blockout.gd` | Old grey-box level (kept for nav baking / reference) |
+| `Actors/Player` | `actors/player.gd` (**Player**) | Will: click-to-walk / WASD along PlateRoom paths, auto Seed Shot (7 m), HP, knockout → wakes at the Heart |
+| `CameraController` | `camera/camera_controller.gd` | Locked follow camera |
+| `GardenWorld` | `world/garden_world.gd` (**GardenWorld**) | The garden in the world: Hearts, creep discs, Root Knots, Creep Blooms, root lines, "is this on connected creep?" |
+| `GardenWorld/HeartA`, `HeartB` | `world/garden_heart.gd` (**GardenHeart**) | The Grove Heart(s): the thing to protect; creep radius 5.5 m |
+| `GardenWorld/Grate*` | `surge/surge_entrance.gd` (**SurgeEntrance**) | Where surge vermin climb out (nests hang off these) |
+| `SurgeDirector` | `surge/surge_director.gd` (**SurgeDirector**) | Surge timer (minor surges, waves, `start_surge`), report on end |
+| `SurgeHud` | `ui/surge_hud.gd` | Timer banner, boss bar, event feed, Surge Report |
+| `DeployBar` | `ui/deploy_bar.gd` (**Planting**) | Tower-defense planting: seed selection (1–6/F1–F6), ghost + range ring, placement rules, plant / Bloom / Heart click menus |
+| `SkillBar` | `ui/skill_bar.gd` | The hotbar UI (F1–F6 seeds; F7–F9 spells, currently off) |
+| `WillSkills` | `skills/will_skills.gd` (**WillSkills**) | Spell activation and targeting (spells come from `skill_book.gd`) |
+| `ResourceBar` | `ui/resource_bar.gd` | Biomass / Nature / Water counters, Heart count, floor label, minimap |
+| `RootNurseryWindow` | `ui/root_nursery_window.gd` | Old nursery / roster / loadout / mutate / graft window (**off**: `scope.json`) |
+| `GardenEditMode` | `world/garden_edit_mode.gd` | Old E-mode tools: knots, ivy, root repair, nursery (**off**) |
+| `GardenDebugKeys` | `world/garden_debug_keys.gd` | Debug keys (Ctrl+H lists them) |
+| `PaintCapture`, `ProjectedPaint` | `tools/paint_capture.gd`, `world/projected_paint.gd` | Old paint-over pipeline tools |
+
+## Autoloads (global singletons)
+| Name | Script | Holds |
+|---|---|---|
+| `GardenNetwork` | `world/garden_network.gd` | **Economy + network graph:** Biomass, Nature energy, Hearts' HP, nodes / edges (roots), connected / backup / inactive status, upkeep, `try_spend`, `log_event`. Signals `resources_changed`, `network_changed`, `event_logged` |
+| `PlantLab` | `garden/plant_lab.gd` | **Every plant's data:** spawn / uproot / upgrade, stages, XP, strains, templates, materials, grafts, nursery queues, loadout. Signal `lab_changed` |
+| `PlayerProgress` | `actors/player_progress.gd` | Will's level, XP, HP, SP |
+| `PixelGrid` | `world/pixel_grid.gd` | Pixel-snapping helper for sprites |
+
+## Data (edit these, not code)
+| File | What |
+|---|---|
+| `data/scope.json` (read by `data/scope.gd`, **Scope**) | Which systems are on (`Scope.on("flag")`) |
+| `data/economy.tres` (**EconomyConfig**) | Economy numbers (costs, rates) |
+| `garden/plant_catalog.gd` (**PlantCatalog**) | Plant forms, strains, traits, mutations, graft parts. Code-built for now: **move to data in week 2** |
+| `skills/skill_book.gd` (**SkillBook**) | Spell numbers (code-built) |
+| `assets/environment/plates/*.json` | Floors: plates, walk polygons, nests, boss, exits |
+| `surge/vermin.gd` (**Vermin**) `TYPES` | Vermin stats (rat, roach, gnat, nest, rat_king). Code-built: **move to data** |
+
+## How the pieces talk
+- **Placing a plant:** `Planting` checks `GardenWorld.is_on_connected_creep` → `GardenNetwork.try_spend` → `PlantLab.new_seedling` + `spawn_plant` → a **GardenPlant** node (`world/garden_plant.gd`) that fights by itself.
+- **Kills:** `Vermin.died` → Biomass / XP (`GardenNetwork.add_biomass`, `PlayerProgress.add_xp`); plants "absorb flesh" for Biomass.
+- **Movement:** Player and ground vermin ask `PlateRoom.find_path(from, to)` (A* on 0.5 m cells from the JSON walk polygons). Anything outside the polygons is unwalkable. That's why the B1F stairwell can only be passed along its front strip.
+- **Floors:** each floor is its own PlateRoom placed far apart in the world; `PlateRoom.instance` = the active floor, `PlateRoom.home()` = the Heart's floor.
+- **Messages:** everything player-facing goes through `GardenNetwork.log_event` → `SurgeHud` feed.
+
+## Known structural debt
+- `plate_room.gd` (1,000+ lines) and `plant_lab.gd` (~870) do too much. Don't grow them; split pieces out when touching them.
+- Two "hero" concepts (Player = Will, GardenHeart = core) where the design has one (Albie).
+- The network graph (nodes / edges / severing / backup) is heavier than the design needs.
+- Balance numbers are spread across code (`Vermin.TYPES`, `PlantCatalog`, `SkillBook`, constants at file tops).
+- 13 GDScript warnings (shadowed names, an unused parameter, an integer division).
+
+## Rework map: old → Albie Must Eat (week 2+)
+| Old | New | Notes |
+|---|---|---|
+| Player (Will, walks) + GardenHeart (core) | **Albie** (rooted hero **and** the core) | Open: build Albie as a new node that replaces both, or turn the Heart into Albie and retire the Player |
+| Seed Shot auto-attack | Albie's auto seed spit | Reuse `_update_auto_attack` / `Fx.projectile` |
+| F7–F9 spells (WillSkills) | **Big Bite**, **Tongue Grab** | Reuse WillSkills' targeting / cooldown plumbing |
+| Nature energy, upkeep, upgrades costing Nature | **Biomass only** | `GardenNetwork` / `EconomyConfig` |
+| GardenPlant forms | Albie's **buds** | Same nodes; reskin later |
+| Root severing / backup / inactive | Off (`scope.json`); likely removed later | |
+| PlantLab mutations / grafts / nursery | **Mutation offers** on level-up (`Mutation_System_v1`) | New, small system; data-driven |
+| Surge timer (12 min first surge) | Pacing from the design (first pressure within ~2 min) | `SurgeDirector` |
+| Knockout → walk back | **Regrow** → fresh run | |

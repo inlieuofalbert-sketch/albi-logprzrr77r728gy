@@ -306,6 +306,12 @@ func take_damage(amount: float, source: String = "") -> void:
 		GardenNetwork.log_event("%s screeches and goes berserk!" % data["name"], Color(1.0, 0.45, 0.4))
 	var top: float = _sprite_height()
 	Fx.damage_number(get_tree(), global_position + Vector3.UP * (top + 0.1), dealt)
+	if _sprite != null and hp > 0.0:
+		# Brief hit flash, back to its normal tint (bosses stay pink when berserk).
+		var base: Color = Color(1.0, 0.75, 0.75) if _enraged else Color.WHITE
+		_sprite.modulate = Color(1.0, 0.45, 0.45)
+		var ft: Tween = _sprite.create_tween()
+		ft.tween_property(_sprite, "modulate", base, 0.15)
 	Fx.play(get_tree(), "hit_spark", global_position + Vector3.UP * top * 0.5, 18.0)
 	if hp <= 0.0:
 		_dead = true
@@ -332,6 +338,25 @@ func yank_to(pos: Vector3, seconds: float, stun: float) -> void:
 	var dest := Vector3(pos.x, FLY_HEIGHT if flying else global_position.y, pos.z)
 	var t: Tween = create_tween()
 	t.tween_property(self, "global_position", dest, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+
+## Big Bite: shoved `dist` metres along `dir` and dazed briefly. Bosses and nests
+## don't budge.
+func knock_back(dir: Vector3, dist: float, daze: float) -> void:
+	if _dead or is_static() or is_boss():
+		return
+	var d := Vector3(dir.x, 0.0, dir.z)
+	if d.length_squared() < 0.0001:
+		return
+	apply_stun(daze)
+	_path = PackedVector3Array()
+	var dest: Vector3 = global_position + d.normalized() * dist
+	var r: PlateRoom = _floor_room()
+	if r != null and not flying:
+		var c: Vector2 = r.closest_walkable(Vector2(dest.x, dest.z))
+		dest = Vector3(c.x, global_position.y, c.y)
+	var t: Tween = create_tween()
+	t.tween_property(self, "global_position", dest, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 ## Sunflash: stops moving and attacking for a moment.

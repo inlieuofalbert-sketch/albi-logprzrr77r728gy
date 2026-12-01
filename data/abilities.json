@@ -8,7 +8,12 @@
     "cooldown": 4.0,
     "bonus_biomass_on_kill": 3,
     "heal_on_kill": 0,
-    "lunge_metres": 0.9
+    "lunge_metres": 0.9,
+    "hitstop_sec": 0.05,
+    "hitstop_kill_sec": 0.09,
+    "knockback_metres": 1.2,
+    "knockback_daze_sec": 0.35,
+    "shove_radius": 1.8
   },
   "tongue_grab": {
     "key": "E",

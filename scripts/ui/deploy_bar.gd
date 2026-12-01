@@ -151,8 +151,7 @@ func select(i: int) -> void:
 	if i < 0 or i >= SEEDS.size():
 		return
 	if _seed == i and _moving.is_empty():
-		cancel()
-		return
+		return   # already in hand (Esc / right click puts it away)
 	if seed_locked(i):
 		GardenNetwork.log_event("F%d: that seed hasn't turned up yet." % (i + 1), Color(0.8, 0.8, 0.8))
 		return
@@ -285,6 +284,12 @@ func _plant_here(world: GardenWorld, id: String) -> void:
 			GardenNetwork.add_biomass(cost.x)   # couldn't link: refund
 			return
 		GardenNetwork.log_event("A Creep Bloom spreads the garden.", Color(0.6, 1.0, 0.55))
+		_burst(pos)
+		# Blooms are planted in chains: keep the seed in hand while it's affordable.
+		if seed_reason(_seed) == "":
+			return
+		cancel()
+		return
 	else:
 		var node: GardenPlant = PlantLab.spawn_plant(PlantLab.new_seedling(id), pos)
 		node.start_sprout(SPROUT_SECONDS)

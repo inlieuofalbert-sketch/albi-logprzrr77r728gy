@@ -200,6 +200,7 @@ func take_damage(amount: float, attacker: Node3D = null) -> void:
 	hp -= amount
 	plant["hp"] = hp
 	_flash = 0.12
+	ThreatAlerts.report(global_position, "bud%d" % uid, _form.display_name if _form != null else "bud")
 	var top: float = 1.0
 	if _sprite != null:
 		top = _sprite.sprite_frames.get_frame_texture(&"idle", 0).get_height() * SideSprite.METRES_PER_PIXEL

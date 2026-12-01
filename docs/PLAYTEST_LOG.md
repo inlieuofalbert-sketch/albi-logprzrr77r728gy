@@ -282,9 +282,23 @@ Note: the seed offer is a free unlock, not a choice (my reading of "random seed 
 **Changes after run 2 (pass 2):** surge 3 has one gnat fewer per wave (1/2/3); Creep Bloom HP 40 → 70; nest HP 700 → 550.
 
 ### New problems
-31. **The seed key toggles:** pressing 6 again while a bloom is armed cancels it. While chaining blooms I cancelled several times by accident. Consider keeping the seed armed after placing, and not toggling.
+31. ~~Fixed 12/1 (feel pass 1).~~ **The seed key toggles:** pressing 6 again while a bloom is armed cancels it. While chaining blooms I cancelled several times by accident. Consider keeping the seed armed after placing, and not toggling.
 32. **A level-up offer pauses the game in the middle of a fight** and swallows the keys pressed meanwhile (expected, but jarring mid-wave). Option: queue offers until the wave ends, or a gentler entrance.
-33. **A lone forward bud dies:** roaches (job: nearest bud) reach the nest-side Acid Vat first. Intended pressure, but the player isn't told. The fix is play (a Cactus Brute beside it) plus feedback (a "bud under attack" ping).
-34. Placement refused just outside Albie's creep (5.5 m) more often than expected; the visible creep art reads bigger than the plantable area (same as problem 2).
-35. Overtime's "The last vermin scurried back into the nests." shows even when no nests are left (wording).
+33. ~~Warning added 12/1 (feel pass 1).~~ **A lone forward bud dies:** roaches (job: nearest bud) reach the nest-side Acid Vat first. Intended pressure, but the player isn't told. The fix is play (a Cactus Brute beside it) plus feedback (a "bud under attack" ping).
+34. ~~Fixed 12/1 (feel pass 1).~~ Placement refused just outside Albie's creep (5.5 m) more often than expected; the visible creep art reads bigger than the plantable area (same as problem 2).
+35. ~~Fixed 12/1.~~ Overtime's "The last vermin scurried back into the nests." shows even when no nests are left (wording).
 36. Unverified after pass 2: whether a decent player now clears both nests by ~6–7 min and beats the Rat King by ~9–10. **Will's playtest is the next real data point.**
+
+## 2026-12-01 (evening): feel pass 1 (no sounds yet)
+| Check | Result |
+|---|---|
+| Creep art vs plantable area | ✅ The patch is now drawn at 2× the radius (was 2.3×): a bloom placed right at the visible edge takes (fixes problems 2, 23, 34) |
+| Seed key | ✅ Pressing the armed seed's key again keeps it armed (Esc / right click put it away) |
+| Bloom chains | ✅ After planting a Creep Bloom the seed stays in hand while you can afford another: two blooms in a row, no re-press |
+| Big Bite | ✅ A short hit-stop (longer on a kill); the chomp shoves every vermin within 1.8 m back 1.2 m and dazes them ("stunned") |
+| Hit flash | ✅ Vermin flash red when hit (berserk Rat King returns to pink) |
+| Off-screen warning | ✅ A roach on a far-east Needle Spitter while looking west: feed "Your Needle Spitter is under attack (east)!" + a pulsing red "! ▶" at the right edge (fixes 33) |
+| Overtime wording | ✅ "The last vermin fled into the dark." when no nests are left (fixes 35) |
+| Errors | ✅ 0 errors, 0 warnings |
+
+Note: Big Bite does 70 and every normal vermin has 60 HP or less, so the target itself is never knocked back (it dies); the shove matters for the crowd around it.

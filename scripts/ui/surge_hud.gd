@@ -325,7 +325,8 @@ func _show_report(r: Dictionary) -> void:
 		"cleared":
 			headline = "Albie held! Every vermin was eaten." if albie else "Garden held! Every vermin was dealt with."
 		"retreated":
-			headline = "The last vermin scurried back into the nests." if albie else "The last vermin scurried back down the drains."
+			headline = ("The last vermin scurried back into the nests." if _director.nests_left() > 0 else "The last vermin fled into the dark.") if albie \
+				else "The last vermin scurried back down the drains."
 		_:
 			headline = "Albie was overrun... he regrows." if albie else "The garden was overrun... the Hearts are regrowing."
 	var kills: Dictionary = r["kills"]

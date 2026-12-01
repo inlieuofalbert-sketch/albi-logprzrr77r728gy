@@ -110,6 +110,9 @@ func _ready() -> void:
 		var mutations := MutationDirector.new()   # level-up offers, Bramble Border
 		mutations.name = "MutationDirector"
 		add_child(mutations)
+		var alerts := ThreatAlerts.new()   # "your bud is under attack" off-screen
+		alerts.name = "ThreatAlerts"
+		add_child(alerts)
 		sprite_dir = ALBIE_SPRITE_DIR
 		click_to_move_enabled = false
 		keyboard_movement_enabled = false   # A/D and the arrows pan the camera instead (PlateRoom)

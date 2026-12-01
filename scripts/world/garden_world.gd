@@ -390,6 +390,7 @@ func damage_bloom(uid: int, amount: float) -> void:
 		return
 	var hp: float = float(_bloom_hp.get(uid, bloom_max_hp())) - amount
 	var pos: Vector3 = _positions.get(uid, Vector3.ZERO)
+	ThreatAlerts.report(pos, "bloom%d" % uid, "Creep Bloom")
 	Fx.damage_number(get_tree(), pos + Vector3.UP * 1.3, amount, Color(1.0, 0.75, 0.45))
 	var s := _blooms[uid] as AnimatedSprite3D
 	if is_instance_valid(s):
@@ -594,7 +595,10 @@ func _build_node_visual(uid: int) -> Node3D:
 		disc.name = "Creep"
 		if _creep_tex != null:
 			var plane := PlaneMesh.new()
-			plane.size = Vector2.ONE * radius * 2.3   # art has ragged edges past the radius
+			# The art is dense to ~75% of its half-width and frays out to 100%, so a
+			# 2r plane puts the ragged edge right at the plantable edge (was 2.3r: the
+			# visible patch overhung the plantable area by ~15%).
+			plane.size = Vector2.ONE * radius * 2.0
 			disc.mesh = plane
 			disc.rotation.y = float(uid % 7) * 0.9    # vary the patches
 		else:

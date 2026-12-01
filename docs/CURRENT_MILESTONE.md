@@ -23,7 +23,8 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 - [x] The 6 mutations + level-up offer screen (pauses the game); `data/mutations.json`; bud kills count as Albie's XP
 - [x] Regrow on death → fresh run; attempt counter (`scripts/run/run_state.gd`, saved in `user://albie_runs.json`)
 - [x] First natural playthroughs + two tuning passes (`PLAYTEST_LOG.md`, 12/1 evening): stairwell moved off the path, surges ~60% bigger, nests 550 HP, blooms 70 HP, Albie's spit prefers small vermin
-- [ ] Feel pass + first AI sounds
+- [x] Feel pass 1 (no sounds): bite hit-stop + shove, hit flash, off-screen "under attack" warning, bloom chaining, creep art = plantable area
+- [ ] First AI sounds (needs Will's pick of a sound tool + his sign-in)
 - [ ] Albie's PixelLab sprite in-game (side view: idle / lunge bite / hurt); style-anchor scene; `ART_BIBLE.md`
 - [ ] 1–2 friends' sanity checks
 

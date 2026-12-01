@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-01: feel pass 1 (week 2, no sounds yet)
+- **Big Bite:** a short hit-stop on impact (0.05 s, 0.09 s on a kill). The chomp shoves every vermin within 1.8 m back 1.2 m and dazes them for 0.35 s (bosses and nests don't budge). Numbers in `data/abilities.json`.
+- **Vermin hit flash:** a quick red flash on every hit.
+- **Off-screen "under attack" warning:** when a bud or Creep Bloom you can't see gets hit, a red "◀ !" / "! ▶" pulses at that screen edge and the feed says "Your Acid Vat is under attack (west)!" (once per 8 s per bud). New `scripts/ui/threat_alerts.gd`.
+- **Planting:** the creep art is now drawn at 2× its radius (was 2.3×), so the visible patch matches where you can plant. Pressing the armed seed's key again no longer puts it away. After planting a Creep Bloom the seed stays in hand for the next one.
+- **Wording:** overtime surges that end with no nests left say "The last vermin fled into the dark."
+- Tested in-game: see `docs/PLAYTEST_LOG.md`.
+
 ## 2026-12-01: first natural playthroughs + tuning (week 2)
 - Played two full runs without debug keys (see `docs/PLAYTEST_LOG.md`).
 - **Run clock:** `RunState.run_time` (pauses don't count); beating the Rat King posts "[Layer cleared in m:ss] Attempt #N."

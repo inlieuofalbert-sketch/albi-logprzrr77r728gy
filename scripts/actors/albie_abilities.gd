@@ -111,6 +111,16 @@ func try_bite() -> void:
 	if room != null:
 		room.add_shake(0.35)
 	var bite_pos: Vector3 = v.global_position
+	# Feel: a tiny freeze on impact (longer on a kill), and survivors get shoved back.
+	_hitstop(float(c.get("hitstop_kill_sec", 0.09)) if v.is_dead() else float(c.get("hitstop_sec", 0.05)))
+	# The chomp shoves everything crowding the bite (and the target, if it lived).
+	var shove_r: float = float(c.get("shove_radius", 1.8))
+	for n: Node in get_tree().get_nodes_in_group(&"vermin"):
+		var o := n as Vermin
+		if o == null or o.is_dead() or _flat(o.global_position, bite_pos) > shove_r:
+			continue
+		var away: Vector3 = o.global_position - albie.global_position
+		o.knock_back(away, float(c.get("knockback_metres", 1.2)), float(c.get("knockback_daze_sec", 0.35)))
 	if Mutations.has("shared_reflex"):
 		_shared_reflex(v, bite_pos)
 	if v.is_dead():
@@ -129,6 +139,29 @@ func try_bite() -> void:
 				GardenNetwork.heal_heart(h, heal)
 		Fx.damage_number(get_tree(), v.global_position + Vector3.UP * 1.2, 0.0, Color(0.7, 1.0, 0.55),
 			"CHOMP! +%d" % bonus if bonus > 0 else "CHOMP!")
+
+
+var _hitstop_left: float = 0.0
+
+
+## Freezes the game for `seconds` of real time (hit-stop). Overlapping calls extend it.
+func _hitstop(seconds: float) -> void:
+	if seconds <= 0.0:
+		return
+	var running: bool = _hitstop_left > 0.0
+	_hitstop_left = maxf(_hitstop_left, seconds)
+	if running:
+		return
+	Engine.time_scale = 0.05
+	while _hitstop_left > 0.0:
+		var step: float = _hitstop_left
+		_hitstop_left = 0.0
+		await get_tree().create_timer(step, true, false, true).timeout
+	Engine.time_scale = 1.0
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0   # never leave the game slowed down
 
 
 ## The stalk shoots toward the prey and snaps back.

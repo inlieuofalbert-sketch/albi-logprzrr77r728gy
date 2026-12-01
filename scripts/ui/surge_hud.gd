@@ -75,7 +75,7 @@ func _build_top() -> void:
 	var root: Control = HudKit.root(self)
 	# Portrait + stat panel (top-left).
 	var portrait := TextureRect.new()
-	portrait.texture = Art.texture("res://assets/ui/portrait_will.png", true)
+	portrait.texture = Art.texture("res://assets/ui/portrait_albie.png" if Scope.on("albie") else "res://assets/ui/portrait_will.png", true)
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -182,6 +182,23 @@ func _bar_text(parent: Control, r: Rect2, tag: String) -> Label:
 
 
 func _refresh_will() -> void:
+	if Scope.on("albie"):
+		# Albie mode: his health is the Heart's (vermin hurt him through it).
+		var hearts: Array = GardenNetwork.get_heart_uids()
+		var h: int = int(hearts[0]) if not hearts.is_empty() else 0
+		var hp: float = GardenNetwork.get_heart_hp(h) if h != 0 else 0.0
+		var mx: float = maxf(1.0, GardenNetwork.get_heart_max_hp(h)) if h != 0 else 1.0
+		_will_label.text = "Albie   Lv %d" % PlayerProgress.level
+		_hp_text.text = "%d/%d" % [ceili(hp), int(mx)]
+		_hp_bar.max_value = mx
+		_hp_bar.value = hp
+		_hp_bar.tooltip_text = "Albie's health %d / %d" % [ceili(hp), int(mx)]
+		_sp_text.text = "%d/%d" % [int(PlayerProgress.sp), int(PlayerProgress.max_sp())]
+		_sp_bar.max_value = PlayerProgress.max_sp()
+		_sp_bar.value = PlayerProgress.sp
+		_xp_bar.max_value = PlayerProgress.xp_to_next(PlayerProgress.level)
+		_xp_bar.value = PlayerProgress.xp
+		return
 	var down: String = "  · KNOCKED DOWN" if PlayerProgress.hp <= 0.0 else ""
 	_will_label.text = "Will   Lv %d%s" % [PlayerProgress.level, down]
 	_hp_text.text = "%d/%d" % [ceili(PlayerProgress.hp), int(PlayerProgress.max_hp())]

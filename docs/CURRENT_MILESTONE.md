@@ -15,6 +15,7 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 
 ## Week 2 (Dec 8–14): make it satisfying
 - [x] Biomass-only economy (`nature_energy` / `surge_materials` off in `scope.json`: Nature and materials hidden, buds / upgrades cost Biomass only)
+- [x] Albie mode (`albie` in `scope.json`): the Heart becomes rooted Albie: his sprite on the Heart, HUD "Albie Lv N" on the Heart's HP, auto seed-spit from his mouth, hurt feedback, A/D pan + Space to recentre (placeholder sprite until PixelLab)
 - [ ] Start with 3 buds + mid-run seed offers for the other 2; move buds between surges only
 - [ ] Big Bite + Tongue Grab
 - [ ] Enemy jobs (rats → Albie, roaches → buds, gnats → Creep Blooms); nests claim ground

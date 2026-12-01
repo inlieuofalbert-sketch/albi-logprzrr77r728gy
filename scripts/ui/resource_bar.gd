@@ -47,7 +47,8 @@ func _refresh() -> void:
 	var upkeep: float = GardenNetwork.get_upkeep_per_min()
 	var net: float = income - upkeep
 	var time_word: String = "Day" if GardenNetwork.is_day else "Night"
-	_hearts_label.text = "Hearts %d/%d" % [GardenNetwork.get_living_heart_count(), GardenNetwork.get_heart_uids().size()]
+	_hearts_label.text = "Albie" if Scope.on("albie") else \
+		"Hearts %d/%d" % [GardenNetwork.get_living_heart_count(), GardenNetwork.get_heart_uids().size()]
 	var mats: int = 0
 	for mid: String in PlantLab.inventory.keys():
 		mats += int(PlantLab.inventory[mid])

@@ -34,6 +34,8 @@ func _ready() -> void:
 	else:
 		push_warning("GardenHeart: no GardenWorld in the scene; put Hearts under a GardenWorld node.")
 	_build_visual()
+	if Scope.on("albie"):
+		visible = false   # Albie (the rooted hero) stands on this spot and IS the Heart now.
 
 
 func _process(delta: float) -> void:

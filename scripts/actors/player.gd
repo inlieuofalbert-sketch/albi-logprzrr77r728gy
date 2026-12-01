@@ -86,12 +86,25 @@ var _warned_missing: Dictionary = {}
 var _attack_target: Vermin = null
 var _attack_timer: float = 0.0
 
+## Albie mode (data/scope.json "albie"): the hero is Albie, rooted on the Grove
+## Heart. He never walks, only shoots what comes into range; the camera pans instead.
+const ALBIE_SPRITE_DIR := "res://assets/characters/albie"
+const ALBIE_MOUTH_HEIGHT: float = 1.9   ## [DEFAULT] where his seed spit starts (m)
+var _rooted: bool = false
+var _last_heart_hp: float = -1.0   # Albie mode: last seen Heart HP, to spot hits
+
 
 func _ready() -> void:
 	_ensure_key_action(&"move_up", PackedInt32Array([KEY_W, KEY_UP]))
 	_ensure_key_action(&"move_down", PackedInt32Array([KEY_S, KEY_DOWN]))
 	_ensure_key_action(&"move_left", PackedInt32Array([KEY_A, KEY_LEFT]))
 	_ensure_key_action(&"move_right", PackedInt32Array([KEY_D, KEY_RIGHT]))
+
+	_rooted = Scope.on("albie")
+	if _rooted:
+		sprite_dir = ALBIE_SPRITE_DIR
+		click_to_move_enabled = false
+		keyboard_movement_enabled = false   # A/D and the arrows pan the camera instead (PlateRoom)
 
 	if configure_sprite_on_ready:
 		_configure_sprite()
@@ -131,6 +144,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _rooted:
+		_stay_rooted()
 	# 1) Gravity.
 	if not is_on_floor():
 		velocity += get_gravity() * gravity_multiplier * delta
@@ -216,6 +231,9 @@ func _update_attack(delta: float) -> void:
 		return
 	var to_target: Vector3 = _attack_target.global_position - global_position
 	to_target.y = 0.0
+	if to_target.length() > attack_range and _rooted:
+		_attack_target = null   # Albie can't chase: let it go.
+		return
 	if to_target.length() > attack_range:
 		# Chase: re-target the destination every frame without moving the marker.
 		_destination = _attack_target.global_position
@@ -233,7 +251,7 @@ func _update_attack(delta: float) -> void:
 func _shoot_seed(target: Vermin) -> void:
 	var dmg: float = PlayerProgress.attack_damage()
 	play_cast(target.global_position)
-	var from: Vector3 = global_position + Vector3.UP * 1.0
+	var from: Vector3 = global_position + Vector3.UP * (ALBIE_MOUTH_HEIGHT if _rooted else 1.0)
 	var aim: Vector3 = target.global_position + Vector3.UP * 0.4
 	Fx.projectile(get_tree(), "seed", from, aim, 18.0, func() -> void:
 		if is_instance_valid(target) and not target.is_dead():
@@ -301,6 +319,43 @@ func _on_revived() -> void:
 			best = p + Vector3(1.5, 0.0, 1.5)
 	global_position = Vector3(best.x, global_position.y, best.z)
 	velocity = Vector3.ZERO
+
+
+## Albie mode: stay planted on the Grove Heart (the Heart's spot is Albie's spot).
+func _stay_rooted() -> void:
+	var world: GardenWorld = GardenWorld.find(get_tree())
+	var hearts: Array = GardenNetwork.get_heart_uids()
+	if world == null or hearts.is_empty():
+		return
+	var p: Vector3 = world.get_node_position(int(hearts[0]))
+	global_position = Vector3(p.x, global_position.y, p.z)
+	velocity = Vector3(0.0, velocity.y, 0.0)
+	_check_albie_hurt(int(hearts[0]))
+
+
+## Albie mode: the Heart is hidden, so its hits show on Albie (recoil pose + red number).
+func _check_albie_hurt(heart_uid: int) -> void:
+	var hp: float = GardenNetwork.get_heart_hp(heart_uid)
+	if _last_heart_hp >= 0.0 and hp < _last_heart_hp - 0.01:
+		Fx.damage_number(get_tree(), global_position + Vector3.UP * ALBIE_MOUTH_HEIGHT,
+				_last_heart_hp - hp, Color(1.0, 0.55, 0.55))
+		_play_pose("hurt")
+	_last_heart_hp = hp
+
+
+## Plays a one-shot clip (e.g. "hurt") in the current facing; idle resumes after it.
+func _play_pose(clip: String) -> void:
+	var anim := StringName(clip + "_" + DIRECTION_SUFFIXES[_dir_index])
+	if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(anim):
+		return
+	sprite.play(anim)
+	var frames: int = sprite.sprite_frames.get_frame_count(anim)
+	_cast_time = maxf(0.35, float(frames) / maxf(1.0, sprite.sprite_frames.get_animation_speed(anim)))
+
+
+## True while the hero is rooted Albie (not walking Will).
+func is_rooted() -> bool:
+	return _rooted
 
 
 func get_facing() -> Vector3:

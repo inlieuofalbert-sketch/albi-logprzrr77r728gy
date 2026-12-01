@@ -301,7 +301,8 @@ func _pick_target() -> void:
 				break
 	if _target == null:
 		var will: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
-		if will != null and _flat_dist(will.global_position) <= AGGRO_RANGE and PlayerProgress.hp > 0.0:
+		if will != null and _flat_dist(will.global_position) <= AGGRO_RANGE and PlayerProgress.hp > 0.0 \
+				and not Scope.on("albie"):   # Albie mode: hurt him through the Heart instead
 			_target = will
 	_target_heart = 0
 	if _target == null:
@@ -436,7 +437,7 @@ func _guard_process(delta: float) -> void:
 	var leash: float = BOSS_LEASH if boss else GUARD_LEASH
 	var reach: float = BOSS_REACH if boss else ATTACK_REACH
 	var will := get_tree().get_first_node_in_group(&"player") as Node3D
-	var will_ok: bool = will != null and PlayerProgress.hp > 0.0
+	var will_ok: bool = will != null and PlayerProgress.hp > 0.0 and not Scope.on("albie")
 	_target = null
 	if will_ok and _flat_dist(will.global_position) <= aggro \
 			and Vector2(will.global_position.x - _home.x, will.global_position.z - _home.z).length() <= leash:

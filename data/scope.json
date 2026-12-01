@@ -7,5 +7,6 @@
   "will_spells": false,
   "root_severing": false,
   "nature_energy": false,
-  "surge_materials": false
+  "surge_materials": false,
+  "albie": true
 }

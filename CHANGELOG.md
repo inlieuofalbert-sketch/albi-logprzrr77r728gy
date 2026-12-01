@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-01: Albie mode (week 2)
+- New `albie` switch in `data/scope.json` (on). The Grove Heart becomes **Albie**, the rooted hero:
+  - Albie stands on the Heart's spot and never moves; the old Heart model is hidden. His HP **is** the Heart's HP.
+  - He keeps the auto seed-spit (from his mouth, facing the target) but never chases out of range.
+  - HUD shows "Albie Lv N" with the Heart's HP and an Albie portrait; the Heart menu is titled "Albie".
+  - Getting hit shows a red damage number and his recoil pose.
+  - A/D (or the arrows) pan the camera along the tunnel; Space snaps back to Albie.
+  - Vermin no longer target the hero's body; they go for buds, then Albie (the Heart).
+- Placeholder sprite: `assets/characters/albie/` (idle / lunge / recoil cut from the ChatGPT concept sheet, side view, mirrored) + `assets/ui/portrait_albie.png`. To be replaced by PixelLab sprites.
+- Help text (Ctrl+H) updated: F11 now "hurt Albie (Shift: heal)".
+- Tested in-game: two surges, F11 damage, panning, 0 errors (see `docs/PLAYTEST_LOG.md`).
+
 ## 2026-12-01: Biomass-only economy (week 2, item 1)
 - `scope.json`: `nature_energy` and `surge_materials` off.
 - Buds, Creep Blooms and upgrades cost Biomass only; the resource panel shows only Biomass (tooltip explains it).

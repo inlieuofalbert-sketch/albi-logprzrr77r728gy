@@ -1,0 +1,33 @@
+{
+  "role": "albie",
+  "note": "PLACEHOLDER cut from concept/albie_master_v1.png (ChatGPT) by Claude, 2026-12-01: idle = side view, cast = lunging bite, hurt = recoil. Facing right, mirrored for left (tools/side_sheet.py, body 150 px). To be replaced by PixelLab sprites.",
+  "cell": [
+    280,
+    280
+  ],
+  "feetPx": 4,
+  "side": true,
+  "clips": [
+    {
+      "anim": "idle",
+      "path": "idle.png",
+      "frames": 1,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "anim": "cast",
+      "path": "cast.png",
+      "frames": 2,
+      "fps": 6,
+      "loop": false
+    },
+    {
+      "anim": "hurt",
+      "path": "hurt.png",
+      "frames": 1,
+      "fps": 4,
+      "loop": false
+    }
+  ]
+}

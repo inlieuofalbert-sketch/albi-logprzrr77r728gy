@@ -93,3 +93,27 @@ New problem to add to the list:
 New nits:
 10. Uproot refunds half of the **planting** cost only (+13), not the upgrade money spent on that bud.
 11. The plant menu keeps its old (taller) size when reopened after an upgrade, leaving empty space.
+
+## 2026-12-01 (later): Albie mode (the Heart becomes rooted Albie)
+**How:** F5, one minor surge started with Ctrl+F10 (3 waves) and a second one, two seedlings planted next to Albie (Cactus Brute, Needle Spitter), F11 to hurt him on purpose.
+
+| Check | Result |
+|---|---|
+| Albie on screen | ✅ Placeholder sprite (cut from the concept sheet) stands on the Heart's spot; the old Heart model is hidden |
+| Rooted | ✅ He never moves; clicks no longer walk him |
+| Camera | ✅ A/D pan along the tunnel; Space snaps back to Albie (first try failed: fixed, see below) |
+| Auto seed-spit | ✅ Fires from his mouth and he turns to face the target (lunge pose plays on each spit) |
+| HUD | ✅ "Albie Lv 1", HP bar = the Heart's HP (300/300 → 262/300 after F11), Albie portrait |
+| Albie menu | ✅ Click him: "Albie · HP 300 / 300 · rooted here: keep him fed and alive" |
+| Getting hurt | ✅ Red damage number + recoil pose on each hit (added in this task; the hidden Heart gave no feedback before) |
+| Vermin | ✅ Ignore Albie's body and go for buds in range, then the Heart (= Albie) |
+| Errors | ✅ 0 errors, 0 warnings |
+
+Fixed during the test:
+- Space did not recentre: a quick tap fell between frames and a focused hotbar button can swallow Space. Now caught in `_input`.
+
+New problems:
+12. With two seedlings beside him, Albie wiped both minor surges before a single rat touched him. Fine for now; surge pressure gets tuned once enemy jobs exist (rats → Albie).
+13. The SP bar is still shown though Albie has no spells yet. Keep it if Big Bite / Tongue Grab use SP; hide it otherwise.
+14. The lunge pose plays on every seed spit. It reads as a bite; revisit when Big Bite gets its own animation.
+15. Albie can't reach the nests and the Rat King stays in its lair, so a run can't be finished in Albie mode yet. Planned: nests claim ground + Albie spreads to them; the boss comes to Albie.

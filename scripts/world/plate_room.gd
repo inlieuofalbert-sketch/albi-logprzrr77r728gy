@@ -86,6 +86,10 @@ var _seg_width: float = 0.0     # world width of one plate copy (ortho)
 var _cam: Camera3D
 var _scroll_min_x: float = 0.0
 var _scroll_max_x: float = 0.0
+## Albie mode: he can't walk, so A/D (or the arrows) pan the camera along the
+## tunnel; Space snaps it back to him.
+const PAN_SPEED: float = 22.0   ## [DEFAULT] metres per second
+var _pan: float = 0.0
 var _bg_mats: Dictionary = {}       # segment -> ShaderMaterial of its plate quad
 var _unlocked: Dictionary = {}      # names unlocked by beating bosses ("lair", exits)
 var _shake: float = 0.0
@@ -663,8 +667,11 @@ func _scroll_camera(delta: float) -> void:
 	var seg_half: float = _seg_width * 0.5
 	var lo: float = _scroll_min_x - seg_half + view_half_w
 	var hi: float = _scroll_max_x + seg_half - view_half_w
-	var want: float = _cam_xform.origin.x + (_player.global_position.x - _plate_center_x())
-	want = clampf(want, lo, maxf(lo, hi))
+	var follow: float = _cam_xform.origin.x + (_player.global_position.x - _plate_center_x())
+	if Scope.on("albie") and UIState.menus_open == 0:
+		_pan += Input.get_axis(&"move_left", &"move_right") * PAN_SPEED * get_process_delta_time()
+	var want: float = clampf(follow + _pan, lo, maxf(lo, hi))
+	_pan = want - follow   # never pan past either end of the floor
 	var x: float = lerpf(_cam.global_position.x, want, 1.0 - exp(-6.0 * delta))
 	var px: float = _ortho_size / get_viewport().get_visible_rect().size.y
 	x = roundf(x / px) * px
@@ -999,6 +1006,16 @@ func _build_water_mask(seg: int = -1) -> Texture2D:
 	for r: Array in rects:
 		img.fill_rect(Rect2i(int(r[0]), int(r[1]), int(r[2]) - int(r[0]), int(r[3]) - int(r[1])), Color.WHITE)
 	return ImageTexture.create_from_image(img)
+
+
+## Albie mode: Space snaps the view back to Albie. Caught in _input so a focused
+## hotbar button can't swallow it, and a quick tap between frames still counts.
+func _input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_SPACE \
+			and Scope.on("albie") and UIState.menus_open == 0 and _pan != 0.0:
+		_pan = 0.0
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:

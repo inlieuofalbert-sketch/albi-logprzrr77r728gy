@@ -19,7 +19,7 @@ func _ready() -> void:
 	_label = Label.new()
 	_label.add_theme_font_size_override("font_size", 16)
 	_label.position = Vector2(16, 16)
-	_label.text = "F1–F6: plant (click the glowing zone) · click a plant: upgrade/move/uproot · Will shoots seeds by himself (click / Tab to pick a target) · parked systems: data/scope.json   ·   Debug: Ctrl+N nests · Ctrl+U stairs · Ctrl+F10 surge now (Ctrl+F11 skip to warning) · F10 bite a root (Shift: +50 Biomass +30 Nature +2 surge materials) · F11 hurt Heart (Shift: revive) · F12 day/night (Shift: Will +1 lvl · Ctrl: finish growing, mutations, cocoons · Alt: +100 plant XP)"
+	_label.text = "F1–F6: plant (click the glowing zone) · click a plant: upgrade/move/uproot · Albie spits seeds by himself (click / Tab to pick a target) · A/D pan the view (Space: back to Albie) · parked systems: data/scope.json   ·   Debug: Ctrl+N nests · Ctrl+U stairs · Ctrl+F10 surge now (Ctrl+F11 skip to warning) · F10 bite a root (Shift: +50 Biomass +30 Nature +2 surge materials) · F11 hurt Albie (Shift: heal) · F12 day/night (Shift: Will +1 lvl · Ctrl: finish growing, mutations, cocoons · Alt: +100 plant XP)"
 	_label.visible = false   # Ctrl+H shows the controls / debug keys.
 	canvas.add_child(_label)
 

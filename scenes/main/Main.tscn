@@ -1,0 +1,178 @@
+[gd_scene format=3 uid="uid://w8i3p2w0n5gq"]
+
+[ext_resource type="PackedScene" path="res://scenes/actors/Player.tscn" id="1_player"]
+[ext_resource type="Script" uid="uid://tudiwtpwts1u" path="res://scripts/camera/camera_controller.gd" id="2_camera"]
+[ext_resource type="Script" uid="uid://c2ks8275mfjnu" path="res://scripts/world/nav_bake_on_ready.gd" id="3_navbake"]
+[ext_resource type="Script" uid="uid://uad0ldvtm4w8" path="res://scripts/ui/resource_bar.gd" id="4_resbar"]
+[ext_resource type="Script" path="res://scripts/world/garden_world.gd" id="5_gworld"]
+[ext_resource type="Script" path="res://scripts/world/garden_heart.gd" id="6_heart"]
+[ext_resource type="Script" path="res://scripts/world/sun_shaft.gd" id="7_shaft"]
+[ext_resource type="Script" path="res://scripts/world/garden_edit_mode.gd" id="8_edit"]
+[ext_resource type="Script" path="res://scripts/world/garden_debug_keys.gd" id="9_dbgkeys"]
+[ext_resource type="Script" path="res://scripts/ui/root_nursery_window.gd" id="10_nurserywin"]
+[ext_resource type="Script" path="res://scripts/ui/deploy_bar.gd" id="11_deploybar"]
+[ext_resource type="Script" path="res://scripts/surge/surge_entrance.gd" id="12_entrance"]
+[ext_resource type="Script" path="res://scripts/surge/surge_director.gd" id="13_director"]
+[ext_resource type="Script" path="res://scripts/ui/surge_hud.gd" id="14_surgehud"]
+[ext_resource type="Script" path="res://scripts/skills/will_skills.gd" id="15_skills"]
+[ext_resource type="Script" path="res://scripts/ui/skill_bar.gd" id="16_skillbar"]
+[ext_resource type="Script" path="res://scripts/world/sewer_blockout.gd" id="17_blockout"]
+[ext_resource type="Script" path="res://scripts/tools/paint_capture.gd" id="18_capture"]
+[ext_resource type="Script" path="res://scripts/world/projected_paint.gd" id="19_projpaint"]
+[ext_resource type="Script" path="res://scripts/world/plate_room.gd" id="20_plate"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.03, 0.03, 0.035, 1)
+sky = SubResource("Sky_main")
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.58, 0.52, 1)
+tonemap_mode = 0
+ssao_enabled = true
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.06, 0.055, 0.05, 1)
+fog_density = 0.004
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_main"]
+geometry_parsed_geometry_type = 1
+agent_height = 1.5
+agent_radius = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_marker"]
+shading_mode = 0
+albedo_color = Color(0.4, 1, 0.55, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_marker"]
+material = SubResource("StandardMaterial3D_marker")
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.03
+
+[sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_main"]
+dof_blur_far_enabled = true
+dof_blur_far_distance = 22.0
+dof_blur_far_transition = 8.0
+dof_blur_amount = 0.05
+
+[node name="Main" type="Node3D" unique_id=1280349567]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1205409545]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=847830118]
+transform = Transform3D(0.866, -0.383, 0.3214, 0, 0.6428, 0.766, -0.5, -0.6634, 0.5567, 0, 10, 0)
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 40.0
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=498099395]
+navigation_mesh = SubResource("NavigationMesh_main")
+script = ExtResource("3_navbake")
+
+[node name="SewerBlockout" type="Node3D" parent="NavigationRegion3D"]
+script = ExtResource("17_blockout")
+
+[node name="PlateRoom" type="Node3D" parent="NavigationRegion3D"]
+script = ExtResource("20_plate")
+
+[node name="Actors" type="Node3D" parent="." unique_id=856543946]
+
+[node name="Player" parent="Actors" unique_id=1715556525 node_paths=PackedStringArray("click_marker") instance=ExtResource("1_player")]
+click_marker = NodePath("../../ClickMarker")
+
+[node name="ClickMarker" type="MeshInstance3D" parent="." unique_id=320872360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_marker")
+
+[node name="CameraController" type="Camera3D" parent="." unique_id=1236001223 node_paths=PackedStringArray("target")]
+attributes = SubResource("CameraAttributesPractical_main")
+fov = 32.0
+script = ExtResource("2_camera")
+target = NodePath("../Actors/Player")
+
+[node name="ResourceBar" type="CanvasLayer" parent="." unique_id=1152480536]
+script = ExtResource("4_resbar")
+
+[node name="GardenWorld" type="Node3D" parent="."]
+script = ExtResource("5_gworld")
+
+[node name="HeartA" type="Node3D" parent="GardenWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 5)
+script = ExtResource("6_heart")
+
+[node name="HeartB" type="Node3D" parent="GardenWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -3)
+script = ExtResource("6_heart")
+
+[node name="SunShaftWest" type="Marker3D" parent="GardenWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -4)
+script = ExtResource("7_shaft")
+
+[node name="SunShaftEast" type="Marker3D" parent="GardenWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 8)
+script = ExtResource("7_shaft")
+
+[node name="SunShaftBehindWall" type="Marker3D" parent="GardenWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -13)
+script = ExtResource("7_shaft")
+
+[node name="GrateNorthWest" type="Marker3D" parent="GardenWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, -14)
+script = ExtResource("12_entrance")
+display_name = "North-west drain"
+
+[node name="GrateNorthEast" type="Marker3D" parent="GardenWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, -14)
+script = ExtResource("12_entrance")
+display_name = "North-east drain"
+
+[node name="GrateSouth" type="Marker3D" parent="GardenWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 17)
+script = ExtResource("12_entrance")
+display_name = "South grate"
+
+[node name="GardenEditMode" type="Node" parent="."]
+script = ExtResource("8_edit")
+
+[node name="GardenDebugKeys" type="Node" parent="."]
+script = ExtResource("9_dbgkeys")
+
+[node name="RootNurseryWindow" type="CanvasLayer" parent="."]
+script = ExtResource("10_nurserywin")
+
+[node name="DeployBar" type="CanvasLayer" parent="."]
+script = ExtResource("11_deploybar")
+
+[node name="SurgeDirector" type="Node" parent="."]
+script = ExtResource("13_director")
+
+[node name="SurgeHud" type="CanvasLayer" parent="."]
+script = ExtResource("14_surgehud")
+director_path = NodePath("../SurgeDirector")
+
+[node name="WillSkills" type="Node" parent="."]
+script = ExtResource("15_skills")
+
+[node name="SkillBar" type="CanvasLayer" parent="."]
+script = ExtResource("16_skillbar")
+skills_path = NodePath("../WillSkills")
+
+[node name="PaintCapture" type="Node" parent="."]
+script = ExtResource("18_capture")
+map_id = "sewer_f1_s1"
+camera_path = NodePath("../CameraController")
+blockout_path = NodePath("../NavigationRegion3D/SewerBlockout")
+hide_paths = Array[NodePath]([NodePath("../GardenWorld"), NodePath("../Actors"), NodePath("../ClickMarker")])
+
+[node name="ProjectedPaint" type="Node" parent="."]
+script = ExtResource("19_projpaint")
+map_id = "sewer_f1_s1"
+blockout_path = NodePath("../NavigationRegion3D/SewerBlockout")

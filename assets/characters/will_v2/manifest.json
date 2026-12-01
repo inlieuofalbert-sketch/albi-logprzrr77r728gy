@@ -1,0 +1,40 @@
+{
+  "role": "will",
+  "note": "Side-view sheet from ChatGPT (facing right), mirrored for left. Made by tools/side_sheet.py.",
+  "cell": [
+    112,
+    112
+  ],
+  "feetPx": 4,
+  "side": true,
+  "clips": [
+    {
+      "anim": "walk",
+      "path": "walk.png",
+      "frames": 6,
+      "fps": 10,
+      "loop": true
+    },
+    {
+      "anim": "idle",
+      "path": "idle.png",
+      "frames": 2,
+      "fps": 2,
+      "loop": true
+    },
+    {
+      "anim": "cast",
+      "path": "cast.png",
+      "frames": 4,
+      "fps": 10,
+      "loop": false
+    },
+    {
+      "anim": "hurt",
+      "path": "hurt.png",
+      "frames": 1,
+      "fps": 4,
+      "loop": false
+    }
+  ]
+}

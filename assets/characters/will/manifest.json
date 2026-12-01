@@ -1,0 +1,40 @@
+{
+  "role": "aren",
+  "note": "Aren, the main character (Will's sheets, Nov 28 2026): idle, walk (real walk cycle, sent 23:52), cast, hurt \u2014 4 frames x 8 directions, rows S,SW,W,NW,N,NE,E,SE, 256-px cells, feet 17 px up, all four normalized together with tools/sprite_import/normalize_8dir_sheet.py so the feet never jump between clips.",
+  "cell": [
+    256,
+    256
+  ],
+  "feetPx": 17,
+  "clips": [
+    {
+      "anim": "idle",
+      "path": "idle.png",
+      "frames": 4,
+      "fps": 5,
+      "loop": true
+    },
+    {
+      "anim": "walk",
+      "path": "walk.png",
+      "frames": 4,
+      "fps": 9,
+      "loop": true
+    },
+    {
+      "anim": "cast",
+      "path": "cast.png",
+      "frames": 4,
+      "fps": 9,
+      "loop": false
+    },
+    {
+      "anim": "hurt",
+      "path": "hurt.png",
+      "frames": 4,
+      "fps": 10,
+      "loop": false
+    }
+  ],
+  "bodyHeight": 1.0
+}

@@ -1,0 +1,298 @@
+class_name SurgeDirector
+extends Node
+## Minor-surge loop (Stage 4 hand-off; numbers in EconomyConfig, [DEFAULT] where marked):
+##   COUNTDOWN  next surge in 10–15 min. Holds while a menu, dialogue, cutscene
+##              or encounter is open (UIState) — never warns or starts during them.
+##   WARNING    last 90 s: "vermin are stirring below". Also holds.
+##   ACTIVE     waves climb out of the SurgeEntrance grates. The garden defends
+##              itself wherever Will is (semi-idle). Units that finish growing
+##              go to storage ("Ready in Storage").
+##   → REPORT   guaranteed rewards (biomass, nature, Will XP); dead Hearts revive
+##              at 25 %; Hearts and Will regenerate until the next surge.
+## Story-triggered major surges will use start_surge() with their own wave plan later.
+
+signal phase_changed(phase: int)
+signal surge_ended(report: Dictionary)
+
+enum Phase { COUNTDOWN, WARNING, ACTIVE }
+
+const SPAWN_STAGGER: float = 0.6   ## Seconds between vermin climbing out.
+
+static var phase: int = Phase.COUNTDOWN
+static var instance: SurgeDirector = null
+
+var countdown: float = 0.0
+var surge_number: int = 0
+var wave_index: int = 0           # waves started so far
+var wave_count: int = 0
+
+var _waves: Array = []            # Array of Array[String] (vermin type ids)
+var _spawn_queue: Array = []      # types still to spawn in the current wave
+var _spawn_timer: float = 0.0
+var _wave_timer: float = 0.0
+var _timeout: float = 0.0
+var _alive: int = 0
+var _container: Node3D
+var _stats: Dictionary = {}
+var _regen_tick: float = 0.0
+
+
+func _enter_tree() -> void:
+	instance = self
+	phase = Phase.COUNTDOWN
+
+
+func _exit_tree() -> void:
+	if instance == self:
+		instance = null
+
+
+func _ready() -> void:
+	_container = Node3D.new()
+	_container.name = "SurgeVermin"
+	var parent: Node = GardenWorld.find(get_tree())
+	if parent == null:
+		parent = get_parent()
+	parent.add_child.call_deferred(_container)
+	_reset_countdown()
+	PlayerProgress.knocked_out.connect(_on_will_knocked_out)
+
+
+func _on_will_knocked_out() -> void:
+	if phase == Phase.ACTIVE:
+		_stats["will_knockdowns"] = int(_stats.get("will_knockdowns", 0)) + 1
+
+
+func is_held() -> bool:
+	# Also held while Will is down on another floor, away from the Grove Heart.
+	var away: bool = PlateRoom.instance != null and not PlateRoom.instance.is_home_floor()
+	return not UIState.is_free_play() or UIState.encounter_active or away
+
+
+func alive_count() -> int:
+	return _alive
+
+
+func _process(delta: float) -> void:
+	match phase:
+		Phase.COUNTDOWN, Phase.WARNING:
+			_regen(delta)
+			if is_held():
+				return
+			countdown -= delta
+			if phase == Phase.COUNTDOWN and countdown <= GardenNetwork.economy.minor_surge_warning_sec:
+				_set_phase(Phase.WARNING)
+				GardenNetwork.log_event("Scratching in the pipes... a vermin surge is coming!", Color(1.0, 0.8, 0.35))
+			if countdown <= 0.0:
+				start_surge()
+		Phase.ACTIVE:
+			_update_active(delta)
+
+
+# ---------------------------------------------------------------------------
+# Debug / story hooks
+# ---------------------------------------------------------------------------
+
+## Starts a minor surge right now (debug Ctrl+F10; story major surges later).
+func start_surge() -> void:
+	if phase == Phase.ACTIVE:
+		return
+	if get_tree().get_nodes_in_group(SurgeEntrance.GROUP).is_empty():
+		push_warning("SurgeDirector: no SurgeEntrance in the scene; surge skipped.")
+		_reset_countdown()
+		return
+	surge_number += 1
+	_waves = _plan_waves(surge_number)
+	wave_count = _waves.size()
+	wave_index = 0
+	_spawn_queue.clear()
+	_wave_timer = 0.0
+	_timeout = 0.0
+	_stats = {
+		"surge": surge_number,
+		"kills": {},
+		"biomass_start": GardenNetwork.biomass,
+		"lost_start": PlantLab.saved_lines.size(),
+		"severed_start": _count_severed(),
+		"will_knockdowns": 0,
+		"plants_start": PlantLab.count_placed(),
+		"materials": {},
+	}
+	PlantLab.surge_active = true
+	PlantLab.surge_ready_count = 0
+	_set_phase(Phase.ACTIVE)
+	GardenNetwork.log_event("Minor surge %d! Vermin are climbing out of the grates." % surge_number, Color(1.0, 0.45, 0.35))
+
+
+## Skips the countdown to the start of the warning (debug Ctrl+F11).
+func skip_to_warning() -> void:
+	if phase == Phase.COUNTDOWN:
+		countdown = GardenNetwork.economy.minor_surge_warning_sec + 0.1
+
+
+# ---------------------------------------------------------------------------
+# Active surge
+# ---------------------------------------------------------------------------
+
+func _update_active(delta: float) -> void:
+	var econ: EconomyConfig = GardenNetwork.economy
+	# Every Heart down: the surge ends at once, vermin swarm back down with their prize.
+	if GardenNetwork.get_living_heart_count() == 0:
+		_end_surge("overrun")
+		return
+	# Spawning the current wave.
+	if not _spawn_queue.is_empty():
+		_spawn_timer -= delta
+		if _spawn_timer <= 0.0:
+			_spawn_timer = SPAWN_STAGGER
+			_spawn_vermin(String(_spawn_queue.pop_front()))
+		return
+	# Next wave: when this one is cleared, or after the gap.
+	if wave_index < wave_count:
+		_wave_timer -= delta
+		if _alive == 0 or _wave_timer <= 0.0:
+			_spawn_queue = (_waves[wave_index] as Array).duplicate()
+			wave_index += 1
+			_wave_timer = econ.minor_surge_wave_gap_sec
+			_spawn_timer = 0.0
+			if wave_index > 1:
+				GardenNetwork.log_event("Wave %d/%d!" % [wave_index, wave_count], Color(1.0, 0.6, 0.4))
+		return
+	# All waves out.
+	if _alive == 0:
+		_end_surge("cleared")
+		return
+	_timeout += delta
+	if _timeout >= econ.minor_surge_timeout_sec:
+		_end_surge("retreated")
+
+
+func _spawn_vermin(type_id: String) -> void:
+	var entrances: Array = get_tree().get_nodes_in_group(SurgeEntrance.GROUP)
+	var entrance: SurgeEntrance = entrances.pick_random()
+	var v := Vermin.new()
+	v.setup(type_id)
+	v.died.connect(_on_vermin_died)
+	_container.add_child(v)
+	v.global_position = entrance.spawn_point()
+	_alive += 1
+
+
+func _on_vermin_died(v: Vermin, killer: String) -> void:
+	_alive = maxi(0, _alive - 1)
+	var kills: Dictionary = _stats.get("kills", {})
+	kills[v.type_id] = int(kills.get(v.type_id, 0)) + 1
+	# Deterministic material drops (no randomness): every Nth kill of a type.
+	var drop: Array = PlantLab.catalog.vermin_drops.get(v.type_id, [])
+	if not drop.is_empty() and int(kills[v.type_id]) % int(drop[1]) == 0:
+		var mat: String = String(drop[0])
+		PlantLab.add_material(mat, 1)
+		var mats: Dictionary = _stats["materials"]
+		mats[mat] = int(mats.get(mat, 0)) + 1
+	if killer == "will":
+		PlayerProgress.add_xp(5)   ## [DEFAULT] per vermin Will finishes himself
+
+
+func _end_surge(result: String) -> void:
+	var econ: EconomyConfig = GardenNetwork.economy
+	# Leftovers scurry back down.
+	for child: Node in _container.get_children():
+		child.queue_free()
+	_alive = 0
+	_spawn_queue.clear()
+
+	var reward_biomass: int = econ.surge_reward_biomass_base + econ.surge_reward_biomass_per_surge * surge_number
+	var reward_xp: int = econ.surge_reward_xp_base + econ.surge_reward_xp_per_surge * surge_number
+	var absorbed: int = maxi(0, GardenNetwork.biomass - int(_stats["biomass_start"]))
+	GardenNetwork.add_biomass(reward_biomass)
+	GardenNetwork.add_energy(float(econ.surge_reward_energy))
+	PlayerProgress.add_xp(reward_xp)
+
+	# One graft part per surge, in a fixed rotation [DEFAULT].
+	var part_ids: PackedStringArray = PlantLab.catalog.part_order
+	var part_id: String = part_ids[(surge_number - 1) % part_ids.size()]
+	PlantLab.add_part(part_id, 1)
+	PlantLab.on_surge_completed()
+
+	var revived: int = 0
+	for h: int in GardenNetwork.get_heart_uids():
+		if not GardenNetwork.is_heart_alive(h):
+			GardenNetwork.heal_heart(h, GardenNetwork.get_heart_max_hp(h) * econ.heart_revive_fraction)
+			revived += 1
+
+	PlantLab.surge_active = false
+	var report: Dictionary = {
+		"surge": surge_number,
+		"result": result,
+		"waves": wave_count,
+		"kills": _stats["kills"],
+		"absorbed_biomass": absorbed,
+		"reward_biomass": reward_biomass,
+		"reward_energy": econ.surge_reward_energy,
+		"reward_xp": reward_xp,
+		"plants_lost": PlantLab.saved_lines.size() - int(_stats["lost_start"]),
+		"roots_severed": maxi(0, _count_severed() - int(_stats["severed_start"])),
+		"hearts_revived": revived,
+		"will_knockdowns": int(_stats["will_knockdowns"]),
+		"ready_in_storage": PlantLab.surge_ready_count,
+		"materials": _stats["materials"],
+		"part": part_id,
+	}
+	_reset_countdown()
+	_set_phase(Phase.COUNTDOWN)
+	surge_ended.emit(report)
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+## [DEFAULT] wave plan: rats every wave, roaches from the third wave of surge 1,
+## gnats (flying: Needle Spitters and Will) from surge 2.
+func _plan_waves(n: int) -> Array:
+	var waves: Array = []
+	for w: int in range(1, GardenNetwork.economy.minor_surge_waves + 1):
+		var wave: Array = []
+		for i: int in range(2 + n + w):
+			wave.append("rat")
+		for i: int in range(maxi(0, (n - 1) + (w - 2))):
+			wave.append("roach")
+		if n >= 2:
+			for i: int in range(w - 1):
+				wave.append("gnat")
+		wave.shuffle()
+		waves.append(wave)
+	return waves
+
+
+func _regen(delta: float) -> void:
+	# Once per second: healing emits network_changed, which redraws the garden.
+	_regen_tick += delta
+	if _regen_tick < 1.0:
+		return
+	delta = _regen_tick
+	_regen_tick = 0.0
+	var econ: EconomyConfig = GardenNetwork.economy
+	for h: int in GardenNetwork.get_heart_uids():
+		if GardenNetwork.is_heart_alive(h) and GardenNetwork.get_heart_hp(h) < GardenNetwork.get_heart_max_hp(h):
+			GardenNetwork.heal_heart(h, econ.heart_regen_per_sec * delta)
+	if PlayerProgress.hp > 0.0 and PlayerProgress.hp < PlayerProgress.max_hp():
+		PlayerProgress.heal(econ.will_regen_per_sec * delta)
+
+
+func _reset_countdown() -> void:
+	var interval: Vector2 = GardenNetwork.economy.minor_surge_interval_sec
+	countdown = randf_range(interval.x, interval.y)
+
+
+func _count_severed() -> int:
+	var n: int = 0
+	for e: int in GardenNetwork.get_edge_uids():
+		if GardenNetwork.is_root_severed(e):
+			n += 1
+	return n
+
+
+func _set_phase(p: int) -> void:
+	phase = p
+	phase_changed.emit(p)

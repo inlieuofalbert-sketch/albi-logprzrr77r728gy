@@ -1,0 +1,202 @@
+{
+  "_doc": "B2F, the old under-sewer: same one-pathway tunnel layout as B1F, placed far east in the world (camera focus x 1000) so both floors stay loaded. Arrival stairs up at copy 1. Packs guard spots (no Grove Heart down here yet, so no surges).",
+  "floor": "B2F",
+  "title": "The Old Under-Sewer",
+  "image": "plate_b2f_tunnel_v1.png",
+  "front_image": "plate_b2f_tunnel_v1_front.png",
+  "repeat": 8,
+  "flow": 1,
+  "water": [
+    [
+      0,
+      470,
+      1576,
+      524
+    ]
+  ],
+  "camera": {
+    "projection": "ortho",
+    "ortho_size": 17.5,
+    "pitch_deg": -40.0,
+    "yaw_deg": 0.0,
+    "distance": 30.0,
+    "focus": [
+      1000,
+      0,
+      0
+    ]
+  },
+  "walk": [
+    {
+      "name": "walkway",
+      "points": [
+        [
+          0,
+          560,
+          0
+        ],
+        [
+          1576,
+          560,
+          0
+        ],
+        [
+          1576,
+          800,
+          0
+        ],
+        [
+          0,
+          800,
+          0
+        ]
+      ]
+    }
+  ],
+  "markers": {},
+  "segment_images": {
+    "1": "plate_b2f_tunnel_stairs_up_v1.png"
+  },
+  "segment_fronts": {
+    "1": "plate_b2f_tunnel_stairs_up_v1_front.png"
+  },
+  "segment_walk": {
+    "1": [
+      {
+        "name": "walkway",
+        "points": [
+          [
+            0,
+            560,
+            0
+          ],
+          [
+            1576,
+            560,
+            0
+          ],
+          [
+            1576,
+            800,
+            0
+          ],
+          [
+            0,
+            800,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "bridge_up",
+        "points": [
+          [
+            778,
+            445,
+            0
+          ],
+          [
+            938,
+            445,
+            0
+          ],
+          [
+            938,
+            562,
+            0
+          ],
+          [
+            778,
+            562,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "segment_water": {
+    "1": [
+      [
+        0,
+        470,
+        705,
+        528
+      ],
+      [
+        1000,
+        470,
+        1576,
+        528
+      ]
+    ]
+  },
+  "exits": [
+    {
+      "name": "stairs_b1f",
+      "segment": 1,
+      "rect": [
+        778,
+        445,
+        938,
+        515
+      ],
+      "message": "Up the stairs to B1F...",
+      "to": {
+        "floor": "b1f_tunnel.json",
+        "spawn": [
+          300,
+          700,
+          0,
+          5
+        ]
+      }
+    }
+  ],
+  "packs": [
+    {
+      "type": "rat",
+      "at": [
+        800,
+        690,
+        0,
+        3
+      ],
+      "count": 2,
+      "spread": 2.0
+    },
+    {
+      "type": "rat",
+      "at": [
+        600,
+        700,
+        0,
+        5
+      ],
+      "count": 3,
+      "spread": 3.0
+    },
+    {
+      "type": "gnat",
+      "at": [
+        900,
+        660,
+        0,
+        6
+      ],
+      "count": 2,
+      "spread": 2.0
+    },
+    {
+      "type": "roach",
+      "at": [
+        700,
+        690,
+        0,
+        7
+      ],
+      "count": 2,
+      "spread": 2.5
+    }
+  ],
+  "_arrival_note": "B1F stairs land at [860, 650] on copy 1"
+}

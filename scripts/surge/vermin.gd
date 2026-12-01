@@ -1,0 +1,507 @@
+class_name Vermin
+extends CharacterBody3D
+## A mutated sewer creature that climbs up during a surge (placeholder art).
+## Types (all [DEFAULT] numbers):
+##   rat:   fast ground swarmer
+##   roach: armored ground unit (takes half damage except from acid / Corrosive Blend)
+##   gnat:  flying; only plants that can hit flying (Needle Spitter) and Will can hurt it
+## Behaviour: attack a nearby plant or Will (Cactus Brutes taunt), otherwise head
+## for the nearest living Heart and attack it. Ground vermin chew through root
+## segments they stand on (sever after a few seconds).
+
+signal died(vermin: Vermin, killer_kind: String)
+
+const TYPES: Dictionary = {
+	"rat":   {"name": "Mutant Rat",   "hp": 30.0, "speed": 3.2, "damage": 4.0, "interval": 0.8, "armor": 0.0, "flying": false, "color": Color(0.45, 0.32, 0.22), "size": 0.35},
+	"roach": {"name": "Armored Roach", "hp": 60.0, "speed": 2.2, "damage": 6.0, "interval": 1.0, "armor": 0.5, "flying": false, "color": Color(0.18, 0.14, 0.1), "size": 0.45},
+	"gnat":  {"name": "Sewer Gnat",   "hp": 18.0, "speed": 4.0, "damage": 3.0, "interval": 0.7, "armor": 0.0, "flying": true,  "color": Color(0.55, 0.35, 0.75), "size": 0.25},
+	## A nest breach in the tunnel wall (painted in the plate). Never moves or attacks;
+	## destroying it stops surges from that side. Acid (acid vats) melts it double.
+	"nest":  {"name": "Vermin Nest",  "hp": 400.0, "speed": 0.0, "damage": 0.0, "interval": 99.0, "armor": 0.25, "flying": false, "color": Color(0.4, 0.2, 0.5), "size": 1.1, "static": true},
+	## B1F floor boss. Waits in its lair (opens when every nest is gone), chases Will
+	## when he comes close, calls rats, and goes berserk at half HP. Strip: 8 frames,
+	## 0-3 walk, 4-7 bite.
+	"rat_king": {"name": "The Rat King", "hp": 500.0, "speed": 2.0, "damage": 8.0, "interval": 1.8, "armor": 0.15, "flying": false, "color": Color(0.35, 0.22, 0.15), "size": 1.0, "boss": true, "frames": 8},
+}
+const NEST_ACID_MULT: float = 2.0   ## [DEFAULT] "acid vats melt nests"
+const AGGRO_RANGE: float = 3.0
+const TAUNT_RANGE: float = 4.5
+const ATTACK_REACH: float = 1.3
+const HEART_REACH: float = 1.6
+const ROOT_BITE_SECONDS: float = 2.5   ## [DEFAULT] time on a root before it's severed
+const FLY_HEIGHT: float = 1.6
+const HEART_DAMAGE_MULT: float = 0.5   ## [DEFAULT] Hearts are tough: vermin deal half damage to them
+## Floor boss [DEFAULT]s.
+const BOSS_AGGRO: float = 11.0        ## notices Will this close
+const BOSS_LEASH: float = 26.0        ## won't chase further than this from its lair
+const BOSS_REACH: float = 2.1
+const BOSS_SUMMON_EVERY: float = 16.0 ## calls rats while fighting
+const BOSS_SUMMON_COUNT: int = 2
+const BOSS_ENRAGE_AT: float = 0.5     ## berserk below this HP fraction
+## Guard packs (floor monsters that hold a spot instead of joining surges) [DEFAULT]s.
+const GUARD_AGGRO: float = 6.0
+const GUARD_LEASH: float = 14.0
+
+var type_id: String = "rat"
+var data: Dictionary = {}
+var hp: float = 1.0
+var max_hp: float = 1.0
+var flying: bool = false
+
+var _target: Node3D = null       # GardenPlant or Player
+var _target_heart: int = 0
+var _retarget_timer: float = 0.0
+var _attack_timer: float = 0.0
+var _bite_timer: float = 0.0
+var _bite_edge: int = 0
+var _agent: NavigationAgent3D
+var _label: Label3D
+var _sprite: AnimatedSprite3D
+var _dead: bool = false
+var _slow_mult: float = 1.0
+var _slow_timer: float = 0.0
+var _stun_timer: float = 0.0
+var room: PlateRoom                   # floor this one lives on (keeps it on that floor)
+var _home: Vector3 = Vector3.INF      # boss / guard: the spot it holds
+var _guard: bool = false
+var _path: PackedVector3Array = PackedVector3Array()   # route on the floor's walk grid
+var _path_i: int = 0
+var _path_goal: Vector3 = Vector3.INF
+var _path_timer: float = 0.0
+var _summon_timer: float = 0.0
+var _enraged: bool = false
+var _rage_mult: float = 1.0
+
+
+func setup(kind: String) -> void:
+	type_id = kind
+	data = TYPES[kind]
+	max_hp = float(data["hp"])
+	hp = max_hp
+	flying = bool(data["flying"])
+
+
+func _ready() -> void:
+	collision_layer = 8   # Physics layer 4 "Monsters"
+	collision_mask = 1    # World
+	add_to_group(&"vermin")
+	var size: float = float(data["size"])
+	var shape := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = size
+	shape.shape = sphere
+	shape.position.y = size
+	add_child(shape)
+
+	var mesh := MeshInstance3D.new()
+	if flying:
+		var sphere_mesh := SphereMesh.new()
+		sphere_mesh.radius = size
+		sphere_mesh.height = size * 2.0
+		mesh.mesh = sphere_mesh
+	else:
+		var capsule_mesh := CapsuleMesh.new()
+		capsule_mesh.radius = size
+		capsule_mesh.height = size * 2.6
+		mesh.mesh = capsule_mesh
+	mesh.rotation_degrees.x = 0.0 if flying else 90.0  # Ground vermin lie flat.
+	mesh.position.y = size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = data["color"]
+	mesh.material_override = mat
+	mesh.layers = 2
+	add_child(mesh)
+	# Concept art: animated side-view strip (assets/sprites/vermin/<type>.png).
+	if is_static():
+		mesh.visible = false   # the nest is painted into the tunnel plate
+	elif is_boss():
+		add_to_group(&"boss")
+		_sprite = SideSprite.make_clips("res://assets/sprites/vermin/%s.png" % type_id, int(data.get("frames", 8)), {
+			"walk": {"frames": [0, 1, 2, 3], "fps": 7.0, "loop": true},
+			"attack": {"frames": [4, 5, 6, 7], "fps": 9.0, "loop": false},
+		}, &"walk")
+		if _sprite != null:
+			mesh.visible = false
+			add_child(_sprite)
+			_sprite.animation_finished.connect(func() -> void: _sprite.play(&"walk"))
+		else:
+			mesh.scale = Vector3.ONE * 1.6
+	else:
+		_sprite = SideSprite.make("res://assets/sprites/vermin/%s.png" % type_id, 4, float(data.get("anim_fps", 10.0)))
+		if _sprite != null:
+			mesh.visible = false
+			add_child(_sprite)
+
+	_label = Label3D.new()
+	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.no_depth_test = true
+	_label.font_size = 24
+	_label.pixel_size = 0.004
+	_label.outline_size = 6
+	_label.position.y = size * 2.0 + 0.4
+	if _sprite != null:
+		_label.position.y = _sprite.sprite_frames.get_frame_texture(_sprite.animation, 0).get_height() * SideSprite.METRES_PER_PIXEL + 0.3
+		_label.font_size = 15
+		_label.pixel_size = SideSprite.METRES_PER_PIXEL
+		_label.font = HudKit.font()
+	_label.modulate = Color(1.0, 0.6, 0.6)
+	add_child(_label)
+	_update_label()
+
+	if is_static():
+		_label.position.y = 3.2
+		_label.font_size = 20
+		_label.pixel_size = SideSprite.METRES_PER_PIXEL
+		_label.font = HudKit.font()
+		_label.modulate = Color(0.85, 0.6, 1.0)
+		_update_label()
+	elif not flying:
+		_agent = NavigationAgent3D.new()
+		_agent.path_desired_distance = 0.5
+		_agent.target_desired_distance = 0.5
+		add_child(_agent)
+	else:
+		global_position.y = FLY_HEIGHT
+
+
+func is_static() -> bool:
+	return bool(data.get("static", false))
+
+
+func is_boss() -> bool:
+	return bool(data.get("boss", false))
+
+
+## Boss: where it waits and walks back to (its lair).
+func set_home(p: Vector3) -> void:
+	_home = p
+
+
+## Floor pack: holds this spot, chases Will when he comes near, then goes back.
+func set_guard(p: Vector3) -> void:
+	_home = p
+	_guard = true
+
+
+func _physics_process(delta: float) -> void:
+	if _dead or is_static():
+		return
+	if _slow_timer > 0.0:
+		_slow_timer -= delta
+		if _slow_timer <= 0.0:
+			_slow_mult = 1.0
+			_update_label()
+	if _stun_timer > 0.0:
+		_stun_timer -= delta
+		velocity = Vector3.ZERO
+		if _stun_timer <= 0.0:
+			_update_label()
+		return
+	if is_boss() or _guard:
+		_guard_process(delta)
+		return
+	_retarget_timer -= delta
+	if _retarget_timer <= 0.0 or not _target_valid():
+		_retarget_timer = 0.5
+		_pick_target()
+
+	var goal: Vector3 = global_position
+	var reach: float = ATTACK_REACH
+	if _target_valid():
+		goal = _target.global_position
+	elif _target_heart != 0:
+		goal = GardenWorld.find(get_tree()).get_node_position(_target_heart)
+		reach = HEART_REACH
+
+	var to_goal := Vector3(goal.x - global_position.x, 0.0, goal.z - global_position.z)
+	if to_goal.length() > reach:
+		_move_toward(goal, delta)
+		_attack_timer = 0.0
+	else:
+		velocity = Vector3.ZERO
+		_attack_timer += delta
+		if _attack_timer >= float(data["interval"]):
+			_attack_timer = 0.0
+			_hit_current_target()
+	_chew_roots(delta)
+
+
+# ---------------------------------------------------------------------------
+
+func take_damage(amount: float, source: String = "") -> void:
+	if _dead:
+		return
+	var armor: float = float(data["armor"])
+	if is_static() and source == "acid":
+		amount *= NEST_ACID_MULT
+	if source == "pierce":
+		armor = 0.0            # Acid Gland graft, Chitin Melt mutation
+	elif source == "acid":
+		armor *= 0.5           # Acid Vat attacks and acid pools [DEFAULT]
+	var dealt: float = amount * (1.0 - armor)
+	hp -= dealt
+	_update_label()
+	if is_boss() and not _enraged and hp > 0.0 and hp <= max_hp * BOSS_ENRAGE_AT:
+		_enraged = true
+		_rage_mult = 1.4
+		_summon_timer = BOSS_SUMMON_EVERY   # calls rats right away
+		if _sprite != null:
+			_sprite.modulate = Color(1.0, 0.75, 0.75)
+		GardenNetwork.log_event("%s screeches and goes berserk!" % data["name"], Color(1.0, 0.45, 0.4))
+	var top: float = _sprite_height()
+	Fx.damage_number(get_tree(), global_position + Vector3.UP * (top + 0.1), dealt)
+	Fx.play(get_tree(), "hit_spark", global_position + Vector3.UP * top * 0.5, 18.0)
+	if hp <= 0.0:
+		_dead = true
+		died.emit(self, source)
+		queue_free()
+
+
+## Will's Root Lash / Spore Cloud. The strongest active slow wins.
+func apply_slow(mult: float, seconds: float) -> void:
+	if _dead:
+		return
+	if mult <= _slow_mult or _slow_timer <= 0.0:
+		_slow_mult = mult
+	_slow_timer = maxf(_slow_timer, seconds)
+	_update_label()
+
+
+## Sunflash: stops moving and attacking for a moment.
+func apply_stun(seconds: float) -> void:
+	if _dead:
+		return
+	_stun_timer = maxf(_stun_timer, seconds)
+	_attack_timer = 0.0
+	_update_label()
+
+
+func is_armored() -> bool:
+	return float(data.get("armor", 0.0)) > 0.0
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+func _pick_target() -> void:
+	_target = null
+	var best_d: float = AGGRO_RANGE
+	# Cactus Brutes taunt from a bit further away.
+	for node: Node in get_tree().get_nodes_in_group(&"garden_plant"):
+		var plant := node as GardenPlant
+		if plant == null or plant.is_dead():
+			continue
+		var d: float = _flat_dist(plant.global_position)
+		var limit: float = TAUNT_RANGE if plant.taunts() else AGGRO_RANGE
+		if d <= limit and (d < best_d or plant.taunts()):
+			best_d = d
+			_target = plant
+			if plant.taunts():
+				break
+	if _target == null:
+		var will: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
+		if will != null and _flat_dist(will.global_position) <= AGGRO_RANGE and PlayerProgress.hp > 0.0:
+			_target = will
+	_target_heart = 0
+	if _target == null:
+		var world: GardenWorld = GardenWorld.find(get_tree())
+		var best_h: float = INF
+		for h: int in GardenNetwork.get_heart_uids():
+			if not GardenNetwork.is_heart_alive(h):
+				continue
+			var d: float = _flat_dist(world.get_node_position(h))
+			if d < best_h:
+				best_h = d
+				_target_heart = h
+
+
+func _target_valid() -> bool:
+	if _target == null or not is_instance_valid(_target):
+		return false
+	if _target is GardenPlant:
+		return not (_target as GardenPlant).is_dead()
+	return PlayerProgress.hp > 0.0
+
+
+func _hit_current_target() -> void:
+	var dmg: float = float(data["damage"])
+	if _target_valid():
+		if _target is GardenPlant:
+			(_target as GardenPlant).take_damage(dmg, self)
+		else:
+			PlayerProgress.take_damage(dmg)
+			Fx.damage_number(get_tree(), _target.global_position + Vector3.UP * 1.7, dmg, Color(1.0, 0.85, 0.85))
+	elif _target_heart != 0 and GardenNetwork.is_heart_alive(_target_heart):
+		GardenNetwork.damage_heart(_target_heart, dmg * HEART_DAMAGE_MULT)
+
+
+func _move_toward(goal: Vector3, delta: float) -> void:
+	var speed: float = float(data["speed"]) * _slow_mult * _rage_mult
+	var next: Vector3 = goal
+	var floor_room: PlateRoom = _floor_room()
+	if floor_room != null and not flying:
+		# Plate floors: follow a route on the walk grid (goes round the stairwell etc.).
+		_path_timer -= delta
+		if _path.is_empty() or _path_timer <= 0.0 or Vector2(_path_goal.x - goal.x, _path_goal.z - goal.z).length() > 1.0:
+			_path = floor_room.find_path(global_position, goal)
+			_path_i = 0
+			_path_timer = 0.6
+			_path_goal = goal
+		while _path_i < _path.size() - 1 and _flat_dist(_path[_path_i]) < 0.35:
+			_path_i += 1
+		if _path_i < _path.size():
+			next = _path[_path_i]
+	elif _agent != null and NavigationServer3D.map_get_iteration_id(_agent.get_navigation_map()) > 0:
+		if _agent.target_position.distance_to(goal) > 0.5:
+			_agent.target_position = goal
+		_agent.get_next_path_position()
+		var path: PackedVector3Array = _agent.get_current_navigation_path()
+		# Same stepping as Will: skip path points right under our feet.
+		for k: int in range(_agent.get_current_navigation_path_index(), path.size()):
+			var p: Vector3 = path[k]
+			if Vector2(p.x - global_position.x, p.z - global_position.z).length() > 0.3:
+				next = p
+				break
+	var dir := Vector3(next.x - global_position.x, 0.0, next.z - global_position.z)
+	if dir.length_squared() < 0.0001:
+		return
+	dir = dir.normalized()
+	velocity = Vector3(dir.x * speed, 0.0, dir.z * speed)
+	SideSprite.face(_sprite, velocity.x)
+	if flying:
+		global_position += velocity * delta
+		global_position.y = FLY_HEIGHT
+	else:
+		if not is_on_floor():
+			velocity += get_gravity() * delta * 10.0
+		move_and_slide()
+		if floor_room != null:
+			_stay_on_floor()
+
+
+func _chew_roots(delta: float) -> void:
+	if flying:
+		return
+	var world: GardenWorld = GardenWorld.find(get_tree())
+	if world == null:
+		return
+	var edge: int = world.pick_edge(global_position)
+	if edge == 0 or GardenNetwork.is_root_severed(edge):
+		_bite_timer = 0.0
+		_bite_edge = 0
+		return
+	if edge != _bite_edge:
+		_bite_edge = edge
+		_bite_timer = 0.0
+	var hardness: float = world.root_hardness(edge)
+	_bite_timer += delta / hardness
+	if _bite_timer >= ROOT_BITE_SECONDS:
+		_bite_timer = 0.0
+		GardenNetwork.sever_root(edge)
+		GardenNetwork.log_event("A %s severed a root!" % String(data["name"]).to_lower(), Color(1.0, 0.45, 0.45))
+
+
+## Height of the drawn creature (metres), for effects and tags.
+func _sprite_height() -> float:
+	if _sprite != null:
+		return _sprite.sprite_frames.get_frame_texture(_sprite.animation, 0).get_height() * SideSprite.METRES_PER_PIXEL
+	return float(data.get("size", 0.4)) * 2.0
+
+
+func _update_label() -> void:
+	var status: String = ""
+	if _stun_timer > 0.0:
+		status = " ✶stunned"
+	elif _slow_timer > 0.0:
+		status = " ~slowed"
+	_label.text = "%s %d/%d%s" % [data["name"], ceili(maxf(hp, 0.0)), int(max_hp), status]
+	# Concept look: no name tags; show HP only once hurt (or stunned / slowed).
+	_label.visible = (hp < max_hp or status != "" or is_static()) and not is_boss()   # boss: HUD bar
+
+
+func _flat_dist(p: Vector3) -> float:
+	return Vector2(p.x - global_position.x, p.z - global_position.z).length()
+
+
+# ---------------------------------------------------------------------------
+# Floor boss
+# ---------------------------------------------------------------------------
+
+func _guard_process(delta: float) -> void:
+	if _home == Vector3.INF:
+		_home = global_position
+	var boss: bool = is_boss()
+	var aggro: float = BOSS_AGGRO if boss else GUARD_AGGRO
+	var leash: float = BOSS_LEASH if boss else GUARD_LEASH
+	var reach: float = BOSS_REACH if boss else ATTACK_REACH
+	var will := get_tree().get_first_node_in_group(&"player") as Node3D
+	var will_ok: bool = will != null and PlayerProgress.hp > 0.0
+	_target = null
+	if will_ok and _flat_dist(will.global_position) <= aggro \
+			and Vector2(will.global_position.x - _home.x, will.global_position.z - _home.z).length() <= leash:
+		_target = will
+	else:
+		# A taunting Cactus Brute in reach pulls it off course.
+		for node: Node in get_tree().get_nodes_in_group(&"garden_plant"):
+			var plant := node as GardenPlant
+			if plant != null and not plant.is_dead() and _flat_dist(plant.global_position) <= TAUNT_RANGE:
+				_target = plant
+				break
+	if _target == null:
+		_summon_timer = 0.0
+		if _flat_dist(_home) > 0.8:
+			_move_toward(_home, delta)
+			_stay_on_floor()
+		else:
+			velocity = Vector3.ZERO
+		return
+	# Fighting: the boss calls rats now and then.
+	if boss:
+		_summon_timer += delta
+		if _summon_timer >= BOSS_SUMMON_EVERY / _rage_mult:
+			_summon_timer = 0.0
+			_summon_rats()
+	var goal: Vector3 = _target.global_position
+	if _flat_dist(goal) > reach:
+		_move_toward(goal, delta)
+		_stay_on_floor()
+		_attack_timer = 0.0
+	else:
+		velocity = Vector3.ZERO
+		SideSprite.face(_sprite, goal.x - global_position.x)
+		_attack_timer += delta
+		if _attack_timer >= float(data["interval"]) / _rage_mult:
+			_attack_timer = 0.0
+			if _sprite != null and _sprite.sprite_frames.has_animation(&"attack"):
+				_sprite.play(&"attack")
+			_hit_current_target()
+
+
+func _summon_rats() -> void:
+	var parent: Node = get_parent()
+	for i: int in BOSS_SUMMON_COUNT:
+		var rat := Vermin.new()
+		rat.setup("rat")
+		rat.room = room
+		parent.add_child(rat)
+		rat.global_position = global_position + Vector3(randf_range(-1.5, 1.5), 0.0, randf_range(0.3, 1.2))
+	Fx.play(get_tree(), "hit_spark", global_position + Vector3.UP * _sprite_height() * 0.8, 14.0)
+	GardenNetwork.log_event("%s calls its brood!" % data["name"], Color(1.0, 0.6, 0.5))
+
+
+## Plates have no walls: keep the boss on the traced floor (same as Will).
+func _floor_room() -> PlateRoom:
+	if room != null and is_instance_valid(room):
+		return room
+	return PlateRoom.home()   # surge vermin live on the Grove Heart's floor
+
+
+func _stay_on_floor() -> void:
+	var r: PlateRoom = _floor_room()
+	if r == null:
+		return
+	var p := Vector2(global_position.x, global_position.z)
+	var c: Vector2 = r.closest_walkable(p)
+	if c.distance_to(p) > 0.001:
+		global_position = Vector3(c.x, global_position.y, c.y)

@@ -1,0 +1,3 @@
+# Store every file byte-for-byte (no line-ending conversion), so the repo,
+# the Windows project folder and Claude's working copy always match.
+* -text

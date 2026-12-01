@@ -1,0 +1,15 @@
+# Godot 4 generated folders
+.godot/
+/android/
+*.translation
+export_presets.cfg
+logs/
+
+# Local-only, never in the repo
+/screenshots/
+/Godot_*/
+/Godot_*.zip
+/builds/
+*.tmp
+.DS_Store
+Thumbs.db

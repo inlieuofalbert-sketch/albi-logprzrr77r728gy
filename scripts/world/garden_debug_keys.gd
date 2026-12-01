@@ -1,0 +1,130 @@
+extends Node
+## TEMPORARY test keys until vermin and surges exist.
+##   Ctrl+F10  start a minor surge now · Ctrl+F11  skip the surge timer to its 90 s warning
+##   F10  a "vermin bite": severs a random healthy root (repair it in Garden Edit, tool 3)
+##   Shift+F10  +50 Biomass, +30 Nature, +2 of each surge material
+##   F11  damages the first living Heart by 40 · Shift+F11 revives all Hearts
+##   Ctrl+N  destroy every nest (opens the boss lair) · Ctrl+U unlock every exit on this floor
+##   Tab  Will walks to and attacks the nearest vermin (or nest)
+##   Alt+F10  spawn one of each plant with concept art next to the Grove Heart
+##   F12  toggles day / night (ivy +2 ↔ +1 per endpoint) · Shift+F12 Will +1 level · Ctrl+F12 finish queues/mutations/cocoons · Alt+F12 +100 XP to every plant
+
+var _label: Label
+
+
+func _ready() -> void:
+	var canvas := CanvasLayer.new()
+	canvas.layer = 10
+	add_child(canvas)
+	_label = Label.new()
+	_label.add_theme_font_size_override("font_size", 16)
+	_label.position = Vector2(16, 16)
+	_label.text = "F1–F6: plant (click the glowing zone) · F7–F9 spells · click a plant: upgrade/move/uproot · click the Grove Heart: mutate/graft · Will shoots seeds by himself (click / Tab to pick a target)   ·   Debug: Ctrl+N nests · Ctrl+U stairs · Ctrl+F10 surge now (Ctrl+F11 skip to warning) · F10 bite a root (Shift: +50 Biomass +30 Nature +2 surge materials) · F11 hurt Heart (Shift: revive) · F12 day/night (Shift: Will +1 lvl · Ctrl: finish growing, mutations, cocoons · Alt: +100 plant XP)"
+	_label.visible = false   # Ctrl+H shows the controls / debug keys.
+	canvas.add_child(_label)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey):
+		return
+	var key := event as InputEventKey
+	if not key.pressed or key.echo:
+		return
+	if key.keycode == KEY_H and key.ctrl_pressed:
+		_label.visible = not _label.visible
+		get_viewport().set_input_as_handled()
+		return
+	if key.keycode == KEY_U and key.ctrl_pressed:
+		if PlateRoom.instance != null:
+			PlateRoom.instance.debug_unlock_exits()   # stairs open without the boss
+		get_viewport().set_input_as_handled()
+		return
+	if key.keycode == KEY_N and key.ctrl_pressed:
+		if PlateRoom.instance != null:
+			PlateRoom.instance.debug_destroy_nests()   # opens the boss lair
+		get_viewport().set_input_as_handled()
+		return
+	match key.keycode:
+		KEY_TAB:
+			_attack_nearest_vermin()   # Tab: Will attacks the nearest vermin / nest
+		KEY_F10:
+			if key.alt_pressed:
+				_spawn_test_plants()
+				get_viewport().set_input_as_handled()
+				return
+			if key.ctrl_pressed:
+				if SurgeDirector.instance != null:
+					SurgeDirector.instance.start_surge()
+				get_viewport().set_input_as_handled()
+				return
+			if key.shift_pressed:
+				GardenNetwork.add_biomass(50)
+				GardenNetwork.add_energy(30.0)
+				for mid: String in ["rat_tail", "chitin_shard", "gnat_wing"]:
+					PlantLab.add_material(mid, 2)   # Surge materials, for testing Mutate
+				get_viewport().set_input_as_handled()
+				return
+			var healthy: Array = []
+			for edge_uid: int in GardenNetwork.get_edge_uids():
+				if not GardenNetwork.is_root_severed(edge_uid):
+					healthy.append(edge_uid)
+			if not healthy.is_empty():
+				GardenNetwork.sever_root(int(healthy.pick_random()))
+		KEY_F11:
+			if key.ctrl_pressed:
+				if SurgeDirector.instance != null:
+					SurgeDirector.instance.skip_to_warning()
+			elif key.shift_pressed:
+				for h: int in GardenNetwork.get_heart_uids():
+					GardenNetwork.heal_heart(h, 9999.0)
+			else:
+				for h: int in GardenNetwork.get_heart_uids():
+					if GardenNetwork.is_heart_alive(h):
+						GardenNetwork.damage_heart(h, 40.0)
+						break
+		KEY_F12:
+			if key.alt_pressed:
+				for plant: Dictionary in PlantLab.all_plants():
+					PlantLab.add_plant_xp(plant, 100)   # Test Evolve
+				PlantLab.lab_changed.emit()
+			elif key.ctrl_pressed:
+				PlantLab.debug_finish_all()
+			elif key.shift_pressed:
+				PlayerProgress.add_xp(PlayerProgress.xp_to_next(PlayerProgress.level))  # +1 level
+			else:
+				GardenNetwork.is_day = not GardenNetwork.is_day
+		_:
+			return
+	get_viewport().set_input_as_handled()
+
+
+## Alt+F10: one of each plant that has concept art, around the first Grove Heart.
+func _spawn_test_plants() -> void:
+	var hearts: Array = get_tree().get_nodes_in_group(GardenHeart.GROUP)
+	if hearts.is_empty():
+		return
+	var c: Vector3 = (hearts[0] as Node3D).global_position
+	var offsets: Array[Vector3] = [Vector3(-3.0, 0, 0.8), Vector3(2.8, 0, 1.2), Vector3(-1.2, 0, 2.2), Vector3(1.0, 0, 2.6), Vector3(-5.0, 0, 2.0)]
+	var forms: Array[String] = ["cactus_brute", "needle_spitter", "flesh_eater", "blood_drinker", "acid_vat"]
+	for i: int in forms.size():
+		var plant: Dictionary = PlantLab._make_plant({"form_id": forms[i], "template_name": "Test", "traits": PackedStringArray()})
+		PlantLab.spawn_plant(plant, c + offsets[i])
+
+
+## Tab: same as clicking the nearest vermin (nests included).
+func _attack_nearest_vermin() -> void:
+	var player := get_tree().get_first_node_in_group(&"player") as Player
+	if player == null:
+		return
+	var best: Vermin = null
+	var best_d: float = INF
+	for n: Node in get_tree().get_nodes_in_group(&"vermin"):
+		var v := n as Vermin
+		if v == null or v.is_dead():
+			continue
+		var d: float = player.global_position.distance_squared_to(v.global_position)
+		if d < best_d:
+			best_d = d
+			best = v
+	if best != null:
+		player.attack(best)

@@ -1,0 +1,427 @@
+{
+  "_doc": "Long one-pathway tunnel, beat 'em up style: one tileable plate repeated side by side, orthographic scrolling camera. Points are plate pixels [x, y, height_m] (+ optional segment index for markers). Layers: plate (back), water mask (animated), front_image (railing, drawn over characters). See scripts/world/plate_room.gd. segment_images swaps variants in (nest breaches at copies 1 and 8 = where surges come from; the boss lair gate at copy 9 opens when every nest is gone).",
+  "image": "plate_b1f_tunnel_v2.png",
+  "front_image": "plate_b1f_tunnel_v2_front.png",
+  "repeat": 10,
+  "flow": 1,
+  "water": [
+    [
+      0,
+      458,
+      1576,
+      517
+    ]
+  ],
+  "camera": {
+    "projection": "ortho",
+    "ortho_size": 17.5,
+    "pitch_deg": -40.0,
+    "yaw_deg": 0.0,
+    "distance": 30.0,
+    "focus": [
+      0,
+      0,
+      0
+    ]
+  },
+  "walk": [
+    {
+      "name": "walkway",
+      "points": [
+        [
+          0,
+          552,
+          0
+        ],
+        [
+          1576,
+          552,
+          0
+        ],
+        [
+          1576,
+          800,
+          0
+        ],
+        [
+          0,
+          800,
+          0
+        ]
+      ]
+    }
+  ],
+  "remove": [
+    "GardenWorld/HeartB"
+  ],
+  "markers": {
+    "Actors/Player": [
+      700,
+      690,
+      0,
+      4
+    ],
+    "GardenWorld/HeartA": [
+      1250,
+      650,
+      0,
+      4
+    ],
+    "GardenWorld/GrateNorthWest": [
+      910,
+      580,
+      0,
+      1
+    ],
+    "GardenWorld/GrateNorthEast": [
+      910,
+      580,
+      0,
+      8
+    ],
+    "GardenWorld/GrateSouth": [
+      1005,
+      668,
+      0,
+      6
+    ],
+    "GardenWorld/SunShaftWest": [
+      300,
+      640,
+      0,
+      4
+    ],
+    "GardenWorld/SunShaftEast": [
+      1400,
+      640,
+      0,
+      4
+    ],
+    "GardenWorld/SunShaftBehindWall": [
+      800,
+      640,
+      0,
+      3
+    ]
+  },
+  "segment_images": {
+    "1": "plate_b1f_tunnel_nest_v1.png",
+    "8": "plate_b1f_tunnel_nest_v1.png",
+    "5": "plate_b1f_tunnel_stairs_v1.png",
+    "9": "plate_b1f_tunnel_lair_v1.png"
+  },
+  "segment_fronts": {
+    "1": "plate_b1f_tunnel_nest_v1_front.png",
+    "8": "plate_b1f_tunnel_nest_v1_front.png",
+    "5": "plate_b1f_tunnel_stairs_v1_front.png",
+    "9": "plate_b1f_tunnel_lair_v1_front.png"
+  },
+  "segment_walk": {
+    "5": [
+      {
+        "name": "walk_w",
+        "points": [
+          [
+            0,
+            552,
+            0
+          ],
+          [
+            490,
+            552,
+            0
+          ],
+          [
+            470,
+            800,
+            0
+          ],
+          [
+            0,
+            800,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "walk_e",
+        "points": [
+          [
+            1130,
+            552,
+            0
+          ],
+          [
+            1576,
+            552,
+            0
+          ],
+          [
+            1576,
+            800,
+            0
+          ],
+          [
+            1150,
+            800,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "walk_front",
+        "points": [
+          [
+            440,
+            764,
+            0
+          ],
+          [
+            1170,
+            764,
+            0
+          ],
+          [
+            1170,
+            800,
+            0
+          ],
+          [
+            440,
+            800,
+            0
+          ]
+        ]
+      }
+    ],
+    "9": [
+      {
+        "name": "lair_walk",
+        "points": [
+          [
+            0,
+            600,
+            0
+          ],
+          [
+            1576,
+            600,
+            0
+          ],
+          [
+            1576,
+            800,
+            0
+          ],
+          [
+            0,
+            800,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "lair_walk_w",
+        "points": [
+          [
+            0,
+            552,
+            0
+          ],
+          [
+            380,
+            552,
+            0
+          ],
+          [
+            380,
+            600,
+            0
+          ],
+          [
+            0,
+            600,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "lair_walk_e",
+        "points": [
+          [
+            1198,
+            552,
+            0
+          ],
+          [
+            1576,
+            552,
+            0
+          ],
+          [
+            1576,
+            600,
+            0
+          ],
+          [
+            1198,
+            600,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "lair_bridge",
+        "points": [
+          [
+            645,
+            470,
+            0
+          ],
+          [
+            935,
+            470,
+            0
+          ],
+          [
+            935,
+            600,
+            0
+          ],
+          [
+            645,
+            600,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "exits": [
+    {
+      "name": "stairs_b2f",
+      "segment": 5,
+      "rect": [
+        440,
+        545,
+        1180,
+        800
+      ],
+      "message": "Stairs down to B2F: sealed until the B1F boss falls.",
+      "open_message": "Down the stairs to B2F...",
+      "locked": true,
+      "to": {
+        "floor": "b2f_tunnel.json",
+        "spawn": [
+          860,
+          650,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "name": "lair_gate",
+      "segment": 9,
+      "rect": [
+        645,
+        470,
+        935,
+        600
+      ],
+      "unlocked_by": "lair",
+      "message": "A sealed lair gate, chained shut. Something big breathes behind it... destroy every nest on B1F first.",
+      "open_message": "The Rat King's lair. Bones everywhere."
+    }
+  ],
+  "segment_water": {
+    "5": [
+      [
+        0,
+        458,
+        585,
+        517
+      ],
+      [
+        1028,
+        458,
+        1576,
+        517
+      ]
+    ],
+    "9": [
+      [
+        0,
+        458,
+        450,
+        517
+      ],
+      [
+        1135,
+        458,
+        1576,
+        517
+      ],
+      [
+        380,
+        540,
+        585,
+        592
+      ],
+      [
+        995,
+        540,
+        1198,
+        592
+      ]
+    ]
+  },
+  "nests": [
+    {
+      "entrance": "GardenWorld/GrateNorthWest",
+      "hp": 400,
+      "hole": [
+        920,
+        330,
+        455,
+        1
+      ],
+      "side": "west"
+    },
+    {
+      "entrance": "GardenWorld/GrateNorthEast",
+      "hp": 400,
+      "hole": [
+        920,
+        330,
+        455,
+        8
+      ],
+      "side": "east"
+    }
+  ],
+  "boss": {
+    "type": "rat_king",
+    "hp": 500,
+    "segment": 9,
+    "spawn": [
+      790,
+      560,
+      0
+    ],
+    "gate": [
+      790,
+      300,
+      465
+    ],
+    "open_image": "plate_b1f_tunnel_lair_open_v1.png",
+    "open_message": "The lair gate bursts open! THE RAT KING crawls out of the east end of the tunnel!",
+    "defeat_message": "The Rat King falls! The stairs down to B2F are unsealed.",
+    "unlocks": [
+      "stairs_b2f"
+    ],
+    "xp": 300
+  },
+  "floor": "B1F",
+  "title": "The Sewer Tunnels"
+}

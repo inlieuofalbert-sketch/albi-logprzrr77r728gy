@@ -39,6 +39,7 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 | `data/scope.json` (read by `data/scope.gd`, **Scope**) | Which systems are on (`Scope.on("flag")`) |
 | `data/economy.tres` (**EconomyConfig**) | Economy numbers (costs, rates) |
 | `data/vermin.json` (read by `surge/vermin.gd`, **Vermin**) | Vermin types and stats, **enemy jobs**, ranges, nest bounty, Rat King numbers |
+| `data/abilities.json` (read by `actors/albie_abilities.gd`, **AlbieAbilities**) | Big Bite and Tongue Grab: keys, reach, damage, cooldowns, pull / stun times |
 | `data/surges.json` (read by `surge/surge_director.gd`, **SurgeDirector**) | Albie-mode surge pacing: calm time before each surge, waves, warning, overtime growth |
 | `data/creep.json` (read by `world/garden_world.gd`) | Creep Bloom radius / cost / HP, claimed-nest creep radius |
 | `scripts/data/data_file.gd` (**DataFile**) | Shared JSON reader: `DataFile.load_json(path)`, `DataFile.num(path, key, default)` |
@@ -65,7 +66,7 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 |---|---|---|
 | Player (Will, walks) + GardenHeart (core) | **Albie** (rooted hero **and** the core) | Done 12/1 (`albie` in `scope.json`): the Player node is drawn as Albie and stays on the Heart's spot; the Heart is hidden and its HP is Albie's HP |
 | Seed Shot auto-attack | Albie's auto seed spit | Reuse `_update_auto_attack` / `Fx.projectile` |
-| F7–F9 spells (WillSkills) | **Big Bite**, **Tongue Grab** | Reuse WillSkills' targeting / cooldown plumbing |
+| F7–F9 spells (WillSkills) | **Big Bite**, **Tongue Grab** | Done 12/1 as a small new script instead: **AlbieAbilities** (`actors/albie_abilities.gd`, child of Albie; Q / E, mouse aim, cooldown slots left of the hotbar). WillSkills stays off |
 | Nature energy, upkeep, upgrades costing Nature | **Biomass only** | `GardenNetwork` / `EconomyConfig` |
 | GardenPlant forms | Albie's **buds** | Same nodes; reskin later |
 | Root severing / backup / inactive | Off (`scope.json`); likely removed later | |

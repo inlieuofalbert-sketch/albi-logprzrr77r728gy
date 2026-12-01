@@ -691,6 +691,11 @@ func _scroll_camera(delta: float) -> void:
 	_cam.global_position = Vector3(x, y, _cam_xform.origin.z)
 
 
+## Camera shake (bites, bosses). Keeps the stronger of the two.
+func add_shake(amount: float) -> void:
+	_shake = maxf(_shake, amount)
+
+
 ## World x under the centre of the first plate copy, on the floor.
 func _plate_center_x() -> float:
 	return image_to_world(_img_size * 0.5, 0.0).x

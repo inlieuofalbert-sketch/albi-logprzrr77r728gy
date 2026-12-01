@@ -200,8 +200,8 @@ func _on_vermin_died(v: Vermin, killer: String) -> void:
 		PlantLab.add_material(mat, 1)
 		var mats: Dictionary = _stats["materials"]
 		mats[mat] = int(mats.get(mat, 0)) + 1
-	if killer == "will":
-		PlayerProgress.add_xp(5)   ## [DEFAULT] per vermin Will finishes himself
+	if killer == "will" or killer == "bite":
+		PlayerProgress.add_xp(5)   ## [DEFAULT] per vermin the hero finishes himself
 
 
 func _end_surge(result: String) -> void:

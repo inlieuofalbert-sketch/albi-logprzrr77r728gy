@@ -19,3 +19,5 @@ Ideas that are good but **not now**. Add new ideas here instead of building them
 | Story pass on Story_Foundation_v4 (to fit runs) | Not needed for the demo | Before layer 2 |
 | Creep as a band along the tunnel (not circles), drawn to match the plantable area | Circles work for now; ties into the creep-visibility problems (#1, #2) | Creep visibility fix / look-B repaint |
 | Show a bud's reach against the nest (e.g. the nest glows when a placed bud can hit it) | First playtest showed buds landing just out of nest range | Feel pass |
+| **Open question:** Tongue Grab on a "nest core" (Locked Decision 15). Nests sit 36–52 m away and Albie is rooted, so a 10 m tongue never reaches one; only the Borrowed Tongue mutation (fire from any bud) could. Options: nest cores that pop out when a nest is low and roll toward Albie; or only via Borrowed Tongue | Needs Will's call | Mutations task (Borrowed Tongue) |
+| Ability icons for Big Bite / Tongue Grab (the slots are text for now) | Art pass | With Albie's PixelLab sprite / style anchor |

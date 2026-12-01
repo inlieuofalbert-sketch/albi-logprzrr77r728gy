@@ -1,0 +1,24 @@
+{
+  "_comment": "Albie's active abilities (Locked Decision 15), read by scripts/actors/albie_abilities.gd. Aim with the mouse: the vermin nearest the cursor that is in reach. Cooldowns only (no SP). Distances in metres from Albie. First guesses until playtests.",
+  "big_bite": {
+    "key": "Q",
+    "reach": 3.2,
+    "damage": 70,
+    "ignores_armor": true,
+    "cooldown": 4.0,
+    "bonus_biomass_on_kill": 3,
+    "heal_on_kill": 0,
+    "lunge_metres": 0.9
+  },
+  "tongue_grab": {
+    "key": "E",
+    "range": 10.0,
+    "cooldown": 7.0,
+    "pull_seconds": 0.35,
+    "stun_seconds": 1.2,
+    "land_distance": 1.7,
+    "damage": 5,
+    "can_grab_bosses": false
+  },
+  "aim_radius": 2.5
+}

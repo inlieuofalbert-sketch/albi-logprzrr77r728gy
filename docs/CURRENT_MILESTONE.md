@@ -17,7 +17,7 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 - [x] Biomass-only economy (`nature_energy` / `surge_materials` off in `scope.json`: Nature and materials hidden, buds / upgrades cost Biomass only)
 - [x] Albie mode (`albie` in `scope.json`): the Heart becomes rooted Albie: his sprite on the Heart, HUD "Albie Lv N" on the Heart's HP, auto seed-spit from his mouth, hurt feedback, A/D pan + Space to recentre (placeholder sprite until PixelLab)
 - [ ] Start with 3 buds + mid-run seed offers for the other 2; move buds between surges only
-- [ ] Big Bite + Tongue Grab
+- [x] Big Bite (Q) + Tongue Grab (E): mouse aim, cooldowns, `data/abilities.json` (nest-core grab still open, see the parking lot)
 - [x] Enemy jobs (rats → Albie, roaches → buds, gnats → Creep Blooms); nests claim ground; nests moved within reach (~36 m / ~52 m); the Rat King marches on Albie (numbers in `data/vermin.json`, `data/creep.json`)
 - [x] Surge pacing: 3 scripted surges (1:00 rats · ~2:50 + roaches · ~5:00 + gnats), then bigger overtime surges until both nests are dead (`data/surges.json`)
 - [ ] The 6 mutations + level-up offer screen (pauses the game)

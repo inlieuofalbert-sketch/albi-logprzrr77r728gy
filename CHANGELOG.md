@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-01: Big Bite + Tongue Grab (week 2)
+- **Q Big Bite:** a stalk lunge at a vermin within 3.2 m. 70 damage that ignores armour, 4 s cooldown. A kill gives +3 Biomass ("CHOMP! +3") and counts for Albie's XP. Spark and a small camera shake.
+- **E Tongue Grab:** a pink tongue shoots out to a vermin within 10 m, latches, drags it 1.7 m in front of Albie and stuns it for 1.2 s (set-up for a bite). 7 s cooldown. Bosses are "Too heavy to pull!" (no cooldown spent).
+- **Aiming:** the vermin nearest the mouse cursor in reach; with none near the cursor, the nearest in reach. With nothing in reach you get a message and a reach ring.
+- **Ability slots** (Q / E) left of the hotbar, with a cooldown shade and seconds left.
+- New `data/abilities.json` and `scripts/actors/albie_abilities.gd` (**AlbieAbilities**, created by Albie). `Vermin.yank_to()`, `PlateRoom.add_shake()`. Help text (Ctrl+H) lists Q / E.
+- Open: the "nest core" part of Tongue Grab (parking lot).
+- Tested in-game: see `docs/PLAYTEST_LOG.md` (findings 24–26).
+
 ## 2026-12-01: regrow on death (week 2)
 - New **RunState** (`scripts/run/run_state.gd`), created by Albie and kept under the tree root so it outlives the level.
   - When Albie's HP hits 0, the game pauses for a short regrow moment: "Albie withers." / "Germination attempt #N." (no game-over screen; Locked Decision 24).

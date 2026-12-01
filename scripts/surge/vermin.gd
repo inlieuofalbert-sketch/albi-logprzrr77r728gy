@@ -290,8 +290,8 @@ func take_damage(amount: float, source: String = "") -> void:
 	var armor: float = float(data["armor"])
 	if is_static() and source == "acid":
 		amount *= NEST_ACID_MULT
-	if source == "pierce":
-		armor = 0.0            # Acid Gland graft, Chitin Melt mutation
+	if source == "pierce" or source == "bite":
+		armor = 0.0            # Acid Gland graft, Chitin Melt mutation, Albie's Big Bite
 	elif source == "acid":
 		armor *= 0.5           # Acid Vat attacks and acid pools [DEFAULT]
 	var dealt: float = amount * (1.0 - armor)
@@ -321,6 +321,17 @@ func apply_slow(mult: float, seconds: float) -> void:
 		_slow_mult = mult
 	_slow_timer = maxf(_slow_timer, seconds)
 	_update_label()
+
+
+## Tongue Grab: dragged to `pos` over `seconds`, then stunned for `stun` more.
+func yank_to(pos: Vector3, seconds: float, stun: float) -> void:
+	if _dead or is_static():
+		return
+	apply_stun(seconds + stun)
+	_path = PackedVector3Array()   # plan a fresh route after landing
+	var dest := Vector3(pos.x, FLY_HEIGHT if flying else global_position.y, pos.z)
+	var t: Tween = create_tween()
+	t.tween_property(self, "global_position", dest, seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 
 ## Sunflash: stops moving and attacking for a moment.

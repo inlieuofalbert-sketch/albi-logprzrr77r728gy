@@ -181,3 +181,21 @@ Notes:
 - The soft-lock from problem 17 is gone: a dead Albie always regrows.
 - Every launch counts as a new attempt (it's "runs started", not "deaths"). Fine for now; the Seed Archive may want deaths separately.
 - The screenshot key (Ctrl+J) doesn't fire during the regrow moment because the game is paused.
+
+## 2026-12-01 (later): Big Bite + Tongue Grab
+**How:** F5; Q with nothing near; a surge; then Ctrl+N so the Rat King walked up with its brood.
+
+| Check | Result |
+|---|---|
+| Ability slots | ✅ Q "Big Bite" and E "Tongue Grab" left of the hotbar; the cooldown shades the slot and counts down (e.g. 3.8) |
+| Nothing near | ✅ Q: "Nothing in reach" + a 3.2 m ring at Albie's feet; E: "Nothing in range" + a 10 m ring |
+| Tongue Grab | ✅ A pink tongue shoots from his mouth, latches a rat, drags it in front of him; it shows "stunned" |
+| Big Bite | ✅ Lunge + spark + small camera shake; killed the grabbed rat: "CHOMP! +3" (Biomass) |
+| Rat King | ✅ Tongue: "Too heavy to pull!" (no cooldown spent); bites took it from ~370 to 298 and lower |
+| After regrow | ✅ The slots come back with the fresh run |
+| Errors | ✅ 0 errors, 0 warnings |
+
+Findings:
+24. In a normal surge Albie's automatic seed spit kills most rats before they come within 10 m, so Tongue Grab rarely has a target. The abilities shine on bigger targets (roaches, the Rat King, its brood). Consider a longer tongue, or weaker auto-spit, in the balance pass.
+25. Albie alone (no buds) still loses to the Rat King even with Big Bite. Intended: the boss is a bud + bite fight. Recheck once there are real buds and mutations.
+26. The "Tongue Grab" slot text is cramped; icons will fix it (parking lot).

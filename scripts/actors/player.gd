@@ -103,6 +103,10 @@ func _ready() -> void:
 	_rooted = Scope.on("albie")
 	if _rooted:
 		RunState.ensure(get_tree())   # run tracker: regrow on death, attempt counter
+		var abilities := AlbieAbilities.new()   # Q Big Bite, E Tongue Grab
+		abilities.name = "AlbieAbilities"
+		abilities.albie = self
+		add_child(abilities)
 		sprite_dir = ALBIE_SPRITE_DIR
 		click_to_move_enabled = false
 		keyboard_movement_enabled = false   # A/D and the arrows pan the camera instead (PlateRoom)

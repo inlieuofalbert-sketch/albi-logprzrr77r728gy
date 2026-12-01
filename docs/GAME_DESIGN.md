@@ -17,6 +17,9 @@ Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01
 - **Look:** a toothy head on a thorny stalk, a pink petal ruff, slit-pupil amber eyes on stalks, thorned vine arms tipped with glowing blooms, roots in sewer muck. No pot; never coming out of a pipe.
 - **Rooted:** he auto-spits seeds.
 - **Abilities:** **Big Bite** (stalk lunge, bonus Biomass on a kill) and **Tongue Grab** (yank prey or a nest core into reach).
+  - As built (12/1): **Q** Big Bite (3.2 m reach, 70 damage that ignores armour, 4 s cooldown, +3 Biomass on a kill). **E** Tongue Grab (10 m range, pulls the prey 1.7 m in front of Albie and stuns it 1.2 s, 7 s cooldown; bosses are too heavy).
+  - Aim with the mouse; with nothing under the cursor it takes the nearest in reach. Cooldowns only, no SP. Numbers in `data/abilities.json`.
+  - Open: the "nest core" part of Tongue Grab (see `PARKING_LOT.md`).
 
 ## Structure: roguelite
 - **One run = one climb:** Sewer Tunnels → Steam Vaults → Ghost Line → Live Line → Foundations → Surface (ending). 7–10 minutes per layer.

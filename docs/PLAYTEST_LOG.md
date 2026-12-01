@@ -50,4 +50,31 @@ One entry per test session. For outside players, record what they **did** (confu
 | Stairs to B2F (parked) | ⚠️ **Not verified:** Will couldn't walk into the stairwell at all (click-to-move does nothing there; WASD stops at the railing). Travel is parked anyway, but this looks like a **regression from the 11/30 pathfinding / walk-area clamp**; it may be the same thing that blocks vermin on the east side. Logged for the walk-area pass |
 
 New problem to add to the list:
-9. **The stairwell area on B1F isn't walkable for Will** (see above).
+9. **The stairwell on B1F is only passable along a thin strip at its front edge.** The stairwell itself isn't walkable, so click-to-move into it does nothing; with the arrow keys you must hug the front edge to get past. That strip is also where the stairs "exit" triggers.
+
+---
+
+## 2026-12-01 (later): baseline playthrough, new game → Rat King, no debug keys
+**Build:** after the scope freeze (commit `c5cb232`). Player: Claude, using mouse/WASD/Tab only.
+**Timelapse:** `screenshots/baseline_2026-12-01_timelapse.mp4` on Will's PC (27 screenshots, not a real-time video).
+
+### What happened
+| Time | Event |
+|---|---|
+| 0:00 | Start: 60 Biomass. Planted a Cactus Brute + Needle Spitter by the Heart (13 Biomass left) |
+| 0:20–2:00 | Walked east past the stairwell (front-edge strip) to the east nest |
+| 2:00–2:25 | Tab → Will shot the east nest (400 HP) for ~45 s, standing still |
+| 2:25–3:30 | Walked all the way west (about 40 s of walking) |
+| 3:30–4:30 | West nest destroyed → lair opens, Rat King HP bar appears |
+| 4:30–5:30 | Walked east to the lair (about 50 s of walking) |
+| 5:30–6:15 | **Rat King fight 1:** 500 → 235, Will knocked out, wakes at the Heart |
+| 6:15–7:00 | Walked back; **fight 2:** 235 → 32, knocked out again |
+| 7:00–7:55 | Walked back; **fight 3:** Rat King dies. **Run over at ~7:55** |
+
+### Findings
+- **No surge ever happened.** The first surge is timed at 12:15, longer than the whole run, so the planted defenders never fought. In this build the tower defense and the boss path don't meet at all.
+- **About half the run is walking** the long tunnel back and forth (east nest → west nest → east lair, ×3 after knockouts).
+- **Killing a nest = ~45 s of standing still** watching auto-shots. This is the passive-play risk, measured.
+- **The Rat King is won by attrition:** he doesn't heal, so dying twice and walking back still wins. Death costs only walking time; no tension.
+- 7–10 min target: met by accident, for the wrong reasons (walking + attrition, not pressure + choices).
+- **For the Albie rework:** rooted hero + nests that must be reached by *spreading* + surges that start early would fix most of this at once (the plan's week-2 items).

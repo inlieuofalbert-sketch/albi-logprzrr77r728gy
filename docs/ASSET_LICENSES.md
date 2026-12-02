@@ -42,6 +42,7 @@ Add a row whenever an asset is added or replaced. "AI" = generated with an AI to
 | `assets/hex/source/hive_plants_rest_action_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Six hive plants (Ripper, Melter, Bloodthorn, Crusher, Choker, Spore Puffer), resting and action poses; concept only, not in the game |
 | `assets/hex/source/albie_cactus_cuteness_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cute cactus Albie at five levels of cuteness; concept only, not in the game |
 | `assets/hex/source/albie_cactus_expressions_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cute cactus Albie, eight expressions; concept only, not in the game |
+| `assets/hex/source/albie_cactus_six_kinds_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cute cactus Albie, six kinds of cute (baby, sleepy, grumpy, chubby, shy, gremlin); concept only, not in the game |
 | `assets/hex/source/sewer_hex_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | First, top-down hex tile sheet; replaced the same day by the 2.5D blocks |
 | `assets/characters/albie/concept/albie_master_v1.png` | ChatGPT | 2026-12-01 | Yes | Albie's master sheet; reference for PixelLab |
 | `assets/characters/albie/concept/albie_eye_options_v1.png` | ChatGPT | 2026-12-01 | Yes | Eye study |

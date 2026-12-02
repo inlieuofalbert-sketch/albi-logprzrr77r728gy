@@ -2,6 +2,16 @@
 
 Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01). If this page and that doc disagree, **that doc wins**.
 
+## New direction under review (Will, 12/2): not in Locked_Decisions yet
+Will's locks for the redesign. The rest of this page still describes the real-time build until the AI review is done and he confirms.
+- Pixel art, Godot 4, Steam and/or iOS + Android.
+- The units are plants. The core theme is a flesh-eating plant that must be fed (Albie, an original character).
+- A farming sim plus a combat mode. Tower defense isn't working; leaning toward **hexagonal turn-based tactics** (Final Fantasy Tactics, but hexes).
+- **Floors become gardens:** a cleared floor turns into a private garden where you grow and sustain 1–3 **mother plants**. Each floor has unique resources that suit certain plants. The long-term goal is to conquer as many floors as possible, for more space and plant variety.
+- A **random, gambling-style hook** is central: it's what brings players back.
+- Open questions for the review: the combat format, camera angles, which RNG mechanics, roguelite vs. persistent floors, and the platform and business model. Prompt: `docs/prompts/2026-12-02_gameplay_reevaluation_all_ais.md`.
+- Working roles (Will, 12/2): ChatGPT is lead designer and art director, and all ChatGPT brainstorming goes in the pinned **GODDOT** chat. Claude builds under it; Will approves.
+
 ## Identity
 - **Title:** Albie Must Eat (trademark check needed before the Steam page)
 - **Tagline:** Start as a seed. End as an infestation.

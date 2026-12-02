@@ -5,8 +5,8 @@
 - Rules in `scripts/hex/hex_rules.gd` (no drawing), view and input in `scripts/hex/hex_test.gd`, every number in `data/hex_test.json`.
 - What it tests (Will's choices, 12/2): rooted Albie on a 37-hex board, **root lines** (clones only work while connected; a pack that sits on a root for a turn chews through it), **packs with counts** ("Rats x5"), Bite, Tongue pull, **swallow whole at 3 or fewer** (clean: 2 meals + 1 HP; a messy kill gives 1 meal), **blank clones** fed into Brute (rat + rat), Vat (roach + roach) or Spitter (rat + roach), visible enemy intent, then one wave at turn 10.
 - Left out on purpose: the mage, tide meter, leyline hexes, drop tokens, mutations, the town.
-- **2.5D view** (Will, 12/2): the board is drawn from above and in front. Tiles are blocks with visible side faces, walls rise above the floor, and units stand up off their tiles with a shadow. Back rows draw first. The tile art is the top-down ChatGPT sheet squashed onto the top faces; the sides are drawn in code (`SQUASH`, `SLAB`, `WALL_UP`, `STAND` in `hex_test.gd`).
-- Placeholder art: units are flat shapes with labels. Floor tiles are ChatGPT placeholders in `assets/hex/` (PixelLab versions to follow).
+- **2.5D view** (Will, 12/2): the board is seen from above and in front. Each tile is a ChatGPT block sprite with its two front side faces painted in (`assets/hex/block_*.png`); units stand up off their tiles with a shadow; back rows draw first. The grid follows the art's proportions (`TILE_W`, `SLANT`, `STRAIGHT`, `SLAB` in `hex_test.gd`), so replacement tiles must keep the same shape. Walls are tall and hide what is behind them, so the test board keeps only the two at the back.
+- Placeholder art: units are flat shapes with labels. Tiles are ChatGPT placeholders (PixelLab versions to follow).
 - Checks: `godot --headless --path . -s res://scripts/hex/hex_rules_test.gd` (16 rule checks + three bots: doing nothing loses on turn 7, bite-only loses on turn 13, hunt + feed + plant wins).
 - Each finished game appends one line to `user://hex_test_log.jsonl` (swallows, messy kills, feeds, what grew, roots cut, result).
 

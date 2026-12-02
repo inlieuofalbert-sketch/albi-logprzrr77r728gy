@@ -1,7 +1,7 @@
 {
   "_note": "Hex test (12/2): fight + feeding prototype. Every number here is a test value.",
   "radius": 3,
-  "walls": [[1, -3], [2, -3], [-1, 3], [-2, 3], [3, -1], [-3, 1]],
+  "walls": [[1, -3], [2, -3]],
   "albie": {"hp": 10, "ap": 3, "bite_damage": 3, "tongue_range": 3, "swallow_max": 3, "swallow_heal": 1},
   "costs": {"grow": 1, "bite": 1, "tongue": 1, "swallow": 1, "bud": 2, "feed": 0},
   "meals": {"messy": 1, "clean": 2},

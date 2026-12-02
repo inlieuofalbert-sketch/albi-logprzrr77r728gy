@@ -3,11 +3,16 @@ extends Node2D
 ## Open scenes/hex/HexTest.tscn and press F6. The old tower-defense build (Main.tscn, F5) is untouched.
 
 const HEX: float = 74.0
-const SQUASH: float = 0.62  # 2.5D camera: the board is seen from above and in front, so rows are squashed
-const SLAB: float = 22.0  # visible thickness of a floor tile
-const WALL_UP: float = 38.0  # how far a wall block rises above the floor
-const STAND: float = 26.0  # units stand up off the floor by this much
-const BOARD_CENTER := Vector2(660, 560)
+# 2.5D camera. The board geometry follows the ChatGPT block art (assets/hex/block_*.png), measured on
+# the 495 px wide source tile: slanted edge 104 px tall, straight edge 122 px, visible side face 52 px.
+const TILE_W: float = 148.0
+const ART_K: float = TILE_W / 495.0
+const SLANT: float = 104.0 * ART_K
+const STRAIGHT: float = 122.0 * ART_K
+const SLAB: float = 52.0 * ART_K  # visible thickness of a floor block
+const WALL_UP: float = 40.0  # how far a wall rises above the floor when there is no wall art
+const STAND: float = 24.0  # units stand up off the floor by this much
+const BOARD_CENTER := Vector2(660, 540)
 const PANEL_X: float = 1280.0
 const ACTIONS: Array[Dictionary] = [
 	{"id": "grow", "key": KEY_1, "label": "1  Grow root"},
@@ -41,14 +46,14 @@ var status: Label
 var feed_box: RichTextLabel
 var note: Label
 var logged: bool = false
-var tiles: Dictionary = {}  # optional art: res://assets/hex/<name>.png (floor_a, floor_b, pipe, wall)
+var tiles: Dictionary = {}  # optional art: res://assets/hex/block_<name>.png (floor_a, floor_b, pipe, wall)
 
 
 func _ready() -> void:
 	font = ThemeDB.fallback_font
 	game = HexRules.new()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	for n: String in ["floor_a", "floor_b", "pipe", "wall"]:
+	for n: String in ["block_floor_a", "block_floor_b", "block_pipe", "block_wall"]:
 		var path: String = "res://assets/hex/%s.png" % n
 		if ResourceLoader.exists(path):
 			tiles[n] = load(path)
@@ -178,37 +183,33 @@ func _save_result() -> void:
 # ---------- drawing ----------
 
 func _hex_to_pixel(h: Vector2i) -> Vector2:
-	return BOARD_CENTER + Vector2(HEX * sqrt(3.0) * (h.x + h.y / 2.0), HEX * 1.5 * h.y * SQUASH)
+	return BOARD_CENTER + Vector2(TILE_W * (h.x + h.y / 2.0), (SLANT + STRAIGHT) * h.y)
 
 
+## The cell whose top face is under the pointer (nearest centre is exact enough for this shape).
 func _pixel_to_hex(p: Vector2) -> Vector2i:
-	var v: Vector2 = (p - BOARD_CENTER) / HEX
-	v.y /= SQUASH
-	var q: float = sqrt(3.0) / 3.0 * v.x - v.y / 3.0
-	var r: float = 2.0 / 3.0 * v.y
-	var s: float = -q - r
-	var rq: float = roundf(q)
-	var rr: float = roundf(r)
-	var rs: float = roundf(s)
-	if absf(rq - q) > absf(rr - r) and absf(rq - q) > absf(rs - s):
-		rq = -rr - rs
-	elif absf(rr - r) > absf(rs - s):
-		rr = -rq - rs
-	return Vector2i(int(rq), int(rr))
+	var best := Vector2i(99, 99)
+	var best_d: float = TILE_W * 0.62
+	for h: Vector2i in game.cells():
+		var d: float = (_hex_to_pixel(h) - p).length()
+		if d < best_d:
+			best_d = d
+			best = h
+	return best
 
 
-## The six corners of a hex top face as the camera sees it (squashed). Index 1 is the lower right
-## corner, 2 the bottom point, 3 the lower left: the two faces between them are the ones we see.
-func _corners(c: Vector2, size: float) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	for i: int in 6:
-		var ang: float = deg_to_rad(60.0 * i - 30.0)
-		pts.append(c + Vector2(cos(ang), sin(ang) * SQUASH) * size)
-	return pts
+## The six corners of a top face, clockwise from the upper right. `scale` below 1 pulls them in.
+## 1 is the lower right corner, 2 the front point, 3 the lower left: the visible sides hang from those.
+func _corners(c: Vector2, scale: float = 1.0) -> PackedVector2Array:
+	var hw: float = TILE_W / 2.0 * scale
+	var hs: float = STRAIGHT / 2.0 * scale
+	var tip: float = (STRAIGHT / 2.0 + SLANT) * scale
+	return PackedVector2Array([c + Vector2(hw, -hs), c + Vector2(hw, hs), c + Vector2(0, tip),
+			c + Vector2(-hw, hs), c + Vector2(-hw, -hs), c + Vector2(0, -tip)])
 
 
-func _ring(c: Vector2, size: float, color: Color, width: float) -> void:
-	var pts: PackedVector2Array = _corners(c, size)
+func _ring(c: Vector2, scale: float, color: Color, width: float) -> void:
+	var pts: PackedVector2Array = _corners(c, scale)
 	pts.append(pts[0])
 	draw_polyline(pts, color, width)
 
@@ -220,33 +221,27 @@ func _text(pos: Vector2, text: String, size: int, color: Color, w: float = 260.0
 
 ## A flat disc lying on the floor (shadows, bases).
 func _disc(c: Vector2, radius: float, color: Color) -> void:
-	draw_set_transform(c, 0.0, Vector2(1.0, SQUASH))
+	draw_set_transform(c, 0.0, Vector2(1.0, 0.55))
 	draw_circle(Vector2.ZERO, radius, color)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## One tile as a block: two visible side faces, then the top face. `up` raises it (walls).
+## One tile as a block. With art: the sprite, anchored by the front point of its base.
+## Without art: two side faces and a flat top drawn in code. `up` raises the fallback block (walls).
 func _block(h: Vector2i, art: String, up: float, fill: Color) -> void:
-	var c: Vector2 = _hex_to_pixel(h) - Vector2(0, up)
-	var top: PackedVector2Array = _corners(c, HEX)
-	var drop := Vector2(0, SLAB + up)
-	var wall: bool = up > 0.0
-	var right := Color(0.13, 0.16, 0.17) if not wall else Color(0.11, 0.13, 0.14)
-	var left := Color(0.08, 0.1, 0.11) if not wall else Color(0.06, 0.07, 0.08)
-	draw_colored_polygon(PackedVector2Array([top[1], top[2], top[2] + drop, top[1] + drop]), right)
-	draw_colored_polygon(PackedVector2Array([top[2], top[3], top[3] + drop, top[2] + drop]), left)
-	# brick courses on the side faces, so the thickness reads as masonry
-	var courses: int = int((SLAB + up) / 11.0)
-	for k: int in range(1, courses + 1):
-		var off := Vector2(0, 11.0 * k)
-		draw_line(top[1] + off, top[2] + off, Color(0, 0, 0, 0.45), 2.0)
-		draw_line(top[2] + off, top[3] + off, Color(0, 0, 0, 0.45), 2.0)
-	draw_line(top[2], top[2] + drop, Color(0, 0, 0, 0.6), 2.0)
+	var c: Vector2 = _hex_to_pixel(h)
 	if tiles.has(art):
-		var sz := Vector2(sqrt(3.0) * HEX, 2.0 * HEX * SQUASH)
-		draw_texture_rect(tiles[art], Rect2(c - sz / 2.0, sz), false)
-	else:
-		draw_colored_polygon(top, fill)
+		var tex: Texture2D = tiles[art]
+		var size := Vector2(tex.get_width(), tex.get_height()) * ART_K
+		var base := c + Vector2(0, STRAIGHT / 2.0 + SLANT + SLAB)
+		draw_texture_rect(tex, Rect2(base - Vector2(size.x / 2.0, size.y), size), false)
+		return
+	c -= Vector2(0, up)
+	var top: PackedVector2Array = _corners(c)
+	var drop := Vector2(0, SLAB + up)
+	draw_colored_polygon(PackedVector2Array([top[1], top[2], top[2] + drop, top[1] + drop]), Color(0.13, 0.16, 0.17))
+	draw_colored_polygon(PackedVector2Array([top[2], top[3], top[3] + drop, top[2] + drop]), Color(0.08, 0.1, 0.11))
+	draw_colored_polygon(top, fill)
 	top.append(top[0])
 	draw_polyline(top, Color(0, 0, 0, 0.55), 2.0)
 
@@ -265,16 +260,16 @@ func _draw() -> void:
 	for h: Vector2i in order:
 		var c: Vector2 = _hex_to_pixel(h)
 		if game.walls.has(h):
-			_block(h, "wall", WALL_UP, Color(0.1, 0.11, 0.12))
+			_block(h, "block_wall", WALL_UP, Color(0.1, 0.11, 0.12))
 			continue
-		var art: String = "pipe" if pipes.has(h) else ("floor_b" if posmod(h.x * 7 + h.y * 13, 3) == 0 else "floor_a")
+		var art: String = "block_pipe" if pipes.has(h) else ("block_floor_b" if posmod(h.x * 7 + h.y * 13, 3) == 0 else "block_floor_a")
 		_block(h, art, 0.0, Color(0.17, 0.2, 0.21))
 		if game.roots.has(h):
-			draw_colored_polygon(_corners(c, HEX - 3.0), Color(0.2, 0.8, 0.2, 0.42) if live.has(h) else Color(0.6, 0.5, 0.1, 0.3))
-		if pipes.has(h) and not tiles.has("pipe"):
+			draw_colored_polygon(_corners(c, 0.96), Color(0.2, 0.8, 0.2, 0.42) if live.has(h) else Color(0.6, 0.5, 0.1, 0.3))
+		if pipes.has(h) and not tiles.has("block_pipe"):
 			_disc(c, HEX * 0.5, Color(0, 0, 0, 0.7))
 		if game.gnawed.has(h):
-			_ring(c, HEX - 6.0, Color(1.0, 0.25, 0.2), 5.0)
+			_ring(c, 0.9, Color(1.0, 0.25, 0.2), 5.0)
 	# root lines
 	for h: Vector2i in game.roots:
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 1)]:
@@ -283,9 +278,9 @@ func _draw() -> void:
 				draw_line(_hex_to_pixel(h), _hex_to_pixel(h + d), col, 9.0)
 	# what the chosen action can reach
 	for h: Vector2i in glow:
-		_ring(_hex_to_pixel(h), HEX - 5.0, Color(1.0, 0.9, 0.3), 4.0)
+		_ring(_hex_to_pixel(h), 0.93, Color(1.0, 0.9, 0.3), 4.0)
 	if game.in_board(hover):
-		_ring(_hex_to_pixel(hover), HEX - 9.0, Color(1, 1, 1, 0.7), 2.0)
+		_ring(_hex_to_pixel(hover), 0.86, Color(1, 1, 1, 0.7), 2.0)
 	# everything that stands on the board, back to front
 	var standing: Array[Dictionary] = [{"pos": game.albie_pos, "what": "albie"}]
 	for cl: Dictionary in game.clones:

@@ -113,6 +113,7 @@ var _bite_edge: int = 0
 var _agent: NavigationAgent3D
 var _label: Label3D
 var _sprite: AnimatedSprite3D
+var _base_modulate: Color = Color.WHITE   # sprite tint (data "tint"); hit flashes return to it
 var _dead: bool = false
 var _slow_mult: float = 1.0
 var _slow_timer: float = 0.0
@@ -183,10 +184,18 @@ func _ready() -> void:
 		else:
 			mesh.scale = Vector3.ONE * 1.6
 	else:
-		_sprite = SideSprite.make("res://assets/sprites/vermin/%s.png" % type_id, 4, float(data.get("anim_fps", 10.0)))
+		# "sprite": reuse another type's strip (runner rats wear the rat's), "tint" recolours it.
+		_sprite = SideSprite.make("res://assets/sprites/vermin/%s.png" % String(data.get("sprite", type_id)), 4, float(data.get("anim_fps", 10.0)))
 		if _sprite != null:
 			mesh.visible = false
 			add_child(_sprite)
+			var tint: Variant = data.get("tint", null)
+			if tint is Array and (tint as Array).size() >= 3:
+				_base_modulate = Color(float(tint[0]), float(tint[1]), float(tint[2]))
+				_sprite.modulate = _base_modulate
+			var scale_mult: float = float(data.get("sprite_scale", 1.0))
+			if scale_mult != 1.0:
+				_sprite.pixel_size *= scale_mult
 
 	_label = Label3D.new()
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -314,7 +323,7 @@ func take_damage(amount: float, source: String = "") -> void:
 	Fx.damage_number(get_tree(), global_position + Vector3.UP * (top + 0.1), dealt)
 	if _sprite != null and hp > 0.0:
 		# Brief hit flash, back to its normal tint (bosses stay pink when berserk).
-		var base: Color = Color(1.0, 0.75, 0.75) if _enraged else Color.WHITE
+		var base: Color = Color(1.0, 0.75, 0.75) if _enraged else _base_modulate
 		_sprite.modulate = Color(1.0, 0.45, 0.45)
 		var ft: Tween = _sprite.create_tween()
 		ft.tween_property(_sprite, "modulate", base, 0.15)
@@ -398,8 +407,9 @@ func _pick_target() -> void:
 		return
 	_target = null
 	_target_heart = 0
-	# Blockers: a taunting bud (Cactus Brute) close by stops ground vermin. Gnats fly over.
-	if not flying:
+	# Blockers: a taunting bud (Cactus Brute) close by stops ground vermin. Gnats fly
+	# over; runner rats (ignores_blockers) dodge past.
+	if not flying and not bool(data.get("ignores_blockers", false)):
 		_target = _nearest_plant(TAUNT_RANGE, true)
 		if _target != null:
 			return

@@ -114,6 +114,25 @@ func _build_combat() -> void:
 	_combat("flesh_eater", 120.0, 14.0, 1.8, 1.1, false, 0.0, false, 4, 0, 0.0)
 	_combat("blood_drinker", 90.0, 5.0, 4.0, 1.0, false, 0.0, false, 1, 1, 3.0)
 	_combat("acid_vat", 100.0, 9.0, 6.0, 1.8, false, 2.0, false, 1, 0, 0.0)
+	_apply_bud_overrides()
+
+
+## data/buds.json: per-bud stat overrides (balance lives in data files). Keys are
+## UnitFormData properties, e.g. {"acid_vat": {"max_hp": 170}}.
+func _apply_bud_overrides() -> void:
+	var d: Dictionary = DataFile.load_json("res://data/buds.json")
+	for id: String in d.keys():
+		if id.begins_with("_") or not forms.has(id):
+			continue
+		var f: UnitFormData = forms[id]
+		var o: Dictionary = d[id]
+		for key: String in o.keys():
+			if key.begins_with("_"):
+				continue
+			if key in f:
+				f.set(key, o[key])
+			else:
+				push_warning("data/buds.json: %s has no stat '%s'" % [id, key])
 
 
 func _combat(id: String, hp: float, dmg: float, rng: float, interval: float, air: bool,

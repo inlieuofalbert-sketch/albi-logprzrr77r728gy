@@ -56,6 +56,10 @@ func _ready() -> void:
 	if parent == null:
 		parent = get_parent()
 	parent.add_child.call_deferred(_container)
+	# `phase` is static: a regrow in the middle of a surge must not carry that
+	# surge into the fresh run.
+	phase = Phase.COUNTDOWN
+	PlantLab.surge_active = false
 	_reset_countdown()
 	PlayerProgress.knocked_out.connect(_on_will_knocked_out)
 

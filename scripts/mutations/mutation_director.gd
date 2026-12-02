@@ -1,7 +1,8 @@
 class_name MutationDirector
 extends Node
 ## Level-up → mutation offer (Mutation_System_v1, Locked Decision 18):
-## the game pauses, three cards (the run's first offer has one per path), pick
+## level-ups during a surge or the boss fight wait for the next break (a gold
+## "evolution waiting" line), then the game pauses, three cards (the run's first offer has one per path), pick
 ## with a click or 1 / 2 / 3, no repeats. Also runs Bramble Border, and lists
 ## the run's mutations above the ability slots. Created by Albie (Albie mode).
 
@@ -12,6 +13,7 @@ var _layer: CanvasLayer
 var _title: Label
 var _cards: HBoxContainer
 var _list: Label
+var _waiting: Label
 var _bramble_used: Dictionary = {}   # creep node uid -> wave key ("surge:wave")
 var _bramble_tick: float = 0.0
 
@@ -25,10 +27,22 @@ func _ready() -> void:
 
 func _on_level_up(_level: int) -> void:
 	_pending += 1
+	if not _can_offer_now():
+		GardenNetwork.log_event("Evolution ready! Albie will change once this fight is over.", Color(0.75, 0.95, 0.7))
+	_refresh_waiting()
+
+
+## Picks wait for a break: never during a surge or while the floor boss is out
+## (playtest problem 32: the pause mid-fight swallowed keys and broke the flow).
+func _can_offer_now() -> bool:
+	if SurgeDirector.phase == SurgeDirector.Phase.ACTIVE:
+		return false
+	var home: PlateRoom = PlateRoom.home()
+	return home == null or not home.boss_out()
 
 
 func _process(delta: float) -> void:
-	if not _showing and _pending > 0 and not get_tree().paused:
+	if not _showing and _pending > 0 and not get_tree().paused and _can_offer_now():
 		_show_offer()
 	if not get_tree().paused:
 		_bramble_border(delta)
@@ -51,12 +65,16 @@ func _input(event: InputEvent) -> void:
 
 func _show_offer() -> void:
 	_pending -= 1
+	_refresh_waiting()
 	_offer = Mutations.make_offer()
 	if _offer.is_empty():
 		return   # every mutation already taken
 	_showing = true
+	_refresh_waiting()
 	get_tree().paused = true
-	_title.text = "Lv %d: choose what Albie becomes" % PlayerProgress.level
+	# Queued picks come one per level, in order (Lv 2, then Lv 3...).
+	var lv: int = PlayerProgress.level - _pending
+	_title.text = ("Lv %d: choose what Albie becomes" % lv) + ("   (%d more after this)" % _pending if _pending > 0 else "")
 	for c: Node in _cards.get_children():
 		c.queue_free()
 	for i: int in _offer.size():
@@ -70,6 +88,7 @@ func _choose(i: int) -> void:
 	var id: String = _offer[i]
 	Mutations.pick(id)
 	_showing = false
+	_refresh_waiting()
 	_layer.visible = false
 	get_tree().paused = false
 	var d: Dictionary = Mutations.def(id)
@@ -151,6 +170,24 @@ func _build_ui() -> void:
 	_list.offset_right = 900
 	_list.offset_top = -200
 	_list.offset_bottom = -172
+	_waiting = HudKit.label("", 19, Color(1.0, 0.85, 0.4))
+	root.add_child(_waiting)
+	_waiting.anchor_top = 1.0
+	_waiting.anchor_bottom = 1.0
+	_waiting.offset_left = 300
+	_waiting.offset_right = 900
+	_waiting.offset_top = -228
+	_waiting.offset_bottom = -200
+
+
+## "★ 2 evolutions waiting": shown while picks are held back for the break.
+func _refresh_waiting() -> void:
+	if _waiting == null:
+		return
+	if _pending <= 0 or _showing:
+		_waiting.text = ""
+	else:
+		_waiting.text = "★ %d evolution%s waiting (after this fight)" % [_pending, "" if _pending == 1 else "s"]
 
 
 func _refresh_list() -> void:

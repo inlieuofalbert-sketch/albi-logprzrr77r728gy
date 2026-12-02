@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01: tuning pass 2 (week 2)
+- **Level-up picks wait for the break:** level-ups during a surge or the boss fight show a gold "★ N evolutions waiting (after this fight)" line and a feed note; the picks open in the next break, one after another, titled by level ("Lv 2 … (1 more after this)").
+- **Runner rats** (`data/vermin.json` type `runner`): 18 HP, fast, `ignores_blockers` so they dodge past Cactus Brutes and go for Albie. They reuse the rat sprite with a reddish tint (new `sprite`, `tint`, `sprite_scale` keys for any vermin). A few per wave in `data/surges.json`; the first try overshot and was halved.
+- **`data/buds.json`:** per-bud stat overrides on top of `plant_catalog.gd`. Acid Vat 100 → 170 HP.
+- **Fix:** the surge phase is static and could carry over when Albie regrew mid-surge; it now resets with each new run.
+- Natural run + debug checks: see `docs/PLAYTEST_LOG.md` (problems 44–46).
+
 ## 2026-12-01: tuning pass 1 on the feeding chamber (week 2)
 - **Tongue Grab:** 14 m range, 5 s cooldown (was 10 m / 7 s), so pulling vermin off forward buds is in reach.
 - **Tongue Grab fires from Albie first:** with Borrowed Tongue it used to fire from the bud nearest the target, yanking a roach onto the very bud it was eating. Now buds only extend Albie's reach.

@@ -1,0 +1,6 @@
+{
+  "_comment": "Per-bud stat overrides, applied on top of the defaults in scripts/garden/plant_catalog.gd. Keys are UnitFormData properties: max_hp, damage, attack_range, attack_interval, area_radius, taunts. 12/1: the Acid Vat is the bud you plant next to a nest, and roaches (job: nearest bud) ate it every push in three runs, so it gets more HP.",
+  "acid_vat": {
+    "max_hp": 170.0
+  }
+}

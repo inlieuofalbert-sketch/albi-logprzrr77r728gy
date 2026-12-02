@@ -1,5 +1,5 @@
 {
-  "_comment": "Albie-mode surge pacing for layer 1 (Locked Decision 25: a 7-10 minute layer; 0-2 first meal, 2-4 roaches, 4-6 nests and gnats, 6-8 mixed surge, 8-10 Rat King). calm_sec = quiet time before that surge (from the start of the run, or from the end of the previous surge). waves = what climbs out of the nests, wave by wave. Once the scripted surges are used up, overtime surges repeat the last one, bigger each time, until both nests are dead: staying put gets harder. Read by scripts/surge/surge_director.gd. First guesses until playtests. Tuned 12/1 after the first natural playthrough (surges 1-3 never touched Albie): ~60% bigger waves, vermin come out in tighter clumps (spawn_stagger_sec). Pass 2: surge 3 had one gnat too many per wave (they ate every forward bloom). 12/1 map pass: wave sizes now follow 'budget' (applied per wave, so killing a nest mid-surge shrinks the next wave), overtime is capped, and a nest still alive after surge 3 grants catchup_biomass once.",
+  "_comment": "Albie-mode surge pacing for layer 1 (Locked Decision 25: a 7-10 minute layer; 0-2 first meal, 2-4 roaches, 4-6 nests and gnats, 6-8 mixed surge, 8-10 Rat King). calm_sec = quiet time before that surge (from the start of the run, or from the end of the previous surge). waves = what climbs out of the nests, wave by wave. Once the scripted surges are used up, overtime surges repeat the last one, bigger each time, until both nests are dead: staying put gets harder. Read by scripts/surge/surge_director.gd. First guesses until playtests. Tuned 12/1 after the first natural playthrough (surges 1-3 never touched Albie): ~60% bigger waves, vermin come out in tighter clumps (spawn_stagger_sec). Pass 2: surge 3 had one gnat too many per wave (they ate every forward bloom). 12/1 map pass: wave sizes now follow 'budget' (applied per wave, so killing a nest mid-surge shrinks the next wave), overtime is capped, and a nest still alive after surge 3 grants catchup_biomass once. Runner rats added 12/1 so some pressure reaches Albie; first try (0/1/2, 1/2/2, 2/2/3) took him to 73/300 by surge 2, so now 0/1/1, 1/1/2, 1/2/2.",
   "warning_sec": 15,
   "wave_gap_sec": 18,
   "leftover_timeout_sec": 60,
@@ -11,10 +11,12 @@
           "rat": 5
         },
         {
-          "rat": 7
+          "rat": 7,
+          "runner": 1
         },
         {
-          "rat": 9
+          "rat": 9,
+          "runner": 1
         }
       ]
     },
@@ -22,15 +24,18 @@
       "calm_sec": 50,
       "waves": [
         {
-          "rat": 7
+          "rat": 7,
+          "runner": 1
         },
         {
           "rat": 7,
-          "roach": 2
+          "roach": 2,
+          "runner": 1
         },
         {
           "rat": 9,
-          "roach": 3
+          "roach": 3,
+          "runner": 2
         }
       ]
     },
@@ -39,17 +44,20 @@
       "waves": [
         {
           "rat": 8,
-          "gnat": 1
+          "gnat": 1,
+          "runner": 1
         },
         {
           "rat": 8,
           "roach": 2,
-          "gnat": 2
+          "gnat": 2,
+          "runner": 2
         },
         {
           "rat": 10,
           "roach": 3,
-          "gnat": 3
+          "gnat": 3,
+          "runner": 2
         }
       ]
     }

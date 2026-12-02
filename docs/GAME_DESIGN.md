@@ -40,6 +40,8 @@ Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01
   - **Overtime is capped:** 125% then 150% of the last scripted surge with both nests alive; 75% then 87.5% with one. If a nest survives surge 3, Albie gets one +20 Biomass "second wind".
   - **The Rat King climbs out of the last nest killed** (the breach shakes for ~3 s first; pauses with level-up picks). No lair screen on layout B. **His entrance roar** dazes every bud within 7 m of the breach for 6 s (no attacks, no taunting) and takes 35% of their max HP, so the fight happens at Albie, not at the breach.
   - Nests 550 HP, Creep Blooms 70 HP, boss 500 HP (levers if runs get short: nests 700, boss 650).
+  - **Runner rats** (12/1): small, fast, fragile rats that dodge past Cactus Brutes and go straight for Albie, a few per wave (0/1/1, 1/1/2, 1/2/2), so Albie feels pressure during surges, not just from the boss.
+  - Bud stat overrides live in `data/buds.json` (12/1: Acid Vat 170 HP).
   - Numbers live in `data/vermin.json` and `data/creep.json`.
 - **Waves:** 3 escalating surges, then the **Rat King**.
 - **Mutations (as built 12/1):** each level-up pauses the game and offers 3 of the 6 demo mutations (the first offer one per path); pick with a click or 1/2/3. Every kill gives 5 XP; levels cost 60, 100, 140, 180… XP (aim: ~4 picks per layer). All in `data/mutations.json`.
@@ -54,7 +56,7 @@ Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01
 ## Mutations (see Mutation_System_v1)
 - **Paths:** Devourer (how I eat) · Rootwright (how I grow) · Broodmind (how I think). Lureweaver is parked.
 - **Demo pool:** Second Helping, Bone Spitter, Seeking Roots, Bramble Border, Shared Reflex, Borrowed Tongue. The Broodmind ones work with any bud.
-- **Offers:** level-up pauses the game; pick 1 of 3; the first offer is one per path; no repeats.
+- **Offers:** pick 1 of 3; the first offer is one per path; no repeats. Level-ups during a surge or the boss fight **wait for the next break** (a gold "★ N evolutions waiting" line), then the game pauses for the picks one after another (decided 12/1, playtest problem 32).
 
 ## Luck (decided 12/1, mostly not built yet)
 - **Breeding is a roll, not a choice:** you pick the two parents; the seed decides what sprouts and which traits it gets. No picking traits, ever. This settles the open question in Plant_Development_v2 (visible odds vs predictable) and retires the old Root Nursery "choose up to 4 traits" templates.

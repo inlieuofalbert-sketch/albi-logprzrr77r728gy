@@ -283,7 +283,7 @@ Note: the seed offer is a free unlock, not a choice (my reading of "random seed 
 
 ### New problems
 31. ~~Fixed 12/1 (feel pass 1).~~ **The seed key toggles:** pressing 6 again while a bloom is armed cancels it. While chaining blooms I cancelled several times by accident. Consider keeping the seed armed after placing, and not toggling.
-32. **A level-up offer pauses the game in the middle of a fight** and swallows the keys pressed meanwhile (expected, but jarring mid-wave). Option: queue offers until the wave ends, or a gentler entrance.
+32. ~~Fixed 12/1 (picks wait for the break).~~ **A level-up offer pauses the game in the middle of a fight** and swallows the keys pressed meanwhile (expected, but jarring mid-wave). Option: queue offers until the wave ends, or a gentler entrance.
 33. ~~Warning added 12/1 (feel pass 1).~~ **A lone forward bud dies:** roaches (job: nearest bud) reach the nest-side Acid Vat first. Intended pressure, but the player isn't told. The fix is play (a Cactus Brute beside it) plus feedback (a "bud under attack" ping).
 34. ~~Fixed 12/1 (feel pass 1).~~ Placement refused just outside Albie's creep (5.5 m) more often than expected; the visible creep art reads bigger than the plantable area (same as problem 2).
 35. ~~Fixed 12/1.~~ Overtime's "The last vermin scurried back into the nests." shows even when no nests are left (wording).
@@ -380,4 +380,30 @@ Changes: Tongue Grab 14 m / 5 s (was 10 m / 7 s); vermin hit Albie at ×0.8 (was
 
 ### New problems
 42. ~~Fixed 12/1.~~ **With Borrowed Tongue, Tongue Grab fired from the bud nearest the target**, so aiming at a roach chewing the Acid Vat yanked it *onto the vat*. Now Albie's own mouth fires whenever the target is in his reach; buds only extend his reach. Checked with debug keys: a rat next to a Cactus Brute 6 m out was pulled to Albie's mouth, stunned.
-43. **Albie is too safe during surges on the chamber** (replaces 38): if he should feel threatened before the boss, more rats need to get past the buds (e.g. rats ignore non-taunting buds harder, or a few "runner" rats per wave), not more damage per bite.
+43. ~~Addressed 12/1 (runner rats).~~ **Albie is too safe during surges on the chamber** (replaces 38): if he should feel threatened before the boss, more rats need to get past the buds (e.g. rats ignore non-taunting buds harder, or a few "runner" rats per wave), not more damage per bite.
+
+## 2026-12-01 (late): tuning pass 2 on the feeding chamber (natural run, stopped at ~10:30)
+Changes: **runner rats** (fast, fragile, dodge past Cactus Brutes straight to Albie; reddish rat sprite), first try 0/1/2, 1/2/2, 2/2/3 per wave; **Acid Vat 170 HP** (was 100, via the new `data/buds.json`); **level-up picks wait for the break** (gold "★ N evolutions waiting" line during the fight). Times are wall-clock.
+
+| Time | What happened | Albie HP |
+|---|---|---|
+| 1:00–2:05 | Surge 1 with runners. Lv 2 and Lv 3 earned mid-surge, **both waited**, then came one after the other in the break | 265 |
+| 2:40 | West push: 1 bloom + Acid Vat (170/170) | |
+| 3:10–4:10 | Surge 2: two roaches on the vat; **E pulled them off to Albie's mouth one at a time** (the 12/1 fix works), but the vat still died in wave 3. All three buds lost | **73** |
+| 4:20 | Spent everything (66) on three Needle Spitters around Albie | 77 |
+| ~5:00–6:45 | Surge 3: held; gnats ate the west bloom; second wind +20 | 111 → 75 |
+| 7:10 | Re-bloom + vat + Cactus Brute at the west nest (188/550); it died during the next warning | |
+| 7:50–9:00 | Overtime 1; Lv 6 and Lv 7 picks waited for the break | 116 |
+| 9:25 | East push (Seeking Roots' runner reached the nest): vat + Cactus Brute | |
+| 9:40–10:30 | Overtime 2 (41 vermin, 7 runners): vat eaten again; east nest still 409/550. Stopped here | 177 |
+
+**Read:**
+- **Picks in the break are a clear win:** no more mid-fight freezes or swallowed keys; picks now arrive with the surge report.
+- **Runner rats overshot:** Albie fell to 73/300 by the end of surge 2 (my attention was on pulling roaches off the vat). Pulled back to 0/1/1, 1/1/2, 1/2/2 per wave; **not yet re-tested in a full run**.
+- **The forward vat lasts longer but still dies** to 2–3 roaches; E clears one per 5 s. And the vat shoots nearby vermin before the nest, so a nest only loses HP in lulls. **The push is now the main pacing problem** (run went past 10:30 with a nest alive).
+- **Debug check:** a bud-less Albie dies in seconds to surge 1 at ×0.8 damage. Fine while you always start with two buds, but harsh.
+
+### New problems
+44. **Runner rat count first try overshot** (Albie 73/300 after surge 2). Halved; needs a run.
+45. ~~Fixed 12/1.~~ `SurgeDirector.phase` is static, so it could survive a regrow if Albie died mid-surge. Now reset when the new run starts. Checked: killed Albie mid-surge with debug keys, and the new run starts calm ("Next surge in 0:55").
+46. **The Acid Vat shoots vermin before the nest**, so nests only lose HP between waves, and every push is a race the vat loses. Options: the vat always targets a nest in range (then it needs a guard), or a "nest-buster" bud whose only target is nests.

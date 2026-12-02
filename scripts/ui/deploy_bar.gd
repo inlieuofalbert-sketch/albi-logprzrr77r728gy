@@ -98,7 +98,7 @@ func seed_description(i: int) -> String:
 		"needle_spitter": return "Ranged. The only plant that hits flying gnats."
 		"flesh_eater": return "Heavy melee. Eating vermin gives Biomass."
 		"blood_drinker": return "Drains vermin and heals nearby plants."
-		"acid_vat": return "Splash damage that eats through armor. Melts nests."
+		"acid_vat": return "Splash damage that eats through armor. Plant it by a nest: it always shoots the nest first."
 		"creep_bloom": return "Spreads the garden zone %.1f m around itself, so you can plant further out." % GardenWorld.bloom_radius()
 	return ""
 

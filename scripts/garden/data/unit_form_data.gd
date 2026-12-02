@@ -29,6 +29,8 @@ enum AttackKind { MELEE, NEEDLE, MAW, SIPHON, ACID }
 @export var can_hit_flying: bool = false
 @export var area_radius: float = 0.0          ## > 0 = splash damage (Acid Vat).
 @export var taunts: bool = false              ## Vermin nearby prefer attacking it (Cactus Brute).
+@export var nest_first: bool = false          ## Shoots a nest in range before other vermin (Acid Vat, data/buds.json)...
+@export var nest_first_guard: float = 0.0     ## ...except vermin within this many metres of it (self-defence).
 @export var biomass_on_kill: int = 1          ## Flesh absorbed when this unit kills.
 @export var biomass_per_hit: int = 0          ## Blood absorbed per hit (Blood-Drinker).
 @export var heal_allies_per_hit: float = 0.0  ## Blood-Drinker sustain to nearby plants.

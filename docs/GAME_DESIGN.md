@@ -39,9 +39,10 @@ Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01
   - **A dead nest takes its share of each wave with it:** the survivor sends 62.5% of the scripted wave (its half +25%), applied per wave, so killing a nest mid-surge shrinks the next wave.
   - **Overtime is capped:** 125% then 150% of the last scripted surge with both nests alive; 75% then 87.5% with one. If a nest survives surge 3, Albie gets one +20 Biomass "second wind".
   - **The Rat King climbs out of the last nest killed** (the breach shakes for ~3 s first; pauses with level-up picks). No lair screen on layout B. **His entrance roar** dazes every bud within 7 m of the breach for 6 s (no attacks, no taunting) and takes 35% of their max HP, so the fight happens at Albie, not at the breach.
-  - Nests 550 HP, Creep Blooms 70 HP, boss 500 HP (levers if runs get short: nests 700, boss 650).
+  - Nests 550 HP, Creep Blooms 100 HP, boss 500 HP (levers if runs get short: nests 700, boss 650).
+  - **The Acid Vat is the nest-buster** (12/1 pass 3): it shoots a nest in range before anything else, except vermin within 2.5 m of it (self-defence: roaches chewing it, rats filing past). Plant it ~3 m from a nest and the nest falls in about one surge; guarding it is the challenge.
   - **Runner rats** (12/1): small, fast, fragile rats that dodge past Cactus Brutes and go straight for Albie, a few per wave (0/1/1, 1/1/2, 1/2/2), so Albie feels pressure during surges, not just from the boss.
-  - Bud stat overrides live in `data/buds.json` (12/1: Acid Vat 170 HP).
+  - Bud stat overrides live in `data/buds.json` (12/1: Acid Vat 170 HP, `nest_first`, `nest_first_guard` 2.5 m).
   - Numbers live in `data/vermin.json` and `data/creep.json`.
 - **Waves:** 3 escalating surges, then the **Rat King**.
 - **Mutations (as built 12/1):** each level-up pauses the game and offers 3 of the 6 demo mutations (the first offer one per path); pick with a click or 1/2/3. Every kill gives 5 XP; levels cost 60, 100, 140, 180… XP (aim: ~4 picks per layer). All in `data/mutations.json`.

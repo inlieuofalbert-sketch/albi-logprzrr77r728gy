@@ -43,7 +43,7 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 | `data/seeds.json` (read by `run/run_seeds.gd`, **RunSeeds**) | Starting buds, the seed-offer pool, which surges offer a seed, moving only between surges |
 | `data/mutations.json` (read by `mutations/mutations.gd`, **Mutations**) | The 6 demo mutations (text, System lines, numbers), paths, offer size, Albie's XP curve and XP per kill |
 | `data/surges.json` (read by `surge/surge_director.gd`, **SurgeDirector**) | Albie-mode surge pacing: calm time before each surge, waves, warning, `budget` (wave size by nests alive / overtime), `catchup_biomass` |
-| `data/buds.json` (read by **PlantCatalog** `_apply_bud_overrides`) | Per-bud stat overrides on top of the defaults in `plant_catalog.gd` (UnitFormData properties: max_hp, damage, attack_range...) |
+| `data/buds.json` (read by **PlantCatalog** `_apply_bud_overrides`) | Per-bud stat overrides on top of the defaults in `plant_catalog.gd` (UnitFormData properties: max_hp, damage, attack_range..., plus `nest_first` / `nest_first_guard`, read by `GardenPlant._find_target`) |
 | `data/layout.json` (read by **PlateRoom**) | Which B1F layout Albie mode loads: `b1f_chamber.json` (layout B, default) or `b1f_tunnel.json` (old long tunnel). Floors can set `boss.from_last_nest` so the boss climbs out of the last nest instead of a lair |
 | `data/creep.json` (read by `world/garden_world.gd`) | Creep Bloom radius / cost / HP, claimed-nest creep radius |
 | `scripts/data/data_file.gd` (**DataFile**) | Shared JSON reader: `DataFile.load_json(path)`, `DataFile.num(path, key, default)` |

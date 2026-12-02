@@ -348,7 +348,7 @@ Two screens, nests ~15 m either side of Albie, all other numbers unchanged. Time
 **Debug-key checks after the run:** Ctrl+N → "No nests left: something is coming..." → the breach shakes → the Rat King climbs out (also correctly waiting while a level-up pick is open) → "No nests left: eat the Rat King!" → on his death "Layer cleared in m:ss!". A bud-less Albie still loses to him (#25). 0 errors, 0 warnings.
 
 ### New problems
-37. **The lone forward Acid Vat dies to roaches every time** (roaches hunt the nearest bud). This sets the run length. Levers: Tongue Grab 14 m / 5 s (pull roaches off it), a tougher or cheaper vat, roaches preferring buds near Albie, or a clearer "guard your vat" lesson.
+37. ~~Improved 12/1 (pass 3): the vat now shoots roaches chewing it (2.5 m guard); the west vat lived, the east one still died once.~~ **The lone forward Acid Vat dies to roaches every time** (roaches hunt the nearest bud). This sets the run length. Levers: Tongue Grab 14 m / 5 s (pull roaches off it), a tougher or cheaper vat, roaches preferring buds near Albie, or a clearer "guard your vat" lesson.
 38. **Albie is too safe on layout B** (never below 246/300). Surge sizes may need to come back up for the chamber, or rats should split less evenly.
 39. ~~Fixed 12/1 (entrance roar).~~ **The Rat King gets shredded at the breach by forward buds.**
 40. ~~Fixed 12/1.~~ The banner said "Surge in 0:30: the nests are stirring!" after every nest was dead (the clock kept running). Now the clock stops and the banner tracks the boss, then shows "Layer cleared in m:ss!".
@@ -404,6 +404,40 @@ Changes: **runner rats** (fast, fragile, dodge past Cactus Brutes straight to Al
 - **Debug check:** a bud-less Albie dies in seconds to surge 1 at ×0.8 damage. Fine while you always start with two buds, but harsh.
 
 ### New problems
-44. **Runner rat count first try overshot** (Albie 73/300 after surge 2). Halved; needs a run.
+44. ~~Checked 12/1 (pass 3): the halved counts are fine (Albie never below 247 in the run that lived).~~ **Runner rat count first try overshot** (Albie 73/300 after surge 2). Halved; needs a run.
 45. ~~Fixed 12/1.~~ `SurgeDirector.phase` is static, so it could survive a regrow if Albie died mid-surge. Now reset when the new run starts. Checked: killed Albie mid-surge with debug keys, and the new run starts calm ("Next surge in 0:55").
-46. **The Acid Vat shoots vermin before the nest**, so nests only lose HP between waves, and every push is a race the vat loses. Options: the vat always targets a nest in range (then it needs a guard), or a "nest-buster" bud whose only target is nests.
+46. ~~Fixed 12/1 (pass 3): the vat shoots a nest in range first.~~ **The Acid Vat shoots vermin before the nest**, so nests only lose HP between waves, and every push is a race the vat loses. Options: the vat always targets a nest in range (then it needs a guard), or a "nest-buster" bud whose only target is nests.
+
+## 2026-12-01 (night): tuning pass 3 on the feeding chamber (3 natural runs)
+Changes: **the Acid Vat shoots a nest in range first** (`nest_first` in `data/buds.json`), then (after runs 1–2) **a 2.5 m self-defence guard**: vermin that close to the vat are shot first (`nest_first_guard`); **Creep Bloom 100 HP** (was 70). Same opening every run: Cactus Brute + Needle Spitter, then after surge 1 a Creep Bloom west and an Acid Vat ~3 m from the west nest. Times are estimates from the HUD except the final clear time.
+
+**Runs 1–2 (pure nest-first): Albie died in surge 2 both times (~3 min).**
+- Run 1: the vat went in late (at the start of surge 2, still sprouting). West nest 424/550, then both home buds eaten and Albie 297 → 25 → dead within ~20 s.
+- Run 2: the vat went in during the calm. **West nest 550 → 94 by wave 2 of surge 2** (it works), but both home buds were eaten again and Albie went 256 → dead in ~20 s.
+
+**Run 3 (nest-first + 2.5 m guard): layer cleared in 6:12 of play time.**
+
+| Time | What happened | Albie HP |
+|---|---|---|
+| 0:00 | Cactus Brute + Needle Spitter | 300 |
+| ~1:00–1:25 | Surge 1 held | 251 |
+| ~1:35 | West push: Creep Bloom + Acid Vat (40 Biomass) | |
+| ~2:15–3:15 | Surge 2: **west nest 62/550 by wave 2, dead before the surge ended**. Both home buds eaten; the vat lived (98/170) | 247 |
+| ~3:20 | Replanted Brute + Spitter at home; east push: Creep Bloom + Acid Vat | 270 |
+| ~4:10–5:00 | Surge 3 (62.5% waves): east nest 550 → 157; two roaches ate the east vat (one Tongue Grab at ~13 m helped). Second wind +20 | 297 |
+| ~5:10 | Second vat + a Cactus Brute at the east nest (53 Biomass) | 300 |
+| ~6:00 | Overtime 1: the east nest falls, the Rat King climbs out next to the new vat + Brute and dies within seconds (I didn't see the fight; both survived the roar) | 300 |
+| 6:12 | **Layer cleared**, Albie Lv 6 at full HP | 300 |
+
+**Read:**
+- **Nest-first fixes the push:** each nest fell within about one surge of its vat going in.
+- **Pure nest-first was a trap:** the forward vat's splash at the nest mouth had been quietly thinning the west half of every wave. Without it the two home buds melt in surge 2 and a bud-less Albie dies in ~20 s. The guard brings some of that back (the rats file right past the vat) and lets the vat fight roaches chewing it, while the nest still dropped 550 → 62 in about one surge.
+- **Runner rats at the halved counts are fine**; Albie's lowest point in run 3 was 247.
+- **Creep Blooms at 100 HP** both lived through surge 3's gnats.
+- **New pacing problem:** 6:12 is under the 7–10 minute target, and the back half is easy: after the west nest died Albie never dropped below 297, and the Rat King barely registered. **Shorter calm periods** (planned for this pass) are **dropped**: they would shorten the layer further.
+- Placing the vat by a nest needs a pan (A/D) first; fine for a player, slow for me.
+
+### New problems
+47. ~~Fixed 12/1 (pass 3, guard).~~ **A pure nest-first vat starves the home base:** everything from that nest walks past it to Albie, the two home buds die in surge 2, and Albie follows (2 runs out of 2).
+48. **The layer is short (6:12) and the second half is easy:** Albie ≥297 after the first nest fell; the Rat King died in seconds after climbing out next to a vat + Cactus Brute. Levers: boss HP (500 → 650+), nests 700, or keep him from being shredded at the breach. Needs a watched boss fight.
+

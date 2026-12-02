@@ -273,6 +273,26 @@ func _find_target() -> Vermin:
 		return null
 	var best: Vermin = null
 	var best_score: float = INF
+	# Nest-first buds (Acid Vat): a nest in range wins, so a vat planted by a nest
+	# keeps melting it through the surge. Self-defence: vermin within
+	# nest_first_guard metres (chewing it, or filing past it) are shot first.
+	if _form != null and _form.nest_first:
+		var threat: Vermin = null
+		var threat_d: float = INF
+		for v: Vermin in in_range:
+			var d: float = _flat(v.global_position)
+			if v.type_id == "nest":
+				if d < best_score:
+					best_score = d
+					best = v
+			elif d <= _form.nest_first_guard and d < threat_d:
+				threat_d = d
+				threat = v
+		if threat != null:
+			return threat
+		if best != null:
+			return best
+		best_score = INF
 	for v: Vermin in in_range:
 		# Blood Scent: most wounded first; otherwise nearest.
 		var score: float = v.hp / maxf(1.0, v.max_hp) if _abilities.has("target_wounded") else _flat(v.global_position)

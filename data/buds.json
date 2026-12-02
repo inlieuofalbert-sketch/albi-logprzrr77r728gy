@@ -1,6 +1,8 @@
 {
-  "_comment": "Per-bud stat overrides, applied on top of the defaults in scripts/garden/plant_catalog.gd. Keys are UnitFormData properties: max_hp, damage, attack_range, attack_interval, area_radius, taunts. 12/1: the Acid Vat is the bud you plant next to a nest, and roaches (job: nearest bud) ate it every push in three runs, so it gets more HP.",
+  "_comment": "Per-bud stat overrides, applied on top of the defaults in scripts/garden/plant_catalog.gd. Keys are UnitFormData properties: max_hp, damage, attack_range, attack_interval, area_radius, taunts, nest_first, nest_first_guard. 12/1: the Acid Vat is the bud you plant next to a nest, and roaches (job: nearest bud) ate it every push in three runs, so it gets more HP. 12/1 (pass 3): nest_first, so it shoots the nest during surges instead of only in the lulls; nest_first_guard 2.5 m because a pure nest-first vat let the whole west half of each wave walk past it to Albie (2 deaths in surge 2).",
   "acid_vat": {
-    "max_hp": 170.0
+    "max_hp": 170.0,
+    "nest_first": true,
+    "nest_first_guard": 2.5
   }
 }

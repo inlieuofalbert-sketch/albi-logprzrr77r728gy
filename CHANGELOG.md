@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-01: tuning pass 3 (week 2)
+- **The Acid Vat is the nest-buster:** it shoots a nest in range before any other vermin (new `nest_first` bud stat), so a vat planted by a nest melts it during surges instead of only in the lulls. **Self-defence guard:** vermin within 2.5 m of it are shot first (`nest_first_guard`), because a pure nest-first vat let everything from that nest walk past it to Albie (he died in surge 2 twice). Both in `data/buds.json`; the hotbar tooltip says "it always shoots the nest first".
+- **Creep Bloom 100 HP** (was 70, `data/creep.json`).
+- Runner rat counts re-tested: fine. Shorter calm periods dropped (the layer is now short).
+- Three natural runs: cleared in 6:12 of play time; the back half and the Rat King are now too easy. See `docs/PLAYTEST_LOG.md` (problems 47–48).
+
 ## 2026-12-01: tuning pass 2 (week 2)
 - **Level-up picks wait for the break:** level-ups during a surge or the boss fight show a gold "★ N evolutions waiting (after this fight)" line and a feed note; the picks open in the next break, one after another, titled by level ("Lv 2 … (1 more after this)").
 - **Runner rats** (`data/vermin.json` type `runner`): 18 HP, fast, `ignores_blockers` so they dodge past Cactus Brutes and go for Albie. They reuse the rat sprite with a reddish tint (new `sprite`, `tint`, `sprite_scale` keys for any vermin). A few per wave in `data/surges.json`; the first try overshot and was halved.

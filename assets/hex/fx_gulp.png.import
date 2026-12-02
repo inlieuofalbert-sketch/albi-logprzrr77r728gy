@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2qkr6j8nptje"
-path="res://.godot/imported/unit_albie.png-d17ce5add2eda470e5dc82fb8d8da3dc.ctex"
+uid="uid://e21t5li4b50p"
+path="res://.godot/imported/fx_gulp.png-66d400000e4c9621b6bd0c84c584932c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hex/unit_albie.png"
-dest_files=["res://.godot/imported/unit_albie.png-d17ce5add2eda470e5dc82fb8d8da3dc.ctex"]
+source_file="res://assets/hex/fx_gulp.png"
+dest_files=["res://.godot/imported/fx_gulp.png-66d400000e4c9621b6bd0c84c584932c.ctex"]
 
 [params]
 

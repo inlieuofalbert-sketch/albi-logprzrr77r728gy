@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://o0fvj487kxj5"
-path="res://.godot/imported/unit_roach.png-38cdbd15f9cd994c1b178d27054ec229.ctex"
+uid="uid://idkk5er1oovc"
+path="res://.godot/imported/unit_albie_tongue.png-fa6bcc5962a5f1623d1f886223bbb76f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hex/unit_roach.png"
-dest_files=["res://.godot/imported/unit_roach.png-38cdbd15f9cd994c1b178d27054ec229.ctex"]
+source_file="res://assets/hex/unit_albie_tongue.png"
+dest_files=["res://.godot/imported/unit_albie_tongue.png-fa6bcc5962a5f1623d1f886223bbb76f.ctex"]
 
 [params]
 

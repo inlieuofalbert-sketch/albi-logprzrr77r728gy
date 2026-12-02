@@ -26,6 +26,7 @@ var packs: Array[Dictionary] = []
 var meals: Dictionary = {"rat": 0, "roach": 0}
 var lines: Array[String] = []
 var stats: Dictionary = {}
+var events: Array[Dictionary] = []  # things that just happened, for the scene to show: {"fx": name, "at": hex}
 var _next_id: int = 1
 
 
@@ -51,6 +52,7 @@ func reset() -> void:
 	packs.clear()
 	meals = {"rat": 0, "roach": 0}
 	lines.clear()
+	events.clear()
 	stats = {"swallows": 0, "messy_kills": 0, "clone_kills": 0, "feeds": [], "grown": [],
 			"roots_grown": 0, "roots_cut": 0, "clones_lost": 0, "turns": 0}
 	_next_id = 1
@@ -242,16 +244,19 @@ func act(action: String, h: Vector2i) -> String:
 	match base:
 		"grow":
 			roots[h] = true
+			_fx("grow", h)
 			stats["roots_grown"] += 1
 			_say("A root pushes into the muck.")
 		"bite":
 			var p: Dictionary = pack_at(h)
 			var dmg: int = maxi(0, _albie("bite_damage", 3) - int(_vermin(p["kind"], "armor", 0)))
+			_fx("bite", h)
 			_hurt_pack(p, dmg, "albie")
 		"tongue":
 			var p2: Dictionary = pack_at(h)
 			_leave_hex(p2)
 			p2["pos"] = albie_pos + _line_step(h)
+			_fx("tongue", p2["pos"])
 			_say("Tongue! %s land at Albie's feet." % _name(p2))
 		"swallow":
 			var p3: Dictionary = pack_at(h)
@@ -259,6 +264,8 @@ func act(action: String, h: Vector2i) -> String:
 			meals[p3["kind"]] = int(meals.get(p3["kind"], 0)) + gain
 			albie_hp = mini(albie_max, albie_hp + _albie("swallow_heal", 1))
 			stats["swallows"] += 1
+			_fx("gulp", h)
+			_fx("heal", albie_pos)
 			_say("GULP. %s swallowed whole: +%d %s meals." % [_name(p3), gain, p3["kind"]])
 			_remove_pack(p3)
 		"bud":
@@ -289,6 +296,7 @@ func _grow_up(c: Dictionary) -> void:
 	c["max"] = int(_clone_num(type, "hp", 3))
 	c["hp"] = c["max"]
 	stats["grown"].append(type)
+	_fx("burst", c["pos"])
 	_say("The blank fed on %s grows into a %s!" % [key.replace("+", " and "), type.to_upper()])
 
 
@@ -419,9 +427,11 @@ func _packs_act() -> void:
 				roots.erase(todo["at"])
 				gnawed.erase(todo["at"])
 				stats["roots_cut"] += 1
+				_fx("chew", todo["at"])
 				_say("%s chew through a root!" % _name(p))
 			"attack_albie":
 				albie_hp -= int(todo["damage"])
+				_fx("hurt", albie_pos)
 				_say("%s bite Albie for %d." % [_name(p), int(todo["damage"])])
 				_check_end()
 			"attack_clone":
@@ -429,6 +439,7 @@ func _packs_act() -> void:
 				if c.is_empty():
 					continue
 				c["hp"] = int(c["hp"]) - int(todo["damage"])
+				_fx("bite", c["pos"])
 				_say("%s bite the %s for %d." % [_name(p), c["type"], int(todo["damage"])])
 				var back: int = int(_clone_num(c["type"], "retaliate", 0))
 				if int(c["hp"]) <= 0:
@@ -458,6 +469,8 @@ func _hurt_pack(p: Dictionary, dmg: int, by: String) -> void:
 			_say("Albie's teeth skid off the shells.")
 		return
 	p["count"] = int(p["count"]) - dmg
+	if by != "albie":
+		_fx("acid" if by == "vat" else "bite", p["pos"])
 	if int(p["count"]) > 0:
 		if by == "albie":
 			_say("CHOMP. %s left." % _name(p))
@@ -528,6 +541,10 @@ func _name(p: Dictionary) -> String:
 
 static func plural(kind: String) -> String:
 	return kind.capitalize() + ("es" if kind.ends_with("ch") else "s")
+
+
+func _fx(name: String, at: Vector2i) -> void:
+	events.append({"fx": name, "at": at})
 
 
 func _say(line: String) -> void:

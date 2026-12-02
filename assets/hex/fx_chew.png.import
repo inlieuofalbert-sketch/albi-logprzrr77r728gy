@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ualv3eb7tm7u"
-path="res://.godot/imported/unit_rat.png-a671f49e7e9291a5a787131bb3beb942.ctex"
+uid="uid://30hvhrbbttvf"
+path="res://.godot/imported/fx_chew.png-201a047ac2093b4ae124d2796b8ec098.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/hex/unit_rat.png"
-dest_files=["res://.godot/imported/unit_rat.png-a671f49e7e9291a5a787131bb3beb942.ctex"]
+source_file="res://assets/hex/fx_chew.png"
+dest_files=["res://.godot/imported/fx_chew.png-201a047ac2093b4ae124d2796b8ec098.ctex"]
 
 [params]
 

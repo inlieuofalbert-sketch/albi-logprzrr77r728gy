@@ -19,7 +19,7 @@ Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01
 - **Abilities:** **Big Bite** (stalk lunge, bonus Biomass on a kill) and **Tongue Grab** (yank prey or a nest core into reach).
   - As built (12/1): **Q** Big Bite (3.2 m reach, 70 damage that ignores armour, 4 s cooldown, +3 Biomass on a kill). **E** Tongue Grab (10 m range, pulls the prey 1.7 m in front of Albie and stuns it 1.2 s, 7 s cooldown; bosses are too heavy).
   - Aim with the mouse; with nothing under the cursor it takes the nearest in reach. Cooldowns only, no SP. Numbers in `data/abilities.json`.
-  - Open: the "nest core" part of Tongue Grab (see `PARKING_LOT.md`).
+  - Nest cores (decided 12/1, option b, not built yet): only with **Borrowed Tongue**. A nest at 20% HP or less can have its core yanked out through a bud within 10 m; the core rolls to Albie along his roots, and one Big Bite eats it (nest captured, +15 Biomass). If he doesn't eat it within 15 s it goes back. Ordinary nest-killing stays for everyone.
 
 ## Structure: roguelite
 - **One run = one climb:** Sewer Tunnels → Steam Vaults → Ghost Line → Live Line → Foundations → Surface (ending). 7–10 minutes per layer.
@@ -34,9 +34,12 @@ Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01
   - As built (12/1): hotbar F1 Cactus Brute · F2 Needle Spitter · F3 Acid Vat · F4 / F5 "?" until found · F6 Creep Bloom. After surges 1 and 3 a random missing seed turns up ("New seed: …" in the report). Move is greyed out during surges. Numbers in `data/seeds.json`.
 - **Enemy jobs:** rats rush Albie · roaches chew buds · gnats fly over blockers to hit Creep Blooms.
 - **Nests:** must be reached by expanding; destroying one claims its ground.
-  - As built (12/1): surges climb out of the nests only. On B1F the west nest is ~36 m from Albie and the east one ~52 m. A Creep Bloom spreads 8 m, so reaching the west nest takes about 4 blooms.
-  - Destroying a nest pays +40 Biomass and +60 XP and leaves an 8 m patch of Albie's creep. When both are gone, the Rat King leaves its lair and marches on Albie.
-  - After the 12/1 tuning: nests 550 HP, Creep Blooms 70 HP, and the stairwell sits at copy 1 (west of the west nest) so neither push has to squeeze past it.
+  - **Layout B, the feeding chamber (12/1 evening, the default):** two copies of the nest plate (~58 m). Albie roots exactly between the two painted breaches, **~15 m from each**, so the fight fits in about one screen. One Creep Bloom plus an Acid Vat reaches a nest (40 Biomass). `data/layout.json` switches back to the old eight-screen tunnel (nests 35 m / 52 m, separate lair).
+  - Surges climb out of the nests only. Destroying a nest pays +40 Biomass and +60 XP and leaves an 8 m patch of Albie's creep.
+  - **A dead nest takes its share of each wave with it:** the survivor sends 62.5% of the scripted wave (its half +25%), applied per wave, so killing a nest mid-surge shrinks the next wave.
+  - **Overtime is capped:** 125% then 150% of the last scripted surge with both nests alive; 75% then 87.5% with one. If a nest survives surge 3, Albie gets one +20 Biomass "second wind".
+  - **The Rat King climbs out of the last nest killed** (the breach shakes for ~3 s first; pauses with level-up picks). No lair screen on layout B.
+  - Nests 550 HP, Creep Blooms 70 HP, boss 500 HP (levers if runs get short: nests 700, boss 650).
   - Numbers live in `data/vermin.json` and `data/creep.json`.
 - **Waves:** 3 escalating surges, then the **Rat King**.
 - **Mutations (as built 12/1):** each level-up pauses the game and offers 3 of the 6 demo mutations (the first offer one per path); pick with a click or 1/2/3. Every kill gives 5 XP; levels cost 60, 100, 140, 180… XP (aim: ~4 picks per layer). All in `data/mutations.json`.

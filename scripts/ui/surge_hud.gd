@@ -238,11 +238,19 @@ func _refresh_banner() -> void:
 		_banner.add_theme_color_override("font_color", colors[_banner_phase][0])
 	var held: String = "   (held)" if _director.is_held() and SurgeDirector.phase != SurgeDirector.Phase.ACTIVE else ""
 	var albie: bool = Scope.on("albie")
+	var home: PlateRoom = PlateRoom.home()
+	if albie and _director.nests_left() == 0 and SurgeDirector.phase != SurgeDirector.Phase.ACTIVE:
+		# Endgame: no nests means no more surges; the banner tracks the boss instead.
+		if home != null and home.cleared_at != "":
+			_banner.text = "Layer cleared in %s!" % home.cleared_at
+		elif home != null and home.boss_out():
+			_banner.text = "No nests left: eat the Rat King!"
+		else:
+			_banner.text = "No nests left: something is coming..."
+		return
 	match SurgeDirector.phase:
 		SurgeDirector.Phase.COUNTDOWN:
-			if albie and _director.nests_left() == 0:
-				_banner.text = "No nests left: no more surges"
-			elif albie:
+			if albie:
 				_banner.text = "Next surge in %s%s" % [_clock(_director.countdown), held]
 			else:
 				_banner.text = "Next minor surge in %s%s" % [_clock(_director.countdown), held]
@@ -357,6 +365,8 @@ func _show_report(r: Dictionary) -> void:
 		var seed_id: String = String(r["new_seed"])
 		var form: UnitFormData = PlantLab.catalog.forms.get(seed_id)
 		lines.append("New seed: %s (F%d)" % [form.display_name if form != null else seed_id, Planting.SEEDS.find(seed_id) + 1])
+	if int(r.get("catchup", 0)) > 0:
+		lines.append("Second wind: +%d Biomass (a nest is still standing)" % int(r["catchup"]))
 	lines.append(("Buds: +%d battle XP each" if albie else "Garden plants: +%d battle XP each · cocoons opened") % PlantLab.PLANT_XP_PER_SURGE)
 	if int(r["plants_lost"]) > 0:
 		lines.append(("Plants lost: %d (lines saved: regrow at a Root Nursery)" if Scope.on("root_nursery_window")

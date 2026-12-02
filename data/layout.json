@@ -1,0 +1,4 @@
+{
+  "_comment": "Which B1F layout Albie mode loads (read by scripts/world/plate_room.gd). 'b1f_chamber.json' = layout B, the two-screen feeding chamber (nests ~15 m either side of Albie; the Rat King climbs out of the last nest). 'b1f_tunnel.json' = the old eight-screen tunnel (nests 35 m / 52 m, separate lair). Change it and restart the game.",
+  "b1f": "b1f_chamber.json"
+}

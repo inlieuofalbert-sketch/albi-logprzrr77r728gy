@@ -81,6 +81,8 @@ func _process(delta: float) -> void:
 			_regen(delta)
 			if is_held():
 				return
+			if Scope.on("albie") and nests_left() == 0:
+				return   # no nests, no surges: the clock stops (the HUD says why)
 			countdown -= delta
 			if phase == Phase.COUNTDOWN and countdown <= _warning_sec():
 				_set_phase(Phase.WARNING)
@@ -106,6 +108,7 @@ func start_surge() -> void:
 		_reset_countdown()
 		return
 	surge_number += 1
+	_nests_total = maxi(_nests_total, nests_left())
 	_waves = _plan_waves(surge_number)
 	wave_count = _waves.size()
 	wave_index = 0
@@ -159,7 +162,7 @@ func _update_active(delta: float) -> void:
 	if wave_index < wave_count:
 		_wave_timer -= delta
 		if _alive == 0 or _wave_timer <= 0.0:
-			_spawn_queue = (_waves[wave_index] as Array).duplicate()
+			_spawn_queue = _budgeted(_waves[wave_index] as Array) if Scope.on("albie") else (_waves[wave_index] as Array).duplicate()
 			wave_index += 1
 			_wave_timer = _wave_gap_sec()
 			_spawn_timer = 0.0
@@ -231,6 +234,15 @@ func _end_surge(result: String) -> void:
 	var world: GardenWorld = GardenWorld.find(get_tree())
 	if world != null:
 		world.heal_blooms()   # surviving Creep Blooms grow back between surges
+	# Albie mode: a nest still standing after the last scripted surge = one
+	# catch-up grant (once per run), so falling behind isn't a slow death.
+	var catchup: int = 0
+	if Scope.on("albie") and not _catchup_given and surge_number >= scripted_surges() and nests_left() > 0:
+		catchup = int(DataFile.num(PACING_PATH, "catchup_biomass", 0.0))
+		if catchup > 0:
+			_catchup_given = true
+			GardenNetwork.add_biomass(catchup)
+			GardenNetwork.log_event("A nest is still standing. Albie scrounges a second wind: +%d Biomass." % catchup, Color(0.75, 0.95, 0.7))
 	# Albie mode: some surges leave a new seed behind (data/seeds.json).
 	var new_seed: String = RunSeeds.on_surge_ended(surge_number)
 	if new_seed != "":
@@ -263,6 +275,7 @@ func _end_surge(result: String) -> void:
 		"materials": _stats["materials"],
 		"part": part_id,
 		"new_seed": new_seed,
+		"catchup": catchup,
 	}
 	_reset_countdown()
 	_set_phase(Phase.COUNTDOWN)
@@ -291,7 +304,9 @@ func _plan_waves_albie(n: int) -> Array:
 		return []
 	var idx: int = mini(n - 1, surges.size() - 1)
 	var mult: float = 1.0
-	if n > surges.size():
+	# With a "budget" table the size of each wave is set when it starts (_budgeted);
+	# the old growth_per_surge only applies without one.
+	if n > surges.size() and not p.has("budget"):
 		var overtime: Dictionary = p.get("overtime", {})
 		mult += float(overtime.get("growth_per_surge", 0.35)) * float(n - surges.size())
 	var waves: Array = []
@@ -306,6 +321,44 @@ func _plan_waves_albie(n: int) -> Array:
 		wave.shuffle()
 		waves.append(wave)
 	return waves
+
+
+var _nests_total: int = 0        # most nests seen alive this run (Albie mode)
+var _catchup_given: bool = false
+
+
+## Albie mode: how big a wave is right now, as a fraction of the scripted wave
+## (data/surges.json "budget"): a dead nest takes its share with it (the survivor
+## only gets a little angrier), and overtime grows to a cap instead of forever.
+func budget_factor() -> float:
+	var p: Dictionary = DataFile.load_json(PACING_PATH)
+	var bud: Dictionary = p.get("budget", {})
+	if bud.is_empty():
+		return 1.0
+	var alive: int = nests_left()
+	_nests_total = maxi(_nests_total, alive)
+	var all_alive: bool = alive >= _nests_total
+	var ot: int = surge_number - scripted_surges()
+	if ot <= 0:
+		return float(bud.get("all_nests", 1.0)) if all_alive else float(bud.get("one_nest_lost", 0.625))
+	var steps: Array = bud.get("overtime_all_nests" if all_alive else "overtime_one_nest_lost", [1.0])
+	if steps.is_empty():
+		return 1.0
+	return float(steps[mini(ot - 1, steps.size() - 1)])
+
+
+## The scripted wave scaled by budget_factor(), keeping at least one of each kind.
+func _budgeted(wave: Array) -> Array:
+	var f: float = budget_factor()
+	var counts: Dictionary = {}
+	for kind: Variant in wave:
+		counts[kind] = int(counts.get(kind, 0)) + 1
+	var out: Array = []
+	for kind: Variant in counts.keys():
+		for i: int in maxi(1, roundi(float(counts[kind]) * f)):
+			out.append(kind)
+	out.shuffle()
+	return out
 
 
 ## How many surges the layer scripts before overtime (0 in classic mode).

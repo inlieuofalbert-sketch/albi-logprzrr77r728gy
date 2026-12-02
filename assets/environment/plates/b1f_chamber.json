@@ -1,0 +1,150 @@
+{
+  "_doc": "Albie layout B, the FEEDING CHAMBER (2026-12-01, after the map review): two copies of the nest plate side by side (~58 m). Albie roots on the floor exactly halfway between the two painted breaches, ~15 m from each, so the whole fight fits in about one screen. No stairs and no lair: when the last nest dies the Rat King crawls out of that breach (boss.from_last_nest). data/layout.json picks this file or the old eight-screen b1f_tunnel.json. Points are plate pixels [x, y, height_m] (+ segment index for markers); see scripts/world/plate_room.gd.",
+  "title": "The Sewer Tunnels: Feeding Chamber",
+  "floor": "B1F",
+  "image": "plate_b1f_tunnel_v2.png",
+  "front_image": "plate_b1f_tunnel_v2_front.png",
+  "repeat": 2,
+  "flow": 1,
+  "water": [
+    [
+      0,
+      458,
+      1576,
+      517
+    ]
+  ],
+  "camera": {
+    "projection": "ortho",
+    "ortho_size": 17.5,
+    "pitch_deg": -40.0,
+    "yaw_deg": 0.0,
+    "distance": 30.0,
+    "focus": [
+      0,
+      0,
+      0
+    ]
+  },
+  "walk": [
+    {
+      "name": "walkway",
+      "points": [
+        [
+          0,
+          552,
+          0
+        ],
+        [
+          1576,
+          552,
+          0
+        ],
+        [
+          1576,
+          800,
+          0
+        ],
+        [
+          0,
+          800,
+          0
+        ]
+      ]
+    }
+  ],
+  "remove": [
+    "GardenWorld/HeartB",
+    "GardenWorld/GrateSouth"
+  ],
+  "markers": {
+    "Actors/Player": [
+      132,
+      690,
+      0,
+      1
+    ],
+    "GardenWorld/HeartA": [
+      132,
+      650,
+      0,
+      1
+    ],
+    "GardenWorld/GrateNorthWest": [
+      910,
+      580,
+      0,
+      0
+    ],
+    "GardenWorld/GrateNorthEast": [
+      910,
+      580,
+      0,
+      1
+    ],
+    "GardenWorld/SunShaftWest": [
+      300,
+      640,
+      0,
+      0
+    ],
+    "GardenWorld/SunShaftBehindWall": [
+      1420,
+      640,
+      0,
+      0
+    ],
+    "GardenWorld/SunShaftEast": [
+      1300,
+      640,
+      0,
+      1
+    ]
+  },
+  "segment_images": {
+    "0": "plate_b1f_tunnel_nest_v1.png",
+    "1": "plate_b1f_tunnel_nest_v1.png"
+  },
+  "segment_fronts": {
+    "0": "plate_b1f_tunnel_nest_v1_front.png",
+    "1": "plate_b1f_tunnel_nest_v1_front.png"
+  },
+  "segment_walk": {},
+  "segment_water": {},
+  "exits": [],
+  "nests": [
+    {
+      "entrance": "GardenWorld/GrateNorthWest",
+      "hp": 550,
+      "hole": [
+        920,
+        330,
+        455,
+        0
+      ],
+      "side": "west"
+    },
+    {
+      "entrance": "GardenWorld/GrateNorthEast",
+      "hp": 550,
+      "hole": [
+        920,
+        330,
+        455,
+        1
+      ],
+      "side": "east"
+    }
+  ],
+  "boss": {
+    "type": "rat_king",
+    "hp": 500,
+    "from_last_nest": true,
+    "emerge_delay": 3.0,
+    "stir_message": "Every nest is gone... the last breach is shaking.",
+    "open_message": "Warning: your meal appears to have a parent. THE RAT KING crawls out!",
+    "defeat_message": "The Rat King falls! The Sewer Tunnels are Albie's.",
+    "unlocks": [],
+    "xp": 300
+  }
+}

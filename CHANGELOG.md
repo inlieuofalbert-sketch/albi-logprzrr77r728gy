@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-01: map pass, layout B "feeding chamber" (week 2)
+- **New default B1F layout** `assets/environment/plates/b1f_chamber.json`: two copies of the nest plate (~58 m), Albie rooted halfway between the breaches (~15 m from each). `data/layout.json` switches back to the old eight-screen `b1f_tunnel.json`.
+- **Rat King climbs out of the last nest killed** (`boss.from_last_nest`): the breach shakes and glows red for ~3 s, then he crawls out ("Warning: your meal appears to have a parent."). The timer pauses with level-up picks.
+- **Wave budget** (`data/surges.json` `budget`), applied as each wave starts:
+  - with one nest dead, waves are 62.5% of the scripted size (instead of the survivor spawning everything)
+  - overtime is capped at 125% / 150% (both nests) or 75% / 87.5% (one nest), replacing the endless +35% growth
+  - one +20 Biomass "second wind" if a nest survives surge 3 (`catchup_biomass`)
+- **Endgame banner:** with no nests left the surge clock stops; the banner says "No nests left: something is coming...", then "eat the Rat King!", then "Layer cleared in m:ss!".
+- Played a full natural run on layout B: see `docs/PLAYTEST_LOG.md` (~11–12 min; the forward Acid Vat is the new bottleneck).
+- Decided: nest cores only via Borrowed Tongue (rules in `GAME_DESIGN.md`, not built yet).
+
 ## 2026-12-01: art bible + look B on the placeholder art (week 2)
 - **`docs/ART_BIBLE.md`:** look B rules (value, palette, light, sprites, Albie's identity rules, vermin, plates, effects), what the engine applies, the style anchor, tools and licences, and a plate-repaint prompt template.
 - **Style anchor:** `docs/art/style_anchor_v1.png` (grade on) and `_raw.png` (grade off).

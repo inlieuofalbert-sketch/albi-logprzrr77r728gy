@@ -24,6 +24,9 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 - [x] Regrow on death → fresh run; attempt counter (`scripts/run/run_state.gd`, saved in `user://albie_runs.json`)
 - [x] First natural playthroughs + two tuning passes (`PLAYTEST_LOG.md`, 12/1 evening): stairwell moved off the path, surges ~60% bigger, nests 550 HP, blooms 70 HP, Albie's spit prefers small vermin
 - [x] Feel pass 1 (no sounds): bite hit-stop + shove, hit flash, off-screen "under attack" warning, bloom chaining, creep art = plantable area
+- [x] Map pass (12/1 evening, after the ChatGPT map review): layout B "feeding chamber" (2 screens, nests ~15 m each side), Rat King climbs out of the last nest, per-wave budget (a dead nest takes its share), capped overtime + one catch-up grant, endgame banner
+- [ ] Map tuning, one change per run: Tongue Grab 14 m / 5 s, Creep Bloom 100 HP, shorter calm periods, level-up picks queued until the surge ends
+- [ ] Nest cores via Borrowed Tongue (decided: option b)
 - [ ] First AI sounds (needs Will's pick of a sound tool + his sign-in)
 - [x] `docs/ART_BIBLE.md` + style anchor (`docs/art/style_anchor_v1.png`); look B applied to the placeholder art in-engine (`data/look.json`: background grade, sprite outlines, cold shafts; Ctrl+L compares)
 - [ ] Albie's PixelLab sprite in-game (side view: idle / lunge bite / hurt); needs Will's PixelLab sign-in

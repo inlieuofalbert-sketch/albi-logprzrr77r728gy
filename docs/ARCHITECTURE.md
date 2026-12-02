@@ -14,7 +14,7 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 | `GardenWorld` | `world/garden_world.gd` (**GardenWorld**) | The garden in the world: Hearts, creep discs, Root Knots, Creep Blooms, root lines, "is this on connected creep?" |
 | `GardenWorld/HeartA`, `HeartB` | `world/garden_heart.gd` (**GardenHeart**) | The Grove Heart(s): the thing to protect; creep radius 5.5 m |
 | `GardenWorld/Grate*` | `surge/surge_entrance.gd` (**SurgeEntrance**) | Where surge vermin climb out (nests hang off these) |
-| `SurgeDirector` | `surge/surge_director.gd` (**SurgeDirector**) | Surge timer (minor surges, waves, `start_surge`), report on end |
+| `SurgeDirector` | `surge/surge_director.gd` (**SurgeDirector**) | Surge timer (minor surges, waves, `start_surge`), report on end. Albie mode: `budget_factor()` sizes each wave as it starts (nests alive, overtime caps), one-time catch-up grant, clock stops when no nests are left |
 | `SurgeHud` | `ui/surge_hud.gd` | Timer banner, boss bar, event feed, Surge Report |
 | `DeployBar` | `ui/deploy_bar.gd` (**Planting**) | Tower-defense planting: seed selection (1–6/F1–F6), ghost + range ring, placement rules, plant / Bloom / Heart click menus |
 | `SkillBar` | `ui/skill_bar.gd` | The hotbar UI (F1–F6 seeds; F7–F9 spells, currently off) |
@@ -42,7 +42,8 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 | `data/abilities.json` (read by `actors/albie_abilities.gd`, **AlbieAbilities**) | Big Bite and Tongue Grab: keys, reach, damage, cooldowns, pull / stun times |
 | `data/seeds.json` (read by `run/run_seeds.gd`, **RunSeeds**) | Starting buds, the seed-offer pool, which surges offer a seed, moving only between surges |
 | `data/mutations.json` (read by `mutations/mutations.gd`, **Mutations**) | The 6 demo mutations (text, System lines, numbers), paths, offer size, Albie's XP curve and XP per kill |
-| `data/surges.json` (read by `surge/surge_director.gd`, **SurgeDirector**) | Albie-mode surge pacing: calm time before each surge, waves, warning, overtime growth |
+| `data/surges.json` (read by `surge/surge_director.gd`, **SurgeDirector**) | Albie-mode surge pacing: calm time before each surge, waves, warning, `budget` (wave size by nests alive / overtime), `catchup_biomass` |
+| `data/layout.json` (read by **PlateRoom**) | Which B1F layout Albie mode loads: `b1f_chamber.json` (layout B, default) or `b1f_tunnel.json` (old long tunnel). Floors can set `boss.from_last_nest` so the boss climbs out of the last nest instead of a lair |
 | `data/creep.json` (read by `world/garden_world.gd`) | Creep Bloom radius / cost / HP, claimed-nest creep radius |
 | `scripts/data/data_file.gd` (**DataFile**) | Shared JSON reader: `DataFile.load_json(path)`, `DataFile.num(path, key, default)` |
 | `scripts/data/look.gd` (**Look**) | Look B settings from `data/look.json`: the background grade (plate shaders, `PlateRoom.apply_look()`, Ctrl+L), the sprite outline (baked by `Art.outline_image` in `SideSprite` and `SpriteSheetLoader`), the light-shaft colour and size (`SunShaft`). See `docs/ART_BIBLE.md` |

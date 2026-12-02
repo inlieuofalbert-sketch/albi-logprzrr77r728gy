@@ -19,7 +19,7 @@ Ideas that are good but **not now**. Add new ideas here instead of building them
 | Story pass on Story_Foundation_v4 (to fit runs) | Not needed for the demo | Before layer 2 |
 | Creep as a band along the tunnel (not circles), drawn to match the plantable area | Circles work for now; ties into the creep-visibility problems (#1, #2) | Creep visibility fix / look-B repaint |
 | Show a bud's reach against the nest (e.g. the nest glows when a placed bud can hit it) | First playtest showed buds landing just out of nest range | Feel pass |
-| **Open question:** Tongue Grab on a "nest core" (Locked Decision 15). Nests sit 36–52 m away and Albie is rooted, so a 10 m tongue never reaches one; only the Borrowed Tongue mutation (fire from any bud) could. Options: nest cores that pop out when a nest is low and roll toward Albie; or only via Borrowed Tongue | Needs Will's call | Mutations task (Borrowed Tongue) |
+| **Decided 12/1 (option b):** nest cores only via Borrowed Tongue (rules in `GAME_DESIGN.md`) | Will said go | After the map tuning pass |
 | Ability icons for Big Bite / Tongue Grab (the slots are text for now) | Art pass | With Albie's PixelLab sprite / style anchor |
 | Queue level-up offers until the current wave ends (or a softer entrance) instead of pausing mid-fight | Playtest problem 32; the Locked rule says "pause on level-up" | Will's call after he plays |
 | **Seedling quirks:** every bud rolls a random quirk when it sprouts (common / rare / very rare, plus duds) | Will wants breeding to be RNG; this tests "random plants" in December without a breeding screen | Talk with Will (12/1) |
@@ -27,3 +27,4 @@ Ideas that are good but **not now**. Add new ideas here instead of building them
 | Big Bite crits; pay Biomass to reroll mutation cards | More luck per run | Talk with Will |
 | Random run events (flood, golden rat, sinkhole…) | Will asked about "event traits" | Talk with Will |
 | Remove the old pick-your-traits strain templates (`PlantLab.get_active_template`) | Conflicts with "breeding is a roll" | With the breeding rework |
+| Boss entrance shockwave: when the Rat King climbs out, buds right at the breach get knocked back / stunned, so he isn't shredded before he reaches Albie | Layout B run: he came out into the forward Acid Vat and was at 86/500 before reaching Albie | Next tuning pass |

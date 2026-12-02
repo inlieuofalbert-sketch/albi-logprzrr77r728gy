@@ -315,3 +315,41 @@ Note: Big Bite does 70 and every normal vermin has 60 HP or less, so the target 
 | Errors | ✅ 0 errors, 0 warnings |
 
 Before / after: `docs/art/style_anchor_v1_raw.png` vs `docs/art/style_anchor_v1.png`.
+
+## 2026-12-01 (night): layout B, the feeding chamber (natural run, no debug keys)
+Two screens, nests ~15 m either side of Albie, all other numbers unchanged. Times are run time.
+
+| Time | What happened | Albie HP |
+|---|---|---|
+| 0:30 | Cactus Brute + Needle Spitter beside Albie; both nest breaches sit at the screen edges | 300 |
+| 1:00–2:05 | Surge 1 (21 rats from both sides); rats reach Albie more often than on the long map | 252 → 282 |
+| 1:30 | Lv 2 → Second Helping. Flesh-Eater seed after surge 1 | |
+| 2:30 | **West push: 1 bloom + Acid Vat = 40 Biomass** (the long map needed ~4 blooms + vat) | |
+| 3:10 | Lv 3 → Shared Reflex. West nest 253/550 | 300 |
+| 3:55 | Roaches ate the lone Acid Vat (and the Needle Spitter); west nest stuck at 251 | |
+| 4:30 | Surge 2 over. Lv 4 → Bone Spitter. Vat + Cactus Brute guard rebuilt at the west nest | 246 |
+| ~5:30 | **West nest dies** mid-surge 3; the next waves shrink and all come from the east | |
+| 6:25 | Lv 5 → Bramble Border | 264 |
+| 6:50 | Surge 3 over: 23 vermin (62.5% budget). **Second wind +20 fired.** Blood-Drinker seed. 125 Biomass | 277 |
+| 7:15 | East push: 1 bloom + Acid Vat + Cactus Brute + Needle Spitter | |
+| 8:00–9:00 | Overtime 1: 29 vermin (75% cap). Roaches ate the east vat and Cactus Brute. Lv 6 → Borrowed Tongue | 252 |
+| 9:15 | Rebuilt at the east nest (372/550) | |
+| 10:00–10:40 | Overtime 2 (87.5% cap). Used Borrowed Tongue to pull roaches off the vat. Lv 7 → Seeking Roots. East nest 125/550 | 258 |
+| ~11:20 | **East nest dies; the Rat King climbs out of it** straight into the forward buds | 300 |
+| ~11:40 | The Rat King dies (he was at 86/500 by the time he got to Albie) | 300 |
+
+**Read:**
+- **The map works.** Both nests are in view from Albie, panning dropped to quick peeks, and each push costs ~40 Biomass instead of ~80–120. Mutation picks still land about every 1.5 min (1:30, 3:10, 4:30, 6:25, 8:45, 10:40).
+- **Runs did NOT come out short** (~11–12 min). ChatGPT's rushing worry didn't happen. The time sink is that **roaches keep eating the lone forward Acid Vat** (3 times this run): the bottleneck is protecting the push, not distance.
+- **Albie was never in danger** (lowest 246/300), much safer than run 2 on the long map (54). The danger moved entirely to the buds.
+- **The boss entrance is anticlimactic:** he climbs out right into the forward defenses and is nearly dead before reaching Albie.
+- Overtime caps, the catch-up grant and the per-wave budget all behaved as designed.
+
+**Debug-key checks after the run:** Ctrl+N → "No nests left: something is coming..." → the breach shakes → the Rat King climbs out (also correctly waiting while a level-up pick is open) → "No nests left: eat the Rat King!" → on his death "Layer cleared in m:ss!". A bud-less Albie still loses to him (#25). 0 errors, 0 warnings.
+
+### New problems
+37. **The lone forward Acid Vat dies to roaches every time** (roaches hunt the nearest bud). This sets the run length. Levers: Tongue Grab 14 m / 5 s (pull roaches off it), a tougher or cheaper vat, roaches preferring buds near Albie, or a clearer "guard your vat" lesson.
+38. **Albie is too safe on layout B** (never below 246/300). Surge sizes may need to come back up for the chamber, or rats should split less evenly.
+39. **The Rat King gets shredded at the breach by forward buds** (parking lot: an entrance shockwave, or boss HP 650).
+40. ~~Fixed 12/1.~~ The banner said "Surge in 0:30: the nests are stirring!" after every nest was dead (the clock kept running). Now the clock stops and the banner tracks the boss, then shows "Layer cleared in m:ss!".
+41. ~~Fixed 12/1.~~ The boss's climb-out timer kept running during a level-up pick.

@@ -61,6 +61,7 @@ const FLOOR_THICKNESS: float = 0.2
 const MASK_PX_PER_M: float = 8.0
 const BACKDROP_SHADER: Shader = preload("res://shaders/plate_backdrop.gdshader")
 const FRONT_SHADER: Shader = preload("res://shaders/plate_front.gdshader")
+const LAYOUT_PATH := "res://data/layout.json"   ## which B1F layout Albie mode loads
 const BACKDROP_DISTANCE: float = 400.0   # ortho plate quads sit this far behind the camera's focus
 const FRONT_DISTANCE: float = 1.0        # foreground layer: just in front of the camera
 
@@ -105,6 +106,12 @@ func _ready() -> void:
 	if instance == null:
 		instance = self
 		_primary = true
+	# Albie mode: data/layout.json picks which B1F layout loads (the two-screen
+	# feeding chamber, or the old eight-screen tunnel).
+	if Scope.on("albie") and plate_file.get_file() == "b1f_tunnel.json":
+		var pick: String = String(DataFile.load_json(LAYOUT_PATH).get("b1f", ""))
+		if pick != "":
+			plate_file = plate_file.get_base_dir().path_join(pick)
 	floors[plate_file] = self
 	_data = _read_json(plate_file)
 	if _data.is_empty():
@@ -297,8 +304,12 @@ func _on_nest_destroyed(_v: Vermin, killer: String, entrance: SurgeEntrance, glo
 		if other != null and other.is_static() and not other.is_dead():
 			left += 1
 	if left == 0:
-		GardenNetwork.log_event("Every nest on %s is gone... something stirs in the boss lair." % get_floor_name(), Color(1.0, 0.8, 0.4))
-		_open_lair()
+		var b: Dictionary = _data.get("boss", {})
+		if bool(b.get("from_last_nest", false)) and is_instance_valid(entrance):
+			_emerge_from_nest(entrance)   # the Rat King climbs out of the last breach
+		else:
+			GardenNetwork.log_event("Every nest on %s is gone... something stirs in the boss lair." % get_floor_name(), Color(1.0, 0.8, 0.4))
+			_open_lair()
 
 
 # ---------------------------------------------------------------------------
@@ -542,6 +553,34 @@ func _on_pack_vermin_died(_v: Vermin, killer: String) -> void:
 # ---------------------------------------------------------------------------
 
 ## Every nest is gone: the lair gate bursts and the floor boss comes out.
+## Boss without a lair (boss.from_last_nest): the last breach shakes, then the
+## boss crawls out of it after boss.emerge_delay seconds.
+func _emerge_from_nest(entrance: SurgeEntrance) -> void:
+	var b: Dictionary = _data.get("boss", {})
+	if b.is_empty() or _unlocked.has("lair"):
+		return
+	_unlocked["lair"] = true
+	var breach: Vector3 = entrance.global_position
+	var spawn_at: Vector3 = entrance.spawn_point()
+	GardenNetwork.log_event(String(b.get("stir_message", "Every nest is gone... the last breach is shaking.")), Color(1.0, 0.8, 0.4))
+	_shake = 1.0
+	var glow: MeshInstance3D = _make_nest_glow(breach + Vector3.UP * 1.5, Color(0.95, 0.3, 0.2), Vector2(7.0, 6.0))
+	set_meta("lair_glow", glow)
+	var delay: float = float(b.get("emerge_delay", 3.0))
+	await get_tree().create_timer(delay * 0.5, false).timeout   # pauses with the game (level-up picks)
+	if not is_inside_tree():
+		return
+	_shake = 1.0
+	await get_tree().create_timer(delay * 0.5, false).timeout   # pauses with the game (level-up picks)
+	if not is_inside_tree():
+		return
+	var boom: AnimatedSprite3D = Fx.play(get_tree(), "spell_burst", breach + Vector3.UP * 1.5, 9.0)
+	if boom != null:
+		boom.scale = Vector3.ONE * 5.0
+	_shake = 1.2
+	_spawn_boss(spawn_at)
+
+
 func _open_lair() -> void:
 	var b: Dictionary = _data.get("boss", {})
 	if b.is_empty() or _unlocked.has("lair"):
@@ -565,7 +604,12 @@ func _open_lair() -> void:
 		set_meta("lair_glow", glow)
 	_shake = 1.2
 	var sp: Array = b.get("spawn", [_img_size.x * 0.5, _img_size.y * 0.7, 0.0])
-	var pos: Vector3 = image_to_world(Vector2(sp[0], sp[1]), float(sp[2]) if sp.size() > 2 else 0.0, seg)
+	_spawn_boss(image_to_world(Vector2(sp[0], sp[1]), float(sp[2]) if sp.size() > 2 else 0.0, seg))
+
+
+## Puts the floor boss into the world at `pos` (from the lair or the last nest).
+func _spawn_boss(pos: Vector3) -> void:
+	var b: Dictionary = _data.get("boss", {})
 	var v := Vermin.new()
 	v.setup(String(b.get("type", "rat_king")))
 	if b.has("hp"):
@@ -581,9 +625,18 @@ func _open_lair() -> void:
 	GardenNetwork.log_event(String(b.get("open_message", "The lair gate bursts open!")), Color(1.0, 0.5, 0.4))
 
 
+## Run time when the floor boss died ("" while it lives). Albie mode: the layer is cleared.
+var cleared_at: String = ""
+
+
+func boss_out() -> bool:
+	return _unlocked.has("lair") and _boss != null and is_instance_valid(_boss)
+
+
 func _on_boss_defeated(v: Vermin, _killer: String) -> void:
 	var b: Dictionary = _data.get("boss", {})
 	_boss = null
+	cleared_at = RunState.clock_text()
 	var boom: AnimatedSprite3D = Fx.play(get_tree(), "spell_burst", v.global_position + Vector3.UP * 1.5, 9.0)
 	if boom != null:
 		boom.scale = Vector3.ONE * 4.0

@@ -1,5 +1,5 @@
 {
-  "_comment": "Albie-mode surge pacing for layer 1 (Locked Decision 25: a 7-10 minute layer; 0-2 first meal, 2-4 roaches, 4-6 nests and gnats, 6-8 mixed surge, 8-10 Rat King). calm_sec = quiet time before that surge (from the start of the run, or from the end of the previous surge). waves = what climbs out of the nests, wave by wave. Once the scripted surges are used up, overtime surges repeat the last one, bigger each time, until both nests are dead: staying put gets harder. Read by scripts/surge/surge_director.gd. First guesses until playtests. Tuned 12/1 after the first natural playthrough (surges 1-3 never touched Albie): ~60% bigger waves, vermin come out in tighter clumps (spawn_stagger_sec). Pass 2: surge 3 had one gnat too many per wave (they ate every forward bloom).",
+  "_comment": "Albie-mode surge pacing for layer 1 (Locked Decision 25: a 7-10 minute layer; 0-2 first meal, 2-4 roaches, 4-6 nests and gnats, 6-8 mixed surge, 8-10 Rat King). calm_sec = quiet time before that surge (from the start of the run, or from the end of the previous surge). waves = what climbs out of the nests, wave by wave. Once the scripted surges are used up, overtime surges repeat the last one, bigger each time, until both nests are dead: staying put gets harder. Read by scripts/surge/surge_director.gd. First guesses until playtests. Tuned 12/1 after the first natural playthrough (surges 1-3 never touched Albie): ~60% bigger waves, vermin come out in tighter clumps (spawn_stagger_sec). Pass 2: surge 3 had one gnat too many per wave (they ate every forward bloom). 12/1 map pass: wave sizes now follow 'budget' (applied per wave, so killing a nest mid-surge shrinks the next wave), overtime is capped, and a nest still alive after surge 3 grants catchup_biomass once.",
   "warning_sec": 15,
   "wave_gap_sec": 18,
   "leftover_timeout_sec": 60,
@@ -56,7 +56,21 @@
   ],
   "overtime": {
     "calm_sec": 40,
-    "growth_per_surge": 0.35
+    "_comment": "calm_sec before each overtime surge; their size comes from budget."
   },
-  "spawn_stagger_sec": 0.35
+  "spawn_stagger_sec": 0.35,
+  "budget": {
+    "_comment": "Wave size as a fraction of the scripted wave, set when each wave starts. all_nests / one_nest_lost apply to the scripted surges; overtime_* are per overtime surge (1st, 2nd, then the last value forever: capped). A dead nest takes its share with it; the survivor only gets a little angrier (62.5% = its half +25%).",
+    "all_nests": 1.0,
+    "one_nest_lost": 0.625,
+    "overtime_all_nests": [
+      1.25,
+      1.5
+    ],
+    "overtime_one_nest_lost": [
+      0.75,
+      0.875
+    ]
+  },
+  "catchup_biomass": 20
 }

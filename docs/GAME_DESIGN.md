@@ -19,7 +19,7 @@ Summary of **Locked_Decisions_v1** (claude.ai Project "Godot 4 Game", 2026-12-01
 - **Abilities:** **Big Bite** (stalk lunge, bonus Biomass on a kill) and **Tongue Grab** (yank prey or a nest core into reach).
   - As built (12/1): **Q** Big Bite (3.2 m reach, 70 damage that ignores armour, 4 s cooldown, +3 Biomass on a kill). **E** Tongue Grab (10 m range, pulls the prey 1.7 m in front of Albie and stuns it 1.2 s, 7 s cooldown; bosses are too heavy).
   - Aim with the mouse; with nothing under the cursor it takes the nearest in reach. Cooldowns only, no SP. Numbers in `data/abilities.json`.
-  - Nest cores (decided 12/1, option b, not built yet): only with **Borrowed Tongue**. A nest at 20% HP or less can have its core yanked out through a bud within 10 m; the core rolls to Albie along his roots, and one Big Bite eats it (nest captured, +15 Biomass). If he doesn't eat it within 15 s it goes back. Ordinary nest-killing stays for everyone.
+  - **Nest cores (built 12/1, option b):** only with **Borrowed Tongue**. A nest at 20% HP or less shows "✦ core loose (E)". Aim Tongue Grab at it with a bud within 10 m of the nest: the core is torn out and rolls to Albie (about 2 s), then waits 15 s. Big Bite eats it before anything else in reach: the nest collapses with its normal rewards (+40 Biomass, +60 XP, its ground) plus +15 Biomass. Too slow and it rolls back. Aiming at a nest that isn't ready says why ("The core holds until the nest is at 20%" / "No bud within 10 m of the nest"). Ordinary nest-killing stays for everyone. Numbers in `data/abilities.json` "nest_core".
 
 ## Structure: roguelite
 - **One run = one climb:** Sewer Tunnels → Steam Vaults → Ghost Line → Live Line → Foundations → Surface (ending). 7–10 minutes per layer.

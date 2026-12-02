@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01: nest cores via Borrowed Tongue (week 2)
+- **Nest cores (option b):** with Borrowed Tongue, Tongue Grab aimed at a nest at 20% HP or less (a bud within 10 m of it) tears out the nest's core. The core rolls to Albie and waits 15 s; Big Bite eats it (priority over other prey) and the nest collapses with its normal rewards plus +15 Biomass. Too slow and it rolls back. New `world/nest_core.gd` (NestCore); numbers in `data/abilities.json` "nest_core".
+- Weak nests show "✦ core loose (E)" when you have Borrowed Tongue; aiming at a nest that isn't ready says why. Borrowed Tongue's card mentions the core.
+- Debug: **Ctrl+Shift+N** gives Borrowed Tongue and drops both nests to 15%.
+
 ## 2026-12-01: finale pass (week 2)
 - **Rat King:** 1000 HP (was 500), bite 12 (was 8), 2 rats every 14 s (was 16 s), berserk ×1.25 (was ×1.4). First try (1200 HP, 3 rats, ×1.4) killed a Lv 6 Albie twice.
 - **Nests 700 HP** (was 550), in `data/vermin.json` and the chamber plate file.

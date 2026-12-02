@@ -5,6 +5,10 @@ extends Node3D
 ##                   armour), bonus Biomass on a kill.
 ##   E  Tongue Grab: yanks a vermin in range to just in front of Albie and stuns
 ##                   it briefly (set-up for a Big Bite). Bosses are too heavy.
+##                   With Borrowed Tongue, aimed at a weak nest (20% HP or less)
+##                   with a bud within 10 m of it: tears out the nest core, which
+##                   rolls to Albie; Big Bite eats it and the nest collapses
+##                   (NestCore, data/abilities.json "nest_core").
 ## Aim with the mouse: the vermin nearest the cursor that's in reach; if none is
 ## near the cursor, the nearest one in reach. Cooldowns only. Numbers live in
 ## data/abilities.json. Created by the player script in Albie mode.
@@ -18,6 +22,7 @@ var _cooldown: Dictionary = {"bite": 0.0, "tongue": 0.0}
 var _tongue: MeshInstance3D
 var _tongue_target: Vermin = null
 var _tongue_src: Node3D = null        # Albie, or a bud with Borrowed Tongue
+var _core_nest: Vermin = null         # Borrowed Tongue: the nest whose core is being torn out
 var _tongue_mouth: float = 1.9        # height of that source's "mouth"
 var _tongue_land: float = 1.7         # where the prey lands in front of it
 var _followup_left: float = 0.0       # Second Helping: time left for the free bite
@@ -43,6 +48,10 @@ func _bite_cfg() -> Dictionary:
 
 func _tongue_cfg() -> Dictionary:
 	return _cfg.get("tongue_grab", {})
+
+
+func _core_cfg() -> Dictionary:
+	return _cfg.get("nest_core", {})
 
 
 # ---------------------------------------------------------------------------
@@ -94,6 +103,10 @@ func try_bite() -> void:
 		_say("Big Bite: %.1f s" % float(_cooldown["bite"]), Color(0.8, 0.8, 0.8))
 		return
 	var reach: float = float(c.get("reach", 3.2))
+	var core: NestCore = _core_in_reach(reach)
+	if core != null:
+		_eat_core(core, c)
+		return
 	var v: Vermin = _pick(reach)
 	if v == null:
 		_show_reach(reach)
@@ -139,6 +152,28 @@ func try_bite() -> void:
 				GardenNetwork.heal_heart(h, heal)
 		Fx.damage_number(get_tree(), v.global_position + Vector3.UP * 1.2, 0.0, Color(0.7, 1.0, 0.55),
 			"CHOMP! +%d" % bonus if bonus > 0 else "CHOMP!")
+
+
+## A nest core at Albie's mouth (or rolling past it) within `reach`.
+func _core_in_reach(reach: float) -> NestCore:
+	for n: Node in get_tree().get_nodes_in_group(NestCore.GROUP):
+		var core := n as NestCore
+		if core != null and core.is_edible() and _flat(core.global_position, albie.global_position) <= reach:
+			return core
+	return null
+
+
+func _eat_core(core: NestCore, c: Dictionary) -> void:
+	_followup_left = 0.0
+	_cooldown["bite"] = float(c.get("cooldown", 4.0))
+	albie.play_cast(core.global_position)
+	_lunge(core.global_position, float(c.get("lunge_metres", 0.9)))
+	Fx.play(get_tree(), "hit_spark", core.global_position + Vector3.UP * 0.5, 22.0)
+	var room: PlateRoom = PlateRoom.instance
+	if room != null:
+		room.add_shake(0.6)
+	_hitstop(float(c.get("hitstop_kill_sec", 0.09)) * 2.0)
+	core.eat(int(_core_cfg().get("bonus_biomass", 15)))
 
 
 var _hitstop_left: float = 0.0
@@ -230,7 +265,7 @@ func _nearest_vermin(from: Vector3, r: float) -> Vermin:
 
 func try_tongue() -> void:
 	var c: Dictionary = _tongue_cfg()
-	if not _albie_alive() or _tongue_target != null:
+	if not _albie_alive() or _tongue_target != null or _core_nest != null:
 		return
 	if float(_cooldown["tongue"]) > 0.0:
 		_say("Tongue Grab: %.1f s" % float(_cooldown["tongue"]), Color(0.8, 0.8, 0.8))
@@ -244,12 +279,27 @@ func try_tongue() -> void:
 			if p != null and not p.is_dead() and not p.is_sprouting():
 				sources.append({"node": p, "range": Mutations.num("borrowed_tongue", "bud_range", 7.0),
 					"mouth": 0.8, "land": Mutations.num("borrowed_tongue", "bud_land_distance", 1.2)})
+	var core_hint: String = ""
+	if Mutations.has("borrowed_tongue"):
+		var core_pick: Dictionary = _pick_nest_core(sources)
+		if core_pick.has("nest"):
+			_cooldown["tongue"] = float(c.get("cooldown", 7.0))
+			_core_nest = core_pick["nest"]
+			_tongue_src = core_pick["bud"]
+			_tongue_mouth = 0.8
+			_tongue_tip = _mouth()
+			_tongue_time = 0.0
+			return
+		core_hint = String(core_pick.get("hint", ""))
 	var pick: Dictionary = _pick_with_sources(sources)
 	if pick.is_empty():
 		_show_reach(rng)
 		if sources.size() > 1:
 			_show_source_rings(sources)
-		_say("Nothing in range", Color(0.85, 0.85, 0.85))
+		if core_hint != "":
+			_say(core_hint, Color(0.9, 0.75, 1.0))
+		else:
+			_say("Nothing in range", Color(0.85, 0.85, 0.85))
 		return
 	var v: Vermin = pick["vermin"]
 	if v.is_boss() and not bool(c.get("can_grab_bosses", false)):
@@ -269,6 +319,9 @@ func try_tongue() -> void:
 
 ## Tongue flies out (0.12 s), latches, then reels the prey in.
 func _update_tongue(delta: float) -> void:
+	if _core_nest != null:
+		_update_core_pull(delta)
+		return
 	if _tongue_target == null:
 		_tongue.visible = false
 		return
@@ -301,6 +354,77 @@ func _update_tongue(delta: float) -> void:
 			_tongue.visible = false
 			return
 	_draw_tongue(_mouth(), _tongue_tip)
+
+
+## Borrowed Tongue on a weak nest: the bud's tongue flies into the breach and
+## rips the core out; the core then rolls to Albie on its own (NestCore).
+func _update_core_pull(delta: float) -> void:
+	var nest: Vermin = _core_nest
+	if not is_instance_valid(nest) or nest.is_dead() or not is_instance_valid(_tongue_src) \
+			or (_tongue_src is GardenPlant and (_tongue_src as GardenPlant).is_dead()):
+		_core_nest = null
+		_tongue.visible = false
+		return
+	var out_time: float = 0.12
+	var prev: float = _tongue_time
+	_tongue_time += delta
+	var target_pos: Vector3 = nest.global_position + Vector3.UP * 0.6
+	_tongue_tip = _mouth().lerp(target_pos, minf(1.0, _tongue_time / out_time))
+	if prev < out_time and _tongue_time >= out_time:
+		_spawn_core(nest)
+	if _tongue_time >= out_time + 0.2:
+		_core_nest = null
+		_tongue.visible = false
+		return
+	_draw_tongue(_mouth(), _tongue_tip)
+
+
+func _spawn_core(nest: Vermin) -> void:
+	var to := Vector3(nest.global_position.x - albie.global_position.x, 0.0, nest.global_position.z - albie.global_position.z)
+	var land: Vector3 = albie.global_position + to.normalized() * float(_tongue_cfg().get("land_distance", 1.7))
+	var core := NestCore.new()
+	core.setup(nest, land, _core_cfg())
+	nest.get_parent().add_child(core)
+	core.global_position = nest.global_position
+	Fx.play(get_tree(), "hit_spark", nest.global_position + Vector3.UP * 0.8, 20.0)
+	var room: PlateRoom = PlateRoom.instance
+	if room != null:
+		room.add_shake(0.3)
+	GardenNetwork.log_event("Albie tore the core out of the nest! Big Bite it before it rolls back (%d s)."
+		% int(_core_cfg().get("wait_sec", 15.0)), Color(0.95, 0.7, 1.0))
+
+
+## Borrowed Tongue: a nest near the cursor whose core can come out ({"nest", "bud"}),
+## or {"hint": why not} when the cursor is on a nest that isn't ready.
+func _pick_nest_core(sources: Array) -> Dictionary:
+	var cfg: Dictionary = _core_cfg()
+	var aim: Vector3 = _mouse_ground()
+	var aim_r: float = float(_cfg.get("aim_radius", 2.5)) + float(cfg.get("extra_aim_radius", 1.5))
+	var frac: float = float(cfg.get("hp_frac", 0.2))
+	var bud_range: float = float(cfg.get("bud_range", 10.0))
+	for n: Node in get_tree().get_nodes_in_group(&"vermin"):
+		var v := n as Vermin
+		if v == null or v.is_dead() or v.type_id != "nest" or _flat(v.global_position, aim) > aim_r:
+			continue
+		for c: Node in get_tree().get_nodes_in_group(NestCore.GROUP):
+			if (c as NestCore).nest == v:
+				return {"hint": "Its core is already out!"}
+		if v.hp > v.max_hp * frac:
+			return {"hint": "The core holds until the nest is at %d%%" % roundi(frac * 100.0)}
+		var bud: Node3D = null
+		var best: float = bud_range
+		for s: Dictionary in sources:
+			var node: Node3D = s["node"]
+			if node == albie:
+				continue
+			var d: float = _flat(node.global_position, v.global_position)
+			if d <= best:
+				best = d
+				bud = node
+		if bud == null:
+			return {"hint": "No bud within %d m of the nest" % roundi(bud_range)}
+		return {"nest": v, "bud": bud}
+	return {}
 
 
 func _draw_tongue(a: Vector3, b: Vector3) -> void:
@@ -426,7 +550,7 @@ func _mouse_ground() -> Vector3:
 
 ## Where the tongue starts: Albie's mouth, or the bud that's firing it.
 func _mouth() -> Vector3:
-	if _tongue_target != null and is_instance_valid(_tongue_src):
+	if (_tongue_target != null or _core_nest != null) and is_instance_valid(_tongue_src):
 		return _tongue_src.global_position + Vector3.UP * _tongue_mouth
 	return albie.global_position + Vector3.UP * Player.ALBIE_MOUTH_HEIGHT
 

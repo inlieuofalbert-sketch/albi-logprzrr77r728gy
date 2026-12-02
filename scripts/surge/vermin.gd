@@ -613,6 +613,9 @@ func _update_label() -> void:
 		status = " ✶stunned"
 	elif _slow_timer > 0.0:
 		status = " ~slowed"
+	elif type_id == "nest" and Mutations.has("borrowed_tongue") \
+			and hp <= max_hp * float(DataFile.load_json("res://data/abilities.json").get("nest_core", {}).get("hp_frac", 0.2)):
+		status = " ✦ core loose (E)"
 	_label.text = "%s %d/%d%s" % [data["name"], ceili(maxf(hp, 0.0)), int(max_hp), status]
 	# Concept look: no name tags; show HP only once hurt (or stunned / slowed).
 	_label.visible = (hp < max_hp or status != "" or is_static()) and not is_boss()   # boss: HUD bar

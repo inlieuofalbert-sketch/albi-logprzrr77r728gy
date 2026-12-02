@@ -25,5 +25,14 @@
     "damage": 5,
     "can_grab_bosses": false
   },
-  "aim_radius": 2.5
+  "aim_radius": 2.5,
+  "nest_core": {
+    "_comment": "Borrowed Tongue only (decided 12/1, option b). Aim Tongue Grab at a nest at hp_frac or less with a bud within bud_range metres of it: the core is torn out and rolls to Albie at roll_speed m/s, then waits wait_sec seconds. Big Bite eats it: the nest collapses with its normal rewards plus bonus_biomass. Otherwise it rolls back. extra_aim_radius: nests are big, so the cursor counts from further away.",
+    "hp_frac": 0.2,
+    "bud_range": 10.0,
+    "roll_speed": 6.0,
+    "wait_sec": 15.0,
+    "bonus_biomass": 15,
+    "extra_aim_radius": 1.5
+  }
 }

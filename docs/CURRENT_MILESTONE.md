@@ -31,7 +31,7 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 - [x] Finale pass: Rat King 1000 HP, bite 12, 2 rats every 14 s, berserk ×1.25 (30–40 s fight; kills a worn-down Albie); nests 700 HP; boss fight report in the Output panel; no surge report over the boss fight. Layer length with these numbers not yet measured
 - [ ] Will's own playtest (the real check on run length and the 700 HP nests)
 - [ ] Decide on "Recycled Nutrients" (compost carry-over, ChatGPT review 12/1); see `PARKING_LOT.md`
-- [ ] Nest cores via Borrowed Tongue (decided: option b)
+- [x] Nest cores via Borrowed Tongue (option b): tear the core out of a nest at 20% HP through a bud, Big Bite it at Albie's mouth (+15 Biomass on top of the nest rewards); debug Ctrl+Shift+N
 - [ ] First AI sounds (needs Will's pick of a sound tool + his sign-in)
 - [x] `docs/ART_BIBLE.md` + style anchor (`docs/art/style_anchor_v1.png`); look B applied to the placeholder art in-engine (`data/look.json`: background grade, sprite outlines, cold shafts; Ctrl+L compares)
 - [ ] Albie's PixelLab sprite in-game (side view: idle / lunge bite / hurt); needs Will's PixelLab sign-in

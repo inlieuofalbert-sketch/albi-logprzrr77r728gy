@@ -462,3 +462,15 @@ New tool: when the Rat King dies, the Output panel prints a fight report ("[boss
 49. ~~Fixed 12/1.~~ **The surge report opened over the boss fight** when the last nest died mid-surge.
 50. **A failed push snowballs:** each overtime surge chips Albie down and eats the replacement buds, and there's no way back once Biomass runs dry. Not necessarily wrong (it's the "staying put starves you" rule), but watch it in Will's runs.
 
+## 2026-12-01 (late night): nest cores, debug check
+Built: Borrowed Tongue can tear the core out of a nest at 20% HP or less (bud within 10 m), the core rolls to Albie, and Big Bite eats it. Checked with the new debug key **Ctrl+Shift+N** (Borrowed Tongue + both nests at 15%):
+- The weak nest's label reads "Vermin Nest 105/700 ✦ core loose (E)".
+- Tongue Grab aimed at the nest with a Cactus Brute ~3 m from it: "Albie tore the core out of the nest!"; a glowing purple core rolled to Albie's mouth in ~2 s with a countdown ("Nest core: Big Bite it! (Q) 11").
+- **Too slow:** after 15 s the core rolled back ("The nest core rolled back home. Too slow!") and the nest stayed at 105/700.
+- **Eaten:** Big Bite took the core over a rat in reach: "CORE EATEN! +15", "Albie swallows the nest core! The nest collapses. +15 Biomass", then the normal nest rewards (+40 Biomass, Lv up from the nest XP, "The nest's ground is Albie's now").
+- When the bud near the nest had been eaten, Tongue Grab fell back to an ordinary grab (a rat), as intended.
+- Not checked: the "No bud within 10 m" / "core holds" hints, and whether a core is worth going for in a natural run (the nest is usually at 20% only seconds before the Acid Vat finishes it anyway).
+
+### New problems
+51. **Nest cores may rarely matter:** with the nest-first Acid Vat, a nest goes from 20% to dead in ~15–20 s on its own. The core is a faster finish plus +15 Biomass, and it matters most when the vat has died. Watch in Will's runs; levers: a higher hp_frac (30%) or a bigger bonus.
+

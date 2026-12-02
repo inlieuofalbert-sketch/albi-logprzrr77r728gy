@@ -41,7 +41,7 @@
     },
     "borrowed_tongue": {
       "path": "broodmind", "name": "Borrowed Tongue",
-      "text": "Tongue Grab can fire from any bud, pulling prey to that bud. Bosses are still too heavy.",
+      "text": "Tongue Grab can fire from any bud, pulling prey to that bud. Aim at a nest at 20% HP to tear out its core. Bosses are still too heavy.",
       "system": "Your tongue is now available at all locations.",
       "bud_range": 7.0, "bud_land_distance": 1.2
     }

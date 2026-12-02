@@ -115,7 +115,7 @@
   "nests": [
     {
       "entrance": "GardenWorld/GrateNorthWest",
-      "hp": 550,
+      "hp": 700,
       "hole": [
         920,
         330,
@@ -126,7 +126,7 @@
     },
     {
       "entrance": "GardenWorld/GrateNorthEast",
-      "hp": 550,
+      "hp": 700,
       "hole": [
         920,
         330,
@@ -138,7 +138,7 @@
   ],
   "boss": {
     "type": "rat_king",
-    "hp": 500,
+    "hp": 1000,
     "from_last_nest": true,
     "emerge_delay": 3.0,
     "stir_message": "Every nest is gone... the last breach is shaking.",

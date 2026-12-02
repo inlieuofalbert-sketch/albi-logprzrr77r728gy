@@ -28,7 +28,9 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 - [x] Tuning pass 1: Tongue Grab 14 m / 5 s, vermin hit Albie ×0.8, the Rat King's entrance roar (dazes buds at the breach), Tongue Grab fires from Albie first. Run cleared in 8:31 of play time
 - [x] Tuning pass 2: runner rats, Acid Vat 170 HP (`data/buds.json`), level-up picks wait for the break, regrow mid-surge fix
 - [x] Tuning pass 3: the Acid Vat shoots a nest in range first, with a 2.5 m self-defence guard (`data/buds.json`); Creep Bloom 100 HP; runner numbers re-tested (fine). Shorter calm periods dropped. Run cleared in 6:12 of play time, now under target
-- [ ] Finale pass: the layer is 6:12 and the Rat King barely registers (problem 48); watch a boss fight, then boss / nest HP
+- [x] Finale pass: Rat King 1000 HP, bite 12, 2 rats every 14 s, berserk ×1.25 (30–40 s fight; kills a worn-down Albie); nests 700 HP; boss fight report in the Output panel; no surge report over the boss fight. Layer length with these numbers not yet measured
+- [ ] Will's own playtest (the real check on run length and the 700 HP nests)
+- [ ] Decide on "Recycled Nutrients" (compost carry-over, ChatGPT review 12/1); see `PARKING_LOT.md`
 - [ ] Nest cores via Borrowed Tongue (decided: option b)
 - [ ] First AI sounds (needs Will's pick of a sound tool + his sign-in)
 - [x] `docs/ART_BIBLE.md` + style anchor (`docs/art/style_anchor_v1.png`); look B applied to the placeholder art in-engine (`data/look.json`: background grade, sprite outlines, cold shafts; Ctrl+L compares)

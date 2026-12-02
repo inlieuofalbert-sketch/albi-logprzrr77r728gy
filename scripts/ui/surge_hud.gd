@@ -342,6 +342,12 @@ func _show_report(r: Dictionary) -> void:
 	for type_id: String in kills.keys():
 		kill_parts.append("%d %s" % [int(kills[type_id]), String(Vermin.type_data(type_id).get("name", type_id))])
 	var kill_text: String = ", ".join(kill_parts) if not kill_parts.is_empty() else "none"
+	# Albie mode, no nests left: the Rat King is climbing out right now, so the report
+	# would cover the boss fight. One feed line instead (the rewards are already paid).
+	if albie and _director.nests_left() == 0:
+		GardenNetwork.log_event("Surge %d over: +%d Biomass, +%d XP." % [int(r["surge"]),
+			int(r["reward_biomass"]) + int(r["absorbed_biomass"]), int(r["reward_xp"])], Color(0.85, 0.9, 0.7))
+		return
 	var lines: PackedStringArray = [
 		("Surge %d · %d waves" if albie else "Minor surge %d · %d waves") % [int(r["surge"]), int(r["waves"])],
 		headline,

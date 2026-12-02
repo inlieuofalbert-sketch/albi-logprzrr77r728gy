@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01: finale pass (week 2)
+- **Rat King:** 1000 HP (was 500), bite 12 (was 8), 2 rats every 14 s (was 16 s), berserk ×1.25 (was ×1.4). First try (1200 HP, 3 rats, ×1.4) killed a Lv 6 Albie twice.
+- **Nests 700 HP** (was 550), in `data/vermin.json` and the chamber plate file.
+- **Boss fight report:** when the Rat King dies, the Output panel prints the fight length, when he reached Albie and damage by source (`Vermin._boss_report`).
+- **Fix:** with no nests left, the end-of-surge report no longer opens over the boss fight; it's one feed line instead.
+- Five boss tries logged in `docs/PLAYTEST_LOG.md` (problems 49–50). Meta-progression question (Will) parked with ChatGPT's answer pending a decision.
+
 ## 2026-12-01: tuning pass 3 (week 2)
 - **The Acid Vat is the nest-buster:** it shoots a nest in range before any other vermin (new `nest_first` bud stat), so a vat planted by a nest melts it during surges instead of only in the lulls. **Self-defence guard:** vermin within 2.5 m of it are shot first (`nest_first_guard`), because a pure nest-first vat let everything from that nest walk past it to Albie (he died in surge 2 twice). Both in `data/buds.json`; the hotbar tooltip says "it always shoots the nest first".
 - **Creep Bloom 100 HP** (was 70, `data/creep.json`).

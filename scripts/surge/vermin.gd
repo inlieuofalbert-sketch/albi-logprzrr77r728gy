@@ -127,6 +127,9 @@ var _path_goal: Vector3 = Vector3.INF
 var _path_timer: float = 0.0
 var _summon_timer: float = 0.0
 var _enraged: bool = false
+var _boss_clock: float = 0.0       # boss: seconds since it started hunting (pauses with the game)
+var _boss_reached: float = -1.0    # boss: when it first got its teeth into Albie
+var _boss_tally: Dictionary = {}   # boss: damage taken by source, printed when it dies
 var _rage_mult: float = 1.0
 
 
@@ -311,6 +314,8 @@ func take_damage(amount: float, source: String = "") -> void:
 		armor *= 0.5           # Acid Vat attacks and acid pools [DEFAULT]
 	var dealt: float = amount * (1.0 - armor)
 	hp -= dealt
+	if is_boss():
+		_boss_tally[source] = float(_boss_tally.get(source, 0.0)) + minf(dealt, dealt + hp)
 	_update_label()
 	if is_boss() and not _enraged and hp > 0.0 and hp <= max_hp * BOSS_ENRAGE_AT:
 		_enraged = true
@@ -330,6 +335,8 @@ func take_damage(amount: float, source: String = "") -> void:
 	Fx.play(get_tree(), "hit_spark", global_position + Vector3.UP * top * 0.5, 18.0)
 	if hp <= 0.0:
 		_dead = true
+		if is_boss():
+			print(_boss_report())
 		died.emit(self, source)
 		queue_free()
 
@@ -673,6 +680,7 @@ func _guard_process(delta: float) -> void:
 ## comes. A taunting bud (Cactus Brute) in its way gets bitten first.
 func _boss_hunt(delta: float) -> void:
 	_speed_bonus = BOSS_HUNT_SPEED
+	_boss_clock += delta
 	_target = _nearest_plant(TAUNT_RANGE, true)
 	_target_bloom = 0
 	_target_heart = 0 if _target != null else _nearest_heart()
@@ -696,6 +704,8 @@ func _boss_hunt(delta: float) -> void:
 		_attack_timer = 0.0
 	else:
 		velocity = Vector3.ZERO
+		if _target == null and _boss_reached < 0.0:
+			_boss_reached = _boss_clock
 		SideSprite.face(_sprite, goal.x - global_position.x)
 		_attack_timer += delta
 		if _attack_timer >= float(data["interval"]) / _rage_mult:
@@ -703,6 +713,18 @@ func _boss_hunt(delta: float) -> void:
 			if _sprite != null and _sprite.sprite_frames.has_animation(&"attack"):
 				_sprite.play(&"attack")
 			_hit_current_target()
+
+
+## Playtest note printed to the Output panel when the boss dies: how long the
+## fight took, when it reached Albie, and who did the damage.
+func _boss_report() -> String:
+	var parts: PackedStringArray = PackedStringArray()
+	var keys: Array = _boss_tally.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return float(_boss_tally[a]) > float(_boss_tally[b]))
+	for k: String in keys:
+		parts.append("%s %d" % [k if k != "" else "?", roundi(float(_boss_tally[k]))])
+	var reached: String = "never reached Albie" if _boss_reached < 0.0 else "reached Albie at %.1f s" % _boss_reached
+	return "[boss] %s died after %.1f s (%s). Damage by source: %s" % [data["name"], _boss_clock, reached, ", ".join(parts)]
 
 
 func _summon_rats() -> void:

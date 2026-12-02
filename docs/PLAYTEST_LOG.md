@@ -441,3 +441,24 @@ Changes: **the Acid Vat shoots a nest in range first** (`nest_first` in `data/bu
 47. ~~Fixed 12/1 (pass 3, guard).~~ **A pure nest-first vat starves the home base:** everything from that nest walks past it to Albie, the two home buds die in surge 2, and Albie follows (2 runs out of 2).
 48. **The layer is short (6:12) and the second half is easy:** Albie ≥297 after the first nest fell; the Rat King died in seconds after climbing out next to a vat + Cactus Brute. Levers: boss HP (500 → 650+), nests 700, or keep him from being shredded at the breach. Needs a watched boss fight.
 
+## 2026-12-01 (late night): finale pass (Rat King + nests)
+New tool: when the Rat King dies, the Output panel prints a fight report ("[boss] The Rat King died after N s (reached Albie at N s). Damage by source: ..."). Sources: will = Albie's seed spit, bite = Big Bite, plant = buds.
+
+| Try | Setup | Numbers | Result |
+|---|---|---|---|
+| 1 (natural) | Boss **1200 HP**, bite 12, 3 rats / 14 s, berserk ×1.4; nests 700 | Albie Lv 6, 264/300, two buds dazed by the roar at the breach | **Albie died** within ~6 s of the King reaching him (King at ~825/1200) |
+| 2 (debug: Lv 6, fresh Brute + Spitter, Ctrl+N) | same | King 1200 → ~910 when Albie died; the berserk half plus 3 rats per call took Albie 293 → 0 in ~21 s | **Died**: too hard |
+| 3 (same debug setup) | Boss **1000 HP**, 2 rats / 14 s, berserk **×1.25** | Albie ended at 146/300 | **Won in 31.1 s** (reached Albie at 20.8 s; damage: spit 535, buds 255, Big Bite 210) |
+| 4 (natural, ~12 min) | same; nests 700 | West nest 700 → 181 in surge 2, dead in surge 3. **My east push failed twice** (one vat planted outside the creep, the next eaten); the east nest sat at 448 through three overtime surges; Albie dropped to 28/300 | The King came out with Albie at 117/300 and **one** Cactus Brute at home: **Albie died** (King at 953/1000) |
+| 5 (debug: Lv 1–3, fresh buds, Ctrl+N mid-surge) | same | Albie ended at 84/300 (levelled to 5 during the fight) | **Won in 38.2 s** (reached Albie at 23.1 s); no surge report covered the fight |
+
+**Read:**
+- **The Rat King is a real fight now:** 30–40 s when Albie arrives healthy with two buds, and he kills a worn-down Albie (try 4). That's the point of a finale.
+- **Nests 700 vs 550 is not settled.** Try 4 dragged mostly because of my own bad east push, not the HP, but it shows how a failed push snowballs: overtime waves keep coming and Albie bleeds out. Keeping 700 for Will's playtest; drop back to 550 if his runs stall past ~10 min.
+- **Bug found and fixed:** when the last nest died, the end-of-surge report box opened over the boss fight (it covered Albie and the King in try 4). With no nests left the report is now a single feed line ("Surge N over: +X Biomass, +Y XP"); the rewards were already paid.
+- Run length with these numbers is **not measured yet** (no clean full clear). Estimate from pass 3 (6:12) + a ~35 s boss fight + longer nests: roughly 7–8 minutes.
+
+### New problems
+49. ~~Fixed 12/1.~~ **The surge report opened over the boss fight** when the last nest died mid-surge.
+50. **A failed push snowballs:** each overtime surge chips Albie down and eats the replacement buds, and there's no way back once Biomass runs dry. Not necessarily wrong (it's the "staying put starves you" rule), but watch it in Will's runs.
+

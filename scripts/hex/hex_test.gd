@@ -60,7 +60,7 @@ var pose: String = "idle"
 var pose_left: float = 0.0
 var effects: Array[Dictionary] = []  # {"tex": Texture2D, "at": Vector2i, "left": float}
 const FX_TIME: float = 0.8
-const ART_NAMES: Array[String] = ["block_puddle", "block_grate", "root_hub", "root_lr", "root_diag", "root_stump",
+const ART_NAMES: Array[String] = ["backdrop", "block_puddle", "block_grate", "root_hub", "root_lr", "root_diag", "root_stump",
 		"unit_albie_idle", "unit_albie_bite", "unit_albie_tongue", "unit_albie_swallow", "unit_albie_hurt",
 		"unit_rat_s", "unit_rat_m", "unit_rat_l", "unit_roach_s", "unit_roach_m", "unit_roach_l",
 		"fx_bite", "fx_acid", "fx_puddle", "fx_gulp", "fx_grow", "fx_chew", "fx_heal", "fx_burst",
@@ -334,6 +334,14 @@ func _flat(name: String, c: Vector2, wide: float, tint: Color, flip: bool = fals
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2(-4000, -4000), Vector2(8000, 8000)), Color(0.05, 0.06, 0.07))
+	var view: Vector2 = get_viewport_rect().size
+	if art.has("backdrop"):
+		# cover the whole window, cropped evenly if the shapes differ; nearest filtering off for a painting
+		var btex: Texture2D = art["backdrop"]
+		var k: float = maxf(view.x / btex.get_width(), view.y / btex.get_height())
+		var bsize := Vector2(btex.get_width(), btex.get_height()) * k
+		draw_texture_rect(btex, Rect2((view - bsize) / 2.0, bsize), false, Color(0.8, 0.8, 0.8))
+	draw_rect(Rect2(Vector2(PANEL_X - 24.0, 0), Vector2(view.x - PANEL_X + 24.0, view.y)), Color(0.03, 0.04, 0.05, 0.82))
 	var live: Dictionary = game.connected()
 	var pipes: Dictionary = {}
 	for s: Variant in game.data.get("spawns", []):

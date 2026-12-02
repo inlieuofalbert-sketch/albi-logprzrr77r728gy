@@ -24,6 +24,7 @@ Add a row whenever an asset is added or replaced. "AI" = generated with an AI to
 | `assets/ui/icons/res_*.png`, `icon_heart.png` | ChatGPT UI art (see `assets/ui/SOURCE.md`) | ChatGPT | 2026-11-30 | Yes | Cropped | ChatGPT terms |
 | `assets/characters/will_v2/*` | `will_v2/source/will_sheet_chatgpt_v1.png` | ChatGPT | 2026-11-30 | Yes | `tools/side_sheet.py` | ChatGPT terms (old hero; to be replaced by Albie) |
 | `assets/hex/block_floor_a.png`, `block_floor_b.png`, `block_pipe.png`, `block_puddle.png`, `block_grate.png`, `block_wall.png` | `assets/hex/source/floating_blocks_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cut from the sheet, magenta removed, lined up on one canvas size | ChatGPT terms (placeholder until PixelLab) |
+| `assets/hex/backdrop.png` | `assets/hex/source/backdrop_cistern_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | None | ChatGPT terms (placeholder until PixelLab) |
 | `assets/hex/unit_blank.png`, `unit_brute.png`, `unit_spitter.png`, `unit_vat.png` | `assets/hex/source/units_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cut from the sheet, magenta removed | ChatGPT terms (placeholder until PixelLab) |
 | `assets/hex/unit_albie_idle.png`, `_bite`, `_tongue`, `_swallow`, `_hurt` | `assets/hex/source/albie_poses_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cut, magenta removed, placed on one canvas with the roots lined up | ChatGPT terms (placeholder until PixelLab) |
 | `assets/hex/unit_rat_s/m/l.png`, `unit_roach_s/m/l.png` | `assets/hex/source/pack_sizes_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cut, magenta removed | ChatGPT terms (placeholder until PixelLab) |
@@ -37,6 +38,7 @@ Add a row whenever an asset is added or replaced. "AI" = generated with an AI to
 |---|---|---|---|---|
 | `assets/hex/source/sewer_hex_blocks_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | First 2.5D block sheet; replaced the same day by the floating blocks |
 | `assets/hex/source/mage_and_spells_sheet_chatgpt_v1.png`, `leyline_blocks_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Mage portrait with four spell icons, and leyline tiles; saved for later, not in the game yet |
+| `assets/hex/source/albie_forms_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Albie's passive, battle and starved forms; saved for the parked modes idea, not in the game |
 | `assets/hex/source/sewer_hex_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | First, top-down hex tile sheet; replaced the same day by the 2.5D blocks |
 | `assets/characters/albie/concept/albie_master_v1.png` | ChatGPT | 2026-12-01 | Yes | Albie's master sheet; reference for PixelLab |
 | `assets/characters/albie/concept/albie_eye_options_v1.png` | ChatGPT | 2026-12-01 | Yes | Eye study |

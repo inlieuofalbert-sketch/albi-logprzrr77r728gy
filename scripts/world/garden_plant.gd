@@ -47,6 +47,7 @@ var _volley_count: int = 0
 var _blood_acc: float = 0.0
 var _regen_acc: float = 0.0
 var _sprout_left: float = 0.0
+var _stun_left: float = 0.0   # dazed (the Rat King's roar): no attacks, no taunting
 
 
 ## Planted from the hotbar: pops out of the ground and starts fighting after `seconds`.
@@ -123,6 +124,11 @@ func _physics_process(delta: float) -> void:
 		if _haste_timer <= 0.0:
 			_haste_mult = 1.0
 			_update_label()
+	if _stun_left > 0.0:
+		_stun_left -= delta
+		if _stun_left <= 0.0:
+			_update_status_look()
+		return
 	var status: int = GardenNetwork.get_status(uid)
 	if status == GardenNetwork.Status.INACTIVE:
 		if not _tags.has("backup_cling"):
@@ -152,8 +158,21 @@ func _physics_process(delta: float) -> void:
 ## or full HP after evolving), updates upkeep and the label.
 ## Shared Reflex (mutation): strike `target` once, wherever it is. A reflex, not
 ## a normal attack: it doesn't wait for the attack timer.
+## Dazed for `seconds`: doesn't attack or taunt (the Rat King's entrance roar).
+func stun(seconds: float) -> void:
+	if _dead or seconds <= 0.0:
+		return
+	_stun_left = maxf(_stun_left, seconds)
+	Fx.damage_number(get_tree(), global_position + Vector3.UP * (visual_height() + 0.2), 0.0, Color(0.7, 0.75, 1.0), "dazed")
+	_update_status_look()
+
+
+func is_stunned() -> bool:
+	return _stun_left > 0.0
+
+
 func reflex_strike(target: Vermin) -> void:
-	if _dead or _form == null or is_sprouting() or target == null or target.is_dead():
+	if _dead or _form == null or is_sprouting() or target == null or target.is_dead() or _stun_left > 0.0:
 		return
 	var status: int = GardenNetwork.get_status(uid)
 	if status == GardenNetwork.Status.INACTIVE:
@@ -178,7 +197,7 @@ func is_dead() -> bool:
 
 
 func taunts() -> bool:
-	return _form != null and _form.taunts and GardenNetwork.get_status(uid) != GardenNetwork.Status.INACTIVE
+	return _form != null and _form.taunts and _stun_left <= 0.0 and GardenNetwork.get_status(uid) != GardenNetwork.Status.INACTIVE
 
 
 func take_damage(amount: float, attacker: Node3D = null) -> void:
@@ -453,6 +472,8 @@ func _update_status_look() -> void:
 			_body_mat.albedo_color = base.lerp(Color(1.0, 0.7, 0.2), 0.45)
 		_:
 			_body_mat.albedo_color = base.lerp(Color(0.5, 0.5, 0.5), 0.8)
+	if _stun_left > 0.0 and _sprite != null:
+		_sprite.modulate = Color(0.55, 0.6, 0.85)   # dazed: dim and bluish
 	_update_label()
 
 
@@ -465,6 +486,8 @@ func _update_label() -> void:
 			suffix = " (weakened)"
 		GardenNetwork.Status.INACTIVE:
 			suffix = " (inactive)"
+	if _stun_left > 0.0:
+		suffix += " (dazed)"
 	if _shield > 0.0:
 		suffix += "  🛡%d" % ceili(_shield)
 	if _haste_timer > 0.0:

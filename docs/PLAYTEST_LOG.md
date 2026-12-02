@@ -350,6 +350,34 @@ Two screens, nests ~15 m either side of Albie, all other numbers unchanged. Time
 ### New problems
 37. **The lone forward Acid Vat dies to roaches every time** (roaches hunt the nearest bud). This sets the run length. Levers: Tongue Grab 14 m / 5 s (pull roaches off it), a tougher or cheaper vat, roaches preferring buds near Albie, or a clearer "guard your vat" lesson.
 38. **Albie is too safe on layout B** (never below 246/300). Surge sizes may need to come back up for the chamber, or rats should split less evenly.
-39. **The Rat King gets shredded at the breach by forward buds** (parking lot: an entrance shockwave, or boss HP 650).
+39. ~~Fixed 12/1 (entrance roar).~~ **The Rat King gets shredded at the breach by forward buds.**
 40. ~~Fixed 12/1.~~ The banner said "Surge in 0:30: the nests are stirring!" after every nest was dead (the clock kept running). Now the clock stops and the banner tracks the boss, then shows "Layer cleared in m:ss!".
 41. ~~Fixed 12/1.~~ The boss's climb-out timer kept running during a level-up pick.
+
+## 2026-12-01 (night): tuning pass 1 on the feeding chamber (natural run, no debug keys)
+Changes: Tongue Grab 14 m / 5 s (was 10 m / 7 s); vermin hit Albie at ×0.8 (was ×0.5); **the Rat King's entrance roar** dazes buds within 7 m of the breach for 6 s (no attacks, no taunting) and takes 35% of their max HP. Times below are wall-clock (including pick screens); the run clock, which skips pauses, said **8:31**.
+
+| Time | What happened | Albie HP |
+|---|---|---|
+| 1:30 | Lv 2 → Borrowed Tongue (taken early to test it) | 272 |
+| 2:05 | Surge 1 over; Cactus Brute down to 72/200 | 282 |
+| 2:35 | West push: 1 bloom + Acid Vat | |
+| 3:50 | Surge 2 wave 3: the west vat eaten again; a roach got to the Needle Spitter right beside Albie | 259 |
+| 4:30 | Surge 2 over. Vat + Cactus Brute rebuilt at the west nest | 249 |
+| ~6:00 | West nest dies during surge 3 | 246 |
+| 6:50 | Surge 3 over (23 vermin, second wind +20). 117 Biomass | 268 |
+| 7:05 | East push: bloom + vat + Cactus Brute + Needle Spitter | |
+| 8:00–9:10 | Overtime 1 (29 vermin): all three east buds eaten | ~245 lowest |
+| 9:20 | Rebuilt at the east nest (141/550) | 277 |
+| ~9:35 | **East nest dies → the roar dazes 3 buds (−35% HP each) → the Rat King walks to Albie** and fights him there | **79** |
+| ~10:10 | The Rat King dies. "Layer cleared in 8:31!" | |
+
+**Read:**
+- **The finale works now:** the roar gets the Rat King past the forward buds, and the fight happens at Albie's mouth. Albie fell to 79/300, the first real scare on the chamber.
+- **During surges Albie is still safe** (~245 lowest). The ×0.8 barely shows, because the buds and bites kill rats before they arrive. The pressure is on the buds.
+- **The forward Acid Vat still dies every time** (problem 37). Tongue Grab at 14 m reaches it from Albie, but this run exposed why that didn't help: see 42.
+- **Run length 8:31 of play time:** inside the 7–10 minute target.
+
+### New problems
+42. ~~Fixed 12/1.~~ **With Borrowed Tongue, Tongue Grab fired from the bud nearest the target**, so aiming at a roach chewing the Acid Vat yanked it *onto the vat*. Now Albie's own mouth fires whenever the target is in his reach; buds only extend his reach. Checked with debug keys: a rat next to a Cactus Brute 6 m out was pulled to Albie's mouth, stunned.
+43. **Albie is too safe during surges on the chamber** (replaces 38): if he should feel threatened before the boss, more rats need to get past the buds (e.g. rats ignore non-taunting buds harder, or a few "runner" rats per wave), not more damage per bite.

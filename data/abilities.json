@@ -17,8 +17,8 @@
   },
   "tongue_grab": {
     "key": "E",
-    "range": 10.0,
-    "cooldown": 7.0,
+    "range": 14.0,
+    "cooldown": 5.0,
     "pull_seconds": 0.35,
     "stun_seconds": 1.2,
     "land_distance": 1.7,

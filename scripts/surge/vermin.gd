@@ -44,6 +44,12 @@ static var _config_loaded: bool = false
 
 
 ## Reads data/vermin.json once.
+## A number from the "boss" block of data/vermin.json (for one-off boss rules).
+static func boss_num(key: String, default: float) -> float:
+	var boss: Dictionary = DataFile.load_json(DATA_PATH).get("boss", {})
+	return float(boss.get(key, default))
+
+
 static func load_config() -> void:
 	if _config_loaded:
 		return

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01: tuning pass 1 on the feeding chamber (week 2)
+- **Tongue Grab:** 14 m range, 5 s cooldown (was 10 m / 7 s), so pulling vermin off forward buds is in reach.
+- **Tongue Grab fires from Albie first:** with Borrowed Tongue it used to fire from the bud nearest the target, yanking a roach onto the very bud it was eating. Now buds only extend Albie's reach.
+- **Vermin hit Albie at ×0.8** (was ×0.5; `data/vermin.json` `heart_damage_mult`).
+- **The Rat King's entrance roar** (`data/vermin.json` `boss.entrance_roar_*`): when he climbs out, buds within 7 m are dazed for 6 s (dim and bluish, "dazed" tag, no attacks, no taunting) and lose 35% of their max HP. New `GardenPlant.stun()`.
+- Natural run: cleared in 8:31 of play time; Albie fell to 79/300 in the boss fight. See `docs/PLAYTEST_LOG.md` (problems 42–43).
+
 ## 2026-12-01: map pass, layout B "feeding chamber" (week 2)
 - **New default B1F layout** `assets/environment/plates/b1f_chamber.json`: two copies of the nest plate (~58 m), Albie rooted halfway between the breaches (~15 m from each). `data/layout.json` switches back to the old eight-screen `b1f_tunnel.json`.
 - **Rat King climbs out of the last nest killed** (`boss.from_last_nest`): the breach shakes and glows red for ~3 s, then he crawls out ("Warning: your meal appears to have a parent."). The timer pauses with level-up picks.

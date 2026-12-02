@@ -579,6 +579,7 @@ func _emerge_from_nest(entrance: SurgeEntrance) -> void:
 		boom.scale = Vector3.ONE * 5.0
 	_shake = 1.2
 	_spawn_boss(spawn_at)
+	_boss_roar(breach)
 
 
 func _open_lair() -> void:
@@ -605,6 +606,30 @@ func _open_lair() -> void:
 	_shake = 1.2
 	var sp: Array = b.get("spawn", [_img_size.x * 0.5, _img_size.y * 0.7, 0.0])
 	_spawn_boss(image_to_world(Vector2(sp[0], sp[1]), float(sp[2]) if sp.size() > 2 else 0.0, seg))
+
+
+## The Rat King's entrance roar (data/vermin.json boss.entrance_roar_*): buds near
+## the breach are dazed and hurt, so he isn't shredded before he reaches Albie.
+func _boss_roar(at: Vector3) -> void:
+	var r: float = Vermin.boss_num("entrance_roar_radius", 0.0)
+	if r <= 0.0:
+		return
+	var stun_sec: float = Vermin.boss_num("entrance_roar_stun_sec", 5.0)
+	var frac: float = Vermin.boss_num("entrance_roar_damage_frac", 0.0)
+	var hit: int = 0
+	for n: Node in get_tree().get_nodes_in_group(&"garden_plant"):
+		var p := n as GardenPlant
+		if p == null or p.is_dead():
+			continue
+		var d: Vector3 = p.global_position - at
+		if Vector2(d.x, d.z).length() > r:
+			continue
+		if frac > 0.0:
+			p.take_damage(p.max_hp * frac)
+		p.stun(stun_sec)
+		hit += 1
+	if hit > 0:
+		GardenNetwork.log_event("The Rat King ROARS! %d bud%s dazed." % [hit, "" if hit == 1 else "s"], Color(1.0, 0.55, 0.4))
 
 
 ## Puts the floor boss into the world at `pos` (from the lair or the last nest).

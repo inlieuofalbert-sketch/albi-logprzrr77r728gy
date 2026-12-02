@@ -367,7 +367,14 @@ func _pick_with_sources(sources: Array) -> Dictionary:
 	return {"vermin": v2, "source": sources[0]} if v2 != null else {}
 
 
+## Albie's own mouth first whenever he can reach (prey comes to him and he can
+## eat it); a bud only fires when the target is beyond Albie's reach (Borrowed
+## Tongue extends his reach, it doesn't steal his meals). sources[0] is Albie.
 func _nearest_source(v: Vermin, sources: Array) -> Dictionary:
+	if not sources.is_empty():
+		var own: Dictionary = sources[0]
+		if _flat(v.global_position, (own["node"] as Node3D).global_position) <= float(own["range"]):
+			return own
 	var best: Dictionary = {}
 	var best_d: float = INF
 	for s: Dictionary in sources:

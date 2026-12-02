@@ -27,4 +27,3 @@ Ideas that are good but **not now**. Add new ideas here instead of building them
 | Big Bite crits; pay Biomass to reroll mutation cards | More luck per run | Talk with Will |
 | Random run events (flood, golden rat, sinkhole…) | Will asked about "event traits" | Talk with Will |
 | Remove the old pick-your-traits strain templates (`PlantLab.get_active_template`) | Conflicts with "breeding is a roll" | With the breeding rework |
-| Boss entrance shockwave: when the Rat King climbs out, buds right at the breach get knocked back / stunned, so he isn't shredded before he reaches Albie | Layout B run: he came out into the forward Acid Vat and was at 86/500 before reaching Albie | Next tuning pass |

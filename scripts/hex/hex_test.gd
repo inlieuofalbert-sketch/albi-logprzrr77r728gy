@@ -46,6 +46,8 @@ var status: Label
 var feed_box: RichTextLabel
 var note: Label
 var logged: bool = false
+var units: Dictionary = {}  # optional art: res://assets/hex/unit_<name>.png
+const UNIT_TALL: Dictionary = {"albie": 128.0, "blank": 54.0, "brute": 94.0, "spitter": 104.0, "vat": 74.0, "rat": 70.0, "roach": 66.0}
 var tiles: Dictionary = {}  # optional art: res://assets/hex/block_<name>.png (floor_a, floor_b, pipe, wall)
 
 
@@ -57,6 +59,10 @@ func _ready() -> void:
 		var path: String = "res://assets/hex/%s.png" % n
 		if ResourceLoader.exists(path):
 			tiles[n] = load(path)
+	for n2: String in UNIT_TALL:
+		var upath: String = "res://assets/hex/unit_%s.png" % n2
+		if ResourceLoader.exists(upath):
+			units[n2] = load(upath)
 	_build_panel()
 	_refresh()
 
@@ -289,40 +295,44 @@ func _draw() -> void:
 		standing.append({"pos": p["pos"], "what": "pack", "ref": p})
 	standing.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["pos"].y < b["pos"].y)
+	var labels: Array[Array] = []  # drawn after every sprite, so a nearer unit never hides a label
 	for s2: Dictionary in standing:
 		var foot: Vector2 = _hex_to_pixel(s2["pos"])
 		var body: Vector2 = foot - Vector2(0, STAND)
 		_disc(foot, HEX * 0.5, Color(0, 0, 0, 0.45))
 		match String(s2["what"]):
 			"albie":
-				draw_rect(Rect2(foot - Vector2(7, STAND + 6), Vector2(14, STAND + 6)), Color(0.3, 0.5, 0.15))
-				draw_circle(body - Vector2(0, 22), HEX * 0.5, Color(0.85, 0.2, 0.6))
-				draw_circle(body - Vector2(0, 22), HEX * 0.4, Color(0.6, 0.8, 0.2))
-				_text(body + Vector2(0, -24), "ALBIE", 18, Color.WHITE)
-				_text(body + Vector2(0, -4), "%d/%d" % [game.albie_hp, game.albie_max], 18, Color(1, 0.9, 0.9))
+				if not _sprite("albie", foot):
+					draw_rect(Rect2(foot - Vector2(7, STAND + 6), Vector2(14, STAND + 6)), Color(0.3, 0.5, 0.15))
+					draw_circle(body - Vector2(0, 22), HEX * 0.5, Color(0.85, 0.2, 0.6))
+					draw_circle(body - Vector2(0, 22), HEX * 0.4, Color(0.6, 0.8, 0.2))
+					_text(body + Vector2(0, -24), "ALBIE", 18, Color.WHITE)
+				labels.append([foot + Vector2(0, 30), "Albie %d/%d" % [game.albie_hp, game.albie_max], 17, Color(1, 0.9, 0.9)])
 			"clone":
 				var cl2: Dictionary = s2["ref"]
 				var on: bool = live.has(cl2["pos"])
-				var col2: Color = {"blank": Color(0.75, 0.9, 0.7), "brute": Color(0.2, 0.55, 0.25),
-						"spitter": Color(0.3, 0.7, 0.75), "vat": Color(0.65, 0.4, 0.8)}[cl2["type"]]
-				if not on:
-					col2 = col2.darkened(0.6)
-				var half: float = HEX * (0.26 if cl2["type"] == "blank" else 0.4)
-				var tall: float = HEX * (0.5 if cl2["type"] == "blank" else 0.85)
-				draw_rect(Rect2(foot - Vector2(half, tall), Vector2(half * 2.0, tall)), col2.darkened(0.25))
-				draw_rect(Rect2(foot - Vector2(half, tall), Vector2(half * 2.0, tall * 0.3)), col2)
-				var tag: String = "blank" if cl2["type"] == "blank" else String(cl2["type"]).to_upper()
-				if cl2["type"] == "blank" and not cl2["fed"].is_empty():
-					tag = "blank (%s)" % cl2["fed"][0]
-				_text(foot + Vector2(0, -tall * 0.5 - 2), tag, 15, Color.WHITE)
-				_text(foot + Vector2(0, -tall * 0.5 + 16), ("%d/%d" % [int(cl2["hp"]), int(cl2["max"])]) if on else "cut off", 15, Color(1, 0.95, 0.8))
+				var type: String = cl2["type"]
+				if not _sprite(type, foot, Color.WHITE if on else Color(0.35, 0.35, 0.4)):
+					var col2: Color = {"blank": Color(0.75, 0.9, 0.7), "brute": Color(0.2, 0.55, 0.25),
+							"spitter": Color(0.3, 0.7, 0.75), "vat": Color(0.65, 0.4, 0.8)}[type]
+					if not on:
+						col2 = col2.darkened(0.6)
+					var half: float = HEX * (0.26 if type == "blank" else 0.4)
+					var tall: float = HEX * (0.5 if type == "blank" else 0.85)
+					draw_rect(Rect2(foot - Vector2(half, tall), Vector2(half * 2.0, tall)), col2)
+				var tag: String = type.capitalize()
+				if type == "blank" and not cl2["fed"].is_empty():
+					tag = "Blank (ate %s)" % cl2["fed"][0]
+				labels.append([foot + Vector2(0, 28), ("%s %d/%d" % [tag, int(cl2["hp"]), int(cl2["max"])]) if on else tag + ": cut off", 15, Color(0.8, 1.0, 0.8)])
 			"pack":
 				var p2: Dictionary = s2["ref"]
-				var fur := Color(0.55, 0.42, 0.35) if p2["kind"] == "rat" else Color(0.75, 0.45, 0.15)
-				draw_circle(body, HEX * 0.44, Color(0, 0, 0, 0.7))
-				draw_circle(body, HEX * 0.4, fur)
-				_text(body + Vector2(0, -4), HexRules.plural(String(p2["kind"])), 16, Color.WHITE)
-				_text(body + Vector2(0, 16), "x%d" % int(p2["count"]), 20, Color(1, 1, 0.7))
+				if not _sprite(String(p2["kind"]), foot):
+					var fur := Color(0.55, 0.42, 0.35) if p2["kind"] == "rat" else Color(0.75, 0.45, 0.15)
+					draw_circle(body, HEX * 0.44, Color(0, 0, 0, 0.7))
+					draw_circle(body, HEX * 0.4, fur)
+				labels.append([foot + Vector2(0, 28), "%s x%d" % [HexRules.plural(String(p2["kind"])), int(p2["count"])], 18, Color(1, 1, 0.7)])
+	for l: Array in labels:
+		_text(l[0], l[1], l[2], l[3])
 	# what each pack will do next
 	if game.playing():
 		for p3: Dictionary in game.packs:
@@ -343,6 +353,17 @@ func _draw() -> void:
 		_text(BOARD_CENTER + Vector2(0, -8), "THE FLOOR IS YOURS" if won else "ALBIE WILTED", 44,
 				Color(0.6, 1.0, 0.5) if won else Color(1.0, 0.4, 0.4), 840.0)
 		_text(BOARD_CENTER + Vector2(0, 38), "Press R to play again", 22, Color.WHITE)
+
+
+## Draws a unit sprite standing on `foot`. Returns false when there is no art for it.
+func _sprite(kind: String, foot: Vector2, tint: Color = Color.WHITE) -> bool:
+	if not units.has(kind):
+		return false
+	var tex: Texture2D = units[kind]
+	var tall: float = UNIT_TALL[kind]
+	var size := Vector2(tex.get_width() * tall / tex.get_height(), tall)
+	draw_texture_rect(tex, Rect2(foot + Vector2(-size.x / 2.0, 10.0 - size.y), size), false, tint)
+	return true
 
 
 func _arrow(from: Vector2, to: Vector2, color: Color) -> void:

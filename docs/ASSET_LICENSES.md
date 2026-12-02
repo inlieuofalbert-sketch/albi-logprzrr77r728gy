@@ -24,6 +24,7 @@ Add a row whenever an asset is added or replaced. "AI" = generated with an AI to
 | `assets/ui/icons/res_*.png`, `icon_heart.png` | ChatGPT UI art (see `assets/ui/SOURCE.md`) | ChatGPT | 2026-11-30 | Yes | Cropped | ChatGPT terms |
 | `assets/characters/will_v2/*` | `will_v2/source/will_sheet_chatgpt_v1.png` | ChatGPT | 2026-11-30 | Yes | `tools/side_sheet.py` | ChatGPT terms (old hero; to be replaced by Albie) |
 | `assets/hex/block_floor_a.png`, `block_floor_b.png`, `block_pipe.png`, `block_wall.png` | `assets/hex/source/sewer_hex_blocks_chatgpt_v1.png` (generated in ChatGPT from Claude's prompt, sent by Will) | ChatGPT | 2026-12-02 | Yes | Cut from the sheet, magenta removed | ChatGPT terms (placeholder until PixelLab) |
+| `assets/hex/unit_albie.png`, `unit_blank.png`, `unit_brute.png`, `unit_spitter.png`, `unit_vat.png`, `unit_rat.png`, `unit_roach.png` | `assets/hex/source/units_sheet_chatgpt_v1.png` (generated in ChatGPT from Claude's prompt, sent by Will) | ChatGPT | 2026-12-02 | Yes | Cut from the sheet, magenta removed | ChatGPT terms (placeholder until PixelLab) |
 | `assets/characters/will/*` | Will's own project *The Mage's Journey* (character "Aren") | Will's own asset | n/a | Unknown: Will to confirm how Aren was made | Unchanged | Will's own |
 
 ## Concepts and references (not shipped in the game)

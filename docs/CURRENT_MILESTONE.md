@@ -3,6 +3,14 @@
 Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that strangers finish and want to replay.
 **Done = Claude tested it in-game; Will approves weekly.**
 
+## Side track (12/2): hex test, approved by Will
+Will's revised direction (hex tactics, roots, blank clones, clean takes) is recorded in the Google Doc catalog. First test = the fight plus feeding.
+- [x] `scenes/hex/HexTest.tscn` built as a separate scene (F6); rules, data and checks listed in `CHANGELOG.md`
+- [x] Rule checks pass headless; scene played off-screen in Godot 4.7.2 (Linux) with simulated clicks
+- [ ] Run on Will's PC in the editor (not done yet: Claude tested off the PC so Will's screen was left alone)
+- [ ] Will plays it; then 5–10 fresh players (watch: swallowing on purpose, feeding with an aim, understanding a loss)
+- [ ] PixelLab tiles and unit sprites to replace the placeholders
+
 ## Week 1 (Dec 1–7): stabilize and simplify
 - [x] Git repo + `.gitignore`; tag `baseline-2026-12-01`
 - [ ] Private GitHub backup (`albie-must-eat`) pushed

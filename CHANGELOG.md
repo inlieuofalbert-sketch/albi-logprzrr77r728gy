@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-02: hex test scene (fight + feeding prototype)
+- **New, separate scene** `scenes/hex/HexTest.tscn` (open it and press **F6**). The tower-defense build (`Main.tscn`, F5) is untouched.
+- Rules in `scripts/hex/hex_rules.gd` (no drawing), view and input in `scripts/hex/hex_test.gd`, every number in `data/hex_test.json`.
+- What it tests (Will's choices, 12/2): rooted Albie on a 37-hex board, **root lines** (clones only work while connected; a pack that sits on a root for a turn chews through it), **packs with counts** ("Rats x5"), Bite, Tongue pull, **swallow whole at 3 or fewer** (clean: 2 meals + 1 HP; a messy kill gives 1 meal), **blank clones** fed into Brute (rat + rat), Vat (roach + roach) or Spitter (rat + roach), visible enemy intent, then one wave at turn 10.
+- Left out on purpose: the mage, tide meter, leyline hexes, drop tokens, mutations, the town.
+- Placeholder art: units are flat shapes with labels. Floor tiles are ChatGPT placeholders in `assets/hex/` (PixelLab versions to follow).
+- Checks: `godot --headless --path . -s res://scripts/hex/hex_rules_test.gd` (16 rule checks + three bots: doing nothing loses on turn 7, bite-only loses on turn 13, hunt + feed + plant wins).
+- Each finished game appends one line to `user://hex_test_log.jsonl` (swallows, messy kills, feeds, what grew, roots cut, result).
+
 ## 2026-12-01: first Windows build (week 2)
 - Installed the Godot 4.7.2 **Windows x86_64 release** export templates through Godot's template manager (the official mirror dropped the connection a few times; the debug templates are still missing, which only matters for "Export With Debug").
 - Exported a release build to `builds/albie_windows/` (not in git): `AlbieMustEat.exe` (104 MB) + `AlbieMustEat.pck` (126 MB) + `HOW_TO_PLAY.txt` (controls and what to report; copy in `docs/build/`).

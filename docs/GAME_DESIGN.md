@@ -84,3 +84,6 @@ Will's locks for the redesign. The rest of this page still describes the real-ti
   - Steam capsule: AI-made and polished by Will
   - audio: AI-generated
 - **Every asset** goes in `docs/ASSET_LICENSES.md`, with an honest Steam AI disclosure.
+
+## Revised direction (Will, 12/2 evening): recorded in the Google Doc catalog
+Will's later choices replace parts of the section above: Albie goes **down** from sewers under a growing town, as a mage's familiar; clones are **blanks** shaped by what they are fed; root lines; packs with counts; hunts, then a wave; a lost wave wilts the floor; clean takes (swallow whole) for better drops; leyline hexes and mutations; a player-steered town later. Full list and the critiques: "Will's macro design decisions" in the Design catalog. First test built: `scenes/hex/HexTest.tscn` (fight + feeding). Nothing here is in Locked_Decisions yet.

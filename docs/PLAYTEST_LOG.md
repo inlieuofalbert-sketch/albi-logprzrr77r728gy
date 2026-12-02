@@ -1,5 +1,11 @@
 # Playtest log
 
+## 2026-12-02: hex test, first checks (Claude, not on the PC)
+- Build: `scenes/hex/HexTest.tscn` at the 12/2 commit, Godot 4.7.2 Linux, off-screen with simulated key presses and clicks.
+- Played: tongue-pulled Rats x3 and swallowed them (+2 rat meals), grew a root, budded a blank, fed it twice (Brute). Roaches and rats then attacked the Brute as their arrows said. Passing every turn after that lost on turn 11 with one root chewed through.
+- Bots (headless): doing nothing loses on turn 7; bite and swallow only loses on turn 13; hunt + feed + plant wins on turn 15 at 10/10 HP, so a careful player may find it easy. Tune in `data/hex_test.json` after Will's first run.
+- Not yet checked: a run on Will's PC, and how it feels to a person.
+
 One entry per test session. For outside players, record what they **did** (confusion, boredom, restarts), not just what they said.
 
 ---

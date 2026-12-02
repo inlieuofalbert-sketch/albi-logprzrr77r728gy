@@ -5,6 +5,7 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 
 ## Side track (12/2): hex test, approved by Will
 Will's revised direction (hex tactics, roots, blank clones, clean takes) is recorded in the Google Doc catalog. First test = the fight plus feeding.
+- [x] **Converted to the hive rules (12/2 evening):** root heart, energy, sleeping plants, grabbing root, live feed, roots from meals, win by covering the floor. Details in `CHANGELOG.md`.
 - [x] `scenes/hex/HexTest.tscn` built as a separate scene (F6); rules, data and checks listed in `CHANGELOG.md`
 - [x] Rule checks pass headless; scene played off-screen in Godot 4.7.2 (Linux) with simulated clicks
 - [ ] Run on Will's PC in the editor (not done yet: Claude tested off the PC so Will's screen was left alone)

@@ -85,7 +85,7 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 - Test keys (GardenDebugKeys, GardenDebugSeed, PixelGrid) return early when `OS.is_debug_build()` is false, so players never get them.
 
 ## Hex test (12/2, separate from the tower-defense build)
-- `scripts/hex/hex_rules.gd` (`HexRules`, RefCounted): the whole rule set and state (board, roots, clones, packs, meals, turn order). `why_not(action, hex)` and `targets(action)` say what is legal, `act()` does it, `end_turn()` runs clones then vermin, `plan(pack)` is the pack's visible intent.
-- `scripts/hex/hex_test.gd`: draws the board with `_draw()`, builds the side panel, turns keys and clicks into `HexRules.act()`. Optional tile art from `assets/hex/*.png`.
+- `scripts/hex/hex_rules.gd` (`HexRules`, RefCounted): the whole rule set and state (board, root heart, energy, roots, plants, packs, held pack, meals, turn order). Hive version since 12/2 evening: `income()`, `coverage()`, `held()`, `held_ready()`, `plant_at()`, `pipe_hexes()`. `why_not(action, hex)` and `targets(action)` say what is legal, `act()` does it, `end_turn()` runs awake plants then vermin, `plan(pack)` is the pack's visible intent.
+- `scripts/hex/hex_test.gd`: draws the board with `_draw()`, builds the side panel, turns keys and clicks into `HexRules.act()`. Optional tile art from `assets/hex/*.png`. `_window()` draws Albie in his pot in the corner; `_face()` and `_heart_look()` pick the sprites.
 - `data/hex_test.json`: every number (HP, costs, recipes, clone stats, spawns, wave turn).
-- `scripts/hex/hex_rules_test.gd`: headless checks and three bots.
+- `scripts/hex/hex_rules_test.gd`: headless checks and three bots (passive, sleeper, gardener).

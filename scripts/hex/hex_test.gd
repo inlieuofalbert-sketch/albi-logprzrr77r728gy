@@ -1,5 +1,5 @@
 extends Node2D
-## Hex test scene (fight + feeding prototype, 12/2). Flat shapes only: this tests the rules, not the art.
+## Hex test scene, hive version (12/2 evening): root heart, energy, grabbing root, roots from meals.
 ## Open scenes/hex/HexTest.tscn and press F6. The old tower-defense build (Main.tscn, F5) is untouched.
 
 const HEX: float = 74.0
@@ -16,37 +16,32 @@ const GAP: float = 1.05  # tiles drift a little apart
 const BOB: float = 2.5  # and bob by this many pixels
 const WALL_UP: float = 24.0
 const STAND: float = 24.0  # units stand up off the floor by this much
-# Albie's poses share one canvas (475 x 414, roots centred at x = 179, idle pose 406 px tall).
-const ALBIE_K: float = 128.0 / 406.0
-const ALBIE_ANCHOR_X: float = 179.0
+const HEART_K: float = 0.4  # root heart art is 387 x 564 with the root coming down from the top
 const PACK_K: Dictionary = {"rat": 70.0 / 224.0, "roach": 66.0 / 214.0}
 const BOARD_CENTER := Vector2(660, 500)
 const PANEL_X: float = 1280.0
 const ACTIONS: Array[Dictionary] = [
-	{"id": "grow", "key": KEY_1, "label": "1  Grow root"},
-	{"id": "bite", "key": KEY_2, "label": "2  Bite"},
-	{"id": "tongue", "key": KEY_3, "label": "3  Tongue pull"},
-	{"id": "swallow", "key": KEY_4, "label": "4  Swallow whole"},
-	{"id": "bud", "key": KEY_5, "label": "5  Bud a blank"},
-	{"id": "feed_rat", "key": KEY_6, "label": "6  Feed rat meal"},
-	{"id": "feed_roach", "key": KEY_7, "label": "7  Feed roach meal"},
+	{"id": "grow", "key": KEY_1, "label": "1  Place a root  (1 meal)", "icon": "grow"},
+	{"id": "bud", "key": KEY_2, "label": "2  Bud a seedling  (2 energy)", "icon": "bud"},
+	{"id": "feed_rat", "key": KEY_3, "label": "3  Feed seedling a rat meal", "icon": "rat"},
+	{"id": "feed_roach", "key": KEY_4, "label": "4  Feed seedling a roach meal", "icon": "roach"},
+	{"id": "wake", "key": KEY_5, "label": "5  Wake a plant  (1 energy)", "icon": "hp"},
+	{"id": "grab", "key": KEY_6, "label": "6  Grabbing root  (1 energy)", "icon": "tongue"},
+	{"id": "absorb", "key": KEY_7, "label": "7  Absorb held pack  (1 energy)", "icon": "swallow"},
+	{"id": "hand", "key": KEY_8, "label": "8  Hand held pack to a plant  (1 energy)", "icon": "bite"},
 ]
-const HELP: String = """HOW TO PLAY: pick an action (keys 1-7), click a glowing hex. Space ends the turn. R restarts.
-Albie cannot move. 3 action points a turn.
-- Grow root: from any root that reaches Albie.
-- Bite: 3 damage to a pack beside Albie. Killing a pack this way is messy: 1 meal.
-- Tongue pull: drags a pack 2-3 hexes away, in a straight line, to Albie's side.
-- Swallow whole: a pack of 3 or fewer beside Albie. Clean: 2 meals, Albie heals 1.
-- Bud a blank (2 points): a weak clone on a root. Feeding is free; two meals decide it:
-   rat + rat = BRUTE (tough; vermin beside it must fight it)
-   roach + roach = VAT (acid hits everything beside it, even through shells)
-   rat + roach = SPITTER (hits from 3 hexes away)
-Clones act after your turn, only while their roots reach Albie.
-Red arrows show each pack's next move. A pack that sits on a root for a turn chews through it.
-Roaches have shells (1 less damage) and go for clones. Rats go for Albie. Then THE WAVE comes."""
+const HELP: String = """GOAL: cover every floor hex with roots. You lose if the root heart dies.
+Pick an action (keys 1-8), click a glowing hex. Space ends the turn. R restarts.
+- ENERGY refills every turn and grows as roots spread. What you do not spend is lost.
+- Plants SLEEP unless you wake them: 1 energy each, every turn. Awake plants attack by themselves.
+- MEALS buy roots (1 each) or feed seedlings. A plant kill gives 2 meals.
+- Two meals decide a seedling: rat+rat BRUTE (tough, holds vermin), roach+roach VAT (acid all round), rat+roach SPITTER (hits from 3 hexes).
+- GRABBING ROOT: snatch a pack of 3 or fewer within 2 hexes. It bites the heart while held. Next turn, ABSORB it (click the heart) for 4 meals and 1 HP, or HAND it alive to a plant: a seedling grows at once; a grown plant is healed and boosted for 2 turns.
+- Vermin that sit on a root for a turn chew through it. Red arrows show their next move.
+- Roaches have shells (1 less damage) and go for plants. Rats go for the heart. Wave on turn 10."""
 
 var game: HexRules
-var action: String = "bite"
+var action: String = "grow"
 var hover: Vector2i = Vector2i(99, 99)
 var font: Font
 var buttons: Dictionary = {}
@@ -56,12 +51,16 @@ var note: Label
 var logged: bool = false
 var art: Dictionary = {}  # every other optional sprite, by file name without .png
 var clock: float = 0.0
-var pose: String = "idle"
-var pose_left: float = 0.0
+var face: String = "content"  # Albie upstairs: content, hungry, fed, alarmed, asleep, smug
+var face_left: float = 0.0
+var heart_look: String = "healthy"
+var heart_left: float = 0.0
+var kills_seen: int = 0
 var effects: Array[Dictionary] = []  # {"tex": Texture2D, "at": Vector2i, "left": float}
 const FX_TIME: float = 0.8
 const ART_NAMES: Array[String] = ["backdrop", "block_puddle", "block_grate", "root_hub", "root_lr", "root_diag", "root_stump",
-		"unit_albie_idle", "unit_albie_bite", "unit_albie_tongue", "unit_albie_swallow", "unit_albie_hurt",
+		"heart_healthy", "heart_feeding", "heart_hurt", "heart_dormant",
+		"pot_content", "pot_hungry", "pot_fed", "pot_alarmed", "pot_asleep", "pot_smug",
 		"unit_rat_s", "unit_rat_m", "unit_rat_l", "unit_roach_s", "unit_roach_m", "unit_roach_l",
 		"fx_bite", "fx_acid", "fx_puddle", "fx_gulp", "fx_grow", "fx_chew", "fx_heal", "fx_burst",
 		"icon_grow", "icon_bite", "icon_tongue", "icon_swallow", "icon_bud", "icon_rat", "icon_roach", "icon_end", "icon_hp"]
@@ -107,7 +106,7 @@ func _build_panel() -> void:
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", 19)
-		_icon(b, String(a["id"]).trim_prefix("feed_"))
+		_icon(b, String(a["icon"]))
 		b.pressed.connect(_pick.bind(a["id"]))
 		box.add_child(b)
 		buttons[a["id"]] = b
@@ -125,13 +124,13 @@ func _build_panel() -> void:
 	note.custom_minimum_size = Vector2(600, 30)
 	box.add_child(note)
 	feed_box = RichTextLabel.new()
-	feed_box.custom_minimum_size = Vector2(600, 150)
+	feed_box.custom_minimum_size = Vector2(600, 132)
 	feed_box.scroll_following = true
 	feed_box.add_theme_font_size_override("normal_font_size", 18)
 	box.add_child(feed_box)
 	var help := Label.new()
 	help.text = HELP
-	help.add_theme_font_size_override("font_size", 14)
+	help.add_theme_font_size_override("font_size", 13)
 	help.add_theme_color_override("font_color", Color(0.75, 0.8, 0.78))
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.custom_minimum_size = Vector2(600, 0)
@@ -146,10 +145,10 @@ func _icon(b: Button, name: String) -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
-	if pose_left > 0.0:
-		pose_left -= delta
-		if pose_left <= 0.0:
-			pose = "idle"
+	if face_left > 0.0:
+		face_left -= delta
+	if heart_left > 0.0:
+		heart_left -= delta
 	for e: Dictionary in effects.duplicate():
 		e["left"] -= delta
 		if e["left"] <= 0.0:
@@ -157,25 +156,49 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## Turns what the rules just reported into poses and effects.
+## Turns what the rules just reported into Albie's face upstairs, the heart's look, and effects.
 func _show_events() -> void:
 	for e: Dictionary in game.events:
 		var fx: String = e["fx"]
-		if e["at"] == game.albie_pos and fx == "hurt":
-			pose = "hurt"
-			pose_left = 0.7
-		elif fx == "tongue":
-			pose = "tongue"
-			pose_left = 0.6
+		if fx == "hurt":
+			face = "alarmed"
+			face_left = 1.6
+			heart_look = "hurt"
+			heart_left = 1.0
 		elif fx == "gulp":
-			pose = "swallow"
-			pose_left = 0.8
-		elif fx == "bite" and HexRules.dist(e["at"], game.albie_pos) == 1 and game.clone_at(e["at"]).is_empty() and game.ap < 99:
-			pose = "bite"
-			pose_left = 0.5
+			face = "fed"
+			face_left = 2.0
+			if e["at"] == game.heart_pos:
+				heart_look = "feeding"
+				heart_left = 1.4
 		if art.has("fx_" + fx):
 			effects.append({"tex": art["fx_" + fx], "at": e["at"], "left": FX_TIME})
 	game.events.clear()
+	if int(game.stats["plant_kills"]) > kills_seen and face_left <= 0.0:
+		face = "smug"
+		face_left = 1.6
+	kills_seen = int(game.stats["plant_kills"])
+
+
+## The face Albie is making upstairs right now.
+func _face() -> String:
+	if game.phase == "lost":
+		return "asleep"
+	if game.phase == "won":
+		return "smug"
+	if face_left > 0.0:
+		return face
+	if not game.held().is_empty() or not game.targets("grab").is_empty():
+		return "hungry"
+	return "content"
+
+
+func _heart_look() -> String:
+	if game.phase == "lost":
+		return "dormant"
+	if heart_left > 0.0:
+		return heart_look
+	return "hurt" if game.heart_hp * 3 <= game.heart_max else "healthy"
 
 
 func _pick(id: String) -> void:
@@ -210,6 +233,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_R:
 			game.reset()
 			logged = false
+			kills_seen = 0
+			face_left = 0.0
+			heart_left = 0.0
 			note.text = ""
 			_refresh()
 
@@ -218,12 +244,13 @@ func _refresh() -> void:
 	_show_events()
 	var wave: String = "THE WAVE IS HERE" if game.phase == "wave" else "Wave in %d turns" % game.turns_to_wave()
 	if game.phase == "won":
-		wave = "FLOOR HELD"
+		wave = "FLOOR COVERED"
 	elif game.phase == "lost":
-		wave = "ALBIE WILTED"
-	status.text = "Turn %d   |   %s\nAlbie %d/%d HP   |   Action points: %d\nMeals:  rat %d   roach %d   |   Clones %d/%d" % [
-		game.turn, wave, game.albie_hp, game.albie_max, game.ap,
-		int(game.meals["rat"]), int(game.meals["roach"]), game.clones.size(), int(game.data.get("max_clones", 4))]
+		wave = "THE HEART WENT DARK"
+	var cov: Array[int] = game.coverage()
+	status.text = "Turn %d   |   %s\nRoots %d/%d   |   Heart %d/%d HP\nEnergy %d (makes %d a turn)   |   Plants %d/%d\nMeals:  rat %d   roach %d" % [
+		game.turn, wave, cov[0], cov[1], game.heart_hp, game.heart_max, game.energy, game.income(),
+		game.plants.size(), int(game.data.get("max_plants", 5)), int(game.meals["rat"]), int(game.meals["roach"])]
 	for id: String in buttons:
 		var b: Button = buttons[id]
 		b.disabled = game.targets(id).is_empty()
@@ -343,9 +370,7 @@ func _draw() -> void:
 		draw_texture_rect(btex, Rect2((view - bsize) / 2.0, bsize), false, Color(0.8, 0.8, 0.8))
 	draw_rect(Rect2(Vector2(PANEL_X - 24.0, 0), Vector2(view.x - PANEL_X + 24.0, view.y)), Color(0.03, 0.04, 0.05, 0.82))
 	var live: Dictionary = game.connected()
-	var pipes: Dictionary = {}
-	for s: Variant in game.data.get("spawns", []):
-		pipes[Vector2i(int(s["at"][0]), int(s["at"][1]))] = true
+	var pipes: Dictionary = game.pipe_hexes()
 	var glow: Array[Vector2i] = game.targets(action)
 	# back rows first, so nearer tiles overlap the ones behind them
 	var order: Array[Vector2i] = game.cells()
@@ -376,26 +401,27 @@ func _draw() -> void:
 			var joined: bool = live.has(h) and live.has(h + d)
 			var mid: Vector2 = (_hex_to_pixel(h) + _hex_to_pixel(h + d)) / 2.0
 			var seg: String = "root_lr" if d == Vector2i(1, 0) else "root_diag"
-			if not _flat(seg, mid, TILE_W * (0.72 if d == Vector2i(1, 0) else 0.6), Color.WHITE if joined else dull, d == Vector2i(-1, 1)):
+			if not _flat(seg, mid, TILE_W * (0.72 if d == Vector2i(1, 0) else 0.6), Color(1, 1, 1, 0.6) if joined else dull, d == Vector2i(-1, 1)):
 				draw_line(_hex_to_pixel(h), _hex_to_pixel(h + d), Color(0.35, 0.75, 0.3) if joined else Color(0.5, 0.45, 0.25), 9.0)
 	for h: Vector2i in game.roots:
-		if h == game.albie_pos:
+		if h == game.heart_pos:
 			continue
 		if game.gnawed.has(h):
 			_flat("root_stump", _hex_to_pixel(h), TILE_W * 0.5, Color.WHITE)
 		else:
-			_flat("root_hub", _hex_to_pixel(h), TILE_W * 0.42, Color.WHITE if live.has(h) else dull)
+			_flat("root_hub", _hex_to_pixel(h), TILE_W * 0.34, Color(1, 1, 1, 0.7) if live.has(h) else dull)
 	# what the chosen action can reach
 	for h: Vector2i in glow:
 		_ring(_hex_to_pixel(h), 0.93, Color(1.0, 0.9, 0.3), 4.0)
 	if game.in_board(hover):
 		_ring(_hex_to_pixel(hover), 0.86, Color(1, 1, 1, 0.7), 2.0)
 	# everything that stands on the board, back to front
-	var standing: Array[Dictionary] = [{"pos": game.albie_pos, "what": "albie"}]
-	for cl: Dictionary in game.clones:
-		standing.append({"pos": cl["pos"], "what": "clone", "ref": cl})
+	var standing: Array[Dictionary] = [{"pos": game.heart_pos, "what": "heart"}]
+	for cl: Dictionary in game.plants:
+		standing.append({"pos": cl["pos"], "what": "plant", "ref": cl})
 	for p: Dictionary in game.packs:
-		standing.append({"pos": p["pos"], "what": "pack", "ref": p})
+		if not bool(p.get("held", false)):
+			standing.append({"pos": p["pos"], "what": "pack", "ref": p})
 	standing.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return a["pos"].y < b["pos"].y)
 	var labels: Array[Array] = []  # drawn after every sprite, so a nearer unit never hides a label
@@ -404,45 +430,46 @@ func _draw() -> void:
 		var body: Vector2 = foot - Vector2(0, STAND)
 		_disc(foot, HEX * 0.5, Color(0, 0, 0, 0.45))
 		match String(s2["what"]):
-			"albie":
-				if art.has("unit_albie_" + pose):
-					var atex: Texture2D = art["unit_albie_" + pose]
-					var asize := Vector2(atex.get_width(), atex.get_height()) * ALBIE_K
-					draw_texture_rect(atex, Rect2(foot + Vector2(-ALBIE_ANCHOR_X * ALBIE_K, 10.0 - asize.y), asize), false)
+			"heart":
+				var hname: String = "heart_" + _heart_look()
+				if art.has(hname):
+					var htex: Texture2D = art[hname]
+					var hsize := Vector2(htex.get_width(), htex.get_height()) * HEART_K
+					draw_texture_rect(htex, Rect2(foot + Vector2(-hsize.x / 2.0, 22.0 - hsize.y), hsize), false)
 				else:
-					draw_rect(Rect2(foot - Vector2(7, STAND + 6), Vector2(14, STAND + 6)), Color(0.3, 0.5, 0.15))
-					draw_circle(body - Vector2(0, 22), HEX * 0.5, Color(0.85, 0.2, 0.6))
-					draw_circle(body - Vector2(0, 22), HEX * 0.4, Color(0.6, 0.8, 0.2))
-					_text(body + Vector2(0, -24), "ALBIE", 18, Color.WHITE)
-				labels.append([foot + Vector2(0, 30), "Albie %d/%d" % [game.albie_hp, game.albie_max], 17, Color(1, 0.9, 0.9)])
-			"clone":
+					draw_line(foot - Vector2(0, 200), body, Color(0.55, 0.42, 0.28), 14.0)
+					draw_circle(body - Vector2(0, 10), HEX * 0.5, Color(0.55, 0.42, 0.28))
+					draw_circle(body - Vector2(0, 10), HEX * 0.34, Color(0.6, 0.95, 0.4))
+				labels.append([foot + Vector2(0, 34), "Heart %d/%d" % [game.heart_hp, game.heart_max], 17, Color(1, 0.9, 0.9)])
+				var hp2: Dictionary = game.held()
+				if not hp2.is_empty():
+					_pack_sprite(hp2, foot + Vector2(-62, -70))
+					labels.append([foot + Vector2(-62, -52), "HELD %s x%d%s" % [HexRules.plural(String(hp2["kind"])), int(hp2["count"]),
+							"" if game.held_ready() else " (reeling in)"], 15, Color(1.0, 0.75, 0.3)])
+			"plant":
 				var cl2: Dictionary = s2["ref"]
 				var on: bool = live.has(cl2["pos"])
+				var up: bool = on and bool(cl2["awake"])
 				var type: String = cl2["type"]
-				if not _sprite(type, foot, Color.WHITE if on else Color(0.35, 0.35, 0.4)):
+				var tint: Color = Color.WHITE if up else (Color(0.74, 0.76, 0.86) if on else Color(0.35, 0.35, 0.4))
+				if up:
+					_ring(foot, 0.8, Color(0.5, 1.0, 0.5, 0.9), 3.0)
+				if not _sprite(type, foot, tint):
 					var col2: Color = {"blank": Color(0.75, 0.9, 0.7), "brute": Color(0.2, 0.55, 0.25),
 							"spitter": Color(0.3, 0.7, 0.75), "vat": Color(0.65, 0.4, 0.8)}[type]
-					if not on:
-						col2 = col2.darkened(0.6)
 					var half: float = HEX * (0.26 if type == "blank" else 0.4)
 					var tall: float = HEX * (0.5 if type == "blank" else 0.85)
-					draw_rect(Rect2(foot - Vector2(half, tall), Vector2(half * 2.0, tall)), col2)
-				var tag: String = type.capitalize()
+					draw_rect(Rect2(foot - Vector2(half, tall), Vector2(half * 2.0, tall)), col2 * tint)
+				var tag: String = "Seedling" if type == "blank" else type.capitalize()
 				if type == "blank" and not cl2["fed"].is_empty():
-					tag = "Blank (ate %s)" % cl2["fed"][0]
-				labels.append([foot + Vector2(0, 28), ("%s %d/%d" % [tag, int(cl2["hp"]), int(cl2["max"])]) if on else tag + ": cut off", 15, Color(0.8, 1.0, 0.8)])
+					tag = "Seedling (ate %s)" % cl2["fed"][0]
+				var state: String = ": cut off" if not on else (" %d/%d" % [int(cl2["hp"]), int(cl2["max"])]) + ("" if up else "  zz")
+				if int(cl2["buff"]) > 0:
+					state += "  BOOST %d" % int(cl2["buff"])
+				labels.append([foot + Vector2(0, 28), tag + state, 15, Color(0.8, 1.0, 0.8) if up else Color(0.7, 0.75, 0.85)])
 			"pack":
 				var p2: Dictionary = s2["ref"]
-				var grade: String = "s" if int(p2["count"]) <= 3 else ("m" if int(p2["count"]) <= 6 else "l")
-				var pname: String = "unit_%s_%s" % [p2["kind"], grade]
-				if art.has(pname):
-					var ptex: Texture2D = art[pname]
-					var psize := Vector2(ptex.get_width(), ptex.get_height()) * float(PACK_K[p2["kind"]])
-					draw_texture_rect(ptex, Rect2(foot + Vector2(-psize.x / 2.0, 10.0 - psize.y), psize), false)
-				else:
-					var fur := Color(0.55, 0.42, 0.35) if p2["kind"] == "rat" else Color(0.75, 0.45, 0.15)
-					draw_circle(body, HEX * 0.44, Color(0, 0, 0, 0.7))
-					draw_circle(body, HEX * 0.4, fur)
+				_pack_sprite(p2, foot)
 				labels.append([foot + Vector2(0, 28), "%s x%d" % [HexRules.plural(String(p2["kind"])), int(p2["count"])], 18, Color(1, 1, 0.7)])
 	for l: Array in labels:
 		_text(l[0], l[1], l[2], l[3])
@@ -453,16 +480,19 @@ func _draw() -> void:
 		var esize := Vector2(96.0, 96.0 * etex.get_height() / etex.get_width())
 		var at: Vector2 = _hex_to_pixel(e["at"]) - Vector2(0, STAND + (1.0 - life) * 18.0)
 		draw_texture_rect(etex, Rect2(at - esize / 2.0, esize), false, Color(1, 1, 1, minf(1.0, life * 2.0)))
+	_window()
 	# what each pack will do next
 	if game.playing():
 		for p3: Dictionary in game.packs:
+			if bool(p3.get("held", false)):
+				continue
 			var from: Vector2 = _hex_to_pixel(p3["pos"]) - Vector2(0, STAND)
 			var todo: Dictionary = game.plan(p3)
 			var to: Vector2 = _hex_to_pixel(todo["at"]) - Vector2(0, STAND)
 			match String(todo["do"]):
 				"move":
 					_arrow(from, to, Color(1.0, 0.5, 0.4, 0.8))
-				"attack_albie", "attack_clone":
+				"attack_heart", "attack_plant":
 					_arrow(from, to, Color(1.0, 0.15, 0.15))
 					_text((from + to) / 2.0 + Vector2(0, -8), "-%d" % int(todo["damage"]), 20, Color(1.0, 0.4, 0.4))
 				"cut":
@@ -470,9 +500,40 @@ func _draw() -> void:
 	else:
 		var won: bool = game.phase == "won"
 		draw_rect(Rect2(BOARD_CENTER - Vector2(430, 70), Vector2(860, 140)), Color(0, 0, 0, 0.8))
-		_text(BOARD_CENTER + Vector2(0, -8), "THE FLOOR IS YOURS" if won else "ALBIE WILTED", 44,
+		_text(BOARD_CENTER + Vector2(0, -8), "THE FLOOR IS YOURS" if won else "THE HEART WENT DARK", 44,
 				Color(0.6, 1.0, 0.5) if won else Color(1.0, 0.4, 0.4), 840.0)
 		_text(BOARD_CENTER + Vector2(0, 38), "Press R to play again", 22, Color.WHITE)
+
+
+func _pack_sprite(p: Dictionary, foot: Vector2) -> void:
+	var grade: String = "s" if int(p["count"]) <= 3 else ("m" if int(p["count"]) <= 6 else "l")
+	var pname: String = "unit_%s_%s" % [p["kind"], grade]
+	if art.has(pname):
+		var ptex: Texture2D = art[pname]
+		var psize := Vector2(ptex.get_width(), ptex.get_height()) * float(PACK_K[p["kind"]])
+		draw_texture_rect(ptex, Rect2(foot + Vector2(-psize.x / 2.0, 10.0 - psize.y), psize), false)
+	else:
+		var fur := Color(0.55, 0.42, 0.35) if p["kind"] == "rat" else Color(0.75, 0.45, 0.15)
+		draw_circle(foot - Vector2(0, STAND), HEX * 0.44, Color(0, 0, 0, 0.7))
+		draw_circle(foot - Vector2(0, STAND), HEX * 0.4, fur)
+
+
+## Albie in his pot upstairs, in a framed window in the corner, reacting to what happens below.
+func _window() -> void:
+	var box := Rect2(Vector2(22, 22), Vector2(236, 268))
+	draw_rect(box.grow(5.0), Color(0.36, 0.25, 0.14))
+	draw_rect(box, Color(0.93, 0.84, 0.66))
+	draw_rect(Rect2(box.position, Vector2(box.size.x, box.size.y * 0.62)), Color(0.72, 0.86, 0.9))
+	var pname: String = "pot_" + _face()
+	if art.has(pname):
+		var tex: Texture2D = art[pname]
+		var wide: float = 216.0
+		var size := Vector2(wide, wide * tex.get_height() / tex.get_width())
+		var hop: float = absf(sin(clock * 6.0)) * 5.0 if _face() == "fed" else 0.0
+		draw_texture_rect(tex, Rect2(box.position + Vector2((box.size.x - wide) / 2.0, box.size.y - size.y - 8.0 - hop), size), false)
+	else:
+		_text(box.get_center(), _face().to_upper(), 22, Color.WHITE)
+	_text(box.position + Vector2(box.size.x / 2.0, box.size.y + 26.0), "Albie, upstairs", 18, Color(1.0, 0.95, 0.8))
 
 
 ## Draws a unit sprite standing on `foot`. Returns false when there is no art for it.

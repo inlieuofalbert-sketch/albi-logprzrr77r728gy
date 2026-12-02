@@ -87,3 +87,14 @@ Will's locks for the redesign. The rest of this page still describes the real-ti
 
 ## Revised direction (Will, 12/2 evening): recorded in the Google Doc catalog
 Will's later choices replace parts of the section above: Albie goes **down** from sewers under a growing town, as a mage's familiar; clones are **blanks** shaped by what they are fed; root lines; packs with counts; hunts, then a wave; a lost wave wilts the floor; clean takes (swallow whole) for better drops; leyline hexes and mutations; a player-steered town later. Full list and the critiques: "Will's macro design decisions" in the Design catalog. First test built: `scenes/hex/HexTest.tscn` (fight + feeding). Nothing here is in Locked_Decisions yet.
+
+## Hive direction (Will, 12/2 late evening): not yet in the Google Doc catalog
+Will's choices after the 17:12 catalog save. Nothing here is locked.
+- **Albie is a small, cute cactus in a pot** in the mage's room upstairs, a mascot meant to sell as a plush (with a round root-pattern quilt). He replaces the monster-plant look. He grows through **evolution stages** (seedling, bud, bloom, crown, elder; five proposed) and stays cute.
+- **The hive:** Albie is the heart; his offspring are fierce monster plants (Ripper, Melter, Bloodthorn, Crusher, Choker, Spore Puffer as concepts). Cute parent, monstrous children.
+- **On the board:** a root heart on the centre hex, with Albie reacting in a corner window. The mage is never fully shown.
+- **Energy:** the heart makes energy each turn and the plants share it.
+- **The heart's own move:** a grabbing root that absorbs a small pack or hands it alive to a plant. Each plant type reacts differently to live prey. The mage's spells come later.
+- **Roots come from feeding** and the player places them; the floor is won when roots cover it.
+- First test built: the hive version of `scenes/hex/HexTest.tscn` (see `CHANGELOG.md`).
+

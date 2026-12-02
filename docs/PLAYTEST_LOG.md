@@ -480,3 +480,16 @@ Built: Borrowed Tongue can tear the core out of a nest at 20% HP or less (bud wi
 ### New problems
 51. **Nest cores may rarely matter:** with the nest-first Acid Vat, a nest goes from 20% to dead in ~15–20 s on its own. The core is a faster finish plus +15 Biomass, and it matters most when the vat has died. Watch in Will's runs; levers: a higher hp_frac (30%) or a bigger bonus.
 
+
+## 2026-12-02 (evening): hex test, hive rules, bots only
+Not played by a person yet. Off-screen run with Linux Godot plus three bots.
+- **Passive bot:** loses on turn 8 (heart 12 HP, nothing built).
+- **Sleeper bot** (builds four plants, never wakes them): loses on turn 12. Waking plants is required, as intended.
+- **Gardener bot** (uses the held pack, feeds seedlings, wakes plants with a target, grabs small packs, spends spare meals on roots near the heart): wins on turn 32, heart 7/12, 49 roots placed, 15 chewed off, 10 packs absorbed, 2 live feeds, 5 plant kills, no plants lost.
+- The first numbers were too hard without Albie's bite (the bot died on turn 15 with 13/35 covered). Changed: heart 12 HP, Brute 3 damage, Vat 2 damage, smaller wave, energy grows with roots.
+
+### To watch when Will plays
+52. **The bot left 101 energy unspent** over 31 turns. Late on there may be more energy than things to spend it on, which would remove the "who gets power" choice. If so: lower the base, or raise the cap on plants.
+53. **32 turns may be long** for one floor, and the last third is mopping up while roots get chewed.
+54. **Absorbing beats handing over** for the bot (10 absorbs, 2 live feeds). The boosts may need to be stronger to be worth the meals given up.
+55. **Dense roots are hard to read** late in the game, even at 60% opacity.

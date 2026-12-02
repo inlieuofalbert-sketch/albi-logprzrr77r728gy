@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-02 (evening): hex test converted to the hive rules
+Will's choices this evening replace most of the first hex test's rules. Same scene (`scenes/hex/HexTest.tscn`, F6), same board, backdrop and vermin.
+- **Root heart** on the centre hex replaces Albie on the board. If it dies, the floor is lost. Albie sits in his pot **upstairs**, shown in a corner window, and reacts (content, hungry, fed, alarmed, smug, asleep).
+- **Energy** replaces action points: the heart makes 4 a turn, plus 1 for every 8 hexes of living root. Unspent energy is lost.
+- **Plants sleep unless woken** (1 energy each, every turn). Awake plants attack by themselves as before. A sleeping Brute does not hold vermin.
+- **Grabbing root** replaces bite, tongue and swallow: snatch a pack of 3 or fewer within 2 hexes (1 energy). It bites the heart while held. From the next turn, **absorb** it (4 meals, heart heals 1) or **hand it alive** to a plant.
+- **Live feed:** a seedling fed live prey grows at once (rats: Brute, roaches: Vat). A grown plant is healed and boosted for 2 turns (Brute and Vat double damage; Spitter +1 range and ignores shells) and gives 2 meals.
+- **Roots come from meals:** placing a root costs 1 meal and no energy. Meals also feed seedlings (two meals decide the type, as before). A plant kill gives 2 meals. The game starts with 4 rat meals.
+- **Win by covering the floor:** all 35 open hexes rooted and joined to the heart. The wave still comes on turn 10 (smaller: 8, 6, 5, then 6), and after it the pipes drip a pack every 2 turns until the floor is covered.
+- "Clones" are now **plants** and "blanks" are **seedlings** in the code and on screen. Brute 7 HP / 3 damage, Vat 5 HP / 2 damage, heart 12 HP.
+- New art cut from Will's ChatGPT sheets: `assets/hex/heart_{healthy,feeding,hurt,dormant}.png`, `assets/hex/pot_{content,hungry,fed,alarmed,asleep,smug}.png`. The old `unit_albie_*.png` poses are no longer used. The four plants still use the old Brute, Spitter, Vat and blank sprites.
+- Checks: 29 rule checks + three bots (doing nothing loses on turn 8; growing plants but never waking them loses on turn 12; feeding, waking and spreading roots wins on turn 32 with 7/12 HP).
+- Not built yet: the six new plant types, growth stages, the mage's spells, leylines, tide meter.
+
 ## 2026-12-02: hex test scene (fight + feeding prototype)
 - **New, separate scene** `scenes/hex/HexTest.tscn` (open it and press **F6**). The tower-defense build (`Main.tscn`, F5) is untouched.
 - Rules in `scripts/hex/hex_rules.gd` (no drawing), view and input in `scripts/hex/hex_test.gd`, every number in `data/hex_test.json`.

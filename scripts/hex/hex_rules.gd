@@ -1,28 +1,35 @@
 class_name HexRules
 extends RefCounted
-## Rules for the hex test (fight + feeding prototype, 12/2). No drawing, no input:
+## Rules for the hex test, hive version (12/2 evening). No drawing, no input:
 ## the scene (hex_test.gd) and the headless test both drive this class.
 ## All numbers come from res://data/hex_test.json.
+##
+## The root heart sits on the centre hex and makes energy every turn. Plants cost energy to wake;
+## a plant that is not woken sleeps through the turn. The heart's grabbing root snatches a small
+## pack, which is then absorbed (meals, heal) or handed alive to a plant (each type reacts).
+## Meals are spent to place roots or to feed blanks. The floor is won when roots cover it.
 
 const DATA_PATH: String = "res://data/hex_test.json"
 const DIRS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1),
 	Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1),
 ]
+const HELD: Vector2i = Vector2i(50, 50)  # off-board place for the pack in the heart's grip
 
 var data: Dictionary = {}
 var radius: int = 3
 var walls: Dictionary = {}
-var albie_pos: Vector2i = Vector2i.ZERO
-var albie_hp: int = 10
-var albie_max: int = 10
-var ap: int = 3
+var heart_pos: Vector2i = Vector2i.ZERO
+var heart_hp: int = 10
+var heart_max: int = 10
+var energy: int = 4
 var turn: int = 1
 var phase: String = "hunt"  # hunt, wave, won, lost
-var roots: Dictionary = {}  # Vector2i -> true (Albie's own hex is always a root)
+var roots: Dictionary = {}  # Vector2i -> true (the heart's own hex is always a root)
 var gnawed: Dictionary = {}  # Vector2i -> pack id that will cut this root on its next turn
-var clones: Array[Dictionary] = []
-var packs: Array[Dictionary] = []
+var plants: Array[Dictionary] = []  # {id, pos, type, hp, max, fed, awake, buff}
+var packs: Array[Dictionary] = []  # {id, kind, count, pos, held}
+var held_since: int = 0  # turn the held pack was grabbed
 var meals: Dictionary = {"rat": 0, "roach": 0}
 var lines: Array[String] = []
 var stats: Dictionary = {}
@@ -40,24 +47,24 @@ func reset() -> void:
 	walls.clear()
 	for w: Variant in data.get("walls", []):
 		walls[Vector2i(int(w[0]), int(w[1]))] = true
-	var a: Dictionary = data.get("albie", {})
-	albie_max = int(a.get("hp", 10))
-	albie_hp = albie_max
-	ap = int(a.get("ap", 3))
+	heart_max = _heart("hp", 10)
+	heart_hp = heart_max
+	energy = _heart("energy", 4)
 	turn = 1
 	phase = "hunt"
-	roots = {albie_pos: true}
+	roots = {heart_pos: true}
 	gnawed.clear()
-	clones.clear()
+	plants.clear()
 	packs.clear()
-	meals = {"rat": 0, "roach": 0}
+	held_since = 0
+	meals = {"rat": _meal("start_rat", 4), "roach": _meal("start_roach", 0)}
 	lines.clear()
 	events.clear()
-	stats = {"swallows": 0, "messy_kills": 0, "clone_kills": 0, "feeds": [], "grown": [],
-			"roots_grown": 0, "roots_cut": 0, "clones_lost": 0, "turns": 0}
+	stats = {"absorbed": 0, "live_feeds": [], "plant_kills": 0, "feeds": [], "grown": [],
+			"roots_placed": 0, "roots_cut": 0, "plants_lost": 0, "wakes": 0, "energy_unspent": 0, "turns": 0}
 	_next_id = 1
 	_spawn_for_turn(turn)
-	_say("Turn 1. Albie wakes up hungry.")
+	_say("Turn 1. The taproot breaks through the ceiling. Upstairs, Albie is hungry.")
 
 
 # ---------- hex helpers ----------
@@ -88,22 +95,35 @@ func pack_at(h: Vector2i) -> Dictionary:
 	return {}
 
 
-func clone_at(h: Vector2i) -> Dictionary:
-	for c: Dictionary in clones:
+func plant_at(h: Vector2i) -> Dictionary:
+	for c: Dictionary in plants:
 		if c["pos"] == h:
 			return c
 	return {}
 
 
+## The pack in the heart's grip, or {}.
+func held() -> Dictionary:
+	for p: Dictionary in packs:
+		if bool(p.get("held", false)):
+			return p
+	return {}
+
+
+## True once the held pack has been reeled in (the turn after the grab).
+func held_ready() -> bool:
+	return not held().is_empty() and held_since < turn
+
+
 func is_free(h: Vector2i) -> bool:
-	return in_board(h) and not walls.has(h) and h != albie_pos \
-			and pack_at(h).is_empty() and clone_at(h).is_empty()
+	return in_board(h) and not walls.has(h) and h != heart_pos \
+			and pack_at(h).is_empty() and plant_at(h).is_empty()
 
 
-## Root hexes still joined to Albie.
+## Root hexes still joined to the heart.
 func connected() -> Dictionary:
-	var seen: Dictionary = {albie_pos: true}
-	var todo: Array[Vector2i] = [albie_pos]
+	var seen: Dictionary = {heart_pos: true}
+	var todo: Array[Vector2i] = [heart_pos]
 	while not todo.is_empty():
 		var h: Vector2i = todo.pop_back()
 		for d: Vector2i in DIRS:
@@ -114,20 +134,48 @@ func connected() -> Dictionary:
 	return seen
 
 
+## [hexes covered by roots that reach the heart, hexes that can be covered].
+func coverage() -> Array[int]:
+	var live: Dictionary = connected()
+	var total: int = 0
+	var have: int = 0
+	for h: Vector2i in cells():
+		if walls.has(h):
+			continue
+		total += 1
+		if live.has(h):
+			have += 1
+	return [have, total]
+
+
+## Energy the heart makes each turn: a base amount, plus 1 for every few hexes of living root.
+func income() -> int:
+	var per: int = _heart("roots_per_energy", 0)
+	return _heart("energy", 4) + (0 if per < 1 else (coverage()[0] - 1) / per)
+
+
+func meal_total() -> int:
+	return int(meals.get("rat", 0)) + int(meals.get("roach", 0))
+
+
 func cost(action: String) -> int:
-	return int(data.get("costs", {}).get(action, 1))
+	return int(data.get("costs", {}).get(action, 0))
 
 
-func _albie(key: String, default: int) -> int:
-	return int(data.get("albie", {}).get(key, default))
+func _heart(key: String, default: int) -> int:
+	return int(data.get("heart", {}).get(key, default))
+
+
+func _meal(key: String, default: int) -> int:
+	return int(data.get("meals", {}).get(key, default))
 
 
 func _vermin(kind: String, key: String, default: Variant) -> Variant:
 	return data.get("vermin", {}).get(kind, {}).get(key, default)
 
 
-func _clone_num(type: String, key: String, default: Variant) -> Variant:
-	return data.get("clones", {}).get(type, {}).get(key, default)
+func _plant_num(type: String, key: String, default: Variant) -> Variant:
+	return data.get("plants", {}).get(type, {}).get(key, default)
 
 
 func playing() -> bool:
@@ -140,7 +188,8 @@ func turns_to_wave() -> int:
 
 # ---------- what the player may do ----------
 
-## Hexes where `action` is allowed right now. Feed actions are "feed_rat" / "feed_roach".
+## Hexes where `action` is allowed right now.
+## Actions: grow, bud, feed_rat, feed_roach, wake, grab, absorb, hand.
 func targets(action: String) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if not playing():
@@ -156,82 +205,83 @@ func why_not(action: String, h: Vector2i) -> String:
 	if not playing():
 		return "The fight is over."
 	var base: String = "feed" if action.begins_with("feed") else action
-	if ap < cost(base):
-		return "Not enough action points."
+	if energy < cost(base):
+		return "Not enough energy this turn."
 	if not in_board(h):
 		return "Off the board."
 	var p: Dictionary = pack_at(h)
-	var c: Dictionary = clone_at(h)
+	var c: Dictionary = plant_at(h)
+	var live: Dictionary = connected()
 	match base:
 		"grow":
-			if roots.has(h):
+			if meal_total() < 1:
+				return "No meals to grow with. Roots grow when Albie is fed."
+			if live.has(h):
 				return "Already a root."
 			if walls.has(h):
 				return "Solid wall."
 			if not p.is_empty():
 				return "Vermin are standing there."
-			var live: Dictionary = connected()
+			if roots.has(h):
+				return ""  # a cut-off root may be regrown into
 			for d: Vector2i in DIRS:
 				if live.has(h + d):
 					return ""
-			return "Roots grow from roots that reach Albie."
-		"bite":
-			if p.is_empty():
-				return "Nothing to bite."
-			if dist(h, albie_pos) != 1:
-				return "Albie bites what is next to him."
-			return ""
-		"tongue":
-			if p.is_empty():
-				return "Nothing to pull."
-			var dd: int = dist(h, albie_pos)
-			if dd < 2 or dd > _albie("tongue_range", 3):
-				return "Tongue reaches 2 to %d hexes." % _albie("tongue_range", 3)
-			var step: Vector2i = _line_step(h)
-			if step == Vector2i.ZERO:
-				return "Tongue pulls in a straight line."
-			var probe: Vector2i = albie_pos + step
-			while probe != h:
-				if walls.has(probe):
-					return "A wall is in the way."
-				probe += step
-			if not is_free(albie_pos + step):
-				return "The hex next to Albie on that line is taken."
-			return ""
-		"swallow":
-			if p.is_empty():
-				return "Nothing to swallow."
-			if dist(h, albie_pos) != 1:
-				return "Albie swallows what is next to him."
-			if int(p["count"]) > _albie("swallow_max", 3):
-				return "Too many to swallow whole. Get them to %d or fewer." % _albie("swallow_max", 3)
-			return ""
+			return "Roots grow from roots that reach the heart."
 		"bud":
-			if h == albie_pos or not connected().has(h):
-				return "Blanks bud on roots that reach Albie."
+			if h == heart_pos or not live.has(h):
+				return "Seedlings bud on roots that reach the heart."
 			if not c.is_empty() or not p.is_empty():
 				return "That hex is taken."
-			if clones.size() >= int(data.get("max_clones", 4)):
-				return "Albie cannot support more clones."
+			if plants.size() >= int(data.get("max_plants", 5)):
+				return "The heart cannot support more plants."
 			return ""
 		"feed":
 			var kind: String = action.trim_prefix("feed_")
 			if c.is_empty() or c["type"] != "blank":
-				return "Feed a blank."
-			if not connected().has(h):
-				return "That blank is cut off from Albie."
+				return "Feed a seedling."
+			if not live.has(h):
+				return "That seedling is cut off from the heart."
 			if int(meals.get(kind, 0)) < 1:
 				return "No %s meals in stock." % kind
 			return ""
+		"wake":
+			if c.is_empty():
+				return "Wake a plant."
+			if not live.has(h):
+				return "That plant is cut off from the heart."
+			if bool(c["awake"]):
+				return "Already awake this turn."
+			return ""
+		"grab":
+			if not held().is_empty():
+				return "The root is already holding a pack."
+			if p.is_empty():
+				return "Nothing to grab."
+			if dist(h, heart_pos) > _heart("grab_range", 2):
+				return "The grabbing root reaches %d hexes from the heart." % _heart("grab_range", 2)
+			if int(p["count"]) > _heart("grab_max", 3):
+				return "Too many to hold. Get them to %d or fewer." % _heart("grab_max", 3)
+			return ""
+		"absorb":
+			if held().is_empty():
+				return "Grab a pack first."
+			if not held_ready():
+				return "The root is still reeling them in. Next turn."
+			if h != heart_pos:
+				return "Click the heart to absorb the held pack."
+			return ""
+		"hand":
+			if held().is_empty():
+				return "Grab a pack first."
+			if not held_ready():
+				return "The root is still reeling them in. Next turn."
+			if c.is_empty():
+				return "Hand the held pack to a plant."
+			if not live.has(h):
+				return "That plant is cut off from the heart."
+			return ""
 	return "Unknown action."
-
-
-func _line_step(h: Vector2i) -> Vector2i:
-	var d: Vector2i = h - albie_pos
-	if d.x == 0 or d.y == 0 or d.x + d.y == 0:
-		var n: int = dist(h, albie_pos)
-		return Vector2i(d.x / n, d.y / n)
-	return Vector2i.ZERO
 
 
 ## Carry out an action. Returns "" on success, or the reason it failed.
@@ -240,64 +290,89 @@ func act(action: String, h: Vector2i) -> String:
 	if why != "":
 		return why
 	var base: String = "feed" if action.begins_with("feed") else action
-	ap -= cost(base)
+	energy -= cost(base)
 	match base:
 		"grow":
+			var kind: String = "rat" if int(meals.get("rat", 0)) >= int(meals.get("roach", 0)) else "roach"
+			meals[kind] = int(meals[kind]) - 1
 			roots[h] = true
 			_fx("grow", h)
-			stats["roots_grown"] += 1
+			stats["roots_placed"] += 1
 			_say("A root pushes into the muck.")
-		"bite":
-			var p: Dictionary = pack_at(h)
-			var dmg: int = maxi(0, _albie("bite_damage", 3) - int(_vermin(p["kind"], "armor", 0)))
-			_fx("bite", h)
-			_hurt_pack(p, dmg, "albie")
-		"tongue":
-			var p2: Dictionary = pack_at(h)
-			_leave_hex(p2)
-			p2["pos"] = albie_pos + _line_step(h)
-			_fx("tongue", p2["pos"])
-			_say("Tongue! %s land at Albie's feet." % _name(p2))
-		"swallow":
-			var p3: Dictionary = pack_at(h)
-			var gain: int = int(data.get("meals", {}).get("clean", 2))
-			meals[p3["kind"]] = int(meals.get(p3["kind"], 0)) + gain
-			albie_hp = mini(albie_max, albie_hp + _albie("swallow_heal", 1))
-			stats["swallows"] += 1
-			_fx("gulp", h)
-			_fx("heal", albie_pos)
-			_say("GULP. %s swallowed whole: +%d %s meals." % [_name(p3), gain, p3["kind"]])
-			_remove_pack(p3)
 		"bud":
-			var hp: int = int(_clone_num("blank", "hp", 2))
-			clones.append({"id": _next_id, "pos": h, "type": "blank", "hp": hp, "max": hp, "fed": []})
+			var hp: int = int(_plant_num("blank", "hp", 2))
+			plants.append({"id": _next_id, "pos": h, "type": "blank", "hp": hp, "max": hp, "fed": [], "awake": false, "buff": 0})
 			_next_id += 1
-			_say("Albie buds a blank. Feed it to decide what it becomes.")
+			_say("A seedling buds. Feed it to decide what it becomes.")
 		"feed":
-			var kind: String = action.trim_prefix("feed_")
-			var c: Dictionary = clone_at(h)
-			meals[kind] = int(meals[kind]) - 1
-			c["fed"].append(kind)
-			stats["feeds"].append(kind)
+			var kind2: String = action.trim_prefix("feed_")
+			var c: Dictionary = plant_at(h)
+			meals[kind2] = int(meals[kind2]) - 1
+			c["fed"].append(kind2)
+			stats["feeds"].append(kind2)
 			if c["fed"].size() >= int(data.get("feeds_to_grow", 2)):
-				_grow_up(c)
+				var fed: Array = c["fed"].duplicate()
+				fed.sort()
+				var key: String = "+".join(PackedStringArray(fed))
+				_grow_up(c, String(data.get("recipes", {}).get(key, "brute")), key.replace("+", " and "))
 			else:
-				_say("The blank gulps a %s meal. One more decides it." % kind)
+				_say("The seedling gulps a %s meal. One more decides it." % kind2)
+		"wake":
+			var c2: Dictionary = plant_at(h)
+			c2["awake"] = true
+			stats["wakes"] += 1
+			_say("The %s stirs. It will act this turn." % _label(c2))
+		"grab":
+			var p: Dictionary = pack_at(h)
+			_leave_hex(p)
+			_fx("tongue", h)
+			p["pos"] = HELD
+			p["held"] = true
+			held_since = turn
+			_say("A root whips out and snatches %s. They will bite until they are eaten." % _name(p))
+		"absorb":
+			var p2: Dictionary = held()
+			var gain: int = _meal("clean", 4)
+			meals[p2["kind"]] = int(meals.get(p2["kind"], 0)) + gain
+			heart_hp = mini(heart_max, heart_hp + _heart("absorb_heal", 1))
+			stats["absorbed"] += 1
+			_fx("gulp", heart_pos)
+			_fx("heal", heart_pos)
+			_say("The heart swallows %s whole: +%d %s meals. Upstairs, Albie's cheeks bulge." % [_name(p2), gain, p2["kind"]])
+			packs.erase(p2)
+		"hand":
+			var p3: Dictionary = held()
+			var c3: Dictionary = plant_at(h)
+			_live_feed(c3, p3)
+			packs.erase(p3)
 	_check_end()
 	return ""
 
 
-func _grow_up(c: Dictionary) -> void:
-	var fed: Array = c["fed"].duplicate()
-	fed.sort()
-	var key: String = "+".join(PackedStringArray(fed))
-	var type: String = String(data.get("recipes", {}).get(key, "brute"))
+func _grow_up(c: Dictionary, type: String, ate: String) -> void:
 	c["type"] = type
-	c["max"] = int(_clone_num(type, "hp", 3))
+	c["max"] = int(_plant_num(type, "hp", 3))
 	c["hp"] = c["max"]
 	stats["grown"].append(type)
 	_fx("burst", c["pos"])
-	_say("The blank fed on %s grows into a %s!" % [key.replace("+", " and "), type.to_upper()])
+	_say("The seedling fed on %s grows into a %s!" % [ate, type.to_upper()])
+
+
+## A plant eats a pack alive. Seedlings grow on the spot; grown plants get their own boost.
+func _live_feed(c: Dictionary, p: Dictionary) -> void:
+	var kind: String = p["kind"]
+	stats["live_feeds"].append(c["type"])
+	_fx("gulp", c["pos"])
+	if c["type"] == "blank":
+		_grow_up(c, String(data.get("live_growth", {}).get(kind, "brute")), "live %s" % plural(kind).to_lower())
+		return
+	var gain: int = _meal("live", 2)
+	meals[kind] = int(meals.get(kind, 0)) + gain
+	c["buff"] = int(data.get("buff_turns", 2))
+	c["hp"] = c["max"]
+	var what: String = {"brute": "It FRENZIES: double damage", "spitter": "It OVERLOADS: longer shots that punch through shells",
+			"vat": "It SWELLS: double acid"}.get(c["type"], "It surges")
+	_say("The %s eats %s alive. %s for %d turns. +%d %s meals." % [c["type"], _name(p), what, int(c["buff"]), gain, kind])
 
 
 # ---------- end of turn ----------
@@ -306,7 +381,8 @@ func end_turn() -> void:
 	if not playing():
 		return
 	stats["turns"] = turn
-	_clones_act()
+	stats["energy_unspent"] += energy
+	_plants_act()
 	_check_end()
 	if not playing():
 		return
@@ -315,7 +391,11 @@ func end_turn() -> void:
 	if not playing():
 		return
 	turn += 1
-	ap = _albie("ap", 3)
+	energy = income()
+	for c: Dictionary in plants:
+		c["awake"] = false
+		if int(c["buff"]) > 0:
+			c["buff"] = int(c["buff"]) - 1
 	_spawn_for_turn(turn)
 	if turn == int(data.get("wave_turn", 10)):
 		phase = "wave"
@@ -324,26 +404,41 @@ func end_turn() -> void:
 	_check_end()
 
 
-func _clones_act() -> void:
+func plant_damage(c: Dictionary) -> int:
+	var dmg: int = int(_plant_num(c["type"], "damage", 1))
+	if int(c["buff"]) > 0:
+		dmg *= int(_plant_num(c["type"], "buff_damage", 1))
+	return dmg
+
+
+func plant_range(c: Dictionary) -> int:
+	var reach: int = int(_plant_num(c["type"], "range", 1))
+	if int(c["buff"]) > 0:
+		reach += int(_plant_num(c["type"], "buff_range", 0))
+	return reach
+
+
+func _plants_act() -> void:
 	var live: Dictionary = connected()
-	for c: Dictionary in clones.duplicate():
-		if not live.has(c["pos"]):
+	for c: Dictionary in plants.duplicate():
+		if not bool(c["awake"]) or not live.has(c["pos"]):
 			continue
 		var type: String = c["type"]
-		var dmg: int = int(_clone_num(type, "damage", 1))
-		var reach: int = int(_clone_num(type, "range", 1))
-		var pierce: bool = bool(_clone_num(type, "ignores_armor", false))
+		var dmg: int = plant_damage(c)
+		var reach: int = plant_range(c)
+		var pierce: bool = bool(_plant_num(type, "ignores_armor", false)) \
+				or (int(c["buff"]) > 0 and bool(_plant_num(type, "buff_pierce", false)))
 		var near: Array[Dictionary] = []
 		for p: Dictionary in packs:
-			if dist(p["pos"], c["pos"]) <= reach:
+			if not bool(p.get("held", false)) and dist(p["pos"], c["pos"]) <= reach:
 				near.append(p)
 		if near.is_empty():
 			continue
-		if bool(_clone_num(type, "splash", false)):
+		if bool(_plant_num(type, "splash", false)):
 			for p: Dictionary in near:
 				_hurt_pack(p, _after_armor(dmg, p, pierce), type)
 		else:
-			# Clones go for the biggest pack in reach, which leaves small ones for Albie to swallow.
+			# Plants go for the biggest pack in reach, which leaves small ones for the grabbing root.
 			near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 				return a["count"] > b["count"] or (a["count"] == b["count"] and a["id"] < b["id"]))
 			_hurt_pack(near[0], _after_armor(dmg, near[0], pierce), type)
@@ -353,41 +448,44 @@ func _after_armor(dmg: int, p: Dictionary, pierce: bool) -> int:
 	return dmg if pierce else maxi(0, dmg - int(_vermin(p["kind"], "armor", 0)))
 
 
-## What a pack will do on its turn: {"do": "cut"|"attack_albie"|"attack_clone"|"move"|"wait", ...}.
-## The scene draws this as the pack's visible intent.
+## What a pack will do on its turn:
+## {"do": "held"|"cut"|"attack_heart"|"attack_plant"|"move"|"wait", ...}. The scene draws this.
 func plan(p: Dictionary) -> Dictionary:
-	var pos: Vector2i = p["pos"]
-	if gnawed.get(pos, -1) == p["id"] and roots.has(pos) and pos != albie_pos:
-		return {"do": "cut", "at": pos}
 	var dmg: int = pack_damage(p)
-	# A Brute next door forces the fight.
+	if bool(p.get("held", false)):
+		return {"do": "held", "at": heart_pos, "damage": dmg}
+	var pos: Vector2i = p["pos"]
+	if gnawed.get(pos, -1) == p["id"] and roots.has(pos) and pos != heart_pos:
+		return {"do": "cut", "at": pos}
+	# An awake Brute next door forces the fight.
 	var live: Dictionary = connected()
-	for c: Dictionary in clones:
-		if dist(c["pos"], pos) == 1 and live.has(c["pos"]) and bool(_clone_num(c["type"], "taunt", false)):
-			return {"do": "attack_clone", "clone": c["id"], "at": c["pos"], "damage": dmg}
-	var target: Vector2i = albie_pos
-	var target_clone: Dictionary = {}
-	if String(_vermin(p["kind"], "target", "albie")) == "clone" and not clones.is_empty():
+	for c: Dictionary in plants:
+		if dist(c["pos"], pos) == 1 and live.has(c["pos"]) and bool(c["awake"]) \
+				and bool(_plant_num(c["type"], "taunt", false)):
+			return {"do": "attack_plant", "plant": c["id"], "at": c["pos"], "damage": dmg}
+	var target: Vector2i = heart_pos
+	var target_plant: Dictionary = {}
+	if String(_vermin(p["kind"], "target", "heart")) == "plant" and not plants.is_empty():
 		var best: int = 999
-		for c: Dictionary in clones:
+		for c: Dictionary in plants:
 			var d: int = dist(c["pos"], pos)
-			if d < best or (d == best and c["id"] < int(target_clone.get("id", 999))):
+			if d < best or (d == best and c["id"] < int(target_plant.get("id", 999))):
 				best = d
-				target_clone = c
-		target = target_clone["pos"]
+				target_plant = c
+		target = target_plant["pos"]
 	if dist(pos, target) == 1:
-		if target_clone.is_empty():
-			return {"do": "attack_albie", "at": albie_pos, "damage": dmg}
-		return {"do": "attack_clone", "clone": target_clone["id"], "at": target, "damage": dmg}
+		if target_plant.is_empty():
+			return {"do": "attack_heart", "at": heart_pos, "damage": dmg}
+		return {"do": "attack_plant", "plant": target_plant["id"], "at": target, "damage": dmg}
 	var step: Vector2i = _step_toward(pos, target)
 	if step == pos:
 		return {"do": "wait", "at": pos}
-	var blocker: Dictionary = clone_at(step)
+	var blocker: Dictionary = plant_at(step)
 	if not blocker.is_empty():
-		return {"do": "attack_clone", "clone": blocker["id"], "at": step, "damage": dmg}
+		return {"do": "attack_plant", "plant": blocker["id"], "at": step, "damage": dmg}
 	if not pack_at(step).is_empty():
 		return {"do": "wait", "at": pos}
-	return {"do": "move", "at": step, "gnaw": roots.has(step) and step != albie_pos}
+	return {"do": "move", "at": step, "gnaw": roots.has(step) and step != heart_pos}
 
 
 func pack_damage(p: Dictionary) -> int:
@@ -395,7 +493,7 @@ func pack_damage(p: Dictionary) -> int:
 	return 1 + (int(p["count"]) - 1) / per
 
 
-## First step of a shortest path to a hex next to `target`. Walls block; clones and packs do not
+## First step of a shortest path to a hex next to `target`. Walls block; plants and packs do not
 ## (the caller decides what happens when the step is taken up).
 func _step_toward(from: Vector2i, target: Vector2i) -> Vector2i:
 	var prev: Dictionary = {from: from}
@@ -410,7 +508,7 @@ func _step_toward(from: Vector2i, target: Vector2i) -> Vector2i:
 			return h
 		for d: Vector2i in DIRS:
 			var n: Vector2i = h + d
-			if prev.has(n) or not in_board(n) or walls.has(n) or n == albie_pos:
+			if prev.has(n) or not in_board(n) or walls.has(n) or n == heart_pos:
 				continue
 			prev[n] = h
 			todo.append(n)
@@ -423,29 +521,34 @@ func _packs_act() -> void:
 			continue
 		var todo: Dictionary = plan(p)
 		match String(todo["do"]):
+			"held":
+				heart_hp -= int(todo["damage"])
+				_fx("hurt", heart_pos)
+				_say("The held %s bite the heart for %d." % [plural(p["kind"]).to_lower(), int(todo["damage"])])
+				_check_end()
 			"cut":
 				roots.erase(todo["at"])
 				gnawed.erase(todo["at"])
 				stats["roots_cut"] += 1
 				_fx("chew", todo["at"])
 				_say("%s chew through a root!" % _name(p))
-			"attack_albie":
-				albie_hp -= int(todo["damage"])
-				_fx("hurt", albie_pos)
-				_say("%s bite Albie for %d." % [_name(p), int(todo["damage"])])
+			"attack_heart":
+				heart_hp -= int(todo["damage"])
+				_fx("hurt", heart_pos)
+				_say("%s bite the heart for %d." % [_name(p), int(todo["damage"])])
 				_check_end()
-			"attack_clone":
-				var c: Dictionary = _clone_by_id(int(todo["clone"]))
+			"attack_plant":
+				var c: Dictionary = _plant_by_id(int(todo["plant"]))
 				if c.is_empty():
 					continue
 				c["hp"] = int(c["hp"]) - int(todo["damage"])
 				_fx("bite", c["pos"])
-				_say("%s bite the %s for %d." % [_name(p), c["type"], int(todo["damage"])])
-				var back: int = int(_clone_num(c["type"], "retaliate", 0))
+				_say("%s bite the %s for %d." % [_name(p), _label(c), int(todo["damage"])])
+				var back: int = int(_plant_num(c["type"], "retaliate", 0))
 				if int(c["hp"]) <= 0:
-					clones.erase(c)
-					stats["clones_lost"] += 1
-					_say("The %s is torn apart." % c["type"])
+					plants.erase(c)
+					stats["plants_lost"] += 1
+					_say("The %s is torn apart." % _label(c))
 				if back > 0:
 					_say("Acid sprays back.")
 					_hurt_pack(p, back, c["type"])
@@ -456,8 +559,8 @@ func _packs_act() -> void:
 					gnawed[p["pos"]] = p["id"]
 
 
-func _clone_by_id(id: int) -> Dictionary:
-	for c: Dictionary in clones:
+func _plant_by_id(id: int) -> Dictionary:
+	for c: Dictionary in plants:
 		if c["id"] == id:
 			return c
 	return {}
@@ -465,24 +568,15 @@ func _clone_by_id(id: int) -> Dictionary:
 
 func _hurt_pack(p: Dictionary, dmg: int, by: String) -> void:
 	if dmg <= 0:
-		if by == "albie":
-			_say("Albie's teeth skid off the shells.")
 		return
 	p["count"] = int(p["count"]) - dmg
-	if by != "albie":
-		_fx("acid" if by == "vat" else "bite", p["pos"])
+	_fx("acid" if by == "vat" else "bite", p["pos"])
 	if int(p["count"]) > 0:
-		if by == "albie":
-			_say("CHOMP. %s left." % _name(p))
 		return
-	var gain: int = int(data.get("meals", {}).get("messy", 1))
+	var gain: int = _meal("messy", 2)
 	meals[p["kind"]] = int(meals.get(p["kind"], 0)) + gain
-	if by == "albie":
-		stats["messy_kills"] += 1
-		_say("Albie chews the last of the %s to bits: +%d %s meal." % [plural(p["kind"]).to_lower(), gain, p["kind"]])
-	else:
-		stats["clone_kills"] += 1
-		_say("The %s finishes off the %s: +%d %s meal." % [by, plural(p["kind"]).to_lower(), gain, p["kind"]])
+	stats["plant_kills"] += 1
+	_say("The %s finishes off the %s: +%d %s meals." % [_type_label(by), plural(p["kind"]).to_lower(), gain, p["kind"]])
 	_remove_pack(p)
 
 
@@ -497,46 +591,75 @@ func _remove_pack(p: Dictionary) -> void:
 
 
 func _spawn_for_turn(t: int) -> void:
+	var last: int = 0
 	for s: Variant in data.get("spawns", []):
-		if int(s["turn"]) != t:
-			continue
-		var at := Vector2i(int(s["at"][0]), int(s["at"][1]))
-		var spot: Vector2i = at
-		if not is_free(spot):
-			for d: Vector2i in DIRS:
-				if is_free(at + d):
-					spot = at + d
-					break
-		if not is_free(spot):
-			continue
-		var p: Dictionary = {"id": _next_id, "kind": String(s["kind"]), "count": int(s["count"]), "pos": spot}
-		_next_id += 1
-		packs.append(p)
-		_say("%s crawl out of a pipe." % _name(p))
+		last = maxi(last, int(s["turn"]))
+		if int(s["turn"]) == t:
+			_spawn(String(s["kind"]), int(s["count"]), Vector2i(int(s["at"][0]), int(s["at"][1])))
+	# After the scripted packs run out, the pipes keep dripping vermin until the floor is covered.
+	var tr: Dictionary = data.get("trickle", {})
+	var every: int = int(tr.get("every", 0))
+	if every < 1 or t <= last or (t - last) % every != 0:
+		return
+	var n: int = (t - last) / every
+	var pipes: Array = tr.get("pipes", [])
+	var kinds: Array = tr.get("kinds", ["rat"])
+	if pipes.is_empty():
+		return
+	var at: Variant = pipes[n % pipes.size()]
+	var count: int = int(tr.get("count", 4)) + (t - last) / maxi(1, int(tr.get("grow_every", 8)))
+	_spawn(String(kinds[n % kinds.size()]), count, Vector2i(int(at[0]), int(at[1])))
 
 
-func spawns_left() -> int:
-	var n: int = 0
+func _spawn(kind: String, count: int, at: Vector2i) -> void:
+	var spot: Vector2i = at
+	if not is_free(spot):
+		for d: Vector2i in DIRS:
+			if is_free(at + d):
+				spot = at + d
+				break
+	if not is_free(spot):
+		return
+	var p: Dictionary = {"id": _next_id, "kind": kind, "count": count, "pos": spot, "held": false}
+	_next_id += 1
+	packs.append(p)
+	_say("%s crawl out of a pipe." % _name(p))
+
+
+## Every hex a pack can come out of (scripted spawns and the trickle).
+func pipe_hexes() -> Dictionary:
+	var out: Dictionary = {}
 	for s: Variant in data.get("spawns", []):
-		if int(s["turn"]) > turn:
-			n += 1
-	return n
+		out[Vector2i(int(s["at"][0]), int(s["at"][1]))] = true
+	for at: Variant in data.get("trickle", {}).get("pipes", []):
+		out[Vector2i(int(at[0]), int(at[1]))] = true
+	return out
 
 
 func _check_end() -> void:
 	if not playing():
 		return
-	if albie_hp <= 0:
-		albie_hp = 0
+	if heart_hp <= 0:
+		heart_hp = 0
 		phase = "lost"
-		_say("Albie wilts. The floor is lost... for now.")
-	elif phase == "wave" and packs.is_empty() and spawns_left() == 0:
+		_say("The heart goes dark. The floor is lost... for now.")
+		return
+	var cov: Array[int] = coverage()
+	if cov[0] >= cov[1]:
 		phase = "won"
-		_say("The tide is held. This floor belongs to Albie.")
+		_say("Roots cover every stone. This floor belongs to Albie.")
 
 
 func _name(p: Dictionary) -> String:
 	return "%s x%d" % [plural(String(p["kind"])), int(p["count"])]
+
+
+func _label(c: Dictionary) -> String:
+	return _type_label(String(c["type"]))
+
+
+static func _type_label(type: String) -> String:
+	return "seedling" if type == "blank" else type
 
 
 static func plural(kind: String) -> String:
@@ -556,7 +679,10 @@ func _say(line: String) -> void:
 ## One line for the playtest log.
 func summary() -> Dictionary:
 	var out: Dictionary = stats.duplicate(true)
+	var cov: Array[int] = coverage()
 	out["result"] = phase
 	out["turn"] = turn
-	out["albie_hp"] = albie_hp
+	out["heart_hp"] = heart_hp
+	out["covered"] = cov[0]
+	out["floor"] = cov[1]
 	return out

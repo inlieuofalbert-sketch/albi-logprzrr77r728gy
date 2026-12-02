@@ -79,3 +79,7 @@ Godot 4.7.2, Forward+, GDScript, a 3D world drawn with painted 2D "plates" and b
 | PlantLab mutations / grafts / nursery | **Mutation offers** on level-up (`Mutation_System_v1`) | Done 12/1: **Mutations** (`mutations/mutations.gd`, static run state, reset by RunState) + **MutationDirector** (`mutations/mutation_director.gd`, child of Albie: offer screen, Bramble Border). Effects live where they act: Big Bite / Tongue Grab in AlbieAbilities, Seeking Roots in GardenWorld, Shared Reflex via `GardenPlant.reflex_strike` |
 | Surge timer (12 min first surge) | Pacing from the design (first pressure within ~2 min) | Done 12/1: `data/surges.json` (first surge at 1:00) |
 | Knockout → walk back | **Regrow** → fresh run | Done 12/1: **RunState** (`run/run_state.gd`, under the tree root) watches Albie's HP, shows the regrow moment, resets `GardenNetwork` / `PlantLab` / `PlayerProgress` (`reset_run()`) and reloads the level |
+
+## Builds
+- Export preset "Windows Desktop" lives in `export_presets.cfg` (not in git; includes `*.json` so the data files ship). Release exports go to `builds/albie_windows/` (gitignored, `.gdignore`d) with `docs/build/HOW_TO_PLAY.txt` copied next to the exe.
+- Test keys (GardenDebugKeys, GardenDebugSeed, PixelGrid) return early when `OS.is_debug_build()` is false, so players never get them.

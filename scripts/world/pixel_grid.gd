@@ -34,6 +34,8 @@ func _update_block() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return   # Ctrl+G grid / Ctrl+J screenshot are dev tools
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_G and key.ctrl_pressed:
 		_rect.visible = not _rect.visible

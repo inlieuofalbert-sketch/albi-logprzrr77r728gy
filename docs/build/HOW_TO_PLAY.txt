@@ -1,0 +1,25 @@
+ALBIE MUST EAT - early test build (placeholder art, no sound yet)
+
+Run AlbieMustEat.exe. Windows may warn that the app is unrecognised
+(it isn't signed yet): click "More info", then "Run anyway".
+
+You are Albie, a hungry plant rooted in the sewers. Survive the vermin
+surges, destroy both nests, then eat the Rat King. A run is ~7-10 minutes.
+
+CONTROLS
+  Q            Big Bite (aim with the mouse)
+  E            Tongue Grab (pull vermin into reach)
+  F1-F6        Pick a bud to plant, then click the glowing creep
+               F1 Cactus Brute (blocker), F2 Needle Spitter (shooter),
+               F3 Acid Vat (plant it by a nest: it melts nests)
+               F6 Creep Bloom (spreads your ground toward the nests)
+  Click a bud  Upgrade / move / uproot it (between surges)
+  A / D        Pan the view, Space jumps back to Albie
+  1 / 2 / 3    Pick a mutation when Albie levels up
+  Enter        Close the surge report
+
+Rats go for Albie, roaches eat buds, gnats eat Creep Blooms.
+When Albie dies he regrows and a fresh run starts.
+
+Tell Will: how long your run took, where you got stuck or bored,
+and what made you want to play again (or not).

@@ -6,7 +6,7 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 ## Week 1 (Dec 1–7): stabilize and simplify
 - [x] Git repo + `.gitignore`; tag `baseline-2026-12-01`
 - [ ] Private GitHub backup (`albie-must-eat`) pushed
-- [ ] A fresh clone runs; a Windows export runs (Windows preset created with `*.json` included; **needs the Godot 4.7.2 export templates downloaded**, waiting on Will's OK)
+- [ ] A fresh clone runs (not tried yet; needs the GitHub repo); [x] a Windows export runs (12/1: release build in `builds/albie_windows/`, exe 104 MB + pck 126 MB + `HOW_TO_PLAY.txt`; launched once from File Explorer and stayed up; Will to eyeball it)
 - [x] Test the untested 11/30 work (planting hotbar, auto-attack, pathfinding): all working; 8 problems logged in `PLAYTEST_LOG.md` (2026-12-01)
 - [x] `GAME_DESIGN.md`, `CURRENT_MILESTONE.md`, `CLAUDE.md`, `PARKING_LOT.md`, `ASSET_LICENSES.md`
 - [x] `ARCHITECTURE.md`: how the code fits together + the old → Albie rework map

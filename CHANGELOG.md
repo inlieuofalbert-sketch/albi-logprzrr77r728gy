@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-01: first Windows build (week 2)
+- Installed the Godot 4.7.2 **Windows x86_64 release** export templates through Godot's template manager (the official mirror dropped the connection a few times; the debug templates are still missing, which only matters for "Export With Debug").
+- Exported a release build to `builds/albie_windows/` (not in git): `AlbieMustEat.exe` (104 MB) + `AlbieMustEat.pck` (126 MB) + `HOW_TO_PLAY.txt` (controls and what to report; copy in `docs/build/`).
+- **Test keys are off in release builds** (`OS.is_debug_build()`): F10–F12, the Ctrl debug keys, Ctrl+G grid and Ctrl+J screenshots. Ctrl+H still shows the controls (without the debug list). The editor and debug exports keep everything.
+
 ## 2026-12-01: nest cores via Borrowed Tongue (week 2)
 - **Nest cores (option b):** with Borrowed Tongue, Tongue Grab aimed at a nest at 20% HP or less (a bud within 10 m of it) tears out the nest's core. The core rolls to Albie and waits 15 s; Big Bite eats it (priority over other prey) and the nest collapses with its normal rewards plus +15 Biomass. Too slow and it rolls back. New `world/nest_core.gd` (NestCore); numbers in `data/abilities.json` "nest_core".
 - Weak nests show "✦ core loose (E)" when you have Borrowed Tongue; aiming at a nest that isn't ready says why. Borrowed Tongue's card mentions the core.

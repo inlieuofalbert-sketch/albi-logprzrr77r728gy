@@ -49,8 +49,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey):
 		return
 	var key := event as InputEventKey
-	if not key.pressed or key.echo:
-		return
+	if not key.pressed or key.echo or not OS.is_debug_build():
+		return   # test keys only in the editor / debug exports
 	match key.keycode:
 		KEY_F10:
 			if GardenNetwork.is_root_severed(_plant_root):

@@ -22,6 +22,8 @@ func _ready() -> void:
 	_label.add_theme_font_size_override("font_size", 16)
 	_label.position = Vector2(16, 16)
 	_label.text = "F1–F6: plant (click the glowing zone) · click a plant: upgrade/move/uproot · Albie spits seeds by himself (click / Tab to pick a target) · Q Big Bite · E Tongue Grab (aim with the mouse) · level-ups offer mutations (click or 1/2/3) · A/D pan the view (Space: back to Albie) · parked systems: data/scope.json   ·   Debug: Ctrl+N nests (Shift: Borrowed Tongue + nests at 15%, core test) · Ctrl+R rat at the mouse (Shift: roach) · Ctrl+L look B grade on/off · Ctrl+U stairs · Ctrl+F10 surge now (Ctrl+F11 skip to warning) · F10 bite a root (Shift: +50 Biomass +30 Nature +2 surge materials) · F11 hurt Albie (Shift: heal) · F12 day/night (Shift: +1 level · Ctrl: finish growing, mutations, cocoons · Alt: +100 plant XP)"
+	if not OS.is_debug_build():
+		_label.text = _label.text.get_slice("   ·   Debug:", 0)   # release builds: controls only
 	_label.visible = false   # Ctrl+H shows the controls / debug keys.
 	canvas.add_child(_label)
 
@@ -36,6 +38,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_label.visible = not _label.visible
 		get_viewport().set_input_as_handled()
 		return
+	if not OS.is_debug_build():
+		return   # test keys only in the editor / debug exports, never in builds for players
 	if key.keycode == KEY_U and key.ctrl_pressed:
 		if PlateRoom.instance != null:
 			PlateRoom.instance.debug_unlock_exits()   # stairs open without the boss

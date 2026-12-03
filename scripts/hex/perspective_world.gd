@@ -21,6 +21,9 @@ const SPRITES: Dictionary = {
 }
 
 var tex: Dictionary = {}
+var clone_strip: Texture2D  # queue 001 prototype: 4 frames of 73x73, anchor (37, 62), 6 fps
+var tiles: Array[Texture2D] = []  # queue 004 test tiles: 74x58, top-face centre at (37, 24)
+var use_tiles: bool = true
 var backdrop: Texture2D
 var roots: Dictionary = {Vector2i(0, 0): true, Vector2i(-1, 1): true, Vector2i(1, 0): true}
 var mouse := Vector2(-1, -1)
@@ -38,6 +41,12 @@ func _ready() -> void:
 		var path: String = "res://assets/render_test/%s.png" % SPRITES[k][0]
 		if ResourceLoader.exists(path):
 			tex[k] = load(path)
+	if ResourceLoader.exists("res://assets/hex/v3/clone_sprout_idle_proto_v1_int.png"):
+		clone_strip = load("res://assets/hex/v3/clone_sprout_idle_proto_v1_int.png")
+	for t: String in ["a", "b"]:
+		var tp: String = "res://assets/hex/v3/hex_floor_%s_test_v1_int.png" % t
+		if ResourceLoader.exists(tp):
+			tiles.append(load(tp))
 	if ResourceLoader.exists("res://assets/render_test/backdrop_960.png"):
 		backdrop = load("res://assets/render_test/backdrop_960.png")
 
@@ -175,6 +184,11 @@ func _draw() -> void:
 	# floor: sides first (back to front), then the top face
 	for h: Vector2i in order:
 		var c: Vector2 = centre(h)
+		if use_tiles and not tiles.is_empty():
+			draw_texture(tiles[posmod(h.x * 7 + h.y * 13, tiles.size())], c - Vector2(37, 24))
+			if h == PIPE:
+				_pipe(c)
+			continue
 		var top: PackedVector2Array = corners(c)
 		var drop := Vector2(0, SLAB)
 		draw_colored_polygon(PackedVector2Array([top[1], top[2], top[2] + drop, top[1] + drop]), Color(0.16, 0.19, 0.2))
@@ -187,6 +201,13 @@ func _draw() -> void:
 		draw_polyline(rim, Color(0.08, 0.1, 0.1), 1.0)
 		if h == PIPE:
 			_pipe(c)
+	# with the tile art on, the logical grid is drawn over it (decision 66's hex overlay):
+	# the test tiles tile seamlessly, so without this the hexes cannot be told apart
+	if use_tiles and not tiles.is_empty():
+		for h4: Vector2i in order:
+			var g: PackedVector2Array = corners(centre(h4))
+			g.append(g[0])
+			draw_polyline(g, Color(0.03, 0.05, 0.04, 0.55), 1.0)
 	# roots
 	for h2: Vector2i in roots:
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 1)]:
@@ -232,6 +253,14 @@ func _stand(kind: String, foot: Vector2) -> void:
 	draw_set_transform(foot, 0.0, Vector2(1.0, SQUASH))
 	draw_circle(Vector2.ZERO, 13.0, Color(0, 0, 0, 0.35))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if kind == "albie" and clone_strip != null:
+		var frame: int = int(clock * 6.0) % 4
+		var at2: Vector2 = (foot - Vector2(37, 62)).round()
+		draw_texture_rect_region(clone_strip, Rect2(at2, Vector2(73, 73)), Rect2(frame * 73, 0, 73, 73))
+		if debug:
+			draw_rect(Rect2(at2, Vector2(73, 73)), Color(1, 0, 1, 0.8), false, 1.0)
+			draw_line(foot - Vector2(3, 0), foot + Vector2(3, 0), Color(1, 1, 0), 1.0)
+		return
 	if not tex.has(kind):
 		draw_rect(Rect2(foot - Vector2(8, 24), Vector2(16, 24)), Color(0.5, 0.8, 0.4))
 		return

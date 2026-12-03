@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03: prototype art import (v3.1 test build)
+ChatGPT's 12/3 deliveries were reviewed and imported; see `docs/art/ASSET_QUEUE.md` v3. Originals are kept unchanged in `assets/hex/source/inbox_2026-12-03/`; imported versions are in `assets/hex/v3/`. V2 and the v3 test build are untouched; the new build is `builds/albie_hex_v3_1_test_windows`.
+- **Title:** Will's approved upstairs Albie idle loop (with the pot and mat stabilised), the title logo, and the mage seen from behind (replacing the code-drawn placeholder).
+- **HUD portrait:** all six moods now have their own art; "content" plays the idle loop. Magenta was removed from all ten portraits, including the six older ones.
+- **Pipe ticket:** now uses the 9-slice frame (24 px margins).
+- **B1F Albie:** the 4-frame Sprout idle (6 fps) on the board when he is content or hungry and healthy, and in PerspectiveTest at 60 px.
+- **PerspectiveTest:** shows the test floor tiles with a grid overlay; F6 toggles the tile art.
+
 ## 2026-12-02 (late night): decisions 101-105, v3 test build
 V2 (`builds/albie_hex_v2_windows`) is frozen for human playtesting and was not rebuilt. The test build is `builds/albie_hex_v3_test_windows`.
 - **Title (101):** the mage's study at night. The mage is seen from behind at the left edge, studying a book; Albie dances on the desk. The mage is drawn in code until art item 010 is approved. A new "35-degree board test" button opens the perspective test.

@@ -27,10 +27,15 @@ var music: MusicDirector
 func _ready() -> void:
 	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	font = ThemeDB.fallback_font
-	for n: String in ["pot_content", "pot_hungry", "pot_smug", "pot_fed", "title_mage_back"]:
+	for n: String in ["pot_content", "pot_hungry", "pot_smug", "pot_fed"]:
 		var path: String = "res://assets/hex/%s.png" % n
 		if ResourceLoader.exists(path):
 			art[n] = load(path)
+	# approved/accepted 12/3 art (assets/hex/v3)
+	for v: String in ["upstairs_albie_idle_stable_v1", "title_logo_v1", "title_mage_back_v1"]:
+		var vpath: String = "res://assets/hex/v3/%s.png" % v
+		if ResourceLoader.exists(vpath):
+			art[v] = load(vpath)
 	if FileAccess.file_exists(SETTINGS_PATH):
 		var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS_PATH))
 		if saved is Dictionary:
@@ -168,16 +173,23 @@ func _draw() -> void:
 	# Albie dances on the desk, on his root mat
 	_albie(Vector2(940, 885), calm)
 	# the mage, only partly in view (decision 101)
-	if art.has("title_mage_back"):
-		var t: Texture2D = art["title_mage_back"]
-		var k: float = 760.0 / t.get_height()
-		draw_texture_rect(t, Rect2(Vector2(-40, 1080 - 760), t.get_size() * k), false)
+	if art.has("title_mage_back_v1"):
+		# 1024x1536 figure layer, figure starts at row 217; shown cut off by the left and bottom edges
+		var t: Texture2D = art["title_mage_back_v1"]
+		var k: float = 0.62
+		var breathe: float = 0.0 if calm else sin(clock * 1.4) * 3.0
+		draw_texture_rect(t, Rect2(Vector2(-150, 1080 - t.get_height() * k + 60 + breathe), t.get_size() * k), false)
 	else:
 		_mage(calm)
 	# title and footer
-	_text(Vector2(1540, 200), "ALBIE MUST EAT", 84, Color(0.98, 0.92, 0.78), 900.0)
-	_text(Vector2(1540, 268), "B1F prototype: the greed test", 30, Color(0.7, 0.9, 0.75), 900.0)
-	_text(Vector2(1540, 1056), "Placeholder art and sound. Mage drawn in code until approved art arrives.", 17, Color(0.75, 0.72, 0.66), 900.0)
+	if art.has("title_logo_v1"):
+		var logo: Texture2D = art["title_logo_v1"]
+		var lw: float = 740.0
+		draw_texture_rect(logo, Rect2(Vector2(1530 - lw / 2.0, 80), Vector2(lw, lw * logo.get_height() / logo.get_width())), false)
+	else:
+		_text(Vector2(1540, 200), "ALBIE MUST EAT", 84, Color(0.98, 0.92, 0.78), 900.0)
+	_text(Vector2(1540, 318), "B1F prototype: the greed test", 30, Color(0.7, 0.9, 0.75), 900.0)
+	_text(Vector2(1540, 1056), "Prototype art (ChatGPT, under review). No music yet.", 17, Color(0.75, 0.72, 0.66), 900.0)
 
 
 func _book(at: Vector2, calm: bool) -> void:
@@ -225,6 +237,19 @@ func _mage(calm: bool) -> void:
 
 
 func _albie(base: Vector2, calm: bool) -> void:
+	if art.has("upstairs_albie_idle_stable_v1"):
+		# Will's approved idle loop (4 x 512, 180 ms a frame), still dancing to the beat
+		var strip: Texture2D = art["upstairs_albie_idle_stable_v1"]
+		var frame: int = 0 if calm else int(clock * 1000.0 / 180.0) % 4
+		var k: float = 400.0 / 376.0
+		var cell := Vector2(512, 512) * k
+		var sway0: float = 0.0 if calm else sin(clock * PI / BEAT) * 0.06
+		var ph: float = fmod(clock, BEAT) / BEAT
+		var hop0: float = 0.0 if calm else absf(sin(ph * PI)) * 10.0
+		draw_set_transform(base, sway0, Vector2.ONE)
+		draw_texture_rect_region(strip, Rect2(Vector2(-cell.x / 2.0, -500.0 * k - hop0), cell), Rect2(frame * 512, 0, 512, 512))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
 	var beat: int = int(clock / BEAT)
 	var faces: Array[String] = ["pot_content", "pot_smug", "pot_hungry", "pot_smug"]
 	var face: String = faces[(beat / 2) % faces.size()]

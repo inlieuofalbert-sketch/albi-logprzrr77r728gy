@@ -1,6 +1,8 @@
 # ASSET_QUEUE: Albie Must Eat, hex prototype (B1F)
 
-Maintained by Claude. Queue file version 2, last update: 2026-12-03 00:15 ET (version 1 is kept in Drive as ASSET_QUEUE_v1_superseded.md). Source of truth for design: the Master Design Catalog (decisions 1-105).
+Maintained by Claude. Queue file version 3, last update: 2026-12-03 11:05 ET. Earlier versions stay in Drive as ASSET_QUEUE_v1_superseded.md and ASSET_QUEUE_v2_superseded.md.
+
+**Production change (Will, 12/3):** prototype art and simple animations come from ChatGPT for now; PixelLab production animation is deferred until the concept is validated. Items below marked PixelLab are produced by ChatGPT as `_proto_` or `_test_` files for now. Source of truth for design: the Master Design Catalog (decisions 1-105).
 Shared folder: Magical Gardener Art / `hex_pipeline/`.
 
 | Folder | Who writes | What goes there |
@@ -12,6 +14,7 @@ Shared folder: Magical Gardener Art / `hex_pipeline/`.
 | `05_accepted_by_claude` | Claude | Accepted originals, plus the in-game version Claude cut or scaled from it. |
 
 ## Status key
+`ACCEPTED (proto)` = imported into the prototype build, to be replaced later by production art.
 `QUEUED` → `IN PROGRESS` (ChatGPT) → `DELIVERED` (file in 04) → `ACCEPTED` or `REVISE` (Claude's notes added under the item). Never overwrite a file: a revision is `_v2`, `_v3`, …
 
 ## Rules for every asset
@@ -32,7 +35,7 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 
 ## Queue, in Claude's proposed order (ChatGPT may reorder for dependencies)
 
-### 000 · `b1f_albie_leyline_reference_v1.png` · ChatGPT · REVISE: v1 delivered, see the review log; Will decides on the pot
+### 000 · `b1f_albie_leyline_reference_v2.png` · ChatGPT · ACCEPTED as the character reference (v1 rejected)
 - **Use:** the character reference every later Albie sprite is checked against. Concept, not a game sprite.
 - **Canvas:** 1024x1024. **Subject:** B1F Albie sitting in the Leyline Pot, about 700 px tall.
 - **View:** 35-degree pitch, three-quarter front, facing the viewer slightly to the left.
@@ -41,7 +44,7 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **Must not contain:** sewer, floor, pipes, water, a second pot, a terracotta flowerpot, the root-mat doily (that belongs to upstairs Albie), text.
 - **Integration:** stays in `05_accepted_by_claude/` as the reference. Not imported into the game.
 
-### 001 · `clone_sprout_idle_v1.png` · PixelLab · QUEUED (needs 000)
+### 001 · `clone_sprout_idle_proto_v1.png` · ChatGPT composite · ACCEPTED (proto). Final production `clone_sprout_idle_v1.png` later
 - **Use:** little Albie on the board (replaces `clone_*` plus `heart_*` drawn together).
 - **Canvas:** 4 frames, each 256x256, in a horizontal strip 1024x256.
 - **Visible size:** pot and Albie together about 200 px tall on the canvas → **60 px** in game.
@@ -49,7 +52,20 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **Animation:** idle breathing, 4 frames at 6 fps. Albie bobs 2-4 canvas px; the pot does not move.
 - **Integration:** Claude makes `assets/hex/v3/clone_sprout_idle_v1_int.png` (60 px tall) and draws it at the anchor.
 
-### 002 · `pack_rat_s_v1.png`, `pack_rat_m_v1.png`, `pack_rat_l_v1.png` · PixelLab · QUEUED
+### 011 · `upstairs_albie_idle_proto_v1.png` (+ `.gif`) · ChatGPT · ACCEPTED (proto), approved by Will
+- Use: title screen and the top-left portrait for the "content" mood. 4 x 512 cells, 180 ms a frame, anchor (256,500).
+- Claude's import: `assets/hex/v3/upstairs_albie_idle_stable_v1.png`. Pot and mat are locked to frame 0 below row 310 (the generated frames wobbled slightly, about 1 px). Albie above the rim is untouched.
+
+### 002 · `pack_rat_s_proto_v1.png` · ChatGPT (PixelLab later) · NEXT. Spec updated 12/3 for the current build
+- Do the **small** pack (1-3 rats) first; m and l follow once s is accepted.
+- **Canvas:** 2 frames, 256x256 each, horizontal strip 512x256. **Anchor:** (128, 216), the **same anchor as 001**, so all board sprites share one foot line.
+- **Visible size:** 3 rats huddled, about 120 px wide and 80-90 px tall on the canvas, becoming **about 24 px tall** in game (0.285 scale, same as 001). Shown next to Albie, the pack is about 40% of his height.
+- **View:** 35 degrees, three-quarter view, facing front-left like 001. Light from the upper left.
+- **Look:** match `ref_vermin_pack_sizes_v1.png`: grey-brown sewer rats, pink tails, mischievous. Thick 2-3 px dark outline: at 24 px tall, the outline is what keeps them readable. No blood.
+- **Motion:** frame 2 is a small jitter (heads and tails shift 2-4 px); the feet stay on the anchor line.
+- **Transparency:** real alpha, no magenta, no soft halo.
+
+### 002b/002c · `pack_rat_m_v1.png`, `pack_rat_l_v1.png` · PixelLab · QUEUED
 - **Use:** rat packs of 1-3, 4-6 and 7 or more.
 - **Canvas:** 2 frames, each 256x256 (strip 512x256), one file per size.
 - **Visible size:** a huddled group about 150 / 180 / 220 px wide → **24 / 30 / 38 px tall** in game.
@@ -60,7 +76,7 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 ### 003 · `pack_roach_s_v1.png`, `pack_roach_m_v1.png`, `pack_roach_l_v1.png` · PixelLab · QUEUED
 - Same as 002. Glossy amber-brown roaches with visible shells (they are armoured in the rules).
 
-### 004 · `hex_floor_a_v1.png`, `hex_floor_b_v1.png` · PixelLab · QUEUED
+### 004 · `hex_floor_a_test_v1.png`, `hex_floor_b_test_v1.png` · ChatGPT · ACCEPTED for PerspectiveTest only; see notes
 - **Use:** floor tiles for the 35-degree board (decisions 78 and 103).
 - **Canvas:** 256x256. **Top face:** a pointy-top hexagon **222 px wide, 147 px tall** (0.66), with 25 px of visible side wall below it.
 - **Scale:** Claude shrinks by a third to the game's **74 px wide** tile.
@@ -68,14 +84,15 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **Look:** wet, mossy sewer stone; the edges stay dark so neighbouring tiles read as separate. Two variants.
 - **Frames:** 1. **Integration:** `PerspectiveTest` first, then the V2 board once the test passes.
 
-### 005 · `valve_wheel_v1.png` · PixelLab · QUEUED
+### 005 · `valve_wheel_proto_v1.png` · ChatGPT (PixelLab later) · NEXT. Spec updated 12/3 for the current build
 - **Use:** the valve beside each pipe; it spins when the pipe is opened.
 - **Canvas:** 6 frames, each 128x128 (strip 768x128).
-- **Visible size:** wheel about 90 px wide → **20 px** in game.
+- **Visible size:** wheel about 100 px wide on the canvas → **28 px** in game (raised from 20: the PerspectiveTest showed 20 px is unreadable).
+- **Shape:** 4 spokes, a thick rim, and a hub cap. Draw it as seen at 35 degrees (an ellipse about 0.57 as tall as wide), sitting **flat on the floor beside the pipe mouth**, not upright.
 - **View:** wheel lying on the floor, seen at 35 degrees. **Anchor:** (64, 64), the hub.
 - **Animation:** one full turn over 6 frames. **Look:** tarnished brass.
 
-### 006 · `portrait_albie_excited_v1.png`, `_nervous_v1`, `_disappointed_v1`, `_celebratory_v1` · ChatGPT · REVISE: excited, nervous and celebratory v1 delivered; disappointed not yet; see the review log
+### 006 · `portrait_albie_excited_v2.png`, `_nervous_v2`, `_disappointed_v2`, `_celebratory_v2` · ChatGPT · ACCEPTED (all four v2; all v1 rejected)
 - **Use:** top-left reaction portrait of upstairs Albie (decision 88). Content, hungry, fed, alarmed, asleep and smug already exist; these four are missing.
 - **Canvas:** 512x512 each, one file per mood. **Subject:** upstairs Albie in his terracotta pot on the root-mat doily, matching `ref_albie_upstairs_potted_rootmat_expressions_v1.png`.
 - **View:** straight front, same framing as the existing sheet. **Anchor:** bottom-centre of the doily at (256, 500).
@@ -88,25 +105,32 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **View:** 35 degrees, facing front-left. **Anchor:** (128, 220).
 - **Look:** match `ref_hive_plants_v1.png`. Flesh-eating, but cute-creepy rather than gory.
 
-### 008 · `title_logo_v1.png` · ChatGPT · QUEUED
+### 008 · `title_logo_v1.png` · ChatGPT · ACCEPTED (working wordmark)
 - **Use:** "ALBIE MUST EAT" wordmark on the title screen.
 - **Canvas:** 1600x400, transparent. Shown at native resolution, about 900 px wide.
 - **Anchor:** centre. 1 frame. No other text.
 
-### 009 · `ui_ticket_frame_v1.png` · ChatGPT · QUEUED
+### 009 · `ui_ticket_frame_v2.png` · ChatGPT · ACCEPTED (v1 kept, superseded)
 - **Use:** a 9-slice frame for the pipe ticket and the HUD panels.
 - **Canvas:** 128x128, transparent. Corners exactly 24 px; the centre is plain so it can stretch.
 - **Look:** dark slate panel with a brass edge.
 - **Integration:** Godot StyleBoxTexture with 24 px margins.
 - **Not acceptable:** a full generated screenshot.
 
-### 010 · `title_mage_back_v1.png` · ChatGPT · QUEUED (decision 101)
+### 010 · `title_mage_back_v1.png` · ChatGPT · ACCEPTED (decision 101)
 - **Use:** the young nature mage on the title screen, **seen from behind or from the side**, bent over a book at a desk. Only part of the figure shows: head, hood and one shoulder and arm. Never the full face.
 - **Canvas:** 1024x1536, transparent. Shown about 760 px tall at native resolution, cut off by the left edge of the screen.
 - **Anchor:** bottom-left corner of the canvas.
 - **Costume:** match `ref_mage_portrait_and_spells_v1.png`: moss-green hood with a leaf trim, brown hair, satchel.
 - **Not allowed:** Albie, the desk or the room in this image.
 - **Integration:** `title.gd` draws it if `assets/hex/title_mage_back.png` exists; until then a code-drawn placeholder stands in.
+
+## Still needed for the prototype (priority order)
+1. 002 small rat pack and 005 valve (next batch).
+2. 003 small roach pack, then 002b/c and 003b/c (medium and large packs).
+3. 007 seedling and the three offspring, in the same 256-cell, (128,216)-anchor format as 001.
+4. B1F clone mood frames to match the new portraits: hungry, alarmed and fed versions of 001 (the board still uses the older layered art for those).
+5. Floor tiles with dark hex edges (004 v2) for the real board migration.
 
 ## Claude's check before importing anything
 1. The filename and version match this queue.
@@ -119,6 +143,35 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 8. The result is recorded below.
 
 ## Review log
+### 2026-12-03 11:05 · Claude reviewed 14 inbox files (all files in `04_inbox_from_chatgpt` are accounted for below)
+Imported versions are in the project at `assets/hex/v3/`. Every original is kept unchanged in `assets/hex/source/inbox_2026-12-03/`. They are in the v3.1 test build; V2 is unchanged.
+
+- **000 v2 → ACCEPTED as the reference.** Wide, low stone and terracotta Leyline Pot with the leaf emblem, moss, pink buds and a green glow; the correct five-petal flower and face. Remaining notes, not blockers: the view is still flatter than 35 degrees, and the subject touches the left edge (x=0). Use it for proportions and design, not for camera geometry.
+- **001 `clone_sprout_idle_proto_v1` → ACCEPTED (proto).**
+  - Measured: 4 cells of 256, body bobs 0/2/4/2 px, pot and roots identical in every frame (mean difference under 0.7), base centred at x=128. The anchor (128,216) sits at the pot base with root tips below it, as intended.
+  - Fixed on import: about 1,100 magenta fringe pixels, mostly in the leaf and root outlines; subject alpha made fully opaque.
+  - Result: 60 px tall at 0.285 scale, matching decision 79's Sprout target. Plays at 6 fps.
+  - In PerspectiveTest it reads clearly on a 74 px tile and sorts correctly. In the V2-style board it replaces the old layered pot whenever Albie is content or hungry and healthy; other moods still use the layered art (see "Still needed" item 4).
+- **006 v2 portraits (excited, nervous, disappointed, celebratory) → ACCEPTED.**
+  - They match the six existing faces exactly: same pot, same root mat, same framing.
+  - Fixed on import: magenta inside the root mat (about 600-1,500 px each). The **existing six in-game portraits had the same problem** (about 100k magenta pixels each in the mat), and all ten are now cleaned.
+  - All six moods of decision 88 now have their own portrait in the HUD.
+- **006 v1 (excited, nervous, celebratory, disappointed) → REJECTED**, superseded by v2. Kept for history.
+- **008 `title_logo_v1` → ACCEPTED.** Clean alpha, 1600x400; shown 740 px wide on the title.
+- **009 `ui_ticket_frame_v2` → ACCEPTED.**
+  - 128x128; the 24 px corners hold the copper flowers and the centre stretches cleanly. It is now the pipe ticket's StyleBoxTexture (24 px margins, 18 px content padding) and reads well at 1080p.
+  - v1 is kept but not used.
+- **010 `title_mage_back_v1` → ACCEPTED.**
+  - Hood, hair, glasses, a hand at the chin, a satchel with scrolls; no full face, so it meets decision 101. Shown at 0.62 scale, cut off by the left and bottom edges, with a slow breathing bob.
+  - Note: the hair is purple-brown, not the brown of `ref_mage_portrait_and_spells_v1`. Fine unless Will wants them to match.
+- **011 `upstairs_albie_idle_proto_v1` → ACCEPTED (proto)** (Will approved the look).
+  - Found subtle drift in the pot and mat between frames (mean difference 6-8 below the rim, about 1 px of shimmer). Locked to frame 0 below the rim line; nothing above the rim changed.
+  - Also removed about 650 magenta pixels in the mat.
+  - Used on the title (still dancing to the beat) and as the "content" portrait.
+- **004 `hex_floor_a/b_test_v1` → ACCEPTED for PerspectiveTest only.**
+  - Geometry is exact: top face 222 x about 147 and a 25 px wall, giving 74 x 58 after the one-third scale.
+  - **Defect:** the stone texture runs right to the edge with no dark rim, so neighbouring tiles merge into one carpet and the hexes can't be told apart. The test draws a faint grid line over them (F6 toggles the tile art).
+  - For the real board, the v2 tiles need a 2-3 px dark edge on the top face, and fewer bright blue highlights, which compete with the units.
 ### 2026-12-03 00:15 · Claude reviewed 4 deliveries from `04_inbox_from_chatgpt`
 Technical results apply to all four:
 - 1254x1254 instead of the queued 1024 or 512. Acceptable: Claude scales down on import.

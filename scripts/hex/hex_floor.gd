@@ -41,6 +41,11 @@ const SLATE := Color(0.06, 0.08, 0.09, 0.9)
 # decision 88's reactions, drawn with the six potted faces that exist so far
 const MOOD_ART: Dictionary = {"content": "content", "hungry": "hungry", "excited": "hungry", "nervous": "alarmed",
 		"disappointed": "asleep", "celebratory": "smug", "eating": "fed"}
+# top-left portrait of upstairs Albie: all six moods of decision 88 now have their own art
+# (assets/hex/v3, 12/3 deliveries). "content" plays the approved four-frame idle loop.
+const PORTRAIT: Dictionary = {"content": "content", "hungry": "hungry", "excited": "excited", "nervous": "nervous",
+		"disappointed": "disappointed", "celebratory": "celebratory", "eating": "fed"}
+const IDLE_FRAME_MS: float = 180.0
 const CLUE: Dictionary = {"brute": "something sturdy that holds vermin in place",
 		"spitter": "something that reaches across the floor", "vat": "something that dissolves shells"}
 const SYSTEM_LINES: Dictionary = {
@@ -146,6 +151,19 @@ func _ready() -> void:
 			"icon_grow", "icon_bite", "icon_tongue", "icon_swallow", "icon_bud", "icon_rat", "icon_roach",
 			"icon_end", "icon_hp", "icon_mage_heal"]:
 		_try_load(art, n2)
+	# v3 art: cleaned portraits (magenta removed), the four new moods, the idle loop, the ticket frame
+	for mood: String in ["content", "hungry", "fed", "alarmed", "asleep", "smug"]:
+		var cpath: String = "res://assets/hex/v3/pot_%s_clean_v1.png" % mood
+		if ResourceLoader.exists(cpath):
+			art["pot_" + mood] = load(cpath)
+	for mood2: String in ["excited", "nervous", "disappointed", "celebratory"]:
+		var mpath: String = "res://assets/hex/v3/pot_%s_v2.png" % mood2
+		if ResourceLoader.exists(mpath):
+			art["pot_" + mood2] = load(mpath)
+	for extra: String in ["upstairs_albie_idle_stable_v1", "ui_ticket_frame_v2", "clone_sprout_idle_proto_v1"]:
+		var epath: String = "res://assets/hex/v3/%s.png" % extra
+		if ResourceLoader.exists(epath):
+			art[extra] = load(epath)
 	for u: String in UNIT_TALL:
 		var upath: String = "res://assets/hex/unit_%s.png" % u
 		if ResourceLoader.exists(upath):
@@ -205,6 +223,15 @@ func _panel_style(bg: Color = SLATE, border: Color = BRASS) -> StyleBoxFlat:
 	st.set_border_width_all(2)
 	st.set_corner_radius_all(6)
 	st.set_content_margin_all(12)
+	return st
+
+
+## The 9-slice ticket frame (queue item 009): 24 px corners, plain stretchable centre.
+func _frame_style() -> StyleBoxTexture:
+	var st := StyleBoxTexture.new()
+	st.texture = art["ui_ticket_frame_v2"]
+	st.set_texture_margin_all(24)
+	st.set_content_margin_all(18)
 	return st
 
 
@@ -359,7 +386,7 @@ func _build_hud() -> void:
 	root.add_child(descend_btn)
 	# the pipe ticket
 	ticket = PanelContainer.new()
-	ticket.add_theme_stylebox_override("panel", _panel_style(Color(0.1, 0.09, 0.07, 0.96), BRASS.lightened(0.2)))
+	ticket.add_theme_stylebox_override("panel", _frame_style() if art.has("ui_ticket_frame_v2") else _panel_style(Color(0.1, 0.09, 0.07, 0.96), BRASS.lightened(0.2)))
 	ticket.visible = false
 	ticket.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ticket_text = _rich(17)
@@ -1496,6 +1523,20 @@ func _draw() -> void:
 
 func _draw_heart(foot: Vector2, labels: Array[Array]) -> void:
 	var hname: String = "heart_" + _heart_look()
+	# queue 001 prototype: the 4-frame idle (256 cells, anchor 128,216) at 6 fps whenever Albie is at
+	# rest and healthy; other moods and the hurt/feeding/dormant pots keep the older layered art
+	var calm_idle: bool = game.phase != "lost" and _heart_look() == "healthy" and _mood() in ["content", "hungry"]
+	if calm_idle and art.has("clone_sprout_idle_proto_v1"):
+		var strip: Texture2D = art["clone_sprout_idle_proto_v1"]
+		var k: float = 0.56
+		var frame: int = 0 if bool(settings.get("reduce_motion", false)) else int(clock * 6.0) % 4
+		draw_texture_rect_region(strip, Rect2(foot + Vector2(-128.0, -216.0) * k + Vector2(0, 22), Vector2(256, 256) * k), Rect2(frame * 256, 0, 256, 256))
+		labels.append([foot + Vector2(0, 46), "Albie %d/%d" % [game.heart_hp, game.heart_max], 17, Color(1, 0.9, 0.9)])
+		var held0: Dictionary = game.held()
+		if not held0.is_empty():
+			_pack_sprite(held0, foot + Vector2(-70, -70), 1.0)
+			labels.append([foot + Vector2(-70, -52), "HELD %s%s" % [_pack_name(held0), "" if game.held_ready() else " (next turn)"], 15, Color(1.0, 0.75, 0.3)])
+		return
 	if art.has(hname):
 		var htex: Texture2D = art[hname]
 		var hsize := Vector2(htex.get_width(), htex.get_height()) * HEART_K
@@ -1572,9 +1613,17 @@ func _portrait() -> void:
 	draw_rect(box, Color(0.93, 0.84, 0.66))
 	draw_rect(Rect2(box.position, Vector2(box.size.x, box.size.y * 0.6)), Color(0.72, 0.86, 0.9))
 	var md: String = _mood()
-	var pname: String = "pot_" + MOOD_ART.get(md, "content")
+	var pname: String = "pot_" + PORTRAIT.get(md, "content")
 	var calm: bool = bool(settings.get("reduce_motion", false))
-	if art.has(pname):
+	if md == "content" and art.has("upstairs_albie_idle_stable_v1"):
+		# the approved idle loop: 4 frames of 512, subject 376 px wide, bottom 12 px above the cell edge
+		var strip: Texture2D = art["upstairs_albie_idle_stable_v1"]
+		var k: float = 149.5 / 376.0
+		var frame: int = 0 if calm else int(clock * 1000.0 / IDLE_FRAME_MS) % 4
+		var cell := Vector2(512, 512) * k
+		var at := box.position + Vector2((box.size.x - cell.x) / 2.0, box.size.y - 6.0 - (500.0 * k))
+		draw_texture_rect_region(strip, Rect2(at, cell), Rect2(frame * 512, 0, 512, 512))
+	elif art.has(pname):
 		var tex: Texture2D = art[pname]
 		var wide: float = 156.0
 		var size := Vector2(wide, wide * tex.get_height() / tex.get_width())

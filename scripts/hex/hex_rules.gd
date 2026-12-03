@@ -4,16 +4,21 @@ extends RefCounted
 ## the scene (hex_test.gd) and the headless test both drive this class.
 ## All numbers come from res://data/hex_test.json.
 ##
-## The Leyline Pot (the "heart" in this code) sits on the centre hex and makes energy every turn. Plants cost energy to wake;
-## a plant that is not woken sleeps through the turn. The heart's grabbing root snatches a small
-## pack, which is then absorbed (meals, heal) or handed alive to a plant (each type reacts).
-## Meals are spent to place roots or to feed blanks.
+## The clone of Albie in the Leyline Pot (the "heart" in this code) sits on the centre hex.
 ##
-## Pipes version (12/2 night): nothing comes out of a pipe until the player opens it. Every pipe
-## shows an offer (which vermin, how many). Opening one pushes the tide meter up; the meter also
-## creeps up each turn. When it is full, or when the player calls it, a major wave pours out of the
-## pipes. The floor is won when roots cover it and two major waves have been beaten.
-## The piece on the centre hex is the clone of Albie that the leyline grew ("heart" in this code).
+## Two resources (Will, 12/2):
+## - MANA powers maintenance and abilities. The pot makes some every turn. Every active plant costs
+##   upkeep out of it; what is left pays for the grabbing root and for eating. A dormant plant costs
+##   nothing and does nothing. Plants stay as you set them from turn to turn.
+## - NUTRITION is the building material for anything that physically grows: roots, seedlings, and what
+##   a seedling becomes. It comes from prey, in two kinds for now (rat and roach).
+##
+## Nothing comes out of a pipe until the player opens it. Opening pipes and passing turns fill the
+## tide; a full tide brings the major wave. The player may call the wave early: it is the same size,
+## and the first one called early pays a bonus when beaten, bigger the emptier the meter was.
+## The floor is mastered when enough of it is rooted, a major wave has been beaten, and a root
+## reaches the way down. Any death of Albie ends the run (one-floor prototype rule).
+## The mage upstairs has their own mana and one spell, Heal, which reaches the whole hive.
 
 const DATA_PATH: String = "res://data/hex_test.json"
 const DIRS: Array[Vector2i] = [
@@ -28,7 +33,18 @@ var walls: Dictionary = {}
 var heart_pos: Vector2i = Vector2i.ZERO
 var heart_hp: int = 10
 var heart_max: int = 10
-var energy: int = 4
+var turn_income: int = 4  # mana the pot made at the start of this turn
+var spent: int = 0  # mana spent on abilities this turn
+## Mana free to spend right now: this turn's income, less upkeep for active plants, less what was spent.
+var energy: int:
+	get:
+		return turn_income - upkeep_total() - spent
+	set(v):
+		spent = turn_income - upkeep_total() - v
+var mage_mana: int = 0
+var early_bonus: int = 0  # nutrition owed when the current early-called wave is beaten
+var bonus_paid: bool = false  # the early bonus is paid once per floor
+var exit_pos: Vector2i = Vector2i(1, 2)
 var turn: int = 1
 var phase: String = "hunt"  # hunt, wave (a major wave is on the board), won, lost
 var pipes: Array[Dictionary] = []  # {pos, offer (key into data.offers)}
@@ -61,7 +77,15 @@ func reset() -> void:
 		walls[Vector2i(int(w[0]), int(w[1]))] = true
 	heart_max = _heart("hp", 10)
 	heart_hp = heart_max
-	energy = _heart("energy", 4)
+	plants.clear()
+	roots = {heart_pos: true}
+	turn_income = income()
+	spent = 0
+	mage_mana = int(_mage("start", 2))
+	early_bonus = 0
+	bonus_paid = false
+	var ex: Array = data.get("exit", [1, 2])
+	exit_pos = Vector2i(int(ex[0]), int(ex[1]))
 	turn = 1
 	phase = "hunt"
 	roots = {heart_pos: true}
@@ -88,7 +112,7 @@ func reset() -> void:
 	lines.clear()
 	events.clear()
 	stats = {"absorbed": 0, "live_feeds": [], "plant_kills": 0, "feeds": [], "grown": [],
-			"roots_placed": 0, "roots_cut": 0, "plants_lost": 0, "wakes": 0, "energy_unspent": 0, "turns": 0,
+			"roots_placed": 0, "roots_cut": 0, "plants_lost": 0, "toggles": 0, "mana_unspent": 0, "heals": 0, "forced_dormant": 0, "early_bonus": 0, "turns": 0,
 			"opened": [], "tide_at_waves": [], "waves_called": 0, "peak_vermin": 0}
 	_next_id = 1
 	_say("Turn 1. The leyline grows a little Albie in the old pot. He is hungry. Open a pipe.")
@@ -179,6 +203,36 @@ func coverage() -> Array[int]:
 func income() -> int:
 	var per: int = _heart("roots_per_energy", 0)
 	return _heart("energy", 4) + (0 if per < 1 else (coverage()[0] - 1) / per)
+
+
+func upkeep_of(c: Dictionary) -> int:
+	return int(_plant_num(c["type"], "upkeep", 1))
+
+
+## Mana that active plants joined to the pot are costing this turn.
+func upkeep_total() -> int:
+	if plants.is_empty():
+		return 0
+	var live: Dictionary = connected()
+	var n: int = 0
+	for c: Dictionary in plants:
+		if bool(c["active"]) and live.has(c["pos"]):
+			n += upkeep_of(c)
+	return n
+
+
+func _mage(key: String, default: Variant) -> Variant:
+	return data.get("mage", {}).get(key, default)
+
+
+## What mastering this floor takes, and how far along it is.
+func mastery() -> Dictionary:
+	var cov: Array[int] = coverage()
+	var need: int = int(ceil(float(data.get("mastery", {}).get("coverage", 0.75)) * cov[1]))
+	var waves: int = int(data.get("mastery", {}).get("waves", 1))
+	return {"roots": cov[0], "roots_needed": need, "waves": waves_beaten, "waves_needed": waves,
+			"exit": connected().has(exit_pos),
+			"done": cov[0] >= need and waves_beaten >= waves and connected().has(exit_pos)}
 
 
 func meal_total() -> int:
@@ -290,7 +344,7 @@ func why_not(action: String, h: Vector2i) -> String:
 		return "The fight is over."
 	var base: String = "feed" if action.begins_with("feed") else action
 	if energy < cost(base):
-		return "Not enough energy this turn."
+		return "Not enough mana this turn."
 	if not in_board(h):
 		return "Off the board."
 	var p: Dictionary = pack_at(h)
@@ -298,8 +352,8 @@ func why_not(action: String, h: Vector2i) -> String:
 	var live: Dictionary = connected()
 	match base:
 		"grow":
-			if meal_total() < 1:
-				return "No meals to grow with. Roots grow when Albie is fed."
+			if meal_total() < cost("root_nutrition"):
+				return "No nutrition to grow with. Roots are built from what Albie eats."
 			if live.has(h):
 				return "Already a root."
 			if walls.has(h):
@@ -319,6 +373,8 @@ func why_not(action: String, h: Vector2i) -> String:
 				return "That hex is taken."
 			if plants.size() >= int(data.get("max_plants", 5)):
 				return "The pot cannot support more plants."
+			if meal_total() < cost("bud_nutrition"):
+				return "A seedling takes %d nutrition to grow." % cost("bud_nutrition")
 			return ""
 		"feed":
 			var kind: String = action.trim_prefix("feed_")
@@ -327,7 +383,7 @@ func why_not(action: String, h: Vector2i) -> String:
 			if not live.has(h):
 				return "That seedling is cut off from the pot."
 			if int(meals.get(kind, 0)) < 1:
-				return "No %s meals in stock." % kind
+				return "No %s nutrition in stock." % kind
 			if c["fed"].size() + 1 >= int(data.get("feeds_to_grow", 2)):
 				var would: Array = c["fed"].duplicate()
 				would.append(kind)
@@ -336,13 +392,13 @@ func why_not(action: String, h: Vector2i) -> String:
 				if full != "":
 					return full
 			return ""
-		"wake":
+		"toggle":
 			if c.is_empty():
-				return "Wake a plant."
+				return "Click a plant to wake it or let it go dormant."
 			if not live.has(h):
 				return "That plant is cut off from the pot."
-			if bool(c["awake"]):
-				return "Already awake this turn."
+			if not bool(c["active"]) and energy < upkeep_of(c):
+				return "Not enough mana to keep it active this turn."
 			return ""
 		"grab":
 			if not held().is_empty():
@@ -395,17 +451,18 @@ func act(action: String, h: Vector2i) -> String:
 	energy -= cost(base)
 	match base:
 		"grow":
-			var kind: String = "rat" if int(meals.get("rat", 0)) >= int(meals.get("roach", 0)) else "roach"
-			meals[kind] = int(meals[kind]) - 1
+			_pay_nutrition(cost("root_nutrition"))
 			roots[h] = true
 			_fx("grow", h)
 			stats["roots_placed"] += 1
 			_say("A root pushes into the muck.")
 		"bud":
 			var hp: int = int(_plant_num("blank", "hp", 2))
-			plants.append({"id": _next_id, "pos": h, "type": "blank", "hp": hp, "max": hp, "fed": [], "awake": false, "buff": 0})
+			_pay_nutrition(cost("bud_nutrition"))
+			var up: bool = energy >= int(_plant_num("blank", "upkeep", 1))
+			plants.append({"id": _next_id, "pos": h, "type": "blank", "hp": hp, "max": hp, "fed": [], "active": up, "buff": 0})
 			_next_id += 1
-			_say("A seedling buds. Feed it to decide what it becomes.")
+			_say("A seedling buds%s. Feed it to decide what it becomes." % ("" if up else ", dormant: there is no mana to spare for it"))
 		"feed":
 			var kind2: String = action.trim_prefix("feed_")
 			var c: Dictionary = plant_at(h)
@@ -418,12 +475,15 @@ func act(action: String, h: Vector2i) -> String:
 				var key: String = "+".join(PackedStringArray(fed))
 				_grow_up(c, String(data.get("recipes", {}).get(key, "brute")), key.replace("+", " and "))
 			else:
-				_say("The seedling gulps a %s meal. One more decides it." % kind2)
-		"wake":
+				_say("The seedling takes in %s nutrition. One more decides it." % kind2)
+		"toggle":
 			var c2: Dictionary = plant_at(h)
-			c2["awake"] = true
-			stats["wakes"] += 1
-			_say("The %s stirs. It will act this turn." % _label(c2))
+			c2["active"] = not bool(c2["active"])
+			stats["toggles"] += 1
+			if bool(c2["active"]):
+				_say("The %s wakes. It costs %d mana a turn while active." % [_label(c2), upkeep_of(c2)])
+			else:
+				_say("The %s goes dormant. It costs nothing and does nothing until woken." % _label(c2))
 		"grab":
 			var p: Dictionary = pack_at(h)
 			_leave_hex(p)
@@ -442,7 +502,7 @@ func act(action: String, h: Vector2i) -> String:
 			stats["absorbed"] += 1
 			_fx("gulp", heart_pos)
 			_fx("heal", heart_pos)
-			_say("Little Albie swallows %s whole: +%d %s meals. Upstairs, the other Albie's cheeks bulge." % [_name(p2), gain, p2["kind"]])
+			_say("Little Albie swallows %s whole: +%d %s nutrition. Upstairs, the other Albie's cheeks bulge." % [_name(p2), gain, p2["kind"]])
 			packs.erase(p2)
 		"hand":
 			var p3: Dictionary = held()
@@ -469,6 +529,34 @@ func _full(type: String) -> String:
 	return ""
 
 
+## Nutrition is spent from whichever kind there is more of.
+func _pay_nutrition(n: int) -> void:
+	for i: int in range(n):
+		var kind: String = "rat" if int(meals.get("rat", 0)) >= int(meals.get("roach", 0)) else "roach"
+		meals[kind] = int(meals[kind]) - 1
+
+
+## The mage upstairs casts Heal on their cactus. Both pots share one familiar signature, so it lands
+## on little Albie and on every plant joined to the pot. "" on success, otherwise why not.
+func cast_heal() -> String:
+	if not playing():
+		return "The fight is over."
+	var price: int = int(_mage("heal_cost", 4))
+	if mage_mana < price:
+		return "The mage has %d of the %d mana Heal needs." % [mage_mana, price]
+	mage_mana -= price
+	stats["heals"] += 1
+	heart_hp = mini(heart_max, heart_hp + int(_mage("heal_albie", 3)))
+	_fx("heal", heart_pos)
+	var live: Dictionary = connected()
+	for c: Dictionary in plants:
+		if live.has(c["pos"]):
+			c["hp"] = mini(int(c["max"]), int(c["hp"]) + int(_mage("heal_plants", 2)))
+			_fx("heal", c["pos"])
+	_say("Upstairs, the mage thinks their cactus looks peaky and casts Heal. Down here, the whole hive knits back together.")
+	return ""
+
+
 func _grow_up(c: Dictionary, type: String, ate: String) -> void:
 	c["type"] = type
 	c["max"] = int(_plant_num(type, "hp", 3))
@@ -492,7 +580,7 @@ func _live_feed(c: Dictionary, p: Dictionary) -> void:
 	c["hp"] = c["max"]
 	var what: String = {"brute": "It FRENZIES: double damage", "spitter": "It OVERLOADS: longer shots that punch through shells",
 			"vat": "It SWELLS: double acid"}.get(c["type"], "It surges")
-	_say("The %s eats %s alive. %s for %d turns. +%d %s meals." % [c["type"], _name(p), what, int(c["buff"]), gain, kind])
+	_say("The %s eats %s alive. %s for %d turns. +%d %s nutrition." % [c["type"], _name(p), what, int(c["buff"]), gain, kind])
 
 
 # ---------- end of turn ----------
@@ -501,7 +589,7 @@ func end_turn() -> void:
 	if not playing():
 		return
 	stats["turns"] = turn
-	stats["energy_unspent"] += energy
+	stats["mana_unspent"] += energy
 	_plants_act()
 	_check_end()
 	if not playing():
@@ -511,18 +599,38 @@ func end_turn() -> void:
 	if not playing():
 		return
 	turn += 1
-	energy = income()
+	turn_income = income()
+	spent = 0
+	mage_mana = mini(int(_mage("max", 4)), mage_mana + int(_mage("regen", 1)))
 	for c: Dictionary in plants:
-		c["awake"] = false
 		if int(c["buff"]) > 0:
 			c["buff"] = int(c["buff"]) - 1
 	_say("Turn %d." % turn)
+	_shed_load()
 	if phase == "hunt":
 		tide = mini(tide_max(), tide + int(_tide("per_turn", 1)))
 		if tide >= tide_max():
 			_launch_wave(false)
 	stats["peak_vermin"] = maxi(int(stats["peak_vermin"]), vermin_count())
 	_check_end()
+
+
+## If upkeep is more than the pot makes, plants go dormant until it fits: seedlings first, then the newest.
+func _shed_load() -> void:
+	while energy < 0:
+		var live: Dictionary = connected()
+		var pick: Dictionary = {}
+		for c: Dictionary in plants:
+			if not bool(c["active"]) or not live.has(c["pos"]):
+				continue
+			if pick.is_empty() or (c["type"] == "blank" and pick["type"] != "blank") \
+					or ((c["type"] == "blank") == (pick["type"] == "blank") and int(c["id"]) > int(pick["id"])):
+				pick = c
+		if pick.is_empty():
+			return
+		pick["active"] = false
+		stats["forced_dormant"] += 1
+		_say("Not enough mana: the %s goes dormant." % _label(pick))
 
 
 func _open(pipe: Dictionary) -> void:
@@ -548,16 +656,25 @@ func call_wave() -> String:
 	if phase == "wave":
 		return "A major wave is already here."
 	stats["waves_called"] += 1
+	early_bonus = early_bonus_now()
 	_launch_wave(true)
 	_check_end()
 	return ""
 
 
-## How big the next major wave would be right now, as a list of [kind, count].
+## Nutrition the player would be owed for calling the wave right now and then beating it.
+## It pays for the preparation time given up: one step of bonus per empty step of the meter.
+## Paid once per floor, so calling wave after wave cannot be farmed.
+func early_bonus_now() -> int:
+	if bonus_paid or phase != "hunt":
+		return 0
+	return (tide_max() - tide) * int(_tide("early_bonus_per_step", 1))
+
+
+## How big the next major wave is, as a list of [kind, count]. The same whether it is called or comes
+## by itself; each wave after the first is bigger.
 func wave_preview() -> Array:
-	var fill: float = float(tide) / float(maxi(1, tide_max()))
-	var low: float = float(_tide("early_floor", 0.5))
-	var k: float = (low + (1.0 - low) * fill) * (1.0 + float(_tide("grow_per_wave", 0.25)) * wave_no)
+	var k: float = 1.0 + float(_tide("grow_per_wave", 0.25)) * wave_no
 	var out: Array = []
 	for pk: Variant in _tide("wave", []):
 		out.append([String(pk[0]), maxi(2, int(round(float(pk[1]) * k)))])
@@ -569,7 +686,8 @@ func _launch_wave(called: bool) -> void:
 	stats["tide_at_waves"].append(tide)
 	wave_no += 1
 	phase = "wave"
-	_say("%s Everything in the pipes comes at once." % ("ALBIE CALLS THE WAVE." if called else "THE TIDE IS FULL."))
+	_say("%s Everything in the pipes comes at once.%s" % ["ALBIE CALLS THE WAVE." if called else "THE TIDE IS FULL.",
+			"" if early_bonus < 1 else " Beat it for %d bonus nutrition." % early_bonus])
 	var i: int = 0
 	for pk: Variant in wave:
 		if pipes.is_empty():
@@ -596,7 +714,7 @@ func plant_range(c: Dictionary) -> int:
 func _plants_act() -> void:
 	var live: Dictionary = connected()
 	for c: Dictionary in plants.duplicate():
-		if not bool(c["awake"]) or not live.has(c["pos"]):
+		if not bool(c["active"]) or not live.has(c["pos"]):
 			continue
 		var type: String = c["type"]
 		var dmg: int = plant_damage(c)
@@ -632,10 +750,10 @@ func plan(p: Dictionary) -> Dictionary:
 	var pos: Vector2i = p["pos"]
 	if gnawed.get(pos, -1) == p["id"] and roots.has(pos) and pos != heart_pos:
 		return {"do": "cut", "at": pos}
-	# An awake Brute next door forces the fight.
+	# An active Brute next door forces the fight.
 	var live: Dictionary = connected()
 	for c: Dictionary in plants:
-		if dist(c["pos"], pos) == 1 and live.has(c["pos"]) and bool(c["awake"]) \
+		if dist(c["pos"], pos) == 1 and live.has(c["pos"]) and bool(c["active"]) \
 				and bool(_plant_num(c["type"], "taunt", false)):
 			return {"do": "attack_plant", "plant": c["id"], "at": c["pos"], "damage": dmg}
 	var target: Vector2i = heart_pos
@@ -751,7 +869,7 @@ func _hurt_pack(p: Dictionary, dmg: int, by: String) -> void:
 	var gain: int = meal_value(p, false)
 	meals[p["kind"]] = int(meals.get(p["kind"], 0)) + gain
 	stats["plant_kills"] += 1
-	_say("The %s finishes off the %s: +%d %s meals." % [_type_label(by), plural(p["kind"]).to_lower(), gain, p["kind"]])
+	_say("The %s finishes off the %s: +%d %s nutrition." % [_type_label(by), plural(p["kind"]).to_lower(), gain, p["kind"]])
 	_remove_pack(p)
 
 
@@ -803,17 +921,17 @@ func _check_end() -> void:
 		if not left:
 			waves_beaten += 1
 			phase = "hunt"
-			_told_cover = false
 			_say("The major wave is eaten. The pipes go quiet.")
-	var cov: Array[int] = coverage()
-	var need: int = int(_tide("waves_to_win", 1))
-	if cov[0] >= cov[1]:
-		if waves_beaten >= need:
-			phase = "won"
-			_say("Roots cover every stone and the tide has broken on them. This floor belongs to Albie.")
-		elif not _told_cover:
-			_told_cover = true
-			_say("Roots cover the floor. %d more major wave%s to beat: wait for the tide, or call it." % [need - waves_beaten, "" if need - waves_beaten == 1 else "s"])
+			if early_bonus > 0:
+				meals["rat"] = int(meals.get("rat", 0)) + (early_bonus + 1) / 2
+				meals["roach"] = int(meals.get("roach", 0)) + early_bonus / 2
+				stats["early_bonus"] = early_bonus
+				bonus_paid = true
+				_say("Called early and beaten: +%d bonus nutrition." % early_bonus)
+				early_bonus = 0
+	if mastery()["done"]:
+		phase = "won"
+		_say("Roots hold the floor, the tide has broken on them, and one root has found the way down. B1F belongs to Albie.")
 
 
 func _name(p: Dictionary) -> String:
@@ -852,6 +970,7 @@ func summary() -> Dictionary:
 	out["tide"] = tide
 	out["waves"] = wave_no
 	out["waves_beaten"] = waves_beaten
+	out["exit_rooted"] = connected().has(exit_pos)
 	out["covered"] = cov[0]
 	out["floor"] = cov[1]
 	return out

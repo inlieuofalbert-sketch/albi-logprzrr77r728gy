@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-02 (late): hex test, Phase 1 alignment build
+Approved by Will at 20:53 after the 77-decision lock (answers Q1 B, Q2 B, Q3 A, Q4 B, Q5 A). Same scene (`scenes/hex/HexTest.tscn`). The old real-time game, `Main.tscn` and `builds/albie_windows` are untouched.
+- **Mana with upkeep and dormancy** replaces waking plants each turn. Each active plant costs 1 mana a turn; what is left pays for the grabbing root and for eating. Key 5 toggles a plant between active and dormant, and it stays as set. If upkeep exceeds what the pot makes, plants go dormant by themselves, seedlings first.
+- **Nutrition builds, mana maintains** (Will): roots cost 1 nutrition, a seedling costs 2 nutrition (was 2 energy), feeding a seedling is nutrition. "Energy" and "meals" are now mana and nutrition on screen.
+- **Major wave:** the same size whenever it comes (34 vermin: rats 10, 9, 8 and roaches 7). Calling it early (W) pays bonus nutrition when it is beaten, 1 per empty step of the tide meter, **once per floor**, so it cannot be farmed.
+- **Mastery (decision 25):** 27 of 35 hexes rooted, one major wave beaten, and a root on the **way down** (a marked hex at the front right). Replaces "every hex and two waves".
+- **Any death of Albie ends the run.**
+- **Mage Heal (H):** the mage has their own mana (4 max, starts at 2, +1 a turn). Heal costs 4 and gives little Albie 3 HP and every joined plant 2.
+- **Rules card:** the rules open as a card over the board; F1 hides and shows it. Esc quits. The log has more room.
+- **Windows build of the hex prototype:** `builds/albie_hex_windows/Play Albie Hex Prototype.bat` runs `AlbieHex.pck` (9.5 MB, hex scene, its art, data and shader only) with the engine file from `builds/albie_windows`. Made with `--export-pack` from a copy of the project whose main scene is the hex scene; the real `project.godot` is unchanged.
+- Checks: 60 rule checks; bots over 10 seeds: passive loses, glutton 0/10, low-risk-only 0/10, gardener 10/10 in about 25 turns.
+- Not built (later phases): evolution ranks, genetics, grafting, breeding, cuttings, digestion timers, status effects, a third vermin, more floors, permanent mage progress, Journal.
+
 ## 2026-12-02 (night): hex test, pipes version
 Approved by Will at 19:06. Same scene (`scenes/hex/HexTest.tscn`, F6). The question this version asks: does the player put Albie in danger by choice because they want him to eat more?
 - **No scripted vermin.** Six pipes each show an offer (small rat pack, roach colony, rat swarm, mixed swarm). Nothing comes out until you **open** one (key 9, free). There is always at least one low-risk pipe.

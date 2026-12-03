@@ -7,6 +7,8 @@ Approved by Will on 2026-12-01. Goal: a 7–10 minute Sewer Tunnels layer that s
 Will's revised direction (hex tactics, roots, blank clones, clean takes) is recorded in the Google Doc catalog. First test = the fight plus feeding.
 - [x] **Converted to the hive rules (12/2 evening):** root heart, energy, sleeping plants, grabbing root, live feed, roots from meals, win by covering the floor. Details in `CHANGELOG.md`.
 - [x] **Pipes version (12/2 night):** pipes the player opens, tide meter, major waves, clone Albie on the board, plant discoveries kept after a wipe. Details in `CHANGELOG.md`.
+- [x] **Phase 1 alignment build (12/2 late):** mana upkeep and dormancy, nutrition for growth, full-size wave with a once-only early bonus, mastery by roots + wave + way down, mage Heal, Windows launcher for the hex prototype. Details in `CHANGELOG.md`.
+- [ ] **Will plays three runs** (guide in `builds/albie_hex_windows/HOW_TO_PLAY.txt`). Phase 1 question: does the player put Albie in danger by choice because they want him to eat more?
 - [x] `scenes/hex/HexTest.tscn` built as a separate scene (F6); rules, data and checks listed in `CHANGELOG.md`
 - [x] Rule checks pass headless; scene played off-screen in Godot 4.7.2 (Linux) with simulated clicks
 - [ ] Run on Will's PC in the editor (not done yet: Claude tested off the PC so Will's screen was left alone)

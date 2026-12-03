@@ -103,3 +103,14 @@ Will's choices after the 17:12 catalog save. Nothing here is locked.
 - **Pipes are the player's choices (Will, 19:03; rules confirmed 19:06):** safe pipes sustain you and dangerous pipes develop you; every opened pipe advances the tide and the player can call the major wave early; no scripted ordinary spawns. Major waves stay as checkpoints.
 - **Deeper clones (Will, 19:08, idea):** the clone on each floor is less cute and more deadly the deeper it is, and a clone remains on every floor. Open: whether losing a deep clone ends the run or falls back a floor.
 
+## After the 77-decision lock (Will, 12/2 20:53)
+The lock itself is in the Google Doc catalog under "77-decision design lock". Will's answers and clarifications for the Phase 1 build:
+- Early wave: same size as a full wave plus a bonus; the bonus rewards giving up preparation time and must not be farmable.
+- Plants are active or dormant with mana upkeep; spare mana pays for abilities.
+- **Nutrition is the building material for all physical growth, roots included. Mana powers maintenance and abilities.**
+- Mastery: coverage threshold, one major wave, root to the exit.
+- Any Albie death resets the one-floor prototype. The vital-clone versus recoverable-colony distinction still applies to the multi-floor game.
+- **Evolution ranks are renamed Sprout, Bloom, Crown, Apex** (were Rookie, Champion, Ultimate, Mega). The 3, 2, 1 branching is unchanged. Open naming clash: "Bloom" and "Crown" are also proposed upstairs growth stages (decision 35), and "Bloom" is also the proposed cultivation branch of the cactus line.
+- **Production sprites: PixelLab AI on 256 x 256 canvases.** ChatGPT continues with concept art, UI, menus and visual assets.
+- The older real-time tower defense build stays intact.
+

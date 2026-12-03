@@ -1,5 +1,5 @@
 {
-  "_note": "Hex test, pipes version (12/2 night): clone Albie in the Leyline Pot, energy, grabbing root, live feed, roots from meals, pipes the player opens, tide meter, major waves. Every number here is a test value.",
+  "_note": "Hex test, Phase 1 alignment build (12/2 late): mana with upkeep and dormancy, nutrition for all physical growth, pipes, tide, one full-size major wave with a once-only early bonus, mastery by coverage + wave + exit, mage Heal. Every number here is a test value.",
   "radius": 3,
   "walls": [
     [
@@ -20,11 +20,11 @@
     "absorb_heal": 1
   },
   "costs": {
-    "wake": 1,
-    "bud": 2,
     "grab": 1,
     "absorb": 1,
-    "hand": 1
+    "hand": 1,
+    "bud_nutrition": 2,
+    "root_nutrition": 1
   },
   "meals": {
     "start_rat": 4,
@@ -48,21 +48,24 @@
     "blank": {
       "hp": 2,
       "damage": 1,
-      "range": 1
+      "range": 1,
+      "upkeep": 1
     },
     "brute": {
       "hp": 7,
       "damage": 3,
       "range": 1,
       "taunt": true,
-      "buff_damage": 2
+      "buff_damage": 2,
+      "upkeep": 1
     },
     "spitter": {
       "hp": 3,
       "damage": 2,
       "range": 3,
       "buff_range": 1,
-      "buff_pierce": true
+      "buff_pierce": true,
+      "upkeep": 1
     },
     "vat": {
       "hp": 5,
@@ -71,7 +74,8 @@
       "splash": true,
       "retaliate": 2,
       "ignores_armor": true,
-      "buff_damage": 2
+      "buff_damage": 2,
+      "upkeep": 1
     }
   },
   "vermin": {
@@ -177,27 +181,42 @@
   "tide": {
     "max": 12,
     "per_turn": 1,
-    "early_floor": 0.5,
     "grow_per_wave": 0.4,
-    "waves_to_win": 2,
     "wave": [
       [
         "rat",
-        8
+        10
       ],
       [
         "rat",
-        6
+        9
       ],
       [
         "roach",
-        5
+        7
       ],
       [
         "rat",
-        6
+        8
       ]
     ],
-    "wave_meals": 1
+    "wave_meals": 1,
+    "early_bonus_per_step": 1
+  },
+  "mastery": {
+    "coverage": 0.75,
+    "waves": 1
+  },
+  "exit": [
+    1,
+    2
+  ],
+  "mage": {
+    "max": 4,
+    "start": 2,
+    "regen": 1,
+    "heal_cost": 4,
+    "heal_albie": 3,
+    "heal_plants": 2
   }
 }

@@ -512,3 +512,18 @@ Not played by a person yet. Ten seeded games per bot.
 ### Later the same night: two waves to win
 Changed after the table above. Ten seeds each: passive loses, glutton 0/10, **timid 0/10**, **gardener 9/10 in about 26 turns** (after teaching the gardener bot not to open risky pipes within 4 steps of a full tide, and to grow a fifth plant). Problem 56 is answered for bots: caution alone no longer wins. Whether a person feels pulled toward the risky pipes is still the open question.
 60. **Timid at 0/10 may be too harsh.** A careful player should lose sometimes, not always. If it feels unfair, make the second wave 25% bigger, not 40%.
+
+## 2026-12-02 (late): Phase 1 alignment build, bots only
+Not played by a person yet. Ten seeds per bot: passive loses (wave on turn 13), glutton 0/10, **timid 0/10**, **gardener 10/10, about 25 turns**.
+- With the first wave numbers (25 vermin) and one wave to master, the low-risk-only bot won every game again. The wave was raised to 34 (rats 10, 9, 8; roaches 7).
+- The band is narrow: at 32 vermin the timid bot survives, at 33 it dies; at 36 the gardener bot wins only 4 of 20. The timid bot plays the same game every seed, so its result is one line of play, not a rate.
+- No bot called the wave early, so the early bonus is untested by bots.
+
+### To watch in Will's first three runs
+61. Does he open a Medium or High pipe while a Low one is available, and why?
+62. Does he call the wave early, or say why not? Is +1 nutrition per empty step tempting or ignorable?
+63. Is the 34-vermin wave fair on a first run? If he loses to it twice without feeling it was his own doing, lower `tide.wave` in `data/hex_test.json` toward 28.
+64. Does he use dormancy on purpose (to free mana for the grabbing root), or leave everything active?
+65. Does he hand live prey to a plant, or does Albie always eat it?
+66. Does he find the way down without help?
+67. Turn time by the second run; run length; whether F1 is needed after run 1.

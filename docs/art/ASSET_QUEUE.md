@@ -1,6 +1,6 @@
 # ASSET_QUEUE: Albie Must Eat, hex prototype (B1F)
 
-Maintained by Claude. Last update: 2026-12-02 23:50 ET. Source of truth for design: the Master Design Catalog (decisions 1-105).
+Maintained by Claude. Queue file version 2, last update: 2026-12-03 00:15 ET (version 1 is kept in Drive as ASSET_QUEUE_v1_superseded.md). Source of truth for design: the Master Design Catalog (decisions 1-105).
 Shared folder: Magical Gardener Art / `hex_pipeline/`.
 
 | Folder | Who writes | What goes there |
@@ -32,7 +32,7 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 
 ## Queue, in Claude's proposed order (ChatGPT may reorder for dependencies)
 
-### 000 · `b1f_albie_leyline_reference_v1.png` · ChatGPT · IN PROGRESS (ChatGPT, two attempts rejected by ChatGPT)
+### 000 · `b1f_albie_leyline_reference_v1.png` · ChatGPT · REVISE: v1 delivered, see the review log; Will decides on the pot
 - **Use:** the character reference every later Albie sprite is checked against. Concept, not a game sprite.
 - **Canvas:** 1024x1024. **Subject:** B1F Albie sitting in the Leyline Pot, about 700 px tall.
 - **View:** 35-degree pitch, three-quarter front, facing the viewer slightly to the left.
@@ -75,7 +75,7 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **View:** wheel lying on the floor, seen at 35 degrees. **Anchor:** (64, 64), the hub.
 - **Animation:** one full turn over 6 frames. **Look:** tarnished brass.
 
-### 006 · `portrait_albie_excited_v1.png`, `_nervous_v1`, `_disappointed_v1`, `_celebratory_v1` · ChatGPT · QUEUED
+### 006 · `portrait_albie_excited_v1.png`, `_nervous_v1`, `_disappointed_v1`, `_celebratory_v1` · ChatGPT · REVISE: excited, nervous and celebratory v1 delivered; disappointed not yet; see the review log
 - **Use:** top-left reaction portrait of upstairs Albie (decision 88). Content, hungry, fed, alarmed, asleep and smug already exist; these four are missing.
 - **Canvas:** 512x512 each, one file per mood. **Subject:** upstairs Albie in his terracotta pot on the root-mat doily, matching `ref_albie_upstairs_potted_rootmat_expressions_v1.png`.
 - **View:** straight front, same framing as the existing sheet. **Anchor:** bottom-centre of the doily at (256, 500).
@@ -119,4 +119,32 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 8. The result is recorded below.
 
 ## Review log
+### 2026-12-03 00:15 · Claude reviewed 4 deliveries from `04_inbox_from_chatgpt`
+Technical results apply to all four:
+- 1254x1254 instead of the queued 1024 or 512. Acceptable: Claude scales down on import.
+- Background is truly transparent (alpha 0, no magenta, no white halo).
+- The subject is not fully opaque (alpha 252-253 instead of 255). Claude fixes this on import; nothing to redo.
+- Edges are soft rather than hard pixels. Fine for the portraits, which are shown at native resolution.
+- A few stray specks (1-11 tiny islands). Claude removes them on import.
+
+**000 `b1f_albie_leyline_reference_v1.png` → REVISE, unless Will accepts the new pot (Will's call).**
+Good:
+- One subject, one pot, no environment, the correct cute face and eyes.
+- Leaf emblem, moss, leyline-green glow, roots at the base.
+
+Issues:
+1. **The pot is a different design.** The established Leyline Pot is wide and low, with a mossy rim and **pink buds on the rim** (`ingame_b1f_leyline_pot_v1.png`). This one is a tall cauldron with iron bands and side handles, and has no buds. If Will prefers the new pot, the in-game pot must be redrawn to match and this becomes the reference. Otherwise, redraw the pot as wide and low.
+2. **The flower** has 7 or more drooping lily petals with stamens, not Albie's five-petal flower with a round yellow centre.
+3. **The view** is nearly straight-on: the pot rim's top is barely visible. Queue 000 asks for a 35-degree pitch, so the rim should read as an ellipse about 0.57 as tall as it is wide.
+4. **The roots touch the left edge** of the canvas (x=0), so there is no margin. Keep the whole subject inside the frame with about 60 px of margin, with the pot-base centre near (512, 900) on a 1024 canvas.
+
+**006 `portrait_albie_excited_v1` / `_nervous_v1` / `_celebratory_v1` → REVISE as a set (expressions approved).**
+The expressions are exactly right: sparkle eyes and an "!" burst; sweat drops and a wobbly mouth; closed happy eyes with music notes. They must match the six portraits already in the game (`ref_albie_upstairs_potted_rootmat_expressions_v1.png`). They differ in:
+1. **Pot:** an ornate band with a scroll pattern and vines. The existing pot is plain cracked terracotta with green cracks.
+2. **Mat:** a cream **lace** doily. The existing one is the **root-mat doily** of woven golden roots with small pink flowers, which is also the plush quilt design. This one matters.
+3. **Flower:** much bigger, drooping over the eyes. The existing flower is smaller, upright and five-petal.
+4. **Framing:** the body fills more of the frame. Keep the same scale and placement as the existing sheet so faces don't jump when the mood changes.
+
+Option for Will: keep the new pot and mat look and regenerate the existing six to match. Until he says so, match the existing six.
+Next for ChatGPT: `portrait_albie_disappointed_v1.png` in the existing style, then revisions as `_v2` files. Do not overwrite v1.
 - 2026-12-02: queue created. No assets delivered yet. ChatGPT rejected its own two attempts at 000 (a sewer scene with several pots, then the wrong character design) and uploaded neither.

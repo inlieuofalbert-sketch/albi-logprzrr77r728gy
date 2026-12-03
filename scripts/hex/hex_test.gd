@@ -1,5 +1,5 @@
 extends Node2D
-## Hex test scene, hive version (12/2 evening): root heart, energy, grabbing root, roots from meals.
+## Hex test scene, hive version (12/2 evening): Leyline Pot (called the heart in code), energy, grabbing root, roots from meals.
 ## Open scenes/hex/HexTest.tscn and press F6. The old tower-defense build (Main.tscn, F5) is untouched.
 
 const HEX: float = 74.0
@@ -16,7 +16,7 @@ const GAP: float = 1.05  # tiles drift a little apart
 const BOB: float = 2.5  # and bob by this many pixels
 const WALL_UP: float = 24.0
 const STAND: float = 24.0  # units stand up off the floor by this much
-const HEART_K: float = 0.4  # root heart art is 387 x 564 with the root coming down from the top
+const HEART_K: float = 0.3  # Leyline Pot art, about 530 x 450: a squat pot with roots spilling round it
 const PACK_K: Dictionary = {"rat": 70.0 / 224.0, "roach": 66.0 / 214.0}
 const BOARD_CENTER := Vector2(660, 500)
 const PANEL_X: float = 1280.0
@@ -30,15 +30,15 @@ const ACTIONS: Array[Dictionary] = [
 	{"id": "absorb", "key": KEY_7, "label": "7  Absorb held pack  (1 energy)", "icon": "swallow"},
 	{"id": "hand", "key": KEY_8, "label": "8  Hand held pack to a plant  (1 energy)", "icon": "bite"},
 ]
-const HELP: String = """GOAL: cover every floor hex with roots. You lose if the root heart dies.
+const HELP: String = """GOAL: cover every floor hex with roots. You lose if the Leyline Pot breaks.
 Pick an action (keys 1-8), click a glowing hex. Space ends the turn. R restarts.
 - ENERGY refills every turn and grows as roots spread. What you do not spend is lost.
 - Plants SLEEP unless you wake them: 1 energy each, every turn. Awake plants attack by themselves.
 - MEALS buy roots (1 each) or feed seedlings. A plant kill gives 2 meals.
 - Two meals decide a seedling: rat+rat BRUTE (tough, holds vermin), roach+roach VAT (acid all round), rat+roach SPITTER (hits from 3 hexes).
-- GRABBING ROOT: snatch a pack of 3 or fewer within 2 hexes. It bites the heart while held. Next turn, ABSORB it (click the heart) for 4 meals and 1 HP, or HAND it alive to a plant: a seedling grows at once; a grown plant is healed and boosted for 2 turns.
+- GRABBING ROOT: snatch a pack of 3 or fewer within 2 hexes. It bites the pot while held. Next turn, ABSORB it (click the pot) for 4 meals and 1 HP, or HAND it alive to a plant: a seedling grows at once; a grown plant is healed and boosted for 2 turns.
 - Vermin that sit on a root for a turn chew through it. Red arrows show their next move.
-- Roaches have shells (1 less damage) and go for plants. Rats go for the heart. Wave on turn 10."""
+- Roaches have shells (1 less damage) and go for plants. Rats go for the pot. Wave on turn 10."""
 
 var game: HexRules
 var action: String = "grow"
@@ -246,9 +246,9 @@ func _refresh() -> void:
 	if game.phase == "won":
 		wave = "FLOOR COVERED"
 	elif game.phase == "lost":
-		wave = "THE HEART WENT DARK"
+		wave = "THE POT WENT DARK"
 	var cov: Array[int] = game.coverage()
-	status.text = "Turn %d   |   %s\nRoots %d/%d   |   Heart %d/%d HP\nEnergy %d (makes %d a turn)   |   Plants %d/%d\nMeals:  rat %d   roach %d" % [
+	status.text = "Turn %d   |   %s\nRoots %d/%d   |   Leyline Pot %d/%d HP\nEnergy %d (makes %d a turn)   |   Plants %d/%d\nMeals:  rat %d   roach %d" % [
 		game.turn, wave, cov[0], cov[1], game.heart_hp, game.heart_max, game.energy, game.income(),
 		game.plants.size(), int(game.data.get("max_plants", 5)), int(game.meals["rat"]), int(game.meals["roach"])]
 	for id: String in buttons:
@@ -435,12 +435,12 @@ func _draw() -> void:
 				if art.has(hname):
 					var htex: Texture2D = art[hname]
 					var hsize := Vector2(htex.get_width(), htex.get_height()) * HEART_K
-					draw_texture_rect(htex, Rect2(foot + Vector2(-hsize.x / 2.0, 22.0 - hsize.y), hsize), false)
+					draw_texture_rect(htex, Rect2(foot + Vector2(-hsize.x / 2.0, 38.0 - hsize.y), hsize), false)
 				else:
 					draw_line(foot - Vector2(0, 200), body, Color(0.55, 0.42, 0.28), 14.0)
 					draw_circle(body - Vector2(0, 10), HEX * 0.5, Color(0.55, 0.42, 0.28))
 					draw_circle(body - Vector2(0, 10), HEX * 0.34, Color(0.6, 0.95, 0.4))
-				labels.append([foot + Vector2(0, 34), "Heart %d/%d" % [game.heart_hp, game.heart_max], 17, Color(1, 0.9, 0.9)])
+				labels.append([foot + Vector2(0, 44), "Leyline Pot %d/%d" % [game.heart_hp, game.heart_max], 17, Color(1, 0.9, 0.9)])
 				var hp2: Dictionary = game.held()
 				if not hp2.is_empty():
 					_pack_sprite(hp2, foot + Vector2(-62, -70))
@@ -500,7 +500,7 @@ func _draw() -> void:
 	else:
 		var won: bool = game.phase == "won"
 		draw_rect(Rect2(BOARD_CENTER - Vector2(430, 70), Vector2(860, 140)), Color(0, 0, 0, 0.8))
-		_text(BOARD_CENTER + Vector2(0, -8), "THE FLOOR IS YOURS" if won else "THE HEART WENT DARK", 44,
+		_text(BOARD_CENTER + Vector2(0, -8), "THE FLOOR IS YOURS" if won else "THE POT WENT DARK", 44,
 				Color(0.6, 1.0, 0.5) if won else Color(1.0, 0.4, 0.4), 840.0)
 		_text(BOARD_CENTER + Vector2(0, 38), "Press R to play again", 22, Color.WHITE)
 

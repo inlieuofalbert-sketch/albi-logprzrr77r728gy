@@ -4,7 +4,7 @@ extends RefCounted
 ## the scene (hex_test.gd) and the headless test both drive this class.
 ## All numbers come from res://data/hex_test.json.
 ##
-## The root heart sits on the centre hex and makes energy every turn. Plants cost energy to wake;
+## The Leyline Pot (the "heart" in this code) sits on the centre hex and makes energy every turn. Plants cost energy to wake;
 ## a plant that is not woken sleeps through the turn. The heart's grabbing root snatches a small
 ## pack, which is then absorbed (meals, heal) or handed alive to a plant (each type reacts).
 ## Meals are spent to place roots or to feed blanks. The floor is won when roots cover it.
@@ -64,7 +64,7 @@ func reset() -> void:
 			"roots_placed": 0, "roots_cut": 0, "plants_lost": 0, "wakes": 0, "energy_unspent": 0, "turns": 0}
 	_next_id = 1
 	_spawn_for_turn(turn)
-	_say("Turn 1. The taproot breaks through the ceiling. Upstairs, Albie is hungry.")
+	_say("Turn 1. The Leyline Pot stirs in the dark. Upstairs, Albie is hungry.")
 
 
 # ---------- hex helpers ----------
@@ -227,21 +227,21 @@ func why_not(action: String, h: Vector2i) -> String:
 			for d: Vector2i in DIRS:
 				if live.has(h + d):
 					return ""
-			return "Roots grow from roots that reach the heart."
+			return "Roots grow from roots that reach the pot."
 		"bud":
 			if h == heart_pos or not live.has(h):
-				return "Seedlings bud on roots that reach the heart."
+				return "Seedlings bud on roots that reach the pot."
 			if not c.is_empty() or not p.is_empty():
 				return "That hex is taken."
 			if plants.size() >= int(data.get("max_plants", 5)):
-				return "The heart cannot support more plants."
+				return "The pot cannot support more plants."
 			return ""
 		"feed":
 			var kind: String = action.trim_prefix("feed_")
 			if c.is_empty() or c["type"] != "blank":
 				return "Feed a seedling."
 			if not live.has(h):
-				return "That seedling is cut off from the heart."
+				return "That seedling is cut off from the pot."
 			if int(meals.get(kind, 0)) < 1:
 				return "No %s meals in stock." % kind
 			return ""
@@ -249,7 +249,7 @@ func why_not(action: String, h: Vector2i) -> String:
 			if c.is_empty():
 				return "Wake a plant."
 			if not live.has(h):
-				return "That plant is cut off from the heart."
+				return "That plant is cut off from the pot."
 			if bool(c["awake"]):
 				return "Already awake this turn."
 			return ""
@@ -259,7 +259,7 @@ func why_not(action: String, h: Vector2i) -> String:
 			if p.is_empty():
 				return "Nothing to grab."
 			if dist(h, heart_pos) > _heart("grab_range", 2):
-				return "The grabbing root reaches %d hexes from the heart." % _heart("grab_range", 2)
+				return "The grabbing root reaches %d hexes from the pot." % _heart("grab_range", 2)
 			if int(p["count"]) > _heart("grab_max", 3):
 				return "Too many to hold. Get them to %d or fewer." % _heart("grab_max", 3)
 			return ""
@@ -269,7 +269,7 @@ func why_not(action: String, h: Vector2i) -> String:
 			if not held_ready():
 				return "The root is still reeling them in. Next turn."
 			if h != heart_pos:
-				return "Click the heart to absorb the held pack."
+				return "Click the pot to absorb the held pack."
 			return ""
 		"hand":
 			if held().is_empty():
@@ -279,7 +279,7 @@ func why_not(action: String, h: Vector2i) -> String:
 			if c.is_empty():
 				return "Hand the held pack to a plant."
 			if not live.has(h):
-				return "That plant is cut off from the heart."
+				return "That plant is cut off from the pot."
 			return ""
 	return "Unknown action."
 
@@ -338,7 +338,7 @@ func act(action: String, h: Vector2i) -> String:
 			stats["absorbed"] += 1
 			_fx("gulp", heart_pos)
 			_fx("heal", heart_pos)
-			_say("The heart swallows %s whole: +%d %s meals. Upstairs, Albie's cheeks bulge." % [_name(p2), gain, p2["kind"]])
+			_say("The pot swallows %s whole: +%d %s meals. Upstairs, Albie's cheeks bulge." % [_name(p2), gain, p2["kind"]])
 			packs.erase(p2)
 		"hand":
 			var p3: Dictionary = held()
@@ -524,7 +524,7 @@ func _packs_act() -> void:
 			"held":
 				heart_hp -= int(todo["damage"])
 				_fx("hurt", heart_pos)
-				_say("The held %s bite the heart for %d." % [plural(p["kind"]).to_lower(), int(todo["damage"])])
+				_say("The held %s bite the pot for %d." % [plural(p["kind"]).to_lower(), int(todo["damage"])])
 				_check_end()
 			"cut":
 				roots.erase(todo["at"])
@@ -535,7 +535,7 @@ func _packs_act() -> void:
 			"attack_heart":
 				heart_hp -= int(todo["damage"])
 				_fx("hurt", heart_pos)
-				_say("%s bite the heart for %d." % [_name(p), int(todo["damage"])])
+				_say("%s bite the pot for %d." % [_name(p), int(todo["damage"])])
 				_check_end()
 			"attack_plant":
 				var c: Dictionary = _plant_by_id(int(todo["plant"]))
@@ -642,7 +642,7 @@ func _check_end() -> void:
 	if heart_hp <= 0:
 		heart_hp = 0
 		phase = "lost"
-		_say("The heart goes dark. The floor is lost... for now.")
+		_say("The Leyline Pot goes dark. The floor is lost... for now.")
 		return
 	var cov: Array[int] = coverage()
 	if cov[0] >= cov[1]:

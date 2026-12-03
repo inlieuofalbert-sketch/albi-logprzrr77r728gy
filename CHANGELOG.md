@@ -12,6 +12,7 @@ Will's choices this evening replace most of the first hex test's rules. Same sce
 - "Clones" are now **plants** and "blanks" are **seedlings** in the code and on screen. Brute 7 HP / 3 damage, Vat 5 HP / 2 damage, heart 12 HP.
 - New art cut from Will's ChatGPT sheets: `assets/hex/heart_{healthy,feeding,hurt,dormant}.png`, `assets/hex/pot_{content,hungry,fed,alarmed,asleep,smug}.png`. The old `unit_albie_*.png` poses are no longer used. The four plants still use the old Brute, Spitter, Vat and blank sprites.
 - Checks: 29 rule checks + three bots (doing nothing loses on turn 8; growing plants but never waking them loses on turn 12; feeding, waking and spreading roots wins on turn 32 with 7/12 HP).
+- **Twin pots (19:05):** the board piece is now the **Leyline Pot** (`heart_*.png` recut from `leyline_pot_sheet_chatgpt_v1.png`; still called the heart in code). On-screen text says pot. Rules unchanged.
 - Not built yet: the six new plant types, growth stages, the mage's spells, leylines, tide meter.
 
 ## 2026-12-02: hex test scene (fight + feeding prototype)

@@ -43,8 +43,9 @@ Add a row whenever an asset is added or replaced. "AI" = generated with an AI to
 | `assets/hex/source/albie_cactus_cuteness_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cute cactus Albie at five levels of cuteness; concept only, not in the game |
 | `assets/hex/source/albie_cactus_expressions_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cute cactus Albie, eight expressions; concept only, not in the game |
 | `assets/hex/source/albie_cactus_six_kinds_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cute cactus Albie, six kinds of cute (baby, sleepy, grumpy, chubby, shy, gremlin); concept only, not in the game |
-| `assets/hex/heart_*.png` (4), `assets/hex/pot_*.png` (6) | ChatGPT | 2026-12-02 | Yes | Cut from the root heart sheet and the potted root-mat sheet; in the hex test |
-| `assets/hex/source/root_heart_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Root heart board piece in four states (healthy, feeding, hurt, dormant); not in the game yet |
+| `assets/hex/heart_*.png` (4), `assets/hex/pot_*.png` (6) | ChatGPT | 2026-12-02 | Yes | Cut from the Leyline Pot sheet (hearts) and the potted root-mat sheet (pots); in the hex test |
+| `assets/hex/source/leyline_pot_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Leyline Pot in four states (healthy, feeding, hurt, dormant); the board piece in the hex test |
+| `assets/hex/source/root_heart_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Root heart board piece in four states; replaced by the Leyline Pot, not in the game |
 | `assets/hex/source/albie_potted_expressions_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cute cactus Albie in his pot, six expressions (content, hungry, fed, alarmed, asleep, smug) for the corner window; not in the game yet |
 | `assets/hex/source/albie_potted_rootmat_expressions_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Potted Albie on a round root mat, six expressions; replaces the hanging-root version for the corner window; not in the game yet |
 | `assets/characters/albie/concept/albie_root_quilt_design_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Round root-pattern quilt design to go with the plush; merchandise concept only |

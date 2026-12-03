@@ -97,4 +97,5 @@ Will's choices after the 17:12 catalog save. Nothing here is locked.
 - **The heart's own move:** a grabbing root that absorbs a small pack or hands it alive to a plant. Each plant type reacts differently to live prey. The mage's spells come later.
 - **Roots come from feeding** and the player places them; the floor is won when roots cover it.
 - First test built: the hive version of `scenes/hex/HexTest.tscn` (see `CHANGELOG.md`).
+- **Twin pots (ChatGPT's proposal, 12/2 19:00; Claude also recommended it; Will pasted the agreement, treat as his pick unless he says otherwise):** the Familiar Pot upstairs and a Leyline Pot in the sewer are linked by magic, with no roots between them. The pots share one familiar signature, so spells the mage casts on Albie also reach the hive. The mage is unaware of the hive. The taproot runs from the Leyline Pot down into conquered floors. Where the pots came from is unexplained for now. The mage's room is a presentation layer, not a second game. The board's root heart would be redrawn as the Leyline Pot; rules unchanged.
 

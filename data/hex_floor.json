@@ -1,0 +1,228 @@
+{
+  "_note": "Hex floor, Phase 1 production pass (12/2 night, decisions 78-100): nutrition builds, specialized nutrients (rat, roach) decide species, hive mana pays upkeep and abilities, mage mana is separate. Pipes, tide, one full-size major wave with a once-only early bonus, mastery by coverage + wave + way down, then the player chooses when to descend. Every number here is a test value.",
+  "radius": 3,
+  "walls": [
+    [
+      1,
+      -3
+    ],
+    [
+      2,
+      -3
+    ]
+  ],
+  "heart": {
+    "hp": 12,
+    "energy": 4,
+    "roots_per_energy": 8,
+    "grab_range": 2,
+    "grab_max": 3,
+    "absorb_heal": 1
+  },
+  "costs": {
+    "grab": 1,
+    "absorb": 1,
+    "hand": 1,
+    "bud_nutrition": 3,
+    "root_nutrition": 1
+  },
+  "nutrition": {
+    "start": 4,
+    "clean_bonus": 2,
+    "wave_pack": 1
+  },
+  "nutrients": {
+    "start_rat": 0,
+    "start_roach": 0,
+    "per_pack": 1,
+    "clean_bonus": 1,
+    "wave_pack": 0
+  },
+  "max_plants": 5,
+  "max_per_type": 2,
+  "feeds_to_grow": 2,
+  "recipes": {
+    "rat+rat": "brute",
+    "roach+roach": "vat",
+    "rat+roach": "spitter"
+  },
+  "live_growth": {
+    "rat": "brute",
+    "roach": "vat"
+  },
+  "buff_turns": 2,
+  "plants": {
+    "blank": {
+      "hp": 2,
+      "damage": 1,
+      "range": 1,
+      "upkeep": 1
+    },
+    "brute": {
+      "hp": 7,
+      "damage": 3,
+      "range": 1,
+      "taunt": true,
+      "buff_damage": 2,
+      "upkeep": 1
+    },
+    "spitter": {
+      "hp": 3,
+      "damage": 2,
+      "range": 3,
+      "buff_range": 1,
+      "buff_pierce": true,
+      "upkeep": 1
+    },
+    "vat": {
+      "hp": 5,
+      "damage": 2,
+      "range": 1,
+      "splash": true,
+      "retaliate": 2,
+      "ignores_armor": true,
+      "buff_damage": 2,
+      "upkeep": 1
+    }
+  },
+  "vermin": {
+    "rat": {
+      "armor": 0,
+      "target": "heart",
+      "per_damage": 4
+    },
+    "roach": {
+      "armor": 1,
+      "target": "plant",
+      "per_damage": 4
+    }
+  },
+  "pipes": [
+    [
+      3,
+      0
+    ],
+    [
+      -3,
+      3
+    ],
+    [
+      -3,
+      0
+    ],
+    [
+      3,
+      -3
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      0,
+      -3
+    ]
+  ],
+  "start_offers": [
+    "rats",
+    "roaches",
+    "rats",
+    "swarm",
+    "mixed",
+    "rats"
+  ],
+  "offers": {
+    "rats": {
+      "name": "Small rat pack",
+      "risk": "Low",
+      "packs": [
+        [
+          "rat",
+          3
+        ]
+      ],
+      "tide": 1,
+      "weight": 4
+    },
+    "roaches": {
+      "name": "Roach colony",
+      "risk": "Medium",
+      "packs": [
+        [
+          "roach",
+          4
+        ]
+      ],
+      "tide": 1,
+      "weight": 3
+    },
+    "swarm": {
+      "name": "Rat swarm",
+      "risk": "High",
+      "packs": [
+        [
+          "rat",
+          7
+        ]
+      ],
+      "tide": 1,
+      "weight": 2
+    },
+    "mixed": {
+      "name": "Mixed swarm",
+      "risk": "High",
+      "packs": [
+        [
+          "rat",
+          5
+        ],
+        [
+          "roach",
+          4
+        ]
+      ],
+      "tide": 2,
+      "weight": 2
+    }
+  },
+  "tide": {
+    "max": 12,
+    "per_turn": 1,
+    "grow_per_wave": 0.4,
+    "wave": [
+      [
+        "rat",
+        10
+      ],
+      [
+        "rat",
+        9
+      ],
+      [
+        "roach",
+        7
+      ],
+      [
+        "rat",
+        8
+      ]
+    ],
+    "early_bonus_per_step": 1
+  },
+  "mastery": {
+    "coverage": 0.75,
+    "waves": 1
+  },
+  "exit": [
+    1,
+    2
+  ],
+  "mage": {
+    "max": 4,
+    "start": 2,
+    "regen": 1,
+    "heal_cost": 4,
+    "heal_albie": 3,
+    "heal_plants": 2
+  }
+}

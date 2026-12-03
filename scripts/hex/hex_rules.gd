@@ -6,21 +6,24 @@ extends RefCounted
 ##
 ## The clone of Albie in the Leyline Pot (the "heart" in this code) sits on the centre hex.
 ##
-## Two resources (Will, 12/2):
-## - MANA powers maintenance and abilities. The pot makes some every turn. Every active plant costs
+## Resources (decision 82):
+## - NUTRITION is the building material for anything that physically grows: roots and seedlings.
+## - SPECIALIZED NUTRIENTS (rat, roach) decide what a seedling becomes (species development).
+## - HIVE MANA powers maintenance and abilities. The pot makes some every turn. Every active plant costs
 ##   upkeep out of it; what is left pays for the grabbing root and for eating. A dormant plant costs
 ##   nothing and does nothing. Plants stay as you set them from turn to turn.
-## - NUTRITION is the building material for anything that physically grows: roots, seedlings, and what
-##   a seedling becomes. It comes from prey, in two kinds for now (rat and roach).
+## Both nutrition and nutrients come from prey: nutrition scales with the size of the pack, nutrients
+## with how many packs of each kind were eaten.
 ##
 ## Nothing comes out of a pipe until the player opens it. Opening pipes and passing turns fill the
 ## tide; a full tide brings the major wave. The player may call the wave early: it is the same size,
 ## and the first one called early pays a bonus when beaten, bigger the emptier the meter was.
 ## The floor is mastered when enough of it is rooted, a major wave has been beaten, and a root
-## reaches the way down. Any death of Albie ends the run (one-floor prototype rule).
+## reaches the way down (decision 83). Mastery does not end the floor: the player may stay to keep
+## feeding, and descends when they choose (descend()). Any death of Albie ends the run (decision 84).
 ## The mage upstairs has their own mana and one spell, Heal, which reaches the whole hive.
 
-const DATA_PATH: String = "res://data/hex_test.json"
+const DATA_PATH: String = "res://data/hex_floor.json"
 const DIRS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(1, -1), Vector2i(0, -1),
 	Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, 1),
@@ -55,10 +58,12 @@ var rng := RandomNumberGenerator.new()
 var _told_cover: bool = false
 var roots: Dictionary = {}  # Vector2i -> true (the heart's own hex is always a root)
 var gnawed: Dictionary = {}  # Vector2i -> pack id that will cut this root on its next turn
-var plants: Array[Dictionary] = []  # {id, pos, type, hp, max, fed, awake, buff}
+var plants: Array[Dictionary] = []  # {id, pos, type, hp, max, fed, active, buff}
 var packs: Array[Dictionary] = []  # {id, kind, count, pos, held}
 var held_since: int = 0  # turn the held pack was grabbed
-var meals: Dictionary = {"rat": 0, "roach": 0}
+var nutrition: int = 0
+var nutrients: Dictionary = {"rat": 0, "roach": 0}  # specialized nutrients
+var mastered: bool = false
 var lines: Array[String] = []
 var stats: Dictionary = {}
 var events: Array[Dictionary] = []  # things that just happened, for the scene to show: {"fx": name, "at": hex}
@@ -93,7 +98,9 @@ func reset() -> void:
 	plants.clear()
 	packs.clear()
 	held_since = 0
-	meals = {"rat": _meal("start_rat", 4), "roach": _meal("start_roach", 0)}
+	nutrition = _nut("start", 4)
+	nutrients = {"rat": _nu("start_rat", 0), "roach": _nu("start_roach", 0)}
+	mastered = false
 	tide = 0
 	wave_no = 0
 	waves_beaten = 0
@@ -235,8 +242,9 @@ func mastery() -> Dictionary:
 			"done": cov[0] >= need and waves_beaten >= waves and connected().has(exit_pos)}
 
 
+## Nutrition in stock (kept under its old name for the bots and tests).
 func meal_total() -> int:
-	return int(meals.get("rat", 0)) + int(meals.get("roach", 0))
+	return nutrition
 
 
 func cost(action: String) -> int:
@@ -247,8 +255,12 @@ func _heart(key: String, default: int) -> int:
 	return int(data.get("heart", {}).get(key, default))
 
 
-func _meal(key: String, default: int) -> int:
-	return int(data.get("meals", {}).get(key, default))
+func _nut(key: String, default: int) -> int:
+	return int(data.get("nutrition", {}).get(key, default))
+
+
+func _nu(key: String, default: int) -> int:
+	return int(data.get("nutrients", {}).get(key, default))
 
 
 func _vermin(kind: String, key: String, default: Variant) -> Variant:
@@ -315,19 +327,104 @@ func _roll_offer() -> String:
 	return pick
 
 
-## Meals a pack is worth: one per vermin that came out of the pipe, plus a bonus for a clean take.
-## Major-wave packs are worth almost nothing.
+## Nutrition a pack is worth: one per vermin that came out of the pipe, plus a bonus for a clean take.
+## Major-wave packs are worth almost nothing: the pipes are the food.
 func meal_value(p: Dictionary, clean: bool) -> int:
 	if bool(p.get("wave", false)):
-		return int(_tide("wave_meals", 1))  # wave vermin are frenzied skin and bone: the pipes are the food
+		return _nut("wave_pack", 1)
 	var born: int = int(p.get("born", p["count"]))
-	return born + _meal("clean_bonus", 2) if clean else born
+	return born + _nut("clean_bonus", 2) if clean else born
+
+
+## Specialized nutrients (of the pack's own kind) a pack is worth.
+func nutrient_value(p: Dictionary, clean: bool) -> int:
+	if bool(p.get("wave", false)):
+		return _nu("wave_pack", 0)
+	return _nu("per_pack", 1) + (_nu("clean_bonus", 1) if clean else 0)
+
+
+## Adds what a pack is worth and records it for the screen. Returns [nutrition, nutrients].
+func _eat(p: Dictionary, clean: bool, at: Vector2i) -> Array[int]:
+	var n: int = meal_value(p, clean)
+	var k: int = nutrient_value(p, clean)
+	nutrition += n
+	nutrients[p["kind"]] = int(nutrients.get(p["kind"], 0)) + k
+	events.append({"fx": "meal", "at": at, "nutrition": n, "nutrients": k, "kind": p["kind"]})
+	return [n, k]
+
+
+## What opening this pipe would bring: {nutrition_clean, nutrition_messy, nutrients: {kind: n}, tide_after, starts_wave}.
+func offer_yield(pipe: Dictionary) -> Dictionary:
+	var o: Dictionary = offer_of(pipe)
+	var clean: int = 0
+	var messy: int = 0
+	var nut: Dictionary = {}
+	for pk: Variant in o.get("packs", []):
+		var fake: Dictionary = {"kind": String(pk[0]), "count": int(pk[1]), "born": int(pk[1])}
+		clean += meal_value(fake, true)
+		messy += meal_value(fake, false)
+		nut[fake["kind"]] = int(nut.get(fake["kind"], 0)) + nutrient_value(fake, false)
+	var after: int = mini(tide_max(), tide + int(o.get("tide", 1)))
+	return {"nutrition_clean": clean, "nutrition_messy": messy, "nutrients": nut, "tide_after": after,
+			"starts_wave": after >= tide_max()}
+
+
+## What growing a root on h would do: {cost, gain (hexes newly joined), reconnects (plants), exit, toward_mastery}.
+func grow_preview(h: Vector2i) -> Dictionary:
+	var before: Dictionary = connected()
+	var had: bool = roots.has(h)
+	roots[h] = true
+	var after: Dictionary = connected()
+	if not had:
+		roots.erase(h)
+	var gain: int = 0
+	for c: Vector2i in after:
+		if not before.has(c):
+			gain += 1
+	var back: int = 0
+	for c2: Dictionary in plants:
+		if after.has(c2["pos"]) and not before.has(c2["pos"]):
+			back += 1
+	var m: Dictionary = mastery()
+	return {"cost": cost("root_nutrition"), "gain": gain, "reconnects": back,
+			"exit": h == exit_pos or (after.has(exit_pos) and not before.has(exit_pos)),
+			"roots_after": int(m["roots"]) + gain, "roots_needed": int(m["roots_needed"])}
+
+
+## What handing the held pack to whoever stands on h would do, as a short line for the screen.
+func feed_preview(h: Vector2i) -> String:
+	var p: Dictionary = held()
+	if p.is_empty():
+		return ""
+	if h == heart_pos:
+		return "+%d nutrition, +%d %s nutrients, +%d HP" % [meal_value(p, true), nutrient_value(p, true), p["kind"], _heart("absorb_heal", 1)]
+	var c: Dictionary = plant_at(h)
+	if c.is_empty():
+		return ""
+	if c["type"] == "blank":
+		var into: String = String(data.get("live_growth", {}).get(String(p["kind"]), "brute"))
+		return "grows into a %s now" % into.to_upper()
+	var what: String = {"brute": "FRENZY: double damage", "spitter": "OVERLOAD: +1 range, pierces shells",
+			"vat": "SWELL: double acid"}.get(c["type"], "boost")
+	return "%s for %d turns, full heal, +%d nutrition, +%d %s nutrients" % [what, int(data.get("buff_turns", 2)),
+			meal_value(p, false), nutrient_value(p, false), p["kind"]]
+
+
+## After mastery, the player chooses when to leave. Ends the run as a victory.
+func descend() -> String:
+	if not mastered:
+		return "The floor is not mastered yet."
+	if not playing():
+		return "The fight is over."
+	phase = "won"
+	_say("Albie sends a taproot down the passage. B1F is mastered.")
+	return ""
 
 
 # ---------- what the player may do ----------
 
 ## Hexes where `action` is allowed right now.
-## Actions: grow, bud, feed_rat, feed_roach, wake, grab, absorb, hand, open.
+## Actions: grow, bud, feed_rat, feed_roach, toggle, grab, absorb, hand, open.
 func targets(action: String) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if not playing():
@@ -352,7 +449,7 @@ func why_not(action: String, h: Vector2i) -> String:
 	var live: Dictionary = connected()
 	match base:
 		"grow":
-			if meal_total() < cost("root_nutrition"):
+			if nutrition < cost("root_nutrition"):
 				return "No nutrition to grow with. Roots are built from what Albie eats."
 			if live.has(h):
 				return "Already a root."
@@ -373,7 +470,7 @@ func why_not(action: String, h: Vector2i) -> String:
 				return "That hex is taken."
 			if plants.size() >= int(data.get("max_plants", 5)):
 				return "The pot cannot support more plants."
-			if meal_total() < cost("bud_nutrition"):
+			if nutrition < cost("bud_nutrition"):
 				return "A seedling takes %d nutrition to grow." % cost("bud_nutrition")
 			return ""
 		"feed":
@@ -382,8 +479,8 @@ func why_not(action: String, h: Vector2i) -> String:
 				return "Feed a seedling."
 			if not live.has(h):
 				return "That seedling is cut off from the pot."
-			if int(meals.get(kind, 0)) < 1:
-				return "No %s nutrition in stock." % kind
+			if int(nutrients.get(kind, 0)) < 1:
+				return "No %s nutrients in stock. Eat %s to get them." % [kind, plural(kind).to_lower()]
 			if c["fed"].size() + 1 >= int(data.get("feeds_to_grow", 2)):
 				var would: Array = c["fed"].duplicate()
 				would.append(kind)
@@ -466,7 +563,7 @@ func act(action: String, h: Vector2i) -> String:
 		"feed":
 			var kind2: String = action.trim_prefix("feed_")
 			var c: Dictionary = plant_at(h)
-			meals[kind2] = int(meals[kind2]) - 1
+			nutrients[kind2] = int(nutrients[kind2]) - 1
 			c["fed"].append(kind2)
 			stats["feeds"].append(kind2)
 			if c["fed"].size() >= int(data.get("feeds_to_grow", 2)):
@@ -496,13 +593,12 @@ func act(action: String, h: Vector2i) -> String:
 			_open(pipe_at(h))
 		"absorb":
 			var p2: Dictionary = held()
-			var gain: int = meal_value(p2, true)
-			meals[p2["kind"]] = int(meals.get(p2["kind"], 0)) + gain
+			var got: Array[int] = _eat(p2, true, heart_pos)
 			heart_hp = mini(heart_max, heart_hp + _heart("absorb_heal", 1))
 			stats["absorbed"] += 1
 			_fx("gulp", heart_pos)
 			_fx("heal", heart_pos)
-			_say("Little Albie swallows %s whole: +%d %s nutrition. Upstairs, the other Albie's cheeks bulge." % [_name(p2), gain, p2["kind"]])
+			_say("Little Albie swallows %s whole: +%d nutrition, +%d %s nutrients. Upstairs, the other Albie's cheeks bulge." % [_name(p2), got[0], got[1], p2["kind"]])
 			packs.erase(p2)
 		"hand":
 			var p3: Dictionary = held()
@@ -531,9 +627,7 @@ func _full(type: String) -> String:
 
 ## Nutrition is spent from whichever kind there is more of.
 func _pay_nutrition(n: int) -> void:
-	for i: int in range(n):
-		var kind: String = "rat" if int(meals.get("rat", 0)) >= int(meals.get("roach", 0)) else "roach"
-		meals[kind] = int(meals[kind]) - 1
+	nutrition -= n
 
 
 ## The mage upstairs casts Heal on their cactus. Both pots share one familiar signature, so it lands
@@ -574,13 +668,12 @@ func _live_feed(c: Dictionary, p: Dictionary) -> void:
 	if c["type"] == "blank":
 		_grow_up(c, String(data.get("live_growth", {}).get(kind, "brute")), "live %s" % plural(kind).to_lower())
 		return
-	var gain: int = meal_value(p, false)
-	meals[kind] = int(meals.get(kind, 0)) + gain
+	var got: Array[int] = _eat(p, false, c["pos"])
 	c["buff"] = int(data.get("buff_turns", 2))
 	c["hp"] = c["max"]
 	var what: String = {"brute": "It FRENZIES: double damage", "spitter": "It OVERLOADS: longer shots that punch through shells",
 			"vat": "It SWELLS: double acid"}.get(c["type"], "It surges")
-	_say("The %s eats %s alive. %s for %d turns. +%d %s nutrition." % [c["type"], _name(p), what, int(c["buff"]), gain, kind])
+	_say("The %s eats %s alive. %s for %d turns. +%d nutrition, +%d %s nutrients." % [c["type"], _name(p), what, int(c["buff"]), got[0], got[1], kind])
 
 
 # ---------- end of turn ----------
@@ -634,6 +727,7 @@ func _shed_load() -> void:
 
 
 func _open(pipe: Dictionary) -> void:
+	_fx("open", pipe["pos"])
 	var offer: Dictionary = offer_of(pipe)
 	var names: Array[String] = []
 	for pk: Variant in offer.get("packs", []):
@@ -682,6 +776,7 @@ func wave_preview() -> Array:
 
 
 func _launch_wave(called: bool) -> void:
+	_fx("wave", heart_pos)
 	var wave: Array = wave_preview()
 	stats["tide_at_waves"].append(tide)
 	wave_no += 1
@@ -866,10 +961,9 @@ func _hurt_pack(p: Dictionary, dmg: int, by: String) -> void:
 	_fx("acid" if by == "vat" else "bite", p["pos"])
 	if int(p["count"]) > 0:
 		return
-	var gain: int = meal_value(p, false)
-	meals[p["kind"]] = int(meals.get(p["kind"], 0)) + gain
+	var got: Array[int] = _eat(p, false, p["pos"])
 	stats["plant_kills"] += 1
-	_say("The %s finishes off the %s: +%d %s nutrition." % [_type_label(by), plural(p["kind"]).to_lower(), gain, p["kind"]])
+	_say("The %s finishes off the %s: +%d nutrition, +%d %s nutrients." % [_type_label(by), plural(p["kind"]).to_lower(), got[0], got[1], p["kind"]])
 	_remove_pack(p)
 
 
@@ -923,15 +1017,15 @@ func _check_end() -> void:
 			phase = "hunt"
 			_say("The major wave is eaten. The pipes go quiet.")
 			if early_bonus > 0:
-				meals["rat"] = int(meals.get("rat", 0)) + (early_bonus + 1) / 2
-				meals["roach"] = int(meals.get("roach", 0)) + early_bonus / 2
+				nutrition += early_bonus
 				stats["early_bonus"] = early_bonus
 				bonus_paid = true
 				_say("Called early and beaten: +%d bonus nutrition." % early_bonus)
 				early_bonus = 0
-	if mastery()["done"]:
-		phase = "won"
-		_say("Roots hold the floor, the tide has broken on them, and one root has found the way down. B1F belongs to Albie.")
+	if not mastered and mastery()["done"]:
+		mastered = true
+		_fx("mastered", heart_pos)
+		_say("Roots hold the floor, the tide has broken on them, and one root has found the way down. B1F is mastered. Descend when you are ready, or stay and keep eating.")
 
 
 func _name(p: Dictionary) -> String:
@@ -971,6 +1065,9 @@ func summary() -> Dictionary:
 	out["waves"] = wave_no
 	out["waves_beaten"] = waves_beaten
 	out["exit_rooted"] = connected().has(exit_pos)
+	out["mastered"] = mastered
+	out["nutrition"] = nutrition
+	out["nutrients"] = nutrients.duplicate()
 	out["covered"] = cov[0]
 	out["floor"] = cov[1]
 	return out

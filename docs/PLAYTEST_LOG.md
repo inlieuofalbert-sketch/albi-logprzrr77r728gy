@@ -527,3 +527,8 @@ Not played by a person yet. Ten seeds per bot: passive loses (wave on turn 13), 
 65. Does he hand live prey to a plant, or does Albie always eat it?
 66. Does he find the way down without help?
 67. Turn time by the second run; run length; whether F1 is needed after run 1.
+
+## 2026-12-02 (23:00): hex v2, bots and off-screen only
+Still no human playtest. Rules for v2: gardener 10/10 (about 24 turns), timid 0/10, glutton 0/10 with seedlings at 3 nutrition. At 2, timid won 10/10 once nutrients were split from nutrition. Same narrow band as before.
+To watch in v2: does the pipe ticket make him pause before a High pipe; does he read the forecast; does he ever stay after mastery; does the selection model (click, click again) feel slow.
+

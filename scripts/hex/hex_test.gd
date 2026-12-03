@@ -47,7 +47,7 @@ Pick an action (keys 1-9), click a glowing hex. Space ends the turn. R restarts.
 - H: the mage upstairs casts Heal on the whole hive when they have 4 mana.
 - Vermin that sit on a root for a turn chew through it. Roaches have shells and go for plants. Rats go for Albie."""
 
-var game: HexRules
+var game: HexRulesV1
 var action: String = "grow"
 var hover: Vector2i = Vector2i(99, 99)
 var font: Font
@@ -91,7 +91,7 @@ var tiles: Dictionary = {}  # optional art: res://assets/hex/block_<name>.png (f
 
 func _ready() -> void:
 	font = ThemeDB.fallback_font
-	game = HexRules.new()
+	game = HexRulesV1.new()
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	for n: String in ["block_floor_a", "block_floor_b", "block_pipe", "block_wall"]:
 		var path: String = "res://assets/hex/%s.png" % n
@@ -655,7 +655,7 @@ func _draw() -> void:
 				var hp2: Dictionary = game.held()
 				if not hp2.is_empty():
 					_pack_sprite(hp2, foot + Vector2(-62, -70))
-					labels.append([foot + Vector2(-62, -52), "HELD %s x%d%s" % [HexRules.plural(String(hp2["kind"])), int(hp2["count"]),
+					labels.append([foot + Vector2(-62, -52), "HELD %s x%d%s" % [HexRulesV1.plural(String(hp2["kind"])), int(hp2["count"]),
 							"" if game.held_ready() else " (reeling in)"], 15, Color(1.0, 0.75, 0.3)])
 			"plant":
 				var cl2: Dictionary = s2["ref"]
@@ -681,7 +681,7 @@ func _draw() -> void:
 			"pack":
 				var p2: Dictionary = s2["ref"]
 				_pack_sprite(p2, foot)
-				labels.append([foot + Vector2(0, 28), "%s x%d" % [HexRules.plural(String(p2["kind"])), int(p2["count"])], 18, Color(1, 1, 0.7)])
+				labels.append([foot + Vector2(0, 28), "%s x%d" % [HexRulesV1.plural(String(p2["kind"])), int(p2["count"])], 18, Color(1, 1, 0.7)])
 	# the way down to the next floor
 	var ex: Vector2 = _hex_to_pixel(game.exit_pos)
 	var ex_ok: bool = live.has(game.exit_pos)
@@ -699,7 +699,7 @@ func _draw() -> void:
 			var o: Dictionary = game.offer_of(pipe)
 			var parts: Array[String] = []
 			for pk: Variant in o.get("packs", []):
-				parts.append("%s x%d" % [HexRules.plural(String(pk[0])), int(pk[1])])
+				parts.append("%s x%d" % [HexRulesV1.plural(String(pk[0])), int(pk[1])])
 			var pc: Vector2 = _hex_to_pixel(pipe["pos"])
 			var rc: Color = RISK_COLOR.get(String(o.get("risk", "Low")), Color.WHITE)
 			labels.append([pc + Vector2(0, -6), " + ".join(PackedStringArray(parts)), 15, rc])

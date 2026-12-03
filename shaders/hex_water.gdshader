@@ -11,6 +11,9 @@ uniform vec2 fall_b = vec2(0.886, 0.66);
 uniform float glow = 0.0;                    // 0..1, the leyline's light under the board
 uniform float dim = 0.8;                     // overall brightness of the painting behind the board
 uniform float swell = 1.0;                   // how lively the water is
+uniform float flood = 0.0;                   // 0..1, the tide: water rises over the floor of the cistern
+uniform float forecast = -1.0;               // 0..1 where the water would rise to; below 0 = no forecast line
+uniform float flood_top = 0.32;              // how far up the screen the water climbs at a full tide
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -102,6 +105,25 @@ void fragment() {
 	float haze = fbm(vec2(UV.x * 7.0 + t * 0.04, UV.y * 3.0 - t * 0.06));
 	float breathe = 0.8 + 0.2 * sin(t * 0.6 + UV.x * 9.0);
 	col += vec3(0.09, 0.15, 0.13) * shaft * breathe * (0.4 + haze);
+
+	// the tide: water climbs from the bottom of the painting. Visual pressure only, not a rule.
+	float line = 1.0 - flood * flood_top + 0.004 * sin(UV.x * 40.0 + t * 1.7);
+	float under_line = smoothstep(line - 0.004, line + 0.004, UV.y);
+	if (under_line > 0.0) {
+		vec3 deep = vec3(0.05, 0.16, 0.15);
+		float depth = clamp((UV.y - line) * 6.0, 0.0, 1.0);
+		vec3 flooded = mix(col, deep, 0.45 + 0.3 * depth);
+		flooded += vec3(0.10, 0.30, 0.22) * c * 0.9 + vec3(0.4, 0.7, 0.6) * glint * 0.4;
+		col = mix(col, flooded, under_line * (1.0 - water * 0.6));
+		// bright edge where the water meets the stone
+		col += vec3(0.45, 0.8, 0.7) * smoothstep(0.006, 0.0, abs(UV.y - line)) * 0.6;
+	}
+	// forecast: a dashed line where the water would rise to if the hovered pipe were opened
+	if (forecast >= 0.0) {
+		float fl = 1.0 - forecast * flood_top;
+		float dash = step(0.5, fract(UV.x * 60.0 - t * 1.5));
+		col += vec3(1.0, 0.85, 0.4) * smoothstep(0.004, 0.0, abs(UV.y - fl)) * dash * 0.9;
+	}
 
 	// COLOR already holds the plain texture sample here, so it is replaced, not multiplied
 	COLOR = vec4(col * dim, 1.0);

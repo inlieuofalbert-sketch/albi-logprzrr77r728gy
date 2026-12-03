@@ -8,6 +8,11 @@ Add a row whenever an asset is added or replaced. "AI" = generated with an AI to
 > - **PixelLab:** its site says commercial use rights on all tiers, and that you keep ownership of what you create; it also requires following the Open RAIL-M licence (checked 2026-12-01).
 > - **AI audio tool:** to be chosen; record its commercial terms here before using any sound.
 
+## Sound in the game
+| Asset | Source | Tool | Date | AI | Terms |
+|---|---|---|---|---|---|
+| `assets/audio/sfx_valve.wav`, `sfx_gulp`, `sfx_root`, `sfx_wave`, `sfx_tick`, `sfx_chime`, `sfx_hurt` | Synthesized from sine/noise waveforms by a Python script written by Claude | Python (numpy/wave) | 2026-12-02 | Code-generated, no samples | No third-party material; owned by the project |
+
 ## Art in the game
 | Asset (game file) | Source / original | Tool | Date | AI | Edits | Terms |
 |---|---|---|---|---|---|---|
@@ -70,3 +75,5 @@ Add a row whenever an asset is added or replaced. "AI" = generated with an AI to
 |---|---|---|
 | Godot Engine 4.7.2 | godotengine.org | MIT (include Godot's licence text in the credits / about screen) |
 | `scripts/`, `shaders/`, `tools/` | Written for this project (Will + Claude) | Project-owned |
+| `assets/hex/icon_mage_heal.png` | `mage_and_spells_sheet_chatgpt_v1.png`, crop (690,190,1032,535) | ChatGPT | 2026-12-02 | Yes | Cropped, magenta removed | ChatGPT terms (placeholder) |
+| `assets/render_test/*_pre.png` | Shrunk copies of `assets/hex/` sprites | Python (Pillow) | 2026-12-02 | Derived | Lanczos resize, hard alpha | Same as the source sprite |

@@ -48,7 +48,7 @@ func _units() -> void:
 	_check(g.cells().size() == 37, "37 cells at radius 3")
 	_check(g.coverage()[0] == 1 and g.coverage()[1] == 35, "floor is 35 hexes, the pot covers 1")
 	_check(g.packs.is_empty() and g.pipes.size() == 6, "nothing spawns by itself; six pipes wait")
-	_check(g.energy == 4 and g.meal_total() == 4, "starts with 4 mana and 4 nutrition")
+	_check(g.energy == 4 and g.meal_total() == 4 and g.nutrients["rat"] == 0, "starts with 4 mana, 4 nutrition, no specialized nutrients")
 	# pipes
 	_check(g.why_not("open", Vector2i(1, 0)) != "", "only pipes can be opened")
 	_check(g.offer_of(g.pipe_at(Vector2i(3, 0)))["risk"] == "Low", "the first pipe offers a small rat pack")
@@ -65,17 +65,28 @@ func _units() -> void:
 	_check(lows >= 1, "there is always a low-risk pipe")
 	g.end_turn()
 	_check(g.tide == 4, "the tide creeps up 1 a turn")
+	g = _new()
+	var y: Dictionary = g.offer_yield(g.pipe_at(Vector2i(3, 0)))
+	_check(y["nutrition_clean"] == 5 and y["nutrition_messy"] == 3 and y["nutrients"]["rat"] == 1 and y["tide_after"] == 1 and not y["starts_wave"],
+			"the pipe ticket knows a rat pack is 3-5 nutrition, 1 rat nutrient, tide to 1")
+	g.tide = 11
+	_check(g.offer_yield(g.pipe_at(Vector2i(3, 0)))["starts_wave"], "the ticket warns when a pipe would fill the tide")
+	g = _new()
+	g.act("grow", Vector2i(1, 0))
+	g.act("grow", Vector2i(1, 1))
+	var gp: Dictionary = g.grow_preview(Vector2i(1, 2))
+	_check(gp["cost"] == 1 and gp["gain"] == 1 and gp["exit"] and gp["roots_after"] == 4, "the root preview shows cost, gain and reaching the way down")
 	# roots, energy, waking
 	g = _new()
 	_check(g.why_not("grow", Vector2i(2, 0)) != "", "cannot grow a root away from the network")
 	_check(g.act("grow", Vector2i(1, 0)) == "" and g.energy == 4 and g.meal_total() == 3, "a root costs 1 nutrition and no mana")
-	g.meals = {"rat": 0, "roach": 0}
+	g.nutrition = 0
 	_check(g.why_not("grow", Vector2i(0, 1)) != "", "no nutrition, no roots")
 	# nutrition builds, mana maintains
 	g = _new()
 	g.act("grow", Vector2i(-1, 0))
-	_check(g.act("bud", Vector2i(-1, 0)) == "" and g.meal_total() == 1 and g.energy == 3 and g.plants[0]["active"],
-			"a seedling costs 2 nutrition to grow and 1 mana a turn while active")
+	_check(g.act("bud", Vector2i(-1, 0)) == "" and g.meal_total() == 0 and g.energy == 3 and g.plants[0]["active"],
+			"a seedling costs 3 nutrition to grow and 1 mana a turn while active")
 	_check(g.why_not("bud", Vector2i(-1, 0)) != "", "cannot bud on a taken hex")
 	_check(g.act("toggle", Vector2i(-1, 0)) == "" and not g.plants[0]["active"] and g.energy == 4, "going dormant frees its upkeep")
 	g.act("toggle", Vector2i(-1, 0))
@@ -91,7 +102,8 @@ func _units() -> void:
 			"cannot wake a plant with no mana left for its upkeep")
 	# shortage forces dormancy
 	g = _new()
-	g.meals = {"rat": 40, "roach": 40}
+	g.nutrition = 80
+	g.nutrients = {"rat": 40, "roach": 40}
 	for h: Vector2i in [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(1, 0)]:
 		g.act("grow", h)
 		g.act("bud", h)
@@ -130,8 +142,8 @@ func _units() -> void:
 	_check(g.why_not("absorb", Vector2i.ZERO) != "", "cannot absorb on the turn of the grab")
 	g.end_turn()
 	_check(g.heart_hp == 11, "the held pack bites little Albie")
-	_check(g.act("absorb", Vector2i.ZERO) == "" and g.meals["rat"] == 9 and g.heart_hp == 12 and g.held().is_empty(),
-			"absorb Rats x3: 5 nutrition and 1 HP back")
+	_check(g.act("absorb", Vector2i.ZERO) == "" and g.nutrition == 9 and g.nutrients["rat"] == 2 and g.heart_hp == 12 and g.held().is_empty(),
+			"absorb Rats x3: 5 nutrition, 2 rat nutrients and 1 HP back")
 	# bigger packs feed more
 	_check(g.meal_value({"count": 2, "born": 7}, true) == 9 and g.meal_value({"count": 2, "born": 7}, false) == 7
 			and g.meal_value({"count": 2, "born": 7, "wave": true}, true) == 1,
@@ -155,7 +167,8 @@ func _units() -> void:
 	# recipes from stored meals
 	g = _new()
 	g.turn_income = 99
-	g.meals = {"rat": 30, "roach": 30}
+	g.nutrition = 30
+	g.nutrients = {"rat": 30, "roach": 30}
 	for h: Vector2i in [Vector2i(-1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
 		g.act("grow", h)
 		g.act("bud", h)
@@ -221,17 +234,18 @@ func _units() -> void:
 	g.packs.clear()
 	g.end_turn()
 	_check(g.phase == "hunt" and not g.mastery()["exit"], "roots and a beaten wave are not enough without the way down")
-	g.meals = {"rat": 9, "roach": 0}
+	g.nutrition = 9
 	for h: Vector2i in g.cells():
 		g.roots[h] = true
 	g.roots.erase(g.exit_pos)
 	g.act("grow", g.exit_pos)
-	_check(g.phase == "won", "rooting the way down masters the floor")
+	_check(g.mastered and g.phase == "hunt", "rooting the way down masters the floor, and the player may stay")
+	_check(g.descend() == "" and g.phase == "won", "descending after mastery ends the run as a victory")
 	g = _new()
 	for h: Vector2i in g.cells():
 		g.roots[h] = true
 	g._check_end()
-	_check(g.phase == "hunt", "a fully rooted floor is not mastered until a major wave is beaten")
+	_check(not g.mastered and g.descend() != "", "a fully rooted floor is not mastered until a major wave is beaten")
 	# the mage
 	g = _new()
 	_check(g.cast_heal() != "", "the mage starts without enough mana to heal")
@@ -333,6 +347,9 @@ func _garden(g: HexRules, bot: String) -> void:
 				g.act("open", pipe)
 				opened = true
 				continue
+		if g.mastered:
+			g.descend()
+			return
 		if g.heart_hp <= g.heart_max / 2:
 			g.cast_heal()
 		# the bold bot calls the wave early for the bonus once it has four grown plants

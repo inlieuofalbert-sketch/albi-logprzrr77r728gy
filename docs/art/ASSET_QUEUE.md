@@ -1,8 +1,8 @@
 # ASSET_QUEUE: Albie Must Eat, hex prototype (B1F)
 
-Maintained by Claude. Queue file version 5, last update: 2026-12-03 14:20 ET. Earlier versions stay in Drive as ASSET_QUEUE_v1/v2/v3/v4_superseded.md.
+Maintained by Claude. Queue file version 6, last update: 2026-12-03 evening ET. Earlier versions stay in Drive as ASSET_QUEUE_v1/v2/v3/v4/v5_superseded.md.
 
-**STATUS: ASSET EXPANSION FROZEN; MENU POLISH FROZEN (Will, 12/3).** The one open future item is 012, the B1F plate, and it is not needed for the playtests.
+**STATUS: ART PRODUCTION FROZEN; MENU POLISH FROZEN (Will, 12/3 evening).** The B1F integration batch (84 b1f_ files + UI lab) is reviewed: 34 functional files accepted into the separate V3.4 visual test, the rest are previews or superseded. Full log: `docs/art/V3_4_INTEGRATION_LOG.md`. No new art requested. V2 is still the human-playtest baseline; the board is not migrated.
 
 **STATUS (12/3 morning):** Every prototype asset needed for B1F now works in the build. The priority is human playtesting; new art is requested only for problems that playtests find.
 
@@ -129,11 +129,11 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **Not allowed:** Albie, the desk or the room in this image.
 - **Integration:** `title.gd` draws it if `assets/hex/title_mage_back.png` exists; until then a code-drawn placeholder stands in.
 
-### 012 · `b1f_environment_plate_v1.png` · ChatGPT · QUEUED (future; do not block playtests)
-- Spec: `plate/B1F_ENVIRONMENT_PLATE_SPEC.md`, with `B1F_board_layout_v1.json` and the two layout guide images (Drive `hex_pipeline/06_b1f_plate_layout/`).
-- 960x540 internal, one continuous image, 35-degree board, 37 hexes centred at (380,276).
-- Includes exact hex coordinates, pipes, obstacles, the Leyline Pot, the descent exit, the stone ledge, the water polygon and the HUD keep-out zones.
-- Claude checks it in a separate test scene first. The playable board is not migrated until the playtests say so.
+### 012 · `b1f_environment_plate_v4.png` (+ water, edge and lighting masks) · ChatGPT · ACCEPTED for the V3.4 visual test (v1-v3 superseded, kept)
+Registration against `B1F_board_layout_v1.json` is exact. Used only in the separate 35-degree scene; the playable V2 board is unchanged. Not final art until the human playtest gate.
+
+### 014 · B1F integration batch (root network, feeding, cultivation, combat feedback, tactical HUD, tide/pipe ticket, major wave, mastery, defeat/rebirth) · ChatGPT · ACCEPTED (proto) for the V3.4 visual test
+Item by item in `docs/art/V3_4_INTEGRATION_LOG.md`. Unused cells: acid glob row, hex marker 3, intent icons 4-7, button "selected", HP/tide/roots resource icons.
 
 ### 013 · `title_study_concept_simple_v3.png` · ChatGPT · ACCEPTED as the title backdrop (Will approved 12/3)
 - Claude erased the painted Albie from the plate (original kept) and stands the animated upstairs Albie on the desk in his place, with the **root mat removed** from the idle loop (`upstairs_albie_idle_nomat_v1.png`; the version with the mat is kept).
@@ -159,6 +159,9 @@ Known gaps, deliberately deferred until playtests ask for them:
 8. The result is recorded below.
 
 ## Review log
+### 2026-12-03 evening · Claude reviewed the B1F integration batch (all 88 inbox files created after 19:05 UTC)
+34 functional atlases/masks imported to `assets/hex/v3_4/` (character strips re-cut to the accepted scales and anchors, pots locked); 14 specs read; 2 overlays not re-applied (already in V4); 3 plates superseded; 34 preview/review/comparison files and the UI lab HTML not used as textures. No revisions requested. Build: `albie_hex_v3_4_visual_test_windows`.
+
 ### 2026-12-03 11:30 · Claude reviewed 16 deliveries (all files in `04_inbox_from_chatgpt` created after 15:55 UTC)
 Imported versions: `assets/hex/v3_2/*_int.png`. Exact numbers for every sheet are in `assets/hex/v3_2/import_log.json`: scale, cell, anchor, visible size, and pixels fixed. Originals are kept unchanged in `assets/hex/source/inbox_2026-12-03b/`. Everything is in build v3.2. Every sheet is drawn with its measured foot pixel on the hex centre. The sources mostly used y=219-220, and the clone uses 216; a shared number matters less than each sheet's measured anchor.
 

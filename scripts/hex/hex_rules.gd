@@ -559,6 +559,7 @@ func act(action: String, h: Vector2i) -> String:
 			var up: bool = energy >= int(_plant_num("blank", "upkeep", 1))
 			plants.append({"id": _next_id, "pos": h, "type": "blank", "hp": hp, "max": hp, "fed": [], "active": up, "buff": 0})
 			_next_id += 1
+			_fx("bud", h)
 			_say("A seedling buds%s. Feed it to decide what it becomes." % ("" if up else ", dormant: there is no mana to spare for it"))
 		"feed":
 			var kind2: String = action.trim_prefix("feed_")
@@ -572,6 +573,7 @@ func act(action: String, h: Vector2i) -> String:
 				var key: String = "+".join(PackedStringArray(fed))
 				_grow_up(c, String(data.get("recipes", {}).get(key, "brute")), key.replace("+", " and "))
 			else:
+				_fx("fed", h)
 				_say("The seedling takes in %s nutrition. One more decides it." % kind2)
 		"toggle":
 			var c2: Dictionary = plant_at(h)
@@ -825,12 +827,12 @@ func _plants_act() -> void:
 			continue
 		if bool(_plant_num(type, "splash", false)):
 			for p: Dictionary in near:
-				_hurt_pack(p, _after_armor(dmg, p, pierce), type)
+				_hurt_pack(p, _after_armor(dmg, p, pierce), type, c["pos"])
 		else:
 			# Plants go for the biggest pack in reach, which leaves small ones for the grabbing root.
 			near.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 				return a["count"] > b["count"] or (a["count"] == b["count"] and a["id"] < b["id"]))
-			_hurt_pack(near[0], _after_armor(dmg, near[0], pierce), type)
+			_hurt_pack(near[0], _after_armor(dmg, near[0], pierce), type, c["pos"])
 
 
 func _after_armor(dmg: int, p: Dictionary, pierce: bool) -> int:
@@ -940,7 +942,7 @@ func _packs_act() -> void:
 					_say("The %s is torn apart." % _label(c))
 				if back > 0:
 					_say("Acid sprays back.")
-					_hurt_pack(p, back, c["type"])
+					_hurt_pack(p, back, c["type"], c["pos"])
 			"move":
 				_leave_hex(p)
 				p["pos"] = todo["at"]
@@ -955,13 +957,17 @@ func _plant_by_id(id: int) -> Dictionary:
 	return {}
 
 
-func _hurt_pack(p: Dictionary, dmg: int, by: String) -> void:
+## `from` is the attacking plant's hex; it only travels with the event (for the screen), never into the outcome.
+func _hurt_pack(p: Dictionary, dmg: int, by: String, from: Vector2i = HELD) -> void:
 	if dmg <= 0:
+		# armour took the whole hit: nothing changes, but the screen can say so
+		events.append({"fx": "block", "at": p["pos"], "by": by, "from": from})
 		return
 	p["count"] = int(p["count"]) - dmg
-	_fx("acid" if by == "vat" else "bite", p["pos"])
+	events.append({"fx": "acid" if by == "vat" else "bite", "at": p["pos"], "by": by, "from": from, "lost": dmg, "left": maxi(0, int(p["count"]))})
 	if int(p["count"]) > 0:
 		return
+	_fx("defeat", p["pos"])
 	var got: Array[int] = _eat(p, false, p["pos"])
 	stats["plant_kills"] += 1
 	_say("The %s finishes off the %s: +%d nutrition, +%d %s nutrients." % [_type_label(by), plural(p["kind"]).to_lower(), got[0], got[1], p["kind"]])

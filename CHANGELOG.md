@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 (evening): B1F visual integration test (v3.4 visual test build)
+- New separate scene `HexFloor35` (`scripts/hex/hex_floor_35.gd`): the same game on the 35-degree environment plate V4 with tide-driven water (`shaders/b1f_plate.gdshader`), the living root network, feeding and cultivation clips, combat feedback, tactical markers and intent icons, the textured HUD, tide segments, wave ripples, mastery pulse, wilt and rebirth. Every effect starts from a real rules event; reduce motion skips them all.
+- `hex_rules.gd` reports `bud`, `fed`, `block`, `defeat` and attacker details on `bite`/`acid` (presentation only; tests and bot summaries byte-identical).
+- Title Play target is now the project setting `albie/hex/play_scene` (default `HexFloor.tscn`, unchanged for V2); the v3.4 build sets it to `HexFloor35.tscn`.
+- Asset import: `tools/import_b1f_v34.py`; log `docs/art/V3_4_INTEGRATION_LOG.md`; queue v6. V2 and v3-v3.3 builds untouched; the board is not migrated.
+
 ## 2026-12-03 (afternoon 2): approved simplified title, B1F plate layout package (v3.3 test build)
 - **Title:** the approved concept `title_study_concept_simple_v3` is now the backdrop, with its painted Albie erased.
   - Upstairs Albie stands directly on the desk in his terracotta pot, with the root mat removed from the idle loop and a gentle sway.

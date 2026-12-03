@@ -1,0 +1,383 @@
+{
+ "b1f_environment_plate_v4.png": {
+  "native": true,
+  "size": [
+   960,
+   540
+  ],
+  "mode": "RGB"
+ },
+ "b1f_environment_water_mask_v1.png": {
+  "native": true,
+  "size": [
+   960,
+   540
+  ],
+  "mode": "L"
+ },
+ "b1f_lighting_masks_proto_v1.png": {
+  "native": true,
+  "size": [
+   960,
+   540
+  ],
+  "mode": "RGB"
+ },
+ "b1f_water_edge_masks_proto_v1.png": {
+  "native": true,
+  "size": [
+   960,
+   540
+  ],
+  "mode": "RGB"
+ },
+ "b1f_root_links_proto_v1.png": {
+  "native": true,
+  "size": [
+   288,
+   192
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_root_territory_proto_v1.png": {
+  "native": true,
+  "size": [
+   192,
+   64
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_root_growth_proto_v1.png": {
+  "native": true,
+  "size": [
+   576,
+   384
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_nutrient_pulse_proto_v1.png": {
+  "native": true,
+  "size": [
+   192,
+   24
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_root_sever_proto_v1.png": {
+  "native": true,
+  "size": [
+   288,
+   384
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_gulp_contact_proto_v1.png": {
+  "native": true,
+  "size": [
+   192,
+   32
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_brute_guard_fx_proto_v1.png": {
+  "native": true,
+  "size": [
+   384,
+   48
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_spitter_needle_fx_proto_v1.png": {
+  "native": true,
+  "size": [
+   256,
+   288
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_vat_acid_fx_proto_v1.png": {
+  "native": true,
+  "size": [
+   512,
+   96
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_enemy_hit_block_fx_proto_v1.png": {
+  "native": true,
+  "size": [
+   384,
+   96
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_enemy_defeat_fx_proto_v1.png": {
+  "native": true,
+  "size": [
+   512,
+   48
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_nutrition_credit_fx_proto_v1.png": {
+  "native": true,
+  "size": [
+   384,
+   48
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_tactical_intent_icons_proto_v1.png": {
+  "native": true,
+  "size": [
+   96,
+   48
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_tactical_hex_markers_proto_v1.png": {
+  "native": true,
+  "size": [
+   288,
+   128
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_hud_panel_proto_v1.png": {
+  "native": true,
+  "size": [
+   128,
+   128
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_hud_button_states_proto_v1.png": {
+  "native": true,
+  "size": [
+   640,
+   48
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_hud_resource_icons_proto_v1.png": {
+  "native": true,
+  "size": [
+   256,
+   32
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_pipe_risk_icons_proto_v1.png": {
+  "native": true,
+  "size": [
+   128,
+   32
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_tide_segments_proto_v1.png": {
+  "native": true,
+  "size": [
+   320,
+   32
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_wave_water_ripple_proto_v1.png": {
+  "native": true,
+  "size": [
+   768,
+   48
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_wave_event_icons_proto_v1.png": {
+  "native": true,
+  "size": [
+   96,
+   32
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_mastery_root_pulse_proto_v1.png": {
+  "native": true,
+  "size": [
+   512,
+   48
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_mastery_icons_proto_v1.png": {
+  "native": true,
+  "size": [
+   128,
+   32
+  ],
+  "mode": "RGBA"
+ },
+ "b1f_descent_ready_marker_proto_v1.png": {
+  "native": true,
+  "size": [
+   96,
+   64
+  ],
+  "mode": "RGBA"
+ },
+ "clone_feed_v34_int.png": {
+  "from": "b1f_clone_feed_proto_v1.png",
+  "cell": 96,
+  "anchor": [
+   48,
+   84
+  ],
+  "frames": 8,
+  "rows": 1,
+  "row_shift_px": [
+   [
+    2,
+    2
+   ]
+  ],
+  "endpoints": "accepted v3.2 frames",
+  "pot_locked": true,
+  "magenta_removed": 104,
+  "specks_removed": 0
+ },
+ "clone_wilt_v34_int.png": {
+  "from": "b1f_clone_wilt_proto_v1.png",
+  "cell": 96,
+  "anchor": [
+   48,
+   84
+  ],
+  "frames": 8,
+  "rows": 1,
+  "row_shift_px": [
+   [
+    1,
+    0
+   ]
+  ],
+  "endpoints": "accepted v3.2 frames",
+  "pot_locked": true,
+  "magenta_removed": 0,
+  "specks_removed": 4
+ },
+ "clone_rebirth_v34_int.png": {
+  "from": "b1f_clone_rebirth_proto_v1.png",
+  "cell": 96,
+  "anchor": [
+   48,
+   84
+  ],
+  "frames": 8,
+  "rows": 1,
+  "row_shift_px": [
+   [
+    1,
+    0
+   ]
+  ],
+  "endpoints": "accepted v3.2 frames",
+  "pot_locked": true,
+  "magenta_removed": 0,
+  "specks_removed": 4
+ },
+ "seedling_emerge_v34_int.png": {
+  "from": "b1f_seedling_emerge_proto_v1.png",
+  "cell": 96,
+  "anchor": [
+   48,
+   84
+  ],
+  "frames": 8,
+  "rows": 1,
+  "row_shift_px": [
+   [
+    0,
+    0
+   ]
+  ],
+  "endpoints": "accepted v3.2 frames",
+  "pot_locked": false,
+  "magenta_removed": 0,
+  "specks_removed": 0
+ },
+ "seedling_feed_react_v34_int.png": {
+  "from": "b1f_seedling_feed_react_proto_v1.png",
+  "cell": 96,
+  "anchor": [
+   48,
+   84
+  ],
+  "frames": 8,
+  "rows": 1,
+  "row_shift_px": [
+   [
+    0,
+    0
+   ]
+  ],
+  "endpoints": "accepted v3.2 frames",
+  "pot_locked": false,
+  "magenta_removed": 0,
+  "specks_removed": 0
+ },
+ "offspring_transform_v34_int.png": {
+  "from": "b1f_offspring_transform_proto_v1.png",
+  "cell": 96,
+  "anchor": [
+   48,
+   84
+  ],
+  "frames": 8,
+  "rows": 3,
+  "row_shift_px": [
+   [
+    0,
+    1
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "endpoints": "accepted v3.2 frames",
+  "pot_locked": false,
+  "magenta_removed": 54,
+  "specks_removed": 31
+ },
+ "icons": {
+  "b1f_hud_resource_icons_proto_v1.png": [
+   "nutrition",
+   "rat",
+   "roach",
+   "hive_mana",
+   "mage_mana",
+   "hp",
+   "tide",
+   "roots"
+  ],
+  "b1f_pipe_risk_icons_proto_v1.png": [
+   "risk_low",
+   "risk_medium",
+   "risk_high",
+   "risk_unknown"
+  ],
+  "b1f_mastery_icons_proto_v1.png": [
+   "mastery_incomplete",
+   "mastery_complete",
+   "descent_ready",
+   "mastered"
+  ],
+  "b1f_wave_event_icons_proto_v1.png": [
+   "wave_forecast",
+   "wave_active",
+   "wave_clear"
+  ]
+ }
+}

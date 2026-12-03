@@ -75,7 +75,7 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 6)
 	panel.add_child(box)
 	var play := _button("Play B1F")
-	play.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/hex/HexFloor.tscn"))
+	play.pressed.connect(func() -> void: get_tree().change_scene_to_file(String(ProjectSettings.get_setting("albie/hex/play_scene", "res://scenes/hex/HexFloor.tscn"))))
 	box.add_child(play)
 	var rules := _button("How to play")
 	rules.pressed.connect(func() -> void: help.visible = not help.visible)

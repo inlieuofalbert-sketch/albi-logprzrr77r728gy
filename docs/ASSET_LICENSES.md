@@ -13,6 +13,9 @@ Add a row whenever an asset is added or replaced. "AI" = generated with an AI to
 |---|---|---|---|---|---|
 | `assets/audio/sfx_valve.wav`, `sfx_gulp`, `sfx_root`, `sfx_wave`, `sfx_tick`, `sfx_chime`, `sfx_hurt` | Synthesized from sine/noise waveforms by a Python script written by Claude | Python (numpy/wave) | 2026-12-02 | Code-generated, no samples | No third-party material; owned by the project |
 
+## Music
+None in the game. `data/music.json` is the register (decision 102): a track plays only when its rights record is cleared, with commercial use, a licence and a source. AI-generated experiments must name the tool, the plan that grants commercial use, and the date checked; check the platform's AI disclosure rules before release.
+
 ## Art in the game
 | Asset (game file) | Source / original | Tool | Date | AI | Edits | Terms |
 |---|---|---|---|---|---|---|
@@ -77,3 +80,4 @@ Add a row whenever an asset is added or replaced. "AI" = generated with an AI to
 | `scripts/`, `shaders/`, `tools/` | Written for this project (Will + Claude) | Project-owned |
 | `assets/hex/icon_mage_heal.png` | `mage_and_spells_sheet_chatgpt_v1.png`, crop (690,190,1032,535) | ChatGPT | 2026-12-02 | Yes | Cropped, magenta removed | ChatGPT terms (placeholder) |
 | `assets/render_test/*_pre.png` | Shrunk copies of `assets/hex/` sprites | Python (Pillow) | 2026-12-02 | Derived | Lanczos resize, hard alpha | Same as the source sprite |
+| `assets/render_test/albie_pot_pre.png`, `albie_pot_v2size_pre.png`, `backdrop_960.png` | Composited and shrunk from `heart_healthy`, `clone_content`, `backdrop` | Python (Pillow) | 2026-12-02 | Derived | Composite, Lanczos resize, hard alpha | Same as the sources |

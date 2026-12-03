@@ -222,6 +222,14 @@ func _units() -> void:
 	for i: int in range(12):
 		g.end_turn()
 	_check(g.wave_no == 1 and g.early_bonus == 0, "left alone, the tide fills, the wave comes on turn 13, and there is no bonus")
+	g.packs.clear()
+	g.end_turn()
+	_check(g.phase == "hunt" and g.early_bonus_now() == 0, "decision 105: once the first wave has come by itself, no later wave qualifies for the bonus")
+	var before3: int = g.meal_total()
+	g.call_wave()
+	g.packs.clear()
+	g.end_turn()
+	_check(g.meal_total() == before3, "calling the second wave early pays nothing extra")
 	# mastery: enough roots, a beaten wave, and a root at the way down
 	g = _new()
 	var placed: int = 1

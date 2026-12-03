@@ -960,7 +960,7 @@ func _refresh() -> void:
 	# top centre
 	wave_btn.visible = game.phase == "hunt"
 	var bonus: int = game.early_bonus_now()
-	wave_btn.text = "W  Call the major wave now" + ("   (+%d nutrition if beaten)" % bonus if bonus > 0 else "   (early bonus already claimed)")
+	wave_btn.text = "W  Call the major wave now" + ("   (+%d nutrition if beaten)" % bonus if bonus > 0 else "   (no bonus: only the first wave qualifies)")
 	# bottom
 	action_list = _actions_for(sel) if mode == "" else []
 	if mode == "grab":

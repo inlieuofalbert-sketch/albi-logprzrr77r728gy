@@ -1,0 +1,22 @@
+{
+	"_note": "Decision 102. Only tracks with rights.cleared = true are ever played. Fill in every rights field before setting cleared. AI-generated experiments must name the tool, the plan or licence that grants commercial use, and the date checked. Store tracks under res://assets/music/. Contexts: title, hunt, wave, mastered, lost.",
+	"tracks": [
+		{
+			"id": "example_title_theme",
+			"path": "res://assets/music/example_title_theme.ogg",
+			"contexts": ["title"],
+			"volume_db": -8.0,
+			"loop": true,
+			"rights": {
+				"cleared": false,
+				"source": "",
+				"ai_generated": false,
+				"tool_or_composer": "",
+				"licence": "",
+				"commercial_use": false,
+				"checked_on": "",
+				"disclosure_text": ""
+			}
+		}
+	]
+}

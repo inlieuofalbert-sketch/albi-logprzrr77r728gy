@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-02 (late night): decisions 101-105, v3 test build
+V2 (`builds/albie_hex_v2_windows`) is frozen for human playtesting and was not rebuilt. The test build is `builds/albie_hex_v3_test_windows`.
+- **Title (101):** the mage's study at night. The mage is seen from behind at the left edge, studying a book; Albie dances on the desk. The mage is drawn in code until art item 010 is approved. A new "35-degree board test" button opens the perspective test.
+- **Music (102):** `scripts/audio/music_director.gd` and `data/music.json`. A track plays only with a file, cleared rights, a commercial-use grant, a licence and a source. No tracks are included. The title has a Music toggle.
+- **35-degree test (103):** `scenes/hex/PerspectiveTest.tscn` with a pointy-top board at 0.66, Albie in the Leyline Pot (60 px), an offspring, a moving pack, a pipe, roots that can be clicked, and exact picking.
+- **Display modes (104):** pixel-perfect (whole-number scale, the default) or full-screen (fractional scale, nearest or linear filter). The UI moves into spare border space. Tested at 720p, 1080p, 1440p and 4K.
+- **Early-wave bonus (105):** only the floor's first major wave qualifies, and only if it is called early and beaten.
+- **Art pipeline:** `docs/art/ASSET_QUEUE.md` (also in Drive: Magical Gardener Art/hex_pipeline) with 11 specified assets, references, screenshots and render tests uploaded.
+- Checks: rules test FAILS 0 (2 new checks for 105); legacy test FAILS 0; perspective picking 0 mismatches; clicks map correctly at 4 resolutions in 2 modes.
+
 ## 2026-12-02 (23:00 brief): hex prototype v2, production alignment
 Brief "Prototype Alignment and Production" (decisions 78-100). New scenes; the alignment build is preserved.
 - **Preserved:** `scenes/hex/HexTest.tscn` now runs on a frozen copy of its rules (`scripts/hex/legacy/hex_rules_v1.gd`, `HexRulesV1`, data `data/hex_test.json`), with its own passing test. `builds/albie_hex_windows` and `builds/albie_windows` are untouched.

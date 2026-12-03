@@ -9,6 +9,7 @@ Will's revised direction (hex tactics, roots, blank clones, clean takes) is reco
 - [x] **Pipes version (12/2 night):** pipes the player opens, tide meter, major waves, clone Albie on the board, plant discoveries kept after a wipe. Details in `CHANGELOG.md`.
 - [x] **Phase 1 alignment build (12/2 late):** mana upkeep and dormancy, nutrition for growth, full-size wave with a once-only early bonus, mastery by roots + wave + way down, mage Heal, Windows launcher for the hex prototype. Details in `CHANGELOG.md`.
 - [x] **Hex v2 production pass (12/2, 23:00 brief):** HUD of decision 85, pipe ticket, feeding and root previews, nutrients, stay after mastery, title, render test. Build in `builds/albie_hex_v2_windows/`.
+- [x] **v3 test build (12/2 late night):** decisions 101-105: title study with partial mage, music architecture, 35-degree board test, display modes, first-wave-only early bonus. `builds/albie_hex_v3_test_windows/`. Art queue in `docs/art/ASSET_QUEUE.md` and Drive `hex_pipeline/`.
 - [ ] **Will plays three runs** (guide in `builds/albie_hex_windows/HOW_TO_PLAY.txt`). Phase 1 question: does the player put Albie in danger by choice because they want him to eat more?
 - [x] `scenes/hex/HexTest.tscn` built as a separate scene (F6); rules, data and checks listed in `CHANGELOG.md`
 - [x] Rule checks pass headless; scene played off-screen in Godot 4.7.2 (Linux) with simulated clicks

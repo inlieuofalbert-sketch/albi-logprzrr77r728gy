@@ -17,7 +17,7 @@ extends RefCounted
 ##
 ## Nothing comes out of a pipe until the player opens it. Opening pipes and passing turns fill the
 ## tide; a full tide brings the major wave. The player may call the wave early: it is the same size,
-## and the first one called early pays a bonus when beaten, bigger the emptier the meter was.
+## and if the floor's first major wave is called early it pays a bonus when beaten (decision 105).
 ## The floor is mastered when enough of it is rooted, a major wave has been beaten, and a root
 ## reaches the way down (decision 83). Mastery does not end the floor: the player may stay to keep
 ## feeding, and descends when they choose (descend()). Any death of Albie ends the run (decision 84).
@@ -758,9 +758,10 @@ func call_wave() -> String:
 
 ## Nutrition the player would be owed for calling the wave right now and then beating it.
 ## It pays for the preparation time given up: one step of bonus per empty step of the meter.
-## Paid once per floor, so calling wave after wave cannot be farmed.
+## Decision 105 (prototype): only the first major wave of the floor qualifies, and only if it is
+## called early and beaten. Later waves pay nothing extra, so the bonus cannot be farmed.
 func early_bonus_now() -> int:
-	if bonus_paid or phase != "hunt":
+	if bonus_paid or wave_no > 0 or phase != "hunt":
 		return 0
 	return (tide_max() - tide) * int(_tide("early_bonus_per_step", 1))
 

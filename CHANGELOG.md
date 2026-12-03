@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-03 (afternoon): prototype art integration (v3.2 test build)
+All outstanding queue categories were delivered by ChatGPT and imported; see `docs/art/ASSET_QUEUE.md` v4 and `assets/hex/v3_2/import_log.json`. Originals are kept unchanged in `assets/hex/source/inbox_2026-12-03b/`. V2, v3 and v3.1 are untouched; the new build is `builds/albie_hex_v3_2_test_windows`. No rules changed.
+- **Board (HexFloor):**
+  - Rat and roach packs: small, medium and large, 2-frame idle at 4 fps.
+  - Seedling, Brute, Spitter and Vat: 2-frame idle at 4 fps.
+  - B1F Albie: four animated faces (content, hungry, alarmed, fed) in one locked pot. Hurt shows alarmed and feeding shows fed.
+  - Brass valve: still until its pipe opens, then one full turn alongside the valve sound and the tide rise.
+  - All sprites are pre-scaled offline to internal size and drawn at 2x with nearest filtering.
+- **PerspectiveTest:**
+  - Tiles: v2 test tiles. F7 toggles the grid overlay, which is still needed (see the queue).
+  - Units: the whole cast stands on the 35-degree board.
+  - Clicks: clicking Albie cycles his faces; clicking the pipe turns the valve.
+- Reduce motion holds every sprite on frame 0 (checked: 0 changed pixels over 30 frames).
+
 ## 2026-12-03: prototype art import (v3.1 test build)
 ChatGPT's 12/3 deliveries were reviewed and imported; see `docs/art/ASSET_QUEUE.md` v3. Originals are kept unchanged in `assets/hex/source/inbox_2026-12-03/`; imported versions are in `assets/hex/v3/`. V2 and the v3 test build are untouched; the new build is `builds/albie_hex_v3_1_test_windows`.
 - **Title:** Will's approved upstairs Albie idle loop (with the pot and mat stabilised), the title logo, and the mage seen from behind (replacing the code-drawn placeholder).

@@ -1,6 +1,8 @@
 # ASSET_QUEUE: Albie Must Eat, hex prototype (B1F)
 
-Maintained by Claude. Queue file version 3, last update: 2026-12-03 11:05 ET. Earlier versions stay in Drive as ASSET_QUEUE_v1_superseded.md and ASSET_QUEUE_v2_superseded.md.
+Maintained by Claude. Queue file version 4, last update: 2026-12-03 11:30 ET. Earlier versions stay in Drive as ASSET_QUEUE_v1/v2/v3_superseded.md.
+
+**STATUS: ASSET EXPANSION FROZEN.** Every prototype asset needed for B1F now works in the build. The priority is human playtesting; new art is requested only for problems that playtests find.
 
 **Production change (Will, 12/3):** prototype art and simple animations come from ChatGPT for now; PixelLab production animation is deferred until the concept is validated. Items below marked PixelLab are produced by ChatGPT as `_proto_` or `_test_` files for now. Source of truth for design: the Master Design Catalog (decisions 1-105).
 Shared folder: Magical Gardener Art / `hex_pipeline/`.
@@ -56,7 +58,7 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - Use: title screen and the top-left portrait for the "content" mood. 4 x 512 cells, 180 ms a frame, anchor (256,500).
 - Claude's import: `assets/hex/v3/upstairs_albie_idle_stable_v1.png`. Pot and mat are locked to frame 0 below row 310 (the generated frames wobbled slightly, about 1 px). Albie above the rim is untouched.
 
-### 002 · `pack_rat_s_proto_v1.png` · ChatGPT (PixelLab later) · NEXT. Spec updated 12/3 for the current build
+### 002 · `pack_rat_s_proto_v1.png` · ChatGPT · ACCEPTED (proto)
 - Do the **small** pack (1-3 rats) first; m and l follow once s is accepted.
 - **Canvas:** 2 frames, 256x256 each, horizontal strip 512x256. **Anchor:** (128, 216), the **same anchor as 001**, so all board sprites share one foot line.
 - **Visible size:** 3 rats huddled, about 120 px wide and 80-90 px tall on the canvas, becoming **about 24 px tall** in game (0.285 scale, same as 001). Shown next to Albie, the pack is about 40% of his height.
@@ -65,7 +67,7 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **Motion:** frame 2 is a small jitter (heads and tails shift 2-4 px); the feet stay on the anchor line.
 - **Transparency:** real alpha, no magenta, no soft halo.
 
-### 002b/002c · `pack_rat_m_v1.png`, `pack_rat_l_v1.png` · PixelLab · QUEUED
+### 002b/002c · `pack_rat_m_proto_v1.png`, `pack_rat_l_proto_v1.png` · ChatGPT · ACCEPTED (proto)
 - **Use:** rat packs of 1-3, 4-6 and 7 or more.
 - **Canvas:** 2 frames, each 256x256 (strip 512x256), one file per size.
 - **Visible size:** a huddled group about 150 / 180 / 220 px wide → **24 / 30 / 38 px tall** in game.
@@ -73,10 +75,10 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **Animation:** a 2-frame jitter at 4 fps.
 - **Look:** grey-brown sewer rats with pink tails. Mischievous, not gory.
 
-### 003 · `pack_roach_s_v1.png`, `pack_roach_m_v1.png`, `pack_roach_l_v1.png` · PixelLab · QUEUED
+### 003 · `pack_roach_s/m/l_proto_v1.png` · ChatGPT · ACCEPTED (proto)
 - Same as 002. Glossy amber-brown roaches with visible shells (they are armoured in the rules).
 
-### 004 · `hex_floor_a_test_v1.png`, `hex_floor_b_test_v1.png` · ChatGPT · ACCEPTED for PerspectiveTest only; see notes
+### 004 · `hex_floor_a/b_test_v2.png` · ChatGPT · ACCEPTED for PerspectiveTest only, with the engine grid overlay (v1 superseded)
 - **Use:** floor tiles for the 35-degree board (decisions 78 and 103).
 - **Canvas:** 256x256. **Top face:** a pointy-top hexagon **222 px wide, 147 px tall** (0.66), with 25 px of visible side wall below it.
 - **Scale:** Claude shrinks by a third to the game's **74 px wide** tile.
@@ -84,7 +86,7 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **Look:** wet, mossy sewer stone; the edges stay dark so neighbouring tiles read as separate. Two variants.
 - **Frames:** 1. **Integration:** `PerspectiveTest` first, then the V2 board once the test passes.
 
-### 005 · `valve_wheel_proto_v1.png` · ChatGPT (PixelLab later) · NEXT. Spec updated 12/3 for the current build
+### 005 · `valve_wheel_proto_v1.png` · ChatGPT · ACCEPTED (proto)
 - **Use:** the valve beside each pipe; it spins when the pipe is opened.
 - **Canvas:** 6 frames, each 128x128 (strip 768x128).
 - **Visible size:** wheel about 100 px wide on the canvas → **28 px** in game (raised from 20: the PerspectiveTest showed 20 px is unreadable).
@@ -98,7 +100,7 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **View:** straight front, same framing as the existing sheet. **Anchor:** bottom-centre of the doily at (256, 500).
 - **Size:** shown about 156 px wide in the UI at native resolution, not pixel-scaled. Transparent. 1 frame each.
 
-### 007 · `plant_blank_v1.png`, `plant_brute_v1.png`, `plant_spitter_v1.png`, `plant_vat_v1.png` · PixelLab · QUEUED (after 001)
+### 007 · `plant_blank/brute/spitter/vat_proto_v1.png` · ChatGPT · ACCEPTED (proto; species looks provisional)
 - **Use:** the seedling and the three plant species on the board.
 - **Canvas:** 2 idle frames, each 256x256 (strip 512x256), per plant.
 - **Visible size in game:** 26 / 40 / 44 / 34 px tall.
@@ -125,12 +127,14 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **Not allowed:** Albie, the desk or the room in this image.
 - **Integration:** `title.gd` draws it if `assets/hex/title_mage_back.png` exists; until then a code-drawn placeholder stands in.
 
-## Still needed for the prototype (priority order)
-1. 002 small rat pack and 005 valve (next batch).
-2. 003 small roach pack, then 002b/c and 003b/c (medium and large packs).
-3. 007 seedling and the three offspring, in the same 256-cell, (128,216)-anchor format as 001.
-4. B1F clone mood frames to match the new portraits: hungry, alarmed and fed versions of 001 (the board still uses the older layered art for those).
-5. Floor tiles with dark hex edges (004 v2) for the real board migration.
+## Still needed
+**For the B1F playtest: nothing.**
+
+Known gaps, deliberately deferred until playtests ask for them:
+- A dormant (wilted) B1F clone. The run-lost pot still uses the older art.
+- Plant states: dormant, cut off, and boosted are shown by tinting only.
+- Final production art from PixelLab, after the concept is validated.
+- The continuous environment plate, which replaces tiles in the long run.
 
 ## Claude's check before importing anything
 1. The filename and version match this queue.
@@ -143,6 +147,42 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 8. The result is recorded below.
 
 ## Review log
+### 2026-12-03 11:30 · Claude reviewed 16 deliveries (all files in `04_inbox_from_chatgpt` created after 15:55 UTC)
+Imported versions: `assets/hex/v3_2/*_int.png`. Exact numbers for every sheet are in `assets/hex/v3_2/import_log.json`: scale, cell, anchor, visible size, and pixels fixed. Originals are kept unchanged in `assets/hex/source/inbox_2026-12-03b/`. Everything is in build v3.2. Every sheet is drawn with its measured foot pixel on the hex centre. The sources mostly used y=219-220, and the clone uses 216; a shared number matters less than each sheet's measured anchor.
+
+Common to all: the filenames, dimensions and frame counts are as stated, and the background is real alpha. Fixes made on import:
+- Removed stray bright-magenta pixels: 0-45 per sheet, 236 on each clone mood sheet.
+- Recoloured dark-magenta matte between the vermin to a neutral shadow: rat m 1,967 px, rat l 1,227 px, roach s 653 px.
+- Removed tiny islands: up to 28 per sheet.
+
+**002 rats s/m/l and 003 roaches s/m/l → ACCEPTED (proto).**
+- **Scaling:** normalised by **footprint width** (40, 48 and 56 px for s, m and l) rather than height, so each size steps up on the 74 px tile and a pack never overflows it.
+- **Resulting heights:** rats 23, 37 and 36 px; roaches 17, 32 and 41 px. A rat in a medium pack is about the same size as one in a large pack, so the count reads correctly.
+- **The small roach pack is low (17 px)** but readable as two beetles.
+- **The count label stays authoritative**, as it should: the art shows 2, 4 and about 9 animals however many there really are.
+- **Frames:** jitter of 2 px, with the feet fixed.
+
+**005 valve → ACCEPTED (proto).**
+- Source wheel 91x55 (h/w 0.60, close to the 35-degree 0.57); the hub measured (64,66).
+- In game it is 28 px wide in a 40 px cell.
+- It plays its 6 frames (one full turn) **only** when its pipe is opened, at the same moment as the valve sound and the tide and water rise, then stays still. Reduce motion skips the turn.
+
+**007 plants → ACCEPTED (proto).**
+- Visible heights: seedling 26, Brute 40, Spitter 43, Vat 34 (targets 26/40/44/34).
+- No pots on any of them.
+- How well they read: the Spitter's red needle cluster and the Vat's acid bulb read at once. The Brute reads as a root knot rather than a fighter, which is acceptable for now. The seedling has a face, like little Albie; that is fine and even cute, but watch whether playtesters mistake it for an Albie clone.
+- Mechanics unchanged.
+
+**001 B1F moods: hungry, alarmed, fed → ACCEPTED (proto).**
+- Same cell, anchor and bob as the idle animation.
+- The pot differed from the idle's by a few pixels per row, which would flicker on a mood change, so I **locked the pot and roots (rows 44+ at in-game size) to the idle animation**. Switching moods now changes only the face.
+- Mapping: content and disappointed show idle; hungry and excited show hungry; nervous, and any time Albie is hurt, show alarmed; eating, celebrating, and while feeding show fed.
+
+**004 tiles v2 → ACCEPTED for PerspectiveTest only.**
+- The blue highlights are calmer, and the geometry and footprint are identical.
+- **The 2-3 px dark rim disappears at one-third scale** (it becomes under 1 px), so on its own the board still reads as one carpet. With Godot's thin grid line (F7) the hexes read clearly, under the roots, enemies and plants alike.
+- Decision: keep the engine grid overlay, which matches the dynamic hex overlay of the locked environment direction. **No further tile art needed.**
+- The real board has **not** been migrated to the 35-degree view. That waits for human playtest feedback on V2 and v3.2, per the brief.
 ### 2026-12-03 11:05 · Claude reviewed 14 inbox files (all files in `04_inbox_from_chatgpt` are accounted for below)
 Imported versions are in the project at `assets/hex/v3/`. Every original is kept unchanged in `assets/hex/source/inbox_2026-12-03/`. They are in the v3.1 test build; V2 is unchanged.
 

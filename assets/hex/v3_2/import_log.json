@@ -1,0 +1,198 @@
+{
+ "pack_rat_s_proto_v1": {
+  "scale": 0.2667,
+  "cell": 68,
+  "frames": 2,
+  "anchor": [
+   34,
+   59
+  ],
+  "visible_w": 39,
+  "visible_h": 23,
+  "magenta_removed": 5,
+  "dark_magenta_recoloured": 116,
+  "specks_removed": 7
+ },
+ "pack_rat_m_proto_v1": {
+  "scale": 0.2667,
+  "cell": 68,
+  "frames": 2,
+  "anchor": [
+   34,
+   59
+  ],
+  "visible_w": 48,
+  "visible_h": 37,
+  "magenta_removed": 4,
+  "dark_magenta_recoloured": 1967,
+  "specks_removed": 20
+ },
+ "pack_rat_l_proto_v1": {
+  "scale": 0.2545,
+  "cell": 65,
+  "frames": 2,
+  "anchor": [
+   33,
+   56
+  ],
+  "visible_w": 55,
+  "visible_h": 36,
+  "magenta_removed": 0,
+  "dark_magenta_recoloured": 1227,
+  "specks_removed": 20
+ },
+ "pack_roach_s_proto_v1": {
+  "scale": 0.2667,
+  "cell": 68,
+  "frames": 2,
+  "anchor": [
+   34,
+   58
+  ],
+  "visible_w": 39,
+  "visible_h": 17,
+  "magenta_removed": 2,
+  "dark_magenta_recoloured": 653,
+  "specks_removed": 28
+ },
+ "pack_roach_m_proto_v1": {
+  "scale": 0.2667,
+  "cell": 68,
+  "frames": 2,
+  "anchor": [
+   34,
+   58
+  ],
+  "visible_w": 45,
+  "visible_h": 32,
+  "magenta_removed": 3,
+  "dark_magenta_recoloured": 260,
+  "specks_removed": 0
+ },
+ "pack_roach_l_proto_v1": {
+  "scale": 0.2545,
+  "cell": 65,
+  "frames": 2,
+  "anchor": [
+   33,
+   56
+  ],
+  "visible_w": 55,
+  "visible_h": 41,
+  "magenta_removed": 15,
+  "dark_magenta_recoloured": 170,
+  "specks_removed": 0
+ },
+ "plant_blank_proto_v1": {
+  "scale": 0.1711,
+  "cell": 44,
+  "frames": 2,
+  "anchor": [
+   22,
+   38
+  ],
+  "visible_w": 22,
+  "visible_h": 26,
+  "magenta_removed": 0,
+  "dark_magenta_recoloured": 0,
+  "specks_removed": 0
+ },
+ "plant_brute_proto_v1": {
+  "scale": 0.2614,
+  "cell": 67,
+  "frames": 2,
+  "anchor": [
+   33,
+   57
+  ],
+  "visible_w": 49,
+  "visible_h": 40,
+  "magenta_removed": 4,
+  "dark_magenta_recoloured": 0,
+  "specks_removed": 0
+ },
+ "plant_spitter_proto_v1": {
+  "scale": 0.2839,
+  "cell": 73,
+  "frames": 2,
+  "anchor": [
+   36,
+   62
+  ],
+  "visible_w": 52,
+  "visible_h": 43,
+  "magenta_removed": 45,
+  "dark_magenta_recoloured": 0,
+  "specks_removed": 22
+ },
+ "plant_vat_proto_v1": {
+  "scale": 0.2313,
+  "cell": 59,
+  "frames": 2,
+  "anchor": [
+   30,
+   51
+  ],
+  "visible_w": 39,
+  "visible_h": 34,
+  "magenta_removed": 2,
+  "dark_magenta_recoloured": 0,
+  "specks_removed": 4
+ },
+ "clone_sprout_hungry_proto_v1": {
+  "scale": 0.2852,
+  "cell": 73,
+  "frames": 4,
+  "anchor": [
+   36,
+   62
+  ],
+  "visible_w": 57,
+  "visible_h": 58,
+  "magenta_removed": 236,
+  "dark_magenta_recoloured": 0,
+  "specks_removed": 8
+ },
+ "clone_sprout_alarmed_proto_v1": {
+  "scale": 0.2852,
+  "cell": 73,
+  "frames": 4,
+  "anchor": [
+   36,
+   62
+  ],
+  "visible_w": 57,
+  "visible_h": 58,
+  "magenta_removed": 236,
+  "dark_magenta_recoloured": 0,
+  "specks_removed": 8
+ },
+ "clone_sprout_fed_proto_v1": {
+  "scale": 0.2852,
+  "cell": 73,
+  "frames": 4,
+  "anchor": [
+   36,
+   62
+  ],
+  "visible_w": 57,
+  "visible_h": 58,
+  "magenta_removed": 236,
+  "dark_magenta_recoloured": 0,
+  "specks_removed": 8
+ },
+ "valve_wheel_proto_v1": {
+  "scale": 0.3125,
+  "cell": 40,
+  "frames": 6,
+  "anchor": [
+   20,
+   21
+  ],
+  "visible_w": 28,
+  "visible_h": 17,
+  "magenta_removed": 0,
+  "dark_magenta_recoloured": 0,
+  "specks_removed": 0
+ }
+}

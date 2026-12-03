@@ -46,6 +46,20 @@ const MOOD_ART: Dictionary = {"content": "content", "hungry": "hungry", "excited
 const PORTRAIT: Dictionary = {"content": "content", "hungry": "hungry", "excited": "excited", "nervous": "nervous",
 		"disappointed": "disappointed", "celebratory": "celebratory", "eating": "fed"}
 const IDLE_FRAME_MS: float = 180.0
+# v3.2 sprite sheets: [frames, cell size, anchor x, anchor y, fps] in internal pixels (see import_log.json)
+const V32: Dictionary = {
+	"clone_sprout_idle_proto_v1_int": [4, 73, 36, 62, 6.0], "clone_sprout_hungry_proto_v1_int": [4, 73, 36, 62, 6.0],
+	"clone_sprout_alarmed_proto_v1_int": [4, 73, 36, 62, 6.0], "clone_sprout_fed_proto_v1_int": [4, 73, 36, 62, 6.0],
+	"pack_rat_s_proto_v1_int": [2, 68, 34, 59, 4.0], "pack_rat_m_proto_v1_int": [2, 68, 34, 59, 4.0], "pack_rat_l_proto_v1_int": [2, 65, 33, 56, 4.0],
+	"pack_roach_s_proto_v1_int": [2, 68, 34, 58, 4.0], "pack_roach_m_proto_v1_int": [2, 68, 34, 58, 4.0], "pack_roach_l_proto_v1_int": [2, 65, 33, 56, 4.0],
+	"plant_blank_proto_v1_int": [2, 44, 22, 38, 4.0], "plant_brute_proto_v1_int": [2, 67, 33, 57, 4.0],
+	"plant_spitter_proto_v1_int": [2, 73, 36, 62, 4.0], "plant_vat_proto_v1_int": [2, 59, 30, 51, 4.0],
+	"valve_wheel_proto_v1_int": [6, 40, 20, 21, 10.0],
+}
+const PLANT_TALL_INT: Dictionary = {"blank": 26.0, "brute": 40.0, "spitter": 44.0, "vat": 34.0}
+# which B1F clone animation plays for each reaction (decision 88)
+const CLONE_ANIM: Dictionary = {"content": "idle", "hungry": "hungry", "excited": "hungry", "nervous": "alarmed",
+		"disappointed": "idle", "celebratory": "fed", "eating": "fed"}
 const CLUE: Dictionary = {"brute": "something sturdy that holds vermin in place",
 		"spitter": "something that reaches across the floor", "vat": "something that dissolves shells"}
 const SYSTEM_LINES: Dictionary = {
@@ -164,6 +178,11 @@ func _ready() -> void:
 		var epath: String = "res://assets/hex/v3/%s.png" % extra
 		if ResourceLoader.exists(epath):
 			art[extra] = load(epath)
+	# v3.2 prototype sprites (assets/hex/v3_2): pre-scaled to internal size, drawn at 2x with nearest
+	for f: String in V32:
+		var vp: String = "res://assets/hex/v3_2/%s.png" % f
+		if ResourceLoader.exists(vp):
+			art[f] = load(vp)
 	for u: String in UNIT_TALL:
 		var upath: String = "res://assets/hex/unit_%s.png" % u
 		if ResourceLoader.exists(upath):
@@ -1454,7 +1473,7 @@ func _draw() -> void:
 					state += "  BOOST"
 				labels.append([foot + Vector2(0, 28), tag + state, 15, Color(0.8, 1.0, 0.8) if up else Color(0.7, 0.75, 0.85)])
 				if feeding and on:
-					labels.append([foot + Vector2(0, -UNIT_TALL.get(type, 60.0) - 20.0), "FEED: " + game.feed_preview(cl2["pos"]).split(",")[0], 14, Color(1.0, 0.85, 0.45)])
+					labels.append([foot + Vector2(0, -PLANT_TALL_INT.get(type, 30.0) * 2.0 - 24.0), "FEED: " + game.feed_preview(cl2["pos"]).split(",")[0], 14, Color(1.0, 0.85, 0.45)])
 			"pack":
 				var p2: Dictionary = s2["ref"]
 				var age: float = clock - float(seen_packs.get(p2["id"], -9.0))
@@ -1525,12 +1544,16 @@ func _draw_heart(foot: Vector2, labels: Array[Array]) -> void:
 	var hname: String = "heart_" + _heart_look()
 	# queue 001 prototype: the 4-frame idle (256 cells, anchor 128,216) at 6 fps whenever Albie is at
 	# rest and healthy; other moods and the hurt/feeding/dormant pots keep the older layered art
-	var calm_idle: bool = game.phase != "lost" and _heart_look() == "healthy" and _mood() in ["content", "hungry"]
-	if calm_idle and art.has("clone_sprout_idle_proto_v1"):
-		var strip: Texture2D = art["clone_sprout_idle_proto_v1"]
-		var k: float = 0.56
-		var frame: int = 0 if bool(settings.get("reduce_motion", false)) else int(clock * 6.0) % 4
-		draw_texture_rect_region(strip, Rect2(foot + Vector2(-128.0, -216.0) * k + Vector2(0, 22), Vector2(256, 256) * k), Rect2(frame * 256, 0, 256, 256))
+	# v3.2: four animated B1F faces in the Leyline Pot (idle, hungry, alarmed, fed); the pot is pixel-identical
+	# in all four, so switching mood never moves it. Hurt shows alarmed, feeding shows fed. Only the
+	# dormant pot (run lost) still uses the older layered art.
+	if game.phase != "lost" and art.has("clone_sprout_idle_proto_v1_int"):
+		var anim: String = CLONE_ANIM.get(_mood(), "idle")
+		if _heart_look() == "hurt":
+			anim = "alarmed"
+		elif _heart_look() == "feeding":
+			anim = "fed"
+		_sheet("clone_sprout_%s_proto_v1_int" % anim, foot + Vector2(0, 22))
 		labels.append([foot + Vector2(0, 46), "Albie %d/%d" % [game.heart_hp, game.heart_max], 17, Color(1, 0.9, 0.9)])
 		var held0: Dictionary = game.held()
 		if not held0.is_empty():
@@ -1562,6 +1585,14 @@ func _draw_heart(foot: Vector2, labels: Array[Array]) -> void:
 
 ## A small valve wheel on every pipe; it spins for half a second when the pipe is opened.
 func _valve(c: Vector2, opened_at: float, lit: bool) -> void:
+	if art.has("valve_wheel_proto_v1_int"):
+		# still until its pipe is opened, then one full turn (6 frames, 0.6 s); never spins on its own
+		var age2: float = clock - opened_at
+		var fr: int = 0
+		if age2 >= 0.0 and age2 < 0.6 and not bool(settings.get("reduce_motion", false)):
+			fr = int(age2 / 0.1) % 6
+		_sheet("valve_wheel_proto_v1_int", c, fr, 1.0, Color(1.25, 1.15, 0.9) if lit else Color.WHITE)
+		return
 	var age: float = clock - opened_at
 	var spin: float = 0.0 if age > 0.6 or bool(settings.get("reduce_motion", false)) else (1.0 - age / 0.6) * 12.0
 	var ang: float = clock * spin + float(c.x) * 0.01
@@ -1576,7 +1607,26 @@ func _valve(c: Vector2, opened_at: float, lit: bool) -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
+## Draws a v3.2 sheet with its anchor on `foot`, at 2x (one internal pixel = two screen pixels).
+## `frame` < 0 means loop at the sheet's own rate; reduce-motion holds frame 0.
+func _sheet(name: String, foot: Vector2, frame: int = -1, k: float = 1.0, tint: Color = Color.WHITE) -> bool:
+	if not art.has(name):
+		return false
+	var spec: Array = V32[name]
+	var cell: float = float(spec[1])
+	var f: int = frame
+	if f < 0:
+		f = 0 if bool(settings.get("reduce_motion", false)) else int(clock * float(spec[4])) % int(spec[0])
+	var z: float = 2.0 * k
+	var at: Vector2 = (foot - Vector2(float(spec[2]), float(spec[3])) * z).round()
+	draw_texture_rect_region(art[name], Rect2(at, Vector2(cell, cell) * z), Rect2(f * cell, 0, cell, cell), tint)
+	return true
+
+
 func _pack_sprite(p: Dictionary, foot: Vector2, k: float) -> void:
+	var g: String = "s" if int(p["count"]) <= 3 else ("m" if int(p["count"]) <= 6 else "l")
+	if _sheet("pack_%s_%s_proto_v1_int" % [p["kind"], g], foot + Vector2(0, 8), -1, k):
+		return
 	var grade: String = "s" if int(p["count"]) <= 3 else ("m" if int(p["count"]) <= 6 else "l")
 	var pname: String = "unit_%s_%s" % [p["kind"], grade]
 	if art.has(pname):
@@ -1588,6 +1638,8 @@ func _pack_sprite(p: Dictionary, foot: Vector2, k: float) -> void:
 
 
 func _sprite(kind: String, foot: Vector2, tint: Color = Color.WHITE) -> bool:
+	if _sheet("plant_%s_proto_v1_int" % kind, foot + Vector2(0, 8), -1, 1.0, tint):
+		return true
 	if not units.has(kind):
 		return false
 	var tex: Texture2D = units[kind]

@@ -115,7 +115,7 @@ func _update_info() -> void:
 		W, H, int(view.size.x), int(view.size.y), int(view.position.x), int(view.position.y),
 		panel.get_meta("where", ""), int(m.x), int(m.y), "-" if h == world.NONE else str(h),
 		world.selected_name(), world.face_ratio()]
-		+ "F2 mode   F3 filter   F4 anchors   F5 pause   F6 tile art on/off\nClick next to a root to grow it; click a root to remove it.")
+		+ "F2 mode   F3 filter   F4 anchors   F5 pause   F6 tile art   F7 grid\nClick next to a root to grow it; click a root to remove it.\nClick Albie to cycle his faces; click the pipe to turn the valve.")
 
 
 func _fmt(k: float) -> String:
@@ -149,6 +149,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				world.paused = not world.paused
 			KEY_F6:
 				world.use_tiles = not world.use_tiles
+			KEY_F7:
+				world.grid = not world.grid
 			KEY_ESCAPE:
 				if ResourceLoader.exists("res://scenes/hex/Title.tscn") and get_tree().current_scene == self:
 					get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS

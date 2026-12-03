@@ -21,9 +21,29 @@ const SPRITES: Dictionary = {
 }
 
 var tex: Dictionary = {}
+# v3.2 sheets: name -> [frames, cell, anchor x, anchor y, fps]
+const SHEETS: Dictionary = {
+	"clone_sprout_idle_proto_v1_int": [4, 73, 36, 62, 6.0], "clone_sprout_hungry_proto_v1_int": [4, 73, 36, 62, 6.0],
+	"clone_sprout_alarmed_proto_v1_int": [4, 73, 36, 62, 6.0], "clone_sprout_fed_proto_v1_int": [4, 73, 36, 62, 6.0],
+	"pack_rat_s_proto_v1_int": [2, 68, 34, 59, 4.0], "pack_rat_m_proto_v1_int": [2, 68, 34, 59, 4.0], "pack_rat_l_proto_v1_int": [2, 65, 33, 56, 4.0],
+	"pack_roach_s_proto_v1_int": [2, 68, 34, 58, 4.0], "pack_roach_m_proto_v1_int": [2, 68, 34, 58, 4.0], "pack_roach_l_proto_v1_int": [2, 65, 33, 56, 4.0],
+	"plant_blank_proto_v1_int": [2, 44, 22, 38, 4.0], "plant_brute_proto_v1_int": [2, 67, 33, 57, 4.0],
+	"plant_spitter_proto_v1_int": [2, 73, 36, 62, 4.0], "plant_vat_proto_v1_int": [2, 59, 30, 51, 4.0],
+	"valve_wheel_proto_v1_int": [6, 40, 20, 21, 10.0],
+}
+# everything that stands on the board in this test: [sheet, hex]
+const CAST: Array = [["clone_sprout_idle_proto_v1_int", Vector2i(0, 0)], ["plant_blank_proto_v1_int", Vector2i(1, 0)],
+	["plant_brute_proto_v1_int", Vector2i(-1, 1)], ["plant_spitter_proto_v1_int", Vector2i(0, 1)], ["plant_vat_proto_v1_int", Vector2i(-1, 0)],
+	["pack_rat_s_proto_v1_int", Vector2i(-3, 2)], ["pack_rat_l_proto_v1_int", Vector2i(-2, 3)], ["pack_roach_s_proto_v1_int", Vector2i(2, 1)],
+	["pack_roach_m_proto_v1_int", Vector2i(1, 2)], ["pack_roach_l_proto_v1_int", Vector2i(-3, 0)]]
+const MOODS: Array[String] = ["idle", "hungry", "alarmed", "fed"]
+var sheets: Dictionary = {}
+var mood_i: int = 0
+var valve_opened: float = -9.0
 var clone_strip: Texture2D  # queue 001 prototype: 4 frames of 73x73, anchor (37, 62), 6 fps
 var tiles: Array[Texture2D] = []  # queue 004 test tiles: 74x58, top-face centre at (37, 24)
 var use_tiles: bool = true
+var grid: bool = true  # F7: logical hex outline over the tile art
 var backdrop: Texture2D
 var roots: Dictionary = {Vector2i(0, 0): true, Vector2i(-1, 1): true, Vector2i(1, 0): true}
 var mouse := Vector2(-1, -1)
@@ -41,10 +61,14 @@ func _ready() -> void:
 		var path: String = "res://assets/render_test/%s.png" % SPRITES[k][0]
 		if ResourceLoader.exists(path):
 			tex[k] = load(path)
+	for sn: String in SHEETS:
+		var sp: String = "res://assets/hex/v3_2/%s.png" % sn
+		if ResourceLoader.exists(sp):
+			sheets[sn] = load(sp)
 	if ResourceLoader.exists("res://assets/hex/v3/clone_sprout_idle_proto_v1_int.png"):
 		clone_strip = load("res://assets/hex/v3/clone_sprout_idle_proto_v1_int.png")
 	for t: String in ["a", "b"]:
-		var tp: String = "res://assets/hex/v3/hex_floor_%s_test_v1_int.png" % t
+		var tp: String = "res://assets/hex/v3_2/hex_floor_%s_test_v2_int.png" % t
 		if ResourceLoader.exists(tp):
 			tiles.append(load(tp))
 	if ResourceLoader.exists("res://assets/render_test/backdrop_960.png"):
@@ -128,6 +152,10 @@ func click() -> void:
 		return
 	sel = hover
 	if hover == Vector2i.ZERO:
+		mood_i = (mood_i + 1) % MOODS.size()  # click Albie to cycle his four faces
+		return
+	if hover == PIPE:
+		valve_opened = clock  # one full turn, then still
 		return
 	if roots.has(hover):
 		roots.erase(hover)
@@ -203,7 +231,7 @@ func _draw() -> void:
 			_pipe(c)
 	# with the tile art on, the logical grid is drawn over it (decision 66's hex overlay):
 	# the test tiles tile seamlessly, so without this the hexes cannot be told apart
-	if use_tiles and not tiles.is_empty():
+	if use_tiles and grid and not tiles.is_empty():
 		for h4: Vector2i in order:
 			var g: PackedVector2Array = corners(centre(h4))
 			g.append(g[0])
@@ -222,7 +250,16 @@ func _draw() -> void:
 	if sel != NONE:
 		_outline(centre(sel), Color(1.0, 0.85, 0.3))
 	# standing things, sorted by their foot
-	var stand: Array = [["albie", centre(Vector2i.ZERO)], ["brute", centre(Vector2i(-1, 1))], ["rats", _pack_pos()]]
+	var stand: Array = []
+	if sheets.is_empty():
+		stand = [["albie", centre(Vector2i.ZERO)], ["brute", centre(Vector2i(-1, 1))], ["rats", _pack_pos()]]
+	else:
+		for c2: Array in CAST:
+			var nm: String = c2[0]
+			if nm.begins_with("clone_"):
+				nm = "clone_sprout_%s_proto_v1_int" % MOODS[mood_i]
+			stand.append([nm, centre(c2[1])])
+		stand.append(["pack_rat_m_proto_v1_int", _pack_pos()])
 	stand.sort_custom(func(a: Array, b: Array) -> bool:
 		return (a[1] as Vector2).y < (b[1] as Vector2).y)
 	for s: Array in stand:
@@ -241,18 +278,34 @@ func _pipe(c: Vector2) -> void:
 	draw_set_transform(c, 0.0, Vector2(1.0, SQUASH))
 	draw_circle(Vector2.ZERO, 15.0, Color(0.05, 0.05, 0.05))
 	draw_arc(Vector2.ZERO, 15.0, 0.0, TAU, 24, Color(0.45, 0.35, 0.22), 2.0)
-	var ang: float = clock * 0.8
-	draw_arc(Vector2(18, -10), 6.0, 0.0, TAU, 16, Color(0.8, 0.62, 0.3), 2.0)
-	for k: int in range(4):
-		var a: float = ang + k * PI / 2.0
-		draw_line(Vector2(18, -10), Vector2(18, -10) + Vector2(cos(a), sin(a)) * 6.0, Color(0.8, 0.62, 0.3), 1.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var age: float = clock - valve_opened
+	var fr: int = int(age / 0.1) if age >= 0.0 and age < 0.6 else 0
+	if not _sheet("valve_wheel_proto_v1_int", c + Vector2(22, -4), fr):
+		draw_arc(c + Vector2(18, -6), 6.0, 0.0, TAU, 16, Color(0.8, 0.62, 0.3), 2.0)
+
+
+func _sheet(nm: String, foot: Vector2, frame: int = -1) -> bool:
+	if not sheets.has(nm):
+		return false
+	var sp: Array = SHEETS[nm]
+	var cell: float = float(sp[1])
+	var f: int = frame if frame >= 0 else int(clock * float(sp[4])) % int(sp[0])
+	var at: Vector2 = (foot - Vector2(float(sp[2]), float(sp[3]))).round()
+	draw_texture_rect_region(sheets[nm], Rect2(at, Vector2(cell, cell)), Rect2(f * cell, 0, cell, cell))
+	if debug:
+		draw_rect(Rect2(at, Vector2(cell, cell)), Color(1, 0, 1, 0.8), false, 1.0)
+		draw_line(foot - Vector2(3, 0), foot + Vector2(3, 0), Color(1, 1, 0), 1.0)
+		draw_line(foot - Vector2(0, 3), foot + Vector2(0, 3), Color(1, 1, 0), 1.0)
+	return true
 
 
 func _stand(kind: String, foot: Vector2) -> void:
 	draw_set_transform(foot, 0.0, Vector2(1.0, SQUASH))
 	draw_circle(Vector2.ZERO, 13.0, Color(0, 0, 0, 0.35))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if _sheet(kind, foot):
+		return
 	if kind == "albie" and clone_strip != null:
 		var frame: int = int(clock * 6.0) % 4
 		var at2: Vector2 = (foot - Vector2(37, 62)).round()

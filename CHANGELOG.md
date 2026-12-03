@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-02 (night): hex test, pipes version
+Approved by Will at 19:06. Same scene (`scenes/hex/HexTest.tscn`, F6). The question this version asks: does the player put Albie in danger by choice because they want him to eat more?
+- **No scripted vermin.** Six pipes each show an offer (small rat pack, roach colony, rat swarm, mixed swarm). Nothing comes out until you **open** one (key 9, free). There is always at least one low-risk pipe.
+- **Tide meter** (12 steps): +1 every turn and +1 or +2 for every pipe opened. When it is full the **major wave** comes from four pipes. **W** calls it early, at half size on an empty meter. Each wave after the first is 40% bigger. No pipes can be opened during a major wave.
+- **Food scales with the pack:** 1 meal per vermin that came out of the pipe, +2 if absorbed whole. Major-wave vermin are worth 1 meal a pack.
+- **At most two plants of a kind**, so rats alone give two Brutes and no more; Vats and Spitters need roaches.
+- **Win:** roots on all 35 hexes and one major wave beaten. **Lose:** the clone dies ("the leyline will grow another").
+- **Clone Albie on the board:** the cute cactus sits in the Leyline Pot on the centre hex and makes the same faces as the Albie in the corner window (`assets/hex/clone_*.png`, cut from the potted sheet).
+- **Kept between runs:** plant types you have grown, in `user://hex_discoveries.json`, shown in the status lines. Nothing else carries over yet.
+- Checks: 47 rule checks; four bots over 10 seeds each (see `docs/PLAYTEST_LOG.md`).
+- Not built: genetics, grafting, permanent growth stages, the six new plant types, mage spells, leylines, deeper floors.
+
 ## 2026-12-02 (evening): hex test converted to the hive rules
 Will's choices this evening replace most of the first hex test's rules. Same scene (`scenes/hex/HexTest.tscn`, F6), same board, backdrop and vermin.
 - **Root heart** on the centre hex replaces Albie on the board. If it dies, the floor is lost. Albie sits in his pot **upstairs**, shown in a corner window, and reacts (content, hungry, fed, alarmed, smug, asleep).

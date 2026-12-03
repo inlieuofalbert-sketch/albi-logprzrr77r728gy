@@ -493,3 +493,18 @@ Not played by a person yet. Off-screen run with Linux Godot plus three bots.
 53. **32 turns may be long** for one floor, and the last third is mopping up while roots get chewed.
 54. **Absorbing beats handing over** for the bot (10 absorbs, 2 live feeds). The boosts may need to be stronger to be worth the meals given up.
 55. **Dense roots are hard to read** late in the game, even at 60% opacity.
+
+## 2026-12-02 (night): hex test, pipes version, bots only
+Not played by a person yet. Ten seeded games per bot.
+| Bot | What it does | Result |
+|---|---|---|
+| Passive | Never opens a pipe | Loses: the tide fills by turn 13 and the full wave (25 vermin) kills Albie on turn 16 |
+| Glutton | Opens every pipe it can, every turn | 0/10. Dead by about turn 6 with up to 94 vermin on the board |
+| Timid | Opens low-risk pipes only, one at a time | 10/10, about 20 turns |
+| Gardener | Rats first, roaches for Vats, then the big pipes | 8/10, about 21 turns |
+
+### To watch when Will plays
+56. **Greed does not clearly pay yet.** The timid bot wins every time and as fast as the bot that takes risks. Either the bot is clumsy with big packs or the numbers favour caution. This is the question the test exists to answer, so watch for it first: is there ever a reason to open a High pipe? Levers: lower the low pipe's food, raise the tide per turn, make later waves grow faster, or require two beaten waves.
+57. **Wave vermin worth 1 meal** was added to stop the major wave being the best meal on the board (with full value, the timid bot won in 12 turns). It may feel stingy.
+58. **Two-of-a-kind cap** is the only thing that makes roach pipes necessary. If it feels arbitrary, the alternative is prey-specific costs.
+59. Earlier notes 52 to 55 (unspent energy, length, absorb beating hand-over, dense roots) still apply.

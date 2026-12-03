@@ -1,5 +1,6 @@
 extends Node2D
-## Hex test scene, hive version (12/2 evening): Leyline Pot (called the heart in code), energy, grabbing root, roots from meals.
+## Hex test scene, pipes version (12/2 night): clone Albie in the Leyline Pot (the heart in code), energy,
+## grabbing root, roots from meals, pipes the player opens, tide meter, major waves.
 ## Open scenes/hex/HexTest.tscn and press F6. The old tower-defense build (Main.tscn, F5) is untouched.
 
 const HEX: float = 74.0
@@ -16,6 +17,8 @@ const GAP: float = 1.05  # tiles drift a little apart
 const BOB: float = 2.5  # and bob by this many pixels
 const WALL_UP: float = 24.0
 const STAND: float = 24.0  # units stand up off the floor by this much
+const CLONE_K: float = 0.4  # the clone of Albie sitting in the Leyline Pot (top of the potted sprites)
+const POT_RIM_ROW: float = 212.0  # row of the pot art where its front wall starts
 const HEART_K: float = 0.3  # Leyline Pot art, about 530 x 450: a squat pot with roots spilling round it
 const PACK_K: Dictionary = {"rat": 70.0 / 224.0, "roach": 66.0 / 214.0}
 const BOARD_CENTER := Vector2(660, 500)
@@ -29,16 +32,18 @@ const ACTIONS: Array[Dictionary] = [
 	{"id": "grab", "key": KEY_6, "label": "6  Grabbing root  (1 energy)", "icon": "tongue"},
 	{"id": "absorb", "key": KEY_7, "label": "7  Absorb held pack  (1 energy)", "icon": "swallow"},
 	{"id": "hand", "key": KEY_8, "label": "8  Hand held pack to a plant  (1 energy)", "icon": "bite"},
+	{"id": "open", "key": KEY_9, "label": "9  Open a pipe  (free, the tide rises)", "icon": "roach"},
 ]
-const HELP: String = """GOAL: cover every floor hex with roots. You lose if the Leyline Pot breaks.
-Pick an action (keys 1-8), click a glowing hex. Space ends the turn. R restarts.
-- ENERGY refills every turn and grows as roots spread. What you do not spend is lost.
-- Plants SLEEP unless you wake them: 1 energy each, every turn. Awake plants attack by themselves.
-- MEALS buy roots (1 each) or feed seedlings. A plant kill gives 2 meals.
-- Two meals decide a seedling: rat+rat BRUTE (tough, holds vermin), roach+roach VAT (acid all round), rat+roach SPITTER (hits from 3 hexes).
-- GRABBING ROOT: snatch a pack of 3 or fewer within 2 hexes. It bites the pot while held. Next turn, ABSORB it (click the pot) for 4 meals and 1 HP, or HAND it alive to a plant: a seedling grows at once; a grown plant is healed and boosted for 2 turns.
-- Vermin that sit on a root for a turn chew through it. Red arrows show their next move.
-- Roaches have shells (1 less damage) and go for plants. Rats go for the pot. Wave on turn 10."""
+const RISK_COLOR: Dictionary = {"Low": Color(0.6, 1.0, 0.6), "Medium": Color(1.0, 0.85, 0.4), "High": Color(1.0, 0.5, 0.4)}
+const KNOWN_PATH: String = "user://hex_discoveries.json"
+const HELP: String = """GOAL: cover every floor hex with roots AND beat one major wave. You lose if little Albie dies.
+Pick an action (keys 1-9), click a glowing hex. Space ends the turn. R restarts.
+- NOTHING COMES UNLESS YOU OPEN A PIPE. Each pipe shows what is behind it. Bigger packs are more food: 1 meal per vermin, +2 if absorbed whole.
+- THE TIDE rises 1 a turn and with every pipe you open. When it is full the MAJOR WAVE comes. Press W to call it early, while it is still small. Wave vermin are barely worth eating.
+- ENERGY refills every turn and grows as roots spread. Plants SLEEP unless you wake them (1 energy each, every turn).
+- MEALS buy roots (1 each) or feed seedlings. Two meals decide a seedling: rat+rat BRUTE, roach+roach VAT, rat+roach SPITTER. At most 2 of each kind, so variety needs varied prey.
+- GRABBING ROOT: snatch a pack of 3 or fewer within 2 hexes. It bites Albie while held. Next turn, ABSORB it (click Albie), or HAND it alive to a plant: a seedling grows at once; a grown plant is healed and boosted for 2 turns.
+- Vermin that sit on a root for a turn chew through it. Roaches have shells and go for plants. Rats go for Albie."""
 
 var game: HexRules
 var action: String = "grow"
@@ -56,10 +61,13 @@ var face_left: float = 0.0
 var heart_look: String = "healthy"
 var heart_left: float = 0.0
 var kills_seen: int = 0
+var known: Array = []  # plant types grown in any run on this PC; the one thing a wipe does not take
+var wave_btn: Button
 var effects: Array[Dictionary] = []  # {"tex": Texture2D, "at": Vector2i, "left": float}
 const FX_TIME: float = 0.8
 const ART_NAMES: Array[String] = ["backdrop", "block_puddle", "block_grate", "root_hub", "root_lr", "root_diag", "root_stump",
 		"heart_healthy", "heart_feeding", "heart_hurt", "heart_dormant",
+		"clone_content", "clone_hungry", "clone_fed", "clone_alarmed", "clone_asleep", "clone_smug",
 		"pot_content", "pot_hungry", "pot_fed", "pot_alarmed", "pot_asleep", "pot_smug",
 		"unit_rat_s", "unit_rat_m", "unit_rat_l", "unit_roach_s", "unit_roach_m", "unit_roach_l",
 		"fx_bite", "fx_acid", "fx_puddle", "fx_gulp", "fx_grow", "fx_chew", "fx_heal", "fx_burst",
@@ -85,6 +93,10 @@ func _ready() -> void:
 		var upath: String = "res://assets/hex/unit_%s.png" % n2
 		if ResourceLoader.exists(upath):
 			units[n2] = load(upath)
+	if FileAccess.file_exists(KNOWN_PATH):
+		var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(KNOWN_PATH))
+		if saved is Array:
+			known = saved
 	_build_panel()
 	_refresh()
 
@@ -98,7 +110,7 @@ func _build_panel() -> void:
 	box.add_theme_constant_override("separation", 4)
 	layer.add_child(box)
 	status = Label.new()
-	status.add_theme_font_size_override("font_size", 26)
+	status.add_theme_font_size_override("font_size", 21)
 	box.add_child(status)
 	for a: Dictionary in ACTIONS:
 		var b := Button.new()
@@ -110,6 +122,14 @@ func _build_panel() -> void:
 		b.pressed.connect(_pick.bind(a["id"]))
 		box.add_child(b)
 		buttons[a["id"]] = b
+	wave_btn = Button.new()
+	wave_btn.text = "W  Call the major wave now"
+	wave_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	wave_btn.focus_mode = Control.FOCUS_NONE
+	wave_btn.add_theme_font_size_override("font_size", 19)
+	_icon(wave_btn, "rat")
+	wave_btn.pressed.connect(_call_wave)
+	box.add_child(wave_btn)
 	var end := Button.new()
 	end.text = "Space  End turn"
 	end.focus_mode = Control.FOCUS_NONE
@@ -124,7 +144,7 @@ func _build_panel() -> void:
 	note.custom_minimum_size = Vector2(600, 30)
 	box.add_child(note)
 	feed_box = RichTextLabel.new()
-	feed_box.custom_minimum_size = Vector2(600, 132)
+	feed_box.custom_minimum_size = Vector2(600, 96)
 	feed_box.scroll_following = true
 	feed_box.add_theme_font_size_override("normal_font_size", 18)
 	box.add_child(feed_box)
@@ -183,7 +203,7 @@ func _show_events() -> void:
 ## The face Albie is making upstairs right now.
 func _face() -> String:
 	if game.phase == "lost":
-		return "asleep"
+		return "hungry"  # the clone is gone; upstairs, Albie wakes up hungry
 	if game.phase == "won":
 		return "smug"
 	if face_left > 0.0:
@@ -203,6 +223,11 @@ func _heart_look() -> String:
 
 func _pick(id: String) -> void:
 	action = id
+	_refresh()
+
+
+func _call_wave() -> void:
+	note.text = game.call_wave()
 	_refresh()
 
 
@@ -228,7 +253,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.keycode == a["key"]:
 				_pick(a["id"])
 				return
-		if event.keycode == KEY_SPACE or event.keycode == KEY_ENTER:
+		if event.keycode == KEY_W:
+			_call_wave()
+		elif event.keycode == KEY_SPACE or event.keycode == KEY_ENTER:
 			_end_turn()
 		elif event.keycode == KEY_R:
 			game.reset()
@@ -242,20 +269,39 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	_show_events()
-	var wave: String = "THE WAVE IS HERE" if game.phase == "wave" else "Wave in %d turns" % game.turns_to_wave()
+	var wave: String = "MAJOR WAVE!" if game.phase == "wave" else "Tide %d/%d" % [game.tide, game.tide_max()]
 	if game.phase == "won":
-		wave = "FLOOR COVERED"
+		wave = "THE FLOOR IS YOURS"
 	elif game.phase == "lost":
-		wave = "THE POT WENT DARK"
+		wave = "LITTLE ALBIE IS GONE"
 	var cov: Array[int] = game.coverage()
-	status.text = "Turn %d   |   %s\nRoots %d/%d   |   Leyline Pot %d/%d HP\nEnergy %d (makes %d a turn)   |   Plants %d/%d\nMeals:  rat %d   roach %d" % [
-		game.turn, wave, cov[0], cov[1], game.heart_hp, game.heart_max, game.energy, game.income(),
-		game.plants.size(), int(game.data.get("max_plants", 5)), int(game.meals["rat"]), int(game.meals["roach"])]
+	var changed: bool = false
+	for t: Variant in game.stats["grown"]:
+		if not known.has(t):
+			known.append(t)
+			changed = true
+	if changed:
+		var kf: FileAccess = FileAccess.open(KNOWN_PATH, FileAccess.WRITE)
+		if kf != null:
+			kf.store_string(JSON.stringify(known))
+	var names: Array[String] = []
+	for t2: Variant in known:
+		names.append(String(t2).capitalize())
+	status.text = "Turn %d   |   %s   |   Waves beaten %d/%d\nRoots %d/%d   |   Albie %d/%d HP   |   Plants %d/%d\nEnergy %d (makes %d a turn)   |   Meals: rat %d  roach %d\nKnown plants (kept after a wipe): %s" % [
+		game.turn, wave, game.waves_beaten, int(game.data.get("tide", {}).get("waves_to_win", 1)),
+		cov[0], cov[1], game.heart_hp, game.heart_max, game.plants.size(), int(game.data.get("max_plants", 5)),
+		game.energy, game.income(), int(game.meals["rat"]), int(game.meals["roach"]),
+		"none yet" if names.is_empty() else ", ".join(PackedStringArray(names))]
+	wave_btn.disabled = not game.playing() or game.phase == "wave"
 	for id: String in buttons:
 		var b: Button = buttons[id]
 		b.disabled = game.targets(id).is_empty()
 		b.modulate = Color(1.0, 0.9, 0.3) if id == action else Color.WHITE
-	if game.playing() and game.in_board(hover):
+	var hp: Dictionary = game.pipe_at(hover)
+	if game.playing() and not hp.is_empty() and game.why_not("open", hover) == "" and action == "open":
+		var o: Dictionary = game.offer_of(hp)
+		note.text = "%s. Risk: %s. Tide +%d." % [o["name"], o["risk"], int(o["tide"])]
+	elif game.playing() and game.in_board(hover):
 		var why: String = game.why_not(action, hover)
 		if why != "":
 			note.text = why
@@ -435,12 +481,22 @@ func _draw() -> void:
 				if art.has(hname):
 					var htex: Texture2D = art[hname]
 					var hsize := Vector2(htex.get_width(), htex.get_height()) * HEART_K
-					draw_texture_rect(htex, Rect2(foot + Vector2(-hsize.x / 2.0, 38.0 - hsize.y), hsize), false)
+					var hbox := Rect2(foot + Vector2(-hsize.x / 2.0, 38.0 - hsize.y), hsize)
+					draw_texture_rect(htex, hbox, false)
+					# the clone sits in the pot: drawn over it, then the pot's front wall is drawn again over his base
+					var cname: String = "clone_" + _face()
+					if game.phase != "lost" and art.has(cname):
+						var ctex: Texture2D = art[cname]
+						var csize := Vector2(ctex.get_width(), ctex.get_height()) * CLONE_K
+						var seat: Vector2 = hbox.position + Vector2(hsize.x / 2.0, POT_RIM_ROW * HEART_K + 9.0)
+						draw_texture_rect(ctex, Rect2(seat + Vector2(-csize.x / 2.0, -csize.y), csize), false)
+						draw_texture_rect_region(htex, Rect2(hbox.position + Vector2(0, POT_RIM_ROW * HEART_K), Vector2(hsize.x, hsize.y - POT_RIM_ROW * HEART_K)),
+								Rect2(0, POT_RIM_ROW, htex.get_width(), htex.get_height() - POT_RIM_ROW))
 				else:
 					draw_line(foot - Vector2(0, 200), body, Color(0.55, 0.42, 0.28), 14.0)
 					draw_circle(body - Vector2(0, 10), HEX * 0.5, Color(0.55, 0.42, 0.28))
 					draw_circle(body - Vector2(0, 10), HEX * 0.34, Color(0.6, 0.95, 0.4))
-				labels.append([foot + Vector2(0, 44), "Leyline Pot %d/%d" % [game.heart_hp, game.heart_max], 17, Color(1, 0.9, 0.9)])
+				labels.append([foot + Vector2(0, 44), "Albie %d/%d" % [game.heart_hp, game.heart_max], 17, Color(1, 0.9, 0.9)])
 				var hp2: Dictionary = game.held()
 				if not hp2.is_empty():
 					_pack_sprite(hp2, foot + Vector2(-62, -70))
@@ -471,8 +527,22 @@ func _draw() -> void:
 				var p2: Dictionary = s2["ref"]
 				_pack_sprite(p2, foot)
 				labels.append([foot + Vector2(0, 28), "%s x%d" % [HexRules.plural(String(p2["kind"])), int(p2["count"])], 18, Color(1, 1, 0.7)])
+	# what waits behind each pipe
+	if game.phase == "hunt":
+		for pipe: Dictionary in game.pipes:
+			if not game.pack_at(pipe["pos"]).is_empty() or not game.plant_at(pipe["pos"]).is_empty():
+				continue
+			var o: Dictionary = game.offer_of(pipe)
+			var parts: Array[String] = []
+			for pk: Variant in o.get("packs", []):
+				parts.append("%s x%d" % [HexRules.plural(String(pk[0])), int(pk[1])])
+			var pc: Vector2 = _hex_to_pixel(pipe["pos"])
+			var rc: Color = RISK_COLOR.get(String(o.get("risk", "Low")), Color.WHITE)
+			labels.append([pc + Vector2(0, -6), " + ".join(PackedStringArray(parts)), 15, rc])
+			labels.append([pc + Vector2(0, 12), "%s  tide +%d" % [o.get("risk", ""), int(o.get("tide", 1))], 13, rc])
 	for l: Array in labels:
 		_text(l[0], l[1], l[2], l[3])
+	_tide_bar()
 	# short-lived effects, rising and fading
 	for e: Dictionary in effects:
 		var life: float = float(e["left"]) / FX_TIME
@@ -500,9 +570,29 @@ func _draw() -> void:
 	else:
 		var won: bool = game.phase == "won"
 		draw_rect(Rect2(BOARD_CENTER - Vector2(430, 70), Vector2(860, 140)), Color(0, 0, 0, 0.8))
-		_text(BOARD_CENTER + Vector2(0, -8), "THE FLOOR IS YOURS" if won else "THE POT WENT DARK", 44,
+		_text(BOARD_CENTER + Vector2(0, -8), "THE FLOOR IS YOURS" if won else "LITTLE ALBIE IS GONE", 44,
 				Color(0.6, 1.0, 0.5) if won else Color(1.0, 0.4, 0.4), 840.0)
-		_text(BOARD_CENTER + Vector2(0, 38), "Press R to play again", 22, Color.WHITE)
+		_text(BOARD_CENTER + Vector2(0, 38), "Press R to play again" if won else "The leyline will grow another. What you discovered is kept. Press R.", 22, Color.WHITE, 840.0)
+
+
+## The tide meter across the top of the board, and how big the major wave would be right now.
+func _tide_bar() -> void:
+	var n: int = game.tide_max()
+	var cell := Vector2(44, 20)
+	var start := Vector2(BOARD_CENTER.x - n * (cell.x + 4.0) / 2.0 + 60.0, 34)
+	var total: int = 0
+	for pk: Variant in game.wave_preview():
+		total += int(pk[1])
+	for i: int in range(n):
+		var r := Rect2(start + Vector2(i * (cell.x + 4.0), 0), cell)
+		draw_rect(r.grow(2.0), Color(0, 0, 0, 0.7))
+		var full: bool = i < game.tide or game.phase == "wave"
+		draw_rect(r, (Color(0.9, 0.25, 0.2) if game.phase == "wave" else Color(0.25, 0.75, 0.85)) if full else Color(0.14, 0.18, 0.2))
+	var mid: Vector2 = start + Vector2(n * (cell.x + 4.0) / 2.0, 0)
+	if game.phase == "wave":
+		_text(mid + Vector2(0, 52), "MAJOR WAVE: eat them all", 20, Color(1.0, 0.5, 0.4), 600.0)
+	elif game.playing():
+		_text(mid + Vector2(0, 52), "TIDE %d/%d   a wave now would be %d vermin" % [game.tide, n, total], 18, Color(0.8, 0.95, 1.0), 600.0)
 
 
 func _pack_sprite(p: Dictionary, foot: Vector2) -> void:

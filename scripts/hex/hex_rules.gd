@@ -7,7 +7,13 @@ extends RefCounted
 ## The Leyline Pot (the "heart" in this code) sits on the centre hex and makes energy every turn. Plants cost energy to wake;
 ## a plant that is not woken sleeps through the turn. The heart's grabbing root snatches a small
 ## pack, which is then absorbed (meals, heal) or handed alive to a plant (each type reacts).
-## Meals are spent to place roots or to feed blanks. The floor is won when roots cover it.
+## Meals are spent to place roots or to feed blanks.
+##
+## Pipes version (12/2 night): nothing comes out of a pipe until the player opens it. Every pipe
+## shows an offer (which vermin, how many). Opening one pushes the tide meter up; the meter also
+## creeps up each turn. When it is full, or when the player calls it, a major wave pours out of the
+## pipes. The floor is won when roots cover it and at least one major wave has been beaten.
+## The piece on the centre hex is the clone of Albie that the leyline grew ("heart" in this code).
 
 const DATA_PATH: String = "res://data/hex_test.json"
 const DIRS: Array[Vector2i] = [
@@ -24,7 +30,13 @@ var heart_hp: int = 10
 var heart_max: int = 10
 var energy: int = 4
 var turn: int = 1
-var phase: String = "hunt"  # hunt, wave, won, lost
+var phase: String = "hunt"  # hunt, wave (a major wave is on the board), won, lost
+var pipes: Array[Dictionary] = []  # {pos, offer (key into data.offers)}
+var tide: int = 0
+var wave_no: int = 0  # major waves launched
+var waves_beaten: int = 0
+var rng := RandomNumberGenerator.new()
+var _told_cover: bool = false
 var roots: Dictionary = {}  # Vector2i -> true (the heart's own hex is always a root)
 var gnawed: Dictionary = {}  # Vector2i -> pack id that will cut this root on its next turn
 var plants: Array[Dictionary] = []  # {id, pos, type, hp, max, fed, awake, buff}
@@ -58,13 +70,28 @@ func reset() -> void:
 	packs.clear()
 	held_since = 0
 	meals = {"rat": _meal("start_rat", 4), "roach": _meal("start_roach", 0)}
+	tide = 0
+	wave_no = 0
+	waves_beaten = 0
+	_told_cover = false
+	if data.has("seed"):
+		rng.seed = int(data["seed"])
+	else:
+		rng.randomize()
+	pipes.clear()
+	var first: Array = data.get("start_offers", [])
+	var i: int = 0
+	for at: Variant in data.get("pipes", []):
+		var offer: String = String(first[i]) if i < first.size() else _roll_offer()
+		pipes.append({"pos": Vector2i(int(at[0]), int(at[1])), "offer": offer})
+		i += 1
 	lines.clear()
 	events.clear()
 	stats = {"absorbed": 0, "live_feeds": [], "plant_kills": 0, "feeds": [], "grown": [],
-			"roots_placed": 0, "roots_cut": 0, "plants_lost": 0, "wakes": 0, "energy_unspent": 0, "turns": 0}
+			"roots_placed": 0, "roots_cut": 0, "plants_lost": 0, "wakes": 0, "energy_unspent": 0, "turns": 0,
+			"opened": [], "tide_at_waves": [], "waves_called": 0, "peak_vermin": 0}
 	_next_id = 1
-	_spawn_for_turn(turn)
-	_say("Turn 1. The Leyline Pot stirs in the dark. Upstairs, Albie is hungry.")
+	_say("Turn 1. The leyline grows a little Albie in the old pot. He is hungry. Open a pipe.")
 
 
 # ---------- hex helpers ----------
@@ -182,14 +209,71 @@ func playing() -> bool:
 	return phase == "hunt" or phase == "wave"
 
 
-func turns_to_wave() -> int:
-	return maxi(0, int(data.get("wave_turn", 10)) - turn)
+func _tide(key: String, default: Variant) -> Variant:
+	return data.get("tide", {}).get(key, default)
+
+
+func tide_max() -> int:
+	return int(_tide("max", 12))
+
+
+func pipe_at(h: Vector2i) -> Dictionary:
+	for p: Dictionary in pipes:
+		if p["pos"] == h:
+			return p
+	return {}
+
+
+## The offer waiting behind a pipe: {name, risk, packs: [[kind, count]], tide}.
+func offer_of(pipe: Dictionary) -> Dictionary:
+	return data.get("offers", {}).get(String(pipe.get("offer", "")), {})
+
+
+## Every vermin on the board, counted one by one.
+func vermin_count() -> int:
+	var n: int = 0
+	for p: Dictionary in packs:
+		n += int(p["count"])
+	return n
+
+
+func _roll_offer() -> String:
+	var offers: Dictionary = data.get("offers", {})
+	# Safe pipes sustain you: there is always at least one low-risk pipe to open.
+	var has_low: bool = false
+	for p: Dictionary in pipes:
+		if String(offer_of(p).get("risk", "")) == "Low":
+			has_low = true
+	var total: float = 0.0
+	for k: String in offers:
+		total += float(offers[k].get("weight", 1))
+	var roll: float = rng.randf() * total
+	var pick: String = ""
+	for k: String in offers:
+		pick = k
+		roll -= float(offers[k].get("weight", 1))
+		if roll <= 0.0:
+			break
+	if not has_low:
+		for k: String in offers:
+			if String(offers[k].get("risk", "")) == "Low":
+				return k
+	return pick
+
+
+## Meals a pack is worth: one per vermin that came out of the pipe, plus a bonus for a clean take.
+## Major-wave packs are worth almost nothing.
+func meal_value(p: Dictionary, clean: bool) -> int:
+	if bool(p.get("wave", false)):
+		return int(_tide("wave_meals", 1))  # wave vermin are frenzied skin and bone: the pipes are the food
+	var born: int = int(p.get("born", p["count"]))
+	return born + _meal("clean_bonus", 2) if clean else born
 
 
 # ---------- what the player may do ----------
 
 ## Hexes where `action` is allowed right now.
-## Actions: grow, bud, feed_rat, feed_roach, wake, grab, absorb, hand.
+## Actions: grow, bud, feed_rat, feed_roach, wake, grab, absorb, hand, open.
 func targets(action: String) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	if not playing():
@@ -244,6 +328,13 @@ func why_not(action: String, h: Vector2i) -> String:
 				return "That seedling is cut off from the pot."
 			if int(meals.get(kind, 0)) < 1:
 				return "No %s meals in stock." % kind
+			if c["fed"].size() + 1 >= int(data.get("feeds_to_grow", 2)):
+				var would: Array = c["fed"].duplicate()
+				would.append(kind)
+				would.sort()
+				var full: String = _full(String(data.get("recipes", {}).get("+".join(PackedStringArray(would)), "brute")))
+				if full != "":
+					return full
 			return ""
 		"wake":
 			if c.is_empty():
@@ -271,6 +362,15 @@ func why_not(action: String, h: Vector2i) -> String:
 			if h != heart_pos:
 				return "Click the pot to absorb the held pack."
 			return ""
+		"open":
+			var pipe: Dictionary = pipe_at(h)
+			if pipe.is_empty():
+				return "Open a pipe: the round holes at the edge of the floor."
+			if not p.is_empty() or not c.is_empty():
+				return "Something is standing on that pipe."
+			if phase == "wave":
+				return "The pipes are roaring. Beat the wave first."
+			return ""
 		"hand":
 			if held().is_empty():
 				return "Grab a pack first."
@@ -280,6 +380,8 @@ func why_not(action: String, h: Vector2i) -> String:
 				return "Hand the held pack to a plant."
 			if not live.has(h):
 				return "That plant is cut off from the pot."
+			if c["type"] == "blank":
+				return _full(String(data.get("live_growth", {}).get(String(held()["kind"]), "brute")))
 			return ""
 	return "Unknown action."
 
@@ -330,15 +432,17 @@ func act(action: String, h: Vector2i) -> String:
 			p["held"] = true
 			held_since = turn
 			_say("A root whips out and snatches %s. They will bite until they are eaten." % _name(p))
+		"open":
+			_open(pipe_at(h))
 		"absorb":
 			var p2: Dictionary = held()
-			var gain: int = _meal("clean", 4)
+			var gain: int = meal_value(p2, true)
 			meals[p2["kind"]] = int(meals.get(p2["kind"], 0)) + gain
 			heart_hp = mini(heart_max, heart_hp + _heart("absorb_heal", 1))
 			stats["absorbed"] += 1
 			_fx("gulp", heart_pos)
 			_fx("heal", heart_pos)
-			_say("The pot swallows %s whole: +%d %s meals. Upstairs, Albie's cheeks bulge." % [_name(p2), gain, p2["kind"]])
+			_say("Little Albie swallows %s whole: +%d %s meals. Upstairs, the other Albie's cheeks bulge." % [_name(p2), gain, p2["kind"]])
 			packs.erase(p2)
 		"hand":
 			var p3: Dictionary = held()
@@ -346,6 +450,22 @@ func act(action: String, h: Vector2i) -> String:
 			_live_feed(c3, p3)
 			packs.erase(p3)
 	_check_end()
+	return ""
+
+
+func count_of(type: String) -> int:
+	var n: int = 0
+	for c: Dictionary in plants:
+		if c["type"] == type:
+			n += 1
+	return n
+
+
+## "" if another plant of this type may grow, otherwise why not. Variety has to come from varied prey.
+func _full(type: String) -> String:
+	var cap: int = int(data.get("max_per_type", 99))
+	if count_of(type) >= cap:
+		return "The hive already has %d %ss. Different prey grows different plants." % [cap, type.capitalize()]
 	return ""
 
 
@@ -366,7 +486,7 @@ func _live_feed(c: Dictionary, p: Dictionary) -> void:
 	if c["type"] == "blank":
 		_grow_up(c, String(data.get("live_growth", {}).get(kind, "brute")), "live %s" % plural(kind).to_lower())
 		return
-	var gain: int = _meal("live", 2)
+	var gain: int = meal_value(p, false)
 	meals[kind] = int(meals.get(kind, 0)) + gain
 	c["buff"] = int(data.get("buff_turns", 2))
 	c["hp"] = c["max"]
@@ -396,12 +516,67 @@ func end_turn() -> void:
 		c["awake"] = false
 		if int(c["buff"]) > 0:
 			c["buff"] = int(c["buff"]) - 1
-	_spawn_for_turn(turn)
-	if turn == int(data.get("wave_turn", 10)):
-		phase = "wave"
-		_say("THE WAVE. Everything in the pipes comes at once.")
 	_say("Turn %d." % turn)
+	if phase == "hunt":
+		tide = mini(tide_max(), tide + int(_tide("per_turn", 1)))
+		if tide >= tide_max():
+			_launch_wave(false)
+	stats["peak_vermin"] = maxi(int(stats["peak_vermin"]), vermin_count())
 	_check_end()
+
+
+func _open(pipe: Dictionary) -> void:
+	var offer: Dictionary = offer_of(pipe)
+	var names: Array[String] = []
+	for pk: Variant in offer.get("packs", []):
+		_spawn(String(pk[0]), int(pk[1]), pipe["pos"], false)
+		names.append("%s x%d" % [plural(String(pk[0])), int(pk[1])])
+	stats["opened"].append(String(pipe["offer"]))
+	tide = mini(tide_max(), tide + int(offer.get("tide", 1)))
+	_say("Albie opens a pipe: %s pour out. The tide rises to %d/%d." % [" and ".join(PackedStringArray(names)), tide, tide_max()])
+	pipe["offer"] = ""
+	pipe["offer"] = _roll_offer()
+	stats["peak_vermin"] = maxi(int(stats["peak_vermin"]), vermin_count())
+	if tide >= tide_max():
+		_say("The tide is full. The major wave comes at the end of this turn.")
+
+
+## The player may call the major wave before the meter is full: it is smaller the emptier the meter.
+func call_wave() -> String:
+	if not playing():
+		return "The fight is over."
+	if phase == "wave":
+		return "A major wave is already here."
+	stats["waves_called"] += 1
+	_launch_wave(true)
+	_check_end()
+	return ""
+
+
+## How big the next major wave would be right now, as a list of [kind, count].
+func wave_preview() -> Array:
+	var fill: float = float(tide) / float(maxi(1, tide_max()))
+	var low: float = float(_tide("early_floor", 0.5))
+	var k: float = (low + (1.0 - low) * fill) * (1.0 + float(_tide("grow_per_wave", 0.25)) * wave_no)
+	var out: Array = []
+	for pk: Variant in _tide("wave", []):
+		out.append([String(pk[0]), maxi(2, int(round(float(pk[1]) * k)))])
+	return out
+
+
+func _launch_wave(called: bool) -> void:
+	var wave: Array = wave_preview()
+	stats["tide_at_waves"].append(tide)
+	wave_no += 1
+	phase = "wave"
+	_say("%s Everything in the pipes comes at once." % ("ALBIE CALLS THE WAVE." if called else "THE TIDE IS FULL."))
+	var i: int = 0
+	for pk: Variant in wave:
+		if pipes.is_empty():
+			break
+		_spawn(String(pk[0]), int(pk[1]), pipes[i % pipes.size()]["pos"], true)
+		i += 1
+	tide = 0
 
 
 func plant_damage(c: Dictionary) -> int:
@@ -524,7 +699,7 @@ func _packs_act() -> void:
 			"held":
 				heart_hp -= int(todo["damage"])
 				_fx("hurt", heart_pos)
-				_say("The held %s bite the pot for %d." % [plural(p["kind"]).to_lower(), int(todo["damage"])])
+				_say("The held %s bite little Albie for %d." % [plural(p["kind"]).to_lower(), int(todo["damage"])])
 				_check_end()
 			"cut":
 				roots.erase(todo["at"])
@@ -535,7 +710,7 @@ func _packs_act() -> void:
 			"attack_heart":
 				heart_hp -= int(todo["damage"])
 				_fx("hurt", heart_pos)
-				_say("%s bite the pot for %d." % [_name(p), int(todo["damage"])])
+				_say("%s bite little Albie for %d." % [_name(p), int(todo["damage"])])
 				_check_end()
 			"attack_plant":
 				var c: Dictionary = _plant_by_id(int(todo["plant"]))
@@ -573,7 +748,7 @@ func _hurt_pack(p: Dictionary, dmg: int, by: String) -> void:
 	_fx("acid" if by == "vat" else "bite", p["pos"])
 	if int(p["count"]) > 0:
 		return
-	var gain: int = _meal("messy", 2)
+	var gain: int = meal_value(p, false)
 	meals[p["kind"]] = int(meals.get(p["kind"], 0)) + gain
 	stats["plant_kills"] += 1
 	_say("The %s finishes off the %s: +%d %s meals." % [_type_label(by), plural(p["kind"]).to_lower(), gain, p["kind"]])
@@ -590,28 +765,7 @@ func _remove_pack(p: Dictionary) -> void:
 	packs.erase(p)
 
 
-func _spawn_for_turn(t: int) -> void:
-	var last: int = 0
-	for s: Variant in data.get("spawns", []):
-		last = maxi(last, int(s["turn"]))
-		if int(s["turn"]) == t:
-			_spawn(String(s["kind"]), int(s["count"]), Vector2i(int(s["at"][0]), int(s["at"][1])))
-	# After the scripted packs run out, the pipes keep dripping vermin until the floor is covered.
-	var tr: Dictionary = data.get("trickle", {})
-	var every: int = int(tr.get("every", 0))
-	if every < 1 or t <= last or (t - last) % every != 0:
-		return
-	var n: int = (t - last) / every
-	var pipes: Array = tr.get("pipes", [])
-	var kinds: Array = tr.get("kinds", ["rat"])
-	if pipes.is_empty():
-		return
-	var at: Variant = pipes[n % pipes.size()]
-	var count: int = int(tr.get("count", 4)) + (t - last) / maxi(1, int(tr.get("grow_every", 8)))
-	_spawn(String(kinds[n % kinds.size()]), count, Vector2i(int(at[0]), int(at[1])))
-
-
-func _spawn(kind: String, count: int, at: Vector2i) -> void:
+func _spawn(kind: String, count: int, at: Vector2i, wave: bool) -> void:
 	var spot: Vector2i = at
 	if not is_free(spot):
 		for d: Vector2i in DIRS:
@@ -620,19 +774,16 @@ func _spawn(kind: String, count: int, at: Vector2i) -> void:
 				break
 	if not is_free(spot):
 		return
-	var p: Dictionary = {"id": _next_id, "kind": kind, "count": count, "pos": spot, "held": false}
+	var p: Dictionary = {"id": _next_id, "kind": kind, "count": count, "born": count, "pos": spot, "held": false, "wave": wave}
 	_next_id += 1
 	packs.append(p)
-	_say("%s crawl out of a pipe." % _name(p))
 
 
-## Every hex a pack can come out of (scripted spawns and the trickle).
+## Every hex a pack can come out of.
 func pipe_hexes() -> Dictionary:
 	var out: Dictionary = {}
-	for s: Variant in data.get("spawns", []):
-		out[Vector2i(int(s["at"][0]), int(s["at"][1]))] = true
-	for at: Variant in data.get("trickle", {}).get("pipes", []):
-		out[Vector2i(int(at[0]), int(at[1]))] = true
+	for p: Dictionary in pipes:
+		out[p["pos"]] = true
 	return out
 
 
@@ -642,12 +793,26 @@ func _check_end() -> void:
 	if heart_hp <= 0:
 		heart_hp = 0
 		phase = "lost"
-		_say("The Leyline Pot goes dark. The floor is lost... for now.")
+		_say("The little Albie is gone, and the hive with him. Upstairs, Albie wakes up hungry. The leyline will grow another.")
 		return
+	if phase == "wave":
+		var left: bool = false
+		for p: Dictionary in packs:
+			if bool(p.get("wave", false)):
+				left = true
+		if not left:
+			waves_beaten += 1
+			phase = "hunt"
+			_say("The major wave is eaten. The pipes go quiet.")
 	var cov: Array[int] = coverage()
+	var need: int = int(_tide("waves_to_win", 1))
 	if cov[0] >= cov[1]:
-		phase = "won"
-		_say("Roots cover every stone. This floor belongs to Albie.")
+		if waves_beaten >= need:
+			phase = "won"
+			_say("Roots cover every stone and the tide has broken on them. This floor belongs to Albie.")
+		elif not _told_cover:
+			_told_cover = true
+			_say("Roots cover the floor. Beat a major wave to make it yours: wait for the tide, or call it.")
 
 
 func _name(p: Dictionary) -> String:
@@ -683,6 +848,9 @@ func summary() -> Dictionary:
 	out["result"] = phase
 	out["turn"] = turn
 	out["heart_hp"] = heart_hp
+	out["tide"] = tide
+	out["waves"] = wave_no
+	out["waves_beaten"] = waves_beaten
 	out["covered"] = cov[0]
 	out["floor"] = cov[1]
 	return out

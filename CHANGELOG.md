@@ -9,7 +9,9 @@ Approved by Will at 19:06. Same scene (`scenes/hex/HexTest.tscn`, F6). The quest
 - **Win:** roots on all 35 hexes and one major wave beaten. **Lose:** the clone dies ("the leyline will grow another").
 - **Clone Albie on the board:** the cute cactus sits in the Leyline Pot on the centre hex and makes the same faces as the Albie in the corner window (`assets/hex/clone_*.png`, cut from the potted sheet).
 - **Kept between runs:** plant types you have grown, in `user://hex_discoveries.json`, shown in the status lines. Nothing else carries over yet.
-- Checks: 47 rule checks; four bots over 10 seeds each (see `docs/PLAYTEST_LOG.md`).
+- **Two waves to win (19:25):** the floor now needs two beaten major waves, the second 40% bigger. With one wave the low-risk-only bot won every game; with two it never does, and the bot that takes roach and swarm pipes at calm moments wins 9 in 10.
+- **Moving water on the backdrop:** `shaders/hex_water.gdshader` on the cistern painting, steered by `assets/hex/backdrop_mask.png` (red water, green waterfalls, blue light shafts): slow swell, caustic light, glints, rings where the waterfalls land, streaks down the falls, breathing light shafts, the board's shadow on the water and a leyline glow under it that flares when Albie feeds. The water gets rougher during a major wave. Mist at the waterfalls and dust in the shafts are `CPUParticles2D`. One pass, no project settings changed.
+- Checks: 48 rule checks; four bots over 10 seeds each (see `docs/PLAYTEST_LOG.md`).
 - Not built: genetics, grafting, permanent growth stages, the six new plant types, mage spells, leylines, deeper floors.
 
 ## 2026-12-02 (evening): hex test converted to the hive rules

@@ -36,7 +36,7 @@ const ACTIONS: Array[Dictionary] = [
 ]
 const RISK_COLOR: Dictionary = {"Low": Color(0.6, 1.0, 0.6), "Medium": Color(1.0, 0.85, 0.4), "High": Color(1.0, 0.5, 0.4)}
 const KNOWN_PATH: String = "user://hex_discoveries.json"
-const HELP: String = """GOAL: cover every floor hex with roots AND beat one major wave. You lose if little Albie dies.
+const HELP: String = """GOAL: roots on every floor hex AND two major waves beaten. You lose if little Albie dies.
 Pick an action (keys 1-9), click a glowing hex. Space ends the turn. R restarts.
 - NOTHING COMES UNLESS YOU OPEN A PIPE. Each pipe shows what is behind it. Bigger packs are more food: 1 meal per vermin, +2 if absorbed whole.
 - THE TIDE rises 1 a turn and with every pipe you open. When it is full the MAJOR WAVE comes. Press W to call it early, while it is still small. Wave vermin are barely worth eating.
@@ -61,6 +61,14 @@ var face_left: float = 0.0
 var heart_look: String = "healthy"
 var heart_left: float = 0.0
 var kills_seen: int = 0
+var backdrop: Sprite2D
+var water: ShaderMaterial
+var mists: Array[CPUParticles2D] = []
+var dust: CPUParticles2D
+var fitted: Vector2 = Vector2.ZERO
+var glow_now: float = 0.45
+var swell_now: float = 1.0
+const FALLS: Array[Vector2] = [Vector2(0.167, 0.46), Vector2(0.886, 0.66)]  # where the waterfalls land, as a fraction of the painting
 var known: Array = []  # plant types grown in any run on this PC; the one thing a wipe does not take
 var wave_btn: Button
 var effects: Array[Dictionary] = []  # {"tex": Texture2D, "at": Vector2i, "left": float}
@@ -97,8 +105,100 @@ func _ready() -> void:
 		var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(KNOWN_PATH))
 		if saved is Array:
 			known = saved
+	_build_backdrop()
 	_build_panel()
 	_refresh()
+
+
+## The cistern painting on its own node behind everything, with the water shader on it,
+## plus mist where the waterfalls land and dust drifting in the light shafts.
+func _build_backdrop() -> void:
+	var shader_path: String = "res://shaders/hex_water.gdshader"
+	var mask_path: String = "res://assets/hex/backdrop_mask.png"
+	if not art.has("backdrop") or not ResourceLoader.exists(shader_path) or not ResourceLoader.exists(mask_path):
+		return
+	backdrop = Sprite2D.new()
+	backdrop.texture = art["backdrop"]
+	backdrop.centered = false
+	backdrop.z_index = -10
+	backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	water = ShaderMaterial.new()
+	water.shader = load(shader_path)
+	water.set_shader_parameter("mask", load(mask_path))
+	backdrop.material = water
+	add_child(backdrop)
+	var soft := GradientTexture2D.new()
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1, 1, 1, 1))
+	grad.set_color(1, Color(1, 1, 1, 0))
+	soft.gradient = grad
+	soft.fill = GradientTexture2D.FILL_RADIAL
+	soft.fill_from = Vector2(0.5, 0.5)
+	soft.fill_to = Vector2(1.0, 0.5)
+	soft.width = 64
+	soft.height = 64
+	for at: Vector2 in FALLS:
+		var mist := CPUParticles2D.new()
+		mist.texture = soft
+		mist.z_index = -9
+		mist.amount = 26
+		mist.lifetime = 2.6
+		mist.preprocess = 3.0
+		mist.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		mist.emission_rect_extents = Vector2(16, 4)
+		mist.direction = Vector2(0, -1)
+		mist.spread = 60.0
+		mist.gravity = Vector2(0, -6)
+		mist.initial_velocity_min = 8.0
+		mist.initial_velocity_max = 26.0
+		mist.scale_amount_min = 0.5
+		mist.scale_amount_max = 1.3
+		mist.color = Color(0.75, 0.95, 0.88, 0.16)
+		mist.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		mist.set_meta("uv", at)
+		add_child(mist)
+		mists.append(mist)
+	dust = CPUParticles2D.new()
+	dust.texture = soft
+	dust.z_index = -9
+	dust.amount = 70
+	dust.lifetime = 9.0
+	dust.preprocess = 9.0
+	dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	dust.direction = Vector2(0.3, 1)
+	dust.spread = 40.0
+	dust.gravity = Vector2(0, 2)
+	dust.initial_velocity_min = 3.0
+	dust.initial_velocity_max = 12.0
+	dust.scale_amount_min = 0.05
+	dust.scale_amount_max = 0.14
+	dust.color = Color(0.85, 1.0, 0.9, 0.5)
+	dust.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(dust)
+	_fit_backdrop()
+
+
+## Scales the painting to cover the window and puts the particles where the painting's features are.
+func _fit_backdrop() -> void:
+	if backdrop == null:
+		return
+	var view: Vector2 = get_viewport_rect().size
+	if view == fitted:
+		return
+	fitted = view
+	var tex: Texture2D = backdrop.texture
+	var k: float = maxf(view.x / tex.get_width(), view.y / tex.get_height())
+	var size := Vector2(tex.get_width(), tex.get_height()) * k
+	backdrop.scale = Vector2(k, k)
+	backdrop.position = (view - size) / 2.0
+	for mist: CPUParticles2D in mists:
+		mist.position = backdrop.position + Vector2(mist.get_meta("uv")) * size
+	dust.position = backdrop.position + Vector2(0.5, 0.2) * size
+	dust.emission_rect_extents = Vector2(size.x * 0.42, size.y * 0.16)
+	# the board's shadow and the leyline glow sit under the board, wherever the window puts it
+	var under: Vector2 = (BOARD_CENTER + Vector2(0, 170) - backdrop.position) / size
+	water.set_shader_parameter("board_uv", under)
+	water.set_shader_parameter("board_size", Vector2(560.0, 185.0) / size)
 
 
 func _build_panel() -> void:
@@ -165,6 +265,15 @@ func _icon(b: Button, name: String) -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
+	_fit_backdrop()
+	if water != null:
+		# the leyline glows under the board while Albie lives, flares when he feeds, and the water
+		# gets rougher while a major wave is on the board
+		var want_glow: float = 0.0 if game.phase == "lost" else (1.0 if heart_left > 0.0 and heart_look == "feeding" else 0.45)
+		glow_now = lerpf(glow_now, want_glow, minf(1.0, delta * 3.0))
+		swell_now = lerpf(swell_now, 1.5 if game.phase == "wave" else 1.0, minf(1.0, delta * 1.5))
+		water.set_shader_parameter("glow", glow_now)
+		water.set_shader_parameter("swell", swell_now)
 	if face_left > 0.0:
 		face_left -= delta
 	if heart_left > 0.0:
@@ -406,10 +515,11 @@ func _flat(name: String, c: Vector2, wide: float, tint: Color, flip: bool = fals
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2(-4000, -4000), Vector2(8000, 8000)), Color(0.05, 0.06, 0.07))
+	if backdrop == null:
+		draw_rect(Rect2(Vector2(-4000, -4000), Vector2(8000, 8000)), Color(0.05, 0.06, 0.07))
 	var view: Vector2 = get_viewport_rect().size
-	if art.has("backdrop"):
-		# cover the whole window, cropped evenly if the shapes differ; nearest filtering off for a painting
+	if art.has("backdrop") and backdrop == null:
+		# no water shader available: the still painting, covering the whole window
 		var btex: Texture2D = art["backdrop"]
 		var k: float = maxf(view.x / btex.get_width(), view.y / btex.get_height())
 		var bsize := Vector2(btex.get_width(), btex.get_height()) * k

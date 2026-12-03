@@ -508,3 +508,7 @@ Not played by a person yet. Ten seeded games per bot.
 57. **Wave vermin worth 1 meal** was added to stop the major wave being the best meal on the board (with full value, the timid bot won in 12 turns). It may feel stingy.
 58. **Two-of-a-kind cap** is the only thing that makes roach pipes necessary. If it feels arbitrary, the alternative is prey-specific costs.
 59. Earlier notes 52 to 55 (unspent energy, length, absorb beating hand-over, dense roots) still apply.
+
+### Later the same night: two waves to win
+Changed after the table above. Ten seeds each: passive loses, glutton 0/10, **timid 0/10**, **gardener 9/10 in about 26 turns** (after teaching the gardener bot not to open risky pipes within 4 steps of a full tide, and to grow a fifth plant). Problem 56 is answered for bots: caution alone no longer wins. Whether a person feels pulled toward the risky pipes is still the open question.
+60. **Timid at 0/10 may be too harsh.** A careful player should lose sometimes, not always. If it feels unfair, make the second wave 25% bigger, not 40%.

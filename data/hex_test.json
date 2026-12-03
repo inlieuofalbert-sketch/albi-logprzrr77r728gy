@@ -179,7 +179,7 @@
     "per_turn": 1,
     "early_floor": 0.5,
     "grow_per_wave": 0.4,
-    "waves_to_win": 1,
+    "waves_to_win": 2,
     "wave": [
       [
         "rat",

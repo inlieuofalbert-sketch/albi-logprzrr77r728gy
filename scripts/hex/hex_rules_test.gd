@@ -22,14 +22,16 @@ func _init() -> void:
 		print("%-8s: %d/10 won%s   last: %s" % [bot, wins, ("" if wins == 0 else ", %d turns on average" % (turns / wins)), last])
 		if bot == "glutton":
 			_check(wins <= 2, "opening every pipe every turn gets Albie killed")
+		elif bot == "timid":
+			_check(wins <= 3, "low-risk pipes alone do not grow a hive that survives two waves")
 		elif bot == "gardener":
-			_check(wins >= 7, "opening pipes with care wins most of the time")
+			_check(wins >= 7, "taking the roach and swarm pipes at the right time wins most of the time")
 	print("FAILS: %d" % fails)
 	quit(1 if fails > 0 else 0)
 
 
 func _new(seed: int = 1) -> HexRules:
-	var d: Dictionary = DataFile.load_json(HexRules.DATA_PATH)
+	var d: Dictionary = DataFile.load_json(HexRules.DATA_PATH).duplicate(true)
 	d["seed"] = seed
 	return HexRules.new(d)
 
@@ -177,11 +179,15 @@ func _units() -> void:
 			g.roots[h] = true
 	g.roots.erase(Vector2i(3, 0))
 	g.act("grow", Vector2i(3, 0))
-	_check(g.phase == "hunt", "a covered floor is not won until a major wave is beaten")
+	_check(g.phase == "hunt", "a covered floor is not won until the major waves are beaten")
 	g.call_wave()
 	g.packs.clear()
 	g.end_turn()
-	_check(g.phase == "won", "covered floor + beaten wave wins")
+	_check(g.phase == "hunt" and g.waves_beaten == 1, "one beaten wave is not enough")
+	g.call_wave()
+	g.packs.clear()
+	g.end_turn()
+	_check(g.phase == "won", "covered floor + two beaten waves wins")
 
 
 func _play(bot: String, seed: int) -> Dictionary:
@@ -207,10 +213,12 @@ func _pipe_choice(g: HexRules, bot: String) -> Vector2i:
 		return Vector2i(99, 99)
 	var want: Array[String] = ["Low"]
 	if bot == "gardener":
-		# rats until there are two Brutes, then roaches for Vats, then the big pipes
-		if g.count_of("brute") >= 2 and g.count_of("vat") < 2:
+		# rats until there are two Brutes, then roaches for Vats, then the big pipes;
+		# nothing risky when the major wave is close
+		var calm: bool = g.tide <= g.tide_max() - 4
+		if g.count_of("brute") >= 2 and g.count_of("vat") < 2 and calm:
 			want = ["Medium", "Low"]
-		elif g.count_of("brute") >= 2:
+		elif g.count_of("brute") >= 2 and g.count_of("vat") >= 1 and calm:
 			want = ["High", "Medium", "Low"]
 	for risk: String in want:
 		for h: Vector2i in open:
@@ -248,7 +256,7 @@ func _garden(g: HexRules, bot: String) -> void:
 			g.act("grab", grabs[0])
 			continue
 		var spots: Array[Vector2i] = g.targets("bud")
-		if not spots.is_empty() and g.plants.size() < 4:
+		if not spots.is_empty() and g.plants.size() < (5 if bot == "gardener" else 4):
 			g.act("bud", _nearest(spots))
 			continue
 		var reserve: int = 2 if _has_blank(g) else 0

@@ -44,6 +44,7 @@ Add a row whenever an asset is added or replaced. "AI" = generated with an AI to
 | `assets/hex/source/albie_cactus_expressions_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cute cactus Albie, eight expressions; concept only, not in the game |
 | `assets/hex/source/albie_cactus_six_kinds_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cute cactus Albie, six kinds of cute (baby, sleepy, grumpy, chubby, shy, gremlin); concept only, not in the game |
 | `assets/hex/heart_*.png` (4), `assets/hex/pot_*.png` (6), `assets/hex/clone_*.png` (6, the top of the pot sprites) | ChatGPT | 2026-12-02 | Yes | Cut from the Leyline Pot sheet (hearts) and the potted root-mat sheet (pots); in the hex test |
+| `assets/hex/backdrop_mask.png` | Claude (made from `backdrop.png`) | 2026-12-02 | Yes | Mask for the water shader: red water, green waterfalls, blue light shafts |
 | `assets/hex/source/leyline_pot_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Leyline Pot in four states (healthy, feeding, hurt, dormant); the board piece in the hex test |
 | `assets/hex/source/root_heart_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Root heart board piece in four states; replaced by the Leyline Pot, not in the game |
 | `assets/hex/source/albie_potted_expressions_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cute cactus Albie in his pot, six expressions (content, hungry, fed, alarmed, asleep, smug) for the corner window; not in the game yet |

@@ -12,7 +12,7 @@ extends RefCounted
 ## Pipes version (12/2 night): nothing comes out of a pipe until the player opens it. Every pipe
 ## shows an offer (which vermin, how many). Opening one pushes the tide meter up; the meter also
 ## creeps up each turn. When it is full, or when the player calls it, a major wave pours out of the
-## pipes. The floor is won when roots cover it and at least one major wave has been beaten.
+## pipes. The floor is won when roots cover it and two major waves have been beaten.
 ## The piece on the centre hex is the clone of Albie that the leyline grew ("heart" in this code).
 
 const DATA_PATH: String = "res://data/hex_test.json"
@@ -803,6 +803,7 @@ func _check_end() -> void:
 		if not left:
 			waves_beaten += 1
 			phase = "hunt"
+			_told_cover = false
 			_say("The major wave is eaten. The pipes go quiet.")
 	var cov: Array[int] = coverage()
 	var need: int = int(_tide("waves_to_win", 1))
@@ -812,7 +813,7 @@ func _check_end() -> void:
 			_say("Roots cover every stone and the tide has broken on them. This floor belongs to Albie.")
 		elif not _told_cover:
 			_told_cover = true
-			_say("Roots cover the floor. Beat a major wave to make it yours: wait for the tide, or call it.")
+			_say("Roots cover the floor. %d more major wave%s to beat: wait for the tide, or call it." % [need - waves_beaten, "" if need - waves_beaten == 1 else "s"])
 
 
 func _name(p: Dictionary) -> String:

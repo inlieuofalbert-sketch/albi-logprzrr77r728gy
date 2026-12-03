@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-03 (afternoon 2): approved simplified title, B1F plate layout package (v3.3 test build)
+- **Title:** the approved concept `title_study_concept_simple_v3` is now the backdrop, with its painted Albie erased.
+  - Upstairs Albie stands directly on the desk in his terracotta pot, with the root mat removed from the idle loop and a gentle sway.
+  - The mage breathes while studying (`shaders/title_study.gdshader`, masked). The weather layers (stars, clouds, rain) appear on the window glass only.
+  - No page flipping, lamp or gramophone. Reduce motion freezes everything. Menu polish is now frozen.
+- **B1F environment plate package** in `docs/art/plate/`: the spec, layout JSON (37 hexes with centres and corners, pipes, walls, pot, exit, ledge, water polygon, HUD keep-out), and guide images. Generator: `tools_board_layout.py`. The board is not migrated.
+- No rules or board changes. V2, v3, v3.1 and v3.2 are untouched; the new build is `builds/albie_hex_v3_3_test_windows`.
+
 ## 2026-12-03 (afternoon): prototype art integration (v3.2 test build)
 All outstanding queue categories were delivered by ChatGPT and imported; see `docs/art/ASSET_QUEUE.md` v4 and `assets/hex/v3_2/import_log.json`. Originals are kept unchanged in `assets/hex/source/inbox_2026-12-03b/`. V2, v3 and v3.1 are untouched; the new build is `builds/albie_hex_v3_2_test_windows`. No rules changed.
 - **Board (HexFloor):**

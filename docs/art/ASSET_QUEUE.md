@@ -1,8 +1,10 @@
 # ASSET_QUEUE: Albie Must Eat, hex prototype (B1F)
 
-Maintained by Claude. Queue file version 4, last update: 2026-12-03 11:30 ET. Earlier versions stay in Drive as ASSET_QUEUE_v1/v2/v3_superseded.md.
+Maintained by Claude. Queue file version 5, last update: 2026-12-03 14:20 ET. Earlier versions stay in Drive as ASSET_QUEUE_v1/v2/v3/v4_superseded.md.
 
-**STATUS: ASSET EXPANSION FROZEN.** Every prototype asset needed for B1F now works in the build. The priority is human playtesting; new art is requested only for problems that playtests find.
+**STATUS: ASSET EXPANSION FROZEN; MENU POLISH FROZEN (Will, 12/3).** The one open future item is 012, the B1F plate, and it is not needed for the playtests.
+
+**STATUS (12/3 morning):** Every prototype asset needed for B1F now works in the build. The priority is human playtesting; new art is requested only for problems that playtests find.
 
 **Production change (Will, 12/3):** prototype art and simple animations come from ChatGPT for now; PixelLab production animation is deferred until the concept is validated. Items below marked PixelLab are produced by ChatGPT as `_proto_` or `_test_` files for now. Source of truth for design: the Master Design Catalog (decisions 1-105).
 Shared folder: Magical Gardener Art / `hex_pipeline/`.
@@ -126,6 +128,16 @@ Rat pack 16-24 (24-30 is the readable minimum in tests), roach pack 24-40, blank
 - **Costume:** match `ref_mage_portrait_and_spells_v1.png`: moss-green hood with a leaf trim, brown hair, satchel.
 - **Not allowed:** Albie, the desk or the room in this image.
 - **Integration:** `title.gd` draws it if `assets/hex/title_mage_back.png` exists; until then a code-drawn placeholder stands in.
+
+### 012 · `b1f_environment_plate_v1.png` · ChatGPT · QUEUED (future; do not block playtests)
+- Spec: `plate/B1F_ENVIRONMENT_PLATE_SPEC.md`, with `B1F_board_layout_v1.json` and the two layout guide images (Drive `hex_pipeline/06_b1f_plate_layout/`).
+- 960x540 internal, one continuous image, 35-degree board, 37 hexes centred at (380,276).
+- Includes exact hex coordinates, pipes, obstacles, the Leyline Pot, the descent exit, the stone ledge, the water polygon and the HUD keep-out zones.
+- Claude checks it in a separate test scene first. The playable board is not migrated until the playtests say so.
+
+### 013 · `title_study_concept_simple_v3.png` · ChatGPT · ACCEPTED as the title backdrop (Will approved 12/3)
+- Claude erased the painted Albie from the plate (original kept) and stands the animated upstairs Albie on the desk in his place, with the **root mat removed** from the idle loop (`upstairs_albie_idle_nomat_v1.png`; the version with the mat is kept).
+- Two independent layers sit over the plate. The mage breathes slowly while studying (a shader masked to his upper body), and the weather runs on the window glass only: stars, drifting clouds and rain, cycling slowly. No page flipping, no lamp, no gramophone.
 
 ## Still needed
 **For the B1F playtest: nothing.**

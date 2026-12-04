@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04: Real-time rebuild, prototype v1 (separate scenes, data, save and build)
+- New continuous, real-time game per Will's Dec 4 handoff: `scripts/rt/` (`RtSim` rules, `rt_game.gd` view, `rt_title.gd`), `scenes/rt/`, numbers in `data/rt_balance_v1.json`. Automatic combat; food on Albi or on offspring at any time; free placement on creep; bodies digested by creep or swallowed for more; one-charge grafts with withering and growing ends; a hands-off marked trial earns B1F; Albi descends to B2F Rust Drain and a rooted clone keeps the garden producing; death loses the run and one preserved seed carries its trait into the next.
+- Checks: `scripts/rt/rt_play_checks.gd` (26 checks, FAILS 0). Notes and starting values: `docs/rt/RT_PROTOTYPE_V1_NOTES.md`.
+- Build `builds/albi_realtime_v1_windows` with its own exe name, pck and user folder. Hex sources and every earlier build are unchanged.
+
 ## 2026-12-03 (night): V3.5 Individual Vermin experiment (separate rules, scene and build)
 - Will waived the V2 human-playtest gate at 22:08; V2 and V3.5 are to be played side by side instead.
 - New rules `HexRulesIndividual` (`scripts/hex/hex_rules_individual.gd`, extends `HexRules`) with numbers in `data/hex_floor_individual.json` (all experimental): one creature per hex with its own HP, shell and bite; visible pipe queues that release only onto the pipe hex or a free neighbour in a fixed order; no seedlings on pipe hexes; species instincts with fixed tie-breaks and an exact plant-phase preview (`plants_preview()`); waves of 8 / 12 / 16.

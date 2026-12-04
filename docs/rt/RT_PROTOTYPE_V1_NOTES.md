@@ -43,3 +43,11 @@ Albi (cute clone sprite, brown eyes, pink flower), the hive mind framing, the de
 - The Gulper is drawn with the old Vat sprite. Bodies are the prey frames turned over. B2F is a rust recolour of the B1F floor. No audio.
 - No offline growth; the garden produces only while the game runs (per "keep the existing in-game growth clock").
 - Mobile plant monsters, breeding and multiple traits per seed are out of scope for v1.
+
+## Camera pass (closed 2026-12-04)
+
+- B1F gameplay camera: 50 deg above the floor, floor kit v1. 35 deg is developer-only (`RT_CAMERA=35` or `-- --camera=35`).
+- Sizes unchanged: Albi 0.52 x clone sprite, prey 1.8 x vermin frames.
+- Occlusion: a rat directly behind Albi stays at least about 9% visible at contact distance; Will accepted this. Hidden parts of living vermin get a thin bone outline.
+- Ordinary wave check (seed 2, wave 3, 1x, normal prey health and movement, Spitter graft aimed and growing): a rat was behind Albi in 116 frames, 93 of them while the graft grew; the least visible it got was 63%. The graft landed exactly where it was clicked.
+- Rear creep edge: a point 6 units inside places a sprout and a point 6 units outside is refused, at 1080p and 720p.

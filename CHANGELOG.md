@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-04 (afternoon, 3): camera pass closed at 50 deg
+- Ordinary-wave 1x check recorded (`tools/rt/clip_ordinary_wave_graft.gd`); decision noted in `docs/rt/RT_PROTOTYPE_V1_NOTES.md`.
+
 ## 2026-12-04 (afternoon, 2): B1F camera locked at 50 deg; occlusion outline
 - Gameplay camera locked at 50 deg; the player HUD camera switch is removed. 35 deg remains a developer comparison (`RT_CAMERA=35` or `-- --camera=35`).
 - Living vermin behind Albi or an offspring get a thin warm bone inner rim on the hidden part only (`shaders/rt_occluded_rim.gdshader`, clip-children masks of the exact occluder sprite). Depth sorting unchanged; corpses never outlined.

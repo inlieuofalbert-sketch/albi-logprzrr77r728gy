@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04 (afternoon): B1F floor kit and camera comparison (real-time v1)
+- B1F now draws the floor kit backgrounds (`assets/rt/b1f_floor_kit_v1/`, 50 deg default, 35 deg switchable from the side panel or `RT_CAMERA`), edge to edge with nearest filtering, replacing the panel C wall strip and the procedural bricks. Rules stay in flat ground coordinates; the view projects ground anchors, creep, ranges and the cursor with s = 0.7660 (50 deg) or 0.5736 (35 deg) around Albi's foot. Actors are depth-sorted by ground depth.
+- World bounds now in ground units (`wall_y` 110, `h` 1400, side entries up to y 1100) so entries stay off-screen at both angles. Play checks: 26 of 26 still pass.
+- Tools: `tools/rt/capture_camera_compare.gd`, `tools/rt/click_accuracy_test.gd`. Kit sources (overhead paving, rear bank) kept under `docs/art/reference/b1f_floor_kit_v1/`.
+
 ## 2026-12-04: Real-time rebuild, prototype v1 (separate scenes, data, save and build)
 - New continuous, real-time game per Will's Dec 4 handoff: `scripts/rt/` (`RtSim` rules, `rt_game.gd` view, `rt_title.gd`), `scenes/rt/`, numbers in `data/rt_balance_v1.json`. Automatic combat; food on Albi or on offspring at any time; free placement on creep; bodies digested by creep or swallowed for more; one-charge grafts with withering and growing ends; a hands-off marked trial earns B1F; Albi descends to B2F Rust Drain and a rooted clone keeps the garden producing; death loses the run and one preserved seed carries its trait into the next.
 - Checks: `scripts/rt/rt_play_checks.gd` (26 checks, FAILS 0). Notes and starting values: `docs/rt/RT_PROTOTYPE_V1_NOTES.md`.

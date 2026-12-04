@@ -53,9 +53,10 @@ var overlay_box: VBoxContainer
 
 func _ready() -> void:
 	font = ThemeDB.fallback_font
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel art, including the floor kit
+	if OS.has_environment("RT_CAMERA"):
+		camera_deg = int(OS.get_environment("RT_CAMERA"))
 	_load_textures()
-	_build_bg("b1f", STONE, GROUT, Color(1, 1, 1))
-	_build_bg("b2f", RUST_STONE, RUST_GROUT, Color(0.95, 0.5, 0.38))
 	_build_ui()
 	new_run(_load_lineage())
 
@@ -90,56 +91,9 @@ func _load_textures() -> void:
 		"rat": _t("res://assets/sprites/vermin/rat.png"), "roach": _t("res://assets/sprites/vermin/roach.png"),
 		"wall": _t("res://assets/rt/b1f_wall_band_panel_c_v1.png"),
 		"gulp_fx": _t("res://assets/hex/fx_gulp.png"), "bite_fx": _t("res://assets/hex/fx_bite.png"),
+		"kit50": _t("res://assets/rt/b1f_floor_kit_v1/b1f_sewer_floor_50deg.png"),
+		"kit35": _t("res://assets/rt/b1f_floor_kit_v1/b1f_sewer_floor_35deg.png"),
 	}
-
-
-func _build_bg(id: String, stone: Array[Color], grout: Color, wall_tint: Color) -> void:
-	var w: int = 1920
-	var h: int = 1080
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	img.fill(grout)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7 if id == "b1f" else 11
-	var wall_y: int = 250
-	var row_h: int = 54
-	var y: int = wall_y
-	var row: int = 0
-	while y < h:
-		var x: int = -((row * 47) % 90)
-		while x < w:
-			var bw: int = rng.randi_range(84, 132)
-			var c: Color = stone[rng.randi() % stone.size()]
-			c = c.lightened(rng.randf_range(-0.04, 0.06))
-			img.fill_rect(Rect2i(x + 3, y + 3, bw - 6, row_h - 6), c)
-			# top-lit edge and wet glints
-			img.fill_rect(Rect2i(x + 3, y + 3, bw - 6, 3), c.lightened(0.12))
-			if rng.randf() < 0.18:
-				img.fill_rect(Rect2i(x + rng.randi_range(10, bw - 30), y + rng.randi_range(10, row_h - 16), rng.randi_range(6, 18), 3), Color8(120, 220, 225, 200))
-			if rng.randf() < 0.12:
-				img.fill_rect(Rect2i(x + 3, y + row_h - 9, rng.randi_range(12, bw - 10), 5), MOSS if id == "b1f" else Color8(120, 70, 40))
-			x += bw
-		y += row_h
-		row += 1
-	# wall band from panel C (mirrored tiles), tinted per biome
-	var band: Image = tex["wall"].get_image()
-	band.convert(Image.FORMAT_RGBA8)
-	band.resize(int(band.get_width() * float(wall_y) / band.get_height()), wall_y, Image.INTERPOLATE_NEAREST)
-	var flip: Image = band.duplicate()
-	flip.flip_x()
-	var bx: int = 0
-	var k: int = 0
-	while bx < w:
-		img.blit_rect(band if k % 2 == 0 else flip, Rect2i(0, 0, band.get_width(), wall_y), Vector2i(bx, 0))
-		bx += band.get_width()
-		k += 1
-	if wall_tint != Color(1, 1, 1):
-		for py: int in range(0, wall_y):
-			for px: int in range(0, w, 1):
-				img.set_pixel(px, py, img.get_pixel(px, py) * wall_tint)
-	# bronze lip where the floor meets the water
-	img.fill_rect(Rect2i(0, wall_y - 4, w, 8), BRONZE_DARK)
-	img.fill_rect(Rect2i(0, wall_y - 4, w, 3), BRONZE)
-	bg[id] = ImageTexture.create_from_image(img)
 
 
 # ======================= HUD =======================
@@ -216,6 +170,7 @@ func _build_ui() -> void:
 	_btn("descend", "Descend (leave a clone)", func() -> void: _cmd(sim.descend()))
 	_btn("garden", "Visit B1F garden", _toggle_garden)
 	_btn("knot", "", func() -> void: _cmd(sim.use_material()))
+	_btn("camera", "", func() -> void: camera_deg = 35 if camera_deg == 50 else 50)
 	_btn("speed", "", func() -> void: speed = 2.0 if speed == 1.0 else 1.0)
 	_btn("pause", "", func() -> void: paused = not paused)
 	inspector = RichTextLabel.new()
@@ -337,6 +292,7 @@ func _refresh_ui() -> void:
 	buttons["knot"].visible = sim.materials > 0 and not viewing_garden
 	buttons["knot"].text = "Feed Albi a golden knot (%d)" % sim.materials
 	buttons["speed"].text = "Speed x%d" % int(speed)
+	buttons["camera"].text = "Camera %d° (switch)" % camera_deg
 	buttons["pause"].text = "Resume" if paused else "Pause"
 	_inspector(sel)
 	var lines: Array[String] = sim.log_lines.slice(maxi(0, sim.log_lines.size() - 5))
@@ -508,7 +464,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		mouse = get_canvas_transform().affine_inverse() * event.position
+		mouse = G(get_canvas_transform().affine_inverse() * event.position)
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE:
 			mode = ""
@@ -516,7 +472,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			paused = not paused
 	if not (event is InputEventMouseButton and event.pressed):
 		return
-	mouse = get_canvas_transform().affine_inverse() * event.position
+	var screen_click: Vector2 = get_canvas_transform().affine_inverse() * event.position
+	mouse = G(screen_click)
 	if event.button_index == MOUSE_BUTTON_RIGHT:
 		mode = ""
 		return
@@ -540,7 +497,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	selected = -1
 	for c: Dictionary in f["plants"]:
 		for end: Dictionary in sim.plant_ends(c):
-			if mouse.distance_to(end["pos"] + Vector2(0, -30)) < 60.0:
+			if screen_click.distance_to(P(end["pos"]) + Vector2(0, -30)) < 60.0:
 				selected = c["id"]
 	_garden_sig = ""
 
@@ -575,24 +532,75 @@ func _consume_events() -> void:
 	sim.events.clear()
 
 
+# ======================= camera (B1F floor kit projection) =======================
+## The rules work in flat ground coordinates (1 unit = 1 screen pixel across at 1080p). The floor kit
+## art is pre-projected at a camera elevation of 50 or 35 degrees, so the view squashes ground depth by
+## s = sin(elevation) around Albi's foot. Sprites stay upright at one fixed scale for both angles.
+## Reference: kit viewport 960 x 540 with Albi's foot at (480, 336); this scene is 1920 x 1080, so x2.
+
+const KIT_FOOT: Vector2 = Vector2(960, 672)  # (480, 336) in the 960 x 540 kit, at 1080p
+const KIT_S: Dictionary = {50: 0.7660, 35: 0.5736}
+var camera_deg: int = 50
+
+
+func cam_s() -> float:
+	return float(KIT_S[camera_deg])
+
+
+## ground -> screen
+func P(g: Vector2) -> Vector2:
+	var h: Vector2 = sim.fl()["heart"] if sim != null else Vector2(960, 650)
+	return Vector2(KIT_FOOT.x + (g.x - h.x), KIT_FOOT.y + (g.y - h.y) * cam_s())
+
+
+## screen -> ground (cursor targeting)
+func G(sp: Vector2) -> Vector2:
+	var h: Vector2 = sim.fl()["heart"] if sim != null else Vector2(960, 650)
+	return Vector2(h.x + (sp.x - KIT_FOOT.x), h.y + (sp.y - KIT_FOOT.y) / cam_s())
+
+
+func _ground_circle(c: Vector2, r: float, col: Color) -> void:
+	draw_set_transform(P(c), 0.0, Vector2(1.0, cam_s()))
+	draw_circle(Vector2.ZERO, r, col)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _ground_arc(c: Vector2, r: float, col: Color, width: float) -> void:
+	var pts: PackedVector2Array = []
+	var n: int = maxi(24, int(r / 6.0))
+	for i: int in n + 1:
+		pts.append(P(c + Vector2.from_angle(TAU * i / n) * r))
+	draw_polyline(pts, col, width)
+
+
 # ======================= drawing =======================
 
 func _draw() -> void:
 	if sim == null:
 		return
 	var f: Dictionary = sim.garden() if viewing_garden else sim.fl()
-	draw_texture(bg["b2f" if f["id"] == "b2f" else "b1f"], Vector2.ZERO)
+	var bgt: Texture2D = tex["kit%d" % camera_deg]
+	draw_texture_rect(bgt, Rect2(Vector2.ZERO, Vector2(1920, 1080)), false, Color(1, 1, 1) if f["id"] == "b1f" else Color(0.95, 0.55, 0.42))
 	_draw_creep(f, mode != "")
 	_draw_roots(f)
 	for b: Dictionary in f["bodies"]:
 		_draw_body(f, b)
-	_draw_heart(f)
-	var drawn: Array = f["plants"].duplicate()
-	drawn.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["pos"].y < b["pos"].y)
-	for c: Dictionary in drawn:
-		_draw_plant(c)
+	# depth sort every standing actor by ground depth: farther (smaller y) first
+	var actors: Array = [{"y": f["heart"].y, "kind": "heart"}]
+	for c: Dictionary in f["plants"]:
+		for end: Dictionary in sim.plant_ends(c):
+			actors.append({"y": end["pos"].y, "kind": "plant", "c": c, "end": end})
 	for e: Dictionary in f["enemies"]:
-		_draw_enemy(e)
+		actors.append({"y": e["pos"].y, "kind": "enemy", "e": e})
+	actors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["y"]) < float(b["y"]))
+	for a: Dictionary in actors:
+		match String(a["kind"]):
+			"heart":
+				_draw_heart(f)
+			"plant":
+				_draw_plant_end(a["c"], a["end"])
+			"enemy":
+				_draw_enemy(a["e"])
 	for e: Dictionary in fx:
 		_draw_fx(e)
 	if mode != "" and not viewing_garden:
@@ -603,22 +611,20 @@ func _draw_creep(f: Dictionary, reveal: bool) -> void:
 	var discs: Array = sim.creep_discs(f)
 	var a: float = 0.16 if reveal else 0.035
 	for d: Array in discs:
-		draw_circle(d[0], float(d[1]), Color(GOLD.r, GOLD.g * 0.9, 0.25, a))
+		_ground_circle(d[0], float(d[1]), Color(GOLD.r, GOLD.g * 0.9, 0.25, a))
 	if not reveal:
 		return
-	# outline of the union: dots on each disc edge not covered by another disc
 	for d: Array in discs:
 		var n: int = int(float(d[1]) / 6.0)
 		for i: int in n:
-			var ang: float = TAU * i / n
-			var p: Vector2 = d[0] + Vector2.from_angle(ang) * float(d[1])
+			var gp: Vector2 = d[0] + Vector2.from_angle(TAU * i / n) * float(d[1])
 			var inside: bool = false
 			for o: Array in discs:
-				if o != d and p.distance_to(o[0]) < float(o[1]) - 1.0:
+				if o != d and gp.distance_to(o[0]) < float(o[1]) - 1.0:
 					inside = true
 					break
 			if not inside:
-				draw_circle(p, 2.5, GOLD)
+				draw_circle(P(gp), 2.5, GOLD)
 
 
 func _draw_roots(f: Dictionary) -> void:
@@ -627,92 +633,89 @@ func _draw_roots(f: Dictionary) -> void:
 			var s: float = clampf(float(end["strength"]) / (float(sim.cfg["graft"]["overlap_power"]) if end["end"] != "only" else 1.0), 0.15, 1.0)
 			var col: Color = GOLD if end["end"] != "source" else GOLD.lerp(WITHER, 0.7)
 			col.a = 0.55 * s
-			var a: Vector2 = f["heart"] + Vector2(0, 30)
-			var b: Vector2 = end["pos"] + Vector2(0, 8)
-			var mid: Vector2 = (a + b) / 2.0 + Vector2(0, 24)
+			var a: Vector2 = f["heart"]
+			var b: Vector2 = end["pos"]
+			var mid: Vector2 = (a + b) / 2.0 + (b - a).orthogonal().normalized() * 20.0
 			var pts: PackedVector2Array = []
 			for i: int in 13:
 				var u: float = i / 12.0
-				pts.append(a.lerp(mid, u).lerp(mid.lerp(b, u), u))
+				pts.append(P(a.lerp(mid, u).lerp(mid.lerp(b, u), u)))
 			draw_polyline(pts, col, 3.0 + 2.0 * s)
 
 
-func _draw_heart(f: Dictionary) -> void:
-	var p: Vector2 = f["heart"]
+func _shadow(g: Vector2, r: float) -> void:
+	draw_set_transform(P(g), 0.0, Vector2(1.0, 0.35))
+	draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.35))
 	draw_set_transform(Vector2.ZERO)
-	_shadow(p, 70)
+
+
+func _draw_heart(f: Dictionary) -> void:
+	var g: Vector2 = f["heart"]
+	var p: Vector2 = P(g)
+	_shadow(g, 70)
 	if f["garden"]:
 		var t2: Texture2D = tex["clone_pot"]
-		var s: float = 0.32
-		draw_texture_rect(t2, Rect2(p - Vector2(t2.get_width() * s / 2.0, t2.get_height() * s - 20), t2.get_size() * s), false)
+		var s2: float = 0.32
+		draw_texture_rect(t2, Rect2(p - Vector2(t2.get_width() * s2 / 2.0, t2.get_height() * s2 - 20), t2.get_size() * s2), false)
 		return
-	var near: bool = not sim._nearest_enemy(f, p, 280.0).is_empty()
+	var near: bool = not sim._nearest_enemy(f, g, 280.0).is_empty()
 	var key: String = "albi_fed" if int(sim.albi["swallowing"]) >= 0 else ("albi_alarmed" if near else ("albi_hungry" if sim.food < 3 else "albi"))
 	var t: Texture2D = tex[key]
 	var hurt: bool = false
 	for e: Dictionary in fx:
 		if e["kind"] == "hurt":
 			hurt = true
-	var bob: float = sin(Time.get_ticks_msec() / 300.0) * 3.0
+	var bob: float = 0.0 if OS.has_environment("RT_FREEZE") else sin(Time.get_ticks_msec() / 300.0) * 3.0
 	var sc: float = 0.52 + 0.02 * int(sim.albi["bite"]) + 0.02 * int(sim.albi["rind"])
 	var mod: Color = Color(1, 0.55, 0.55) if hurt else Color(1, 1, 1)
 	draw_texture_rect(t, Rect2(p - Vector2(t.get_width() * sc / 2.0, t.get_height() * sc - 24 + bob), t.get_size() * sc), false, mod)
-	# hp ring
 	var frac: float = float(sim.albi["hp"]) / float(sim.albi["max_hp"])
 	draw_arc(p + Vector2(0, 10), 64, PI * 0.15, PI * 0.85, 24, Color(0, 0, 0, 0.6), 7)
 	draw_arc(p + Vector2(0, 10), 64, PI * 0.85 - (PI * 0.7) * frac, PI * 0.85, 24, Color(0.95, 0.35, 0.4) if frac < 0.5 else FRESH, 5)
 
 
-func _shadow(p: Vector2, r: float) -> void:
-	draw_set_transform(p, 0.0, Vector2(1.0, 0.35))
-	draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.35))
+func _draw_plant_end(c: Dictionary, end: Dictionary) -> void:
+	var g: Vector2 = end["pos"]
+	var p: Vector2 = P(g)
+	var grow: float = float(c["grow"])
+	var t: Texture2D = tex[c["species"]] if grow >= 0.35 else tex["sprout"]
+	var base: float = 0.38 if c["species"] == "spitter" else 0.40
+	var sc: float = base * (0.45 + 0.55 * grow) if grow < 1.0 else base
+	var rot: float = 0.0
+	var sy: float = 1.0
+	var mod: Color = Color(1, 1, 1)
+	if end["end"] == "source":
+		var p2: float = float(c["graft"]["p"])
+		mod = Color(1, 1, 1).lerp(Color(0.75, 0.48, 0.22), minf(1.0, p2 * 1.6))
+		rot = 0.75 * p2 * (1.0 if int(c["id"]) % 2 == 0 else -1.0)
+		sy = 1.0 - 0.5 * p2
+		sc = base * (1.0 - 0.25 * p2)
+	elif end["end"] == "dest":
+		var p3: float = float(c["graft"]["p"])
+		sc = base * (0.3 + 0.7 * p3)
+		mod = Color(0.7, 1.3, 0.6).lerp(Color(1, 1, 1), p3)
+		draw_circle(p + Vector2(0, -10), 26 + 10 * sin(Time.get_ticks_msec() / 160.0), Color(FRESH.r, FRESH.g, FRESH.b, 0.18))
+	if selected == int(c["id"]):
+		_ground_arc(g, 48, GOLD, 3)
+		var r: float = sim.plant_stat(c, "range") if c["species"] == "spitter" else sim.plant_stat(c, "reach")
+		_ground_arc(g, r, Color(GOLD.r, GOLD.g, GOLD.b, 0.35), 2)
+	_shadow(g, 34 * sc / base)
+	draw_set_transform(p, rot, Vector2(1.0, sy))
+	var size: Vector2 = t.get_size() * sc
+	draw_texture_rect(t, Rect2(Vector2(-size.x / 2.0, -size.y + 10), size), false, mod)
 	draw_set_transform(Vector2.ZERO)
-
-
-func _draw_plant(c: Dictionary) -> void:
-	var ends: Array = sim.plant_ends(c)
-	for end: Dictionary in ends:
-		var p: Vector2 = end["pos"]
-		var grow: float = float(c["grow"])
-		var t: Texture2D = tex[c["species"]] if grow >= 0.35 else tex["sprout"]
-		var base: float = 0.38 if c["species"] == "spitter" else 0.40
-		var sc: float = base * (0.45 + 0.55 * grow) if grow < 1.0 else base
-		var rot: float = 0.0
-		var sy: float = 1.0
-		var mod: Color = Color(1, 1, 1)
-		if end["end"] == "source":
-			var p2: float = float(c["graft"]["p"])
-			mod = Color(1, 1, 1).lerp(Color(0.75, 0.48, 0.22), minf(1.0, p2 * 1.6))
-			rot = 0.75 * p2 * (1.0 if int(c["id"]) % 2 == 0 else -1.0)
-			sy = 1.0 - 0.5 * p2
-			sc = base * (1.0 - 0.25 * p2)
-		elif end["end"] == "dest":
-			var p3: float = float(c["graft"]["p"])
-			sc = base * (0.3 + 0.7 * p3)
-			mod = Color(0.7, 1.3, 0.6).lerp(Color(1, 1, 1), p3)
-			draw_circle(p + Vector2(0, -10), 26 + 10 * sin(Time.get_ticks_msec() / 160.0), Color(FRESH.r, FRESH.g, FRESH.b, 0.18))
-		if selected == int(c["id"]):
-			draw_arc(p, 48, 0, TAU, 32, GOLD, 3)
-			var r: float = sim.plant_stat(c, "range") if c["species"] == "spitter" else sim.plant_stat(c, "reach")
-			draw_arc(p, r, 0, TAU, 64, Color(GOLD.r, GOLD.g, GOLD.b, 0.35), 2)
-		_shadow(p, 34 * sc / base)
-		draw_set_transform(p, rot, Vector2(1.0, sy))
-		var size: Vector2 = t.get_size() * sc
-		draw_texture_rect(t, Rect2(Vector2(-size.x / 2.0, -size.y + 10), size), false, mod)
-		draw_set_transform(Vector2.ZERO)
-		if end["end"] == "dest" or end["end"] == "source":
-			var label: String = "withering" if end["end"] == "source" else "growing"
-			var lc: Color = Color(0.85, 0.6, 0.35) if end["end"] == "source" else FRESH
-			draw_string_outline(font, p + Vector2(-60, 36), label, HORIZONTAL_ALIGNMENT_CENTER, 120, 18, 5, Color.BLACK)
-			draw_string(font, p + Vector2(-60, 36), label, HORIZONTAL_ALIGNMENT_CENTER, 120, 18, lc)
-		# trait tag and hp
-		if end["end"] != "source":
-			var tr: String = sim.trait_label(c["trait"])
-			draw_string(font, p + Vector2(-70, 52), tr, HORIZONTAL_ALIGNMENT_CENTER, 140, 15, GOLD)
-		if float(c["hp"]) < float(c["max_hp"]):
-			var fr: float = float(c["hp"]) / float(c["max_hp"])
-			draw_rect(Rect2(p + Vector2(-24, 14), Vector2(48, 5)), Color(0, 0, 0, 0.7))
-			draw_rect(Rect2(p + Vector2(-24, 14), Vector2(48 * fr, 5)), FRESH if fr > 0.5 else Color(1, 0.4, 0.3))
+	if end["end"] == "dest" or end["end"] == "source":
+		var label: String = "withering" if end["end"] == "source" else "growing"
+		var lc: Color = Color(0.85, 0.6, 0.35) if end["end"] == "source" else FRESH
+		draw_string_outline(font, p + Vector2(-60, 36), label, HORIZONTAL_ALIGNMENT_CENTER, 120, 18, 5, Color.BLACK)
+		draw_string(font, p + Vector2(-60, 36), label, HORIZONTAL_ALIGNMENT_CENTER, 120, 18, lc)
+	if end["end"] != "source":
+		draw_string_outline(font, p + Vector2(-70, 52), sim.trait_label(c["trait"]), HORIZONTAL_ALIGNMENT_CENTER, 140, 15, 4, Color(0, 0, 0, 0.8))
+		draw_string(font, p + Vector2(-70, 52), sim.trait_label(c["trait"]), HORIZONTAL_ALIGNMENT_CENTER, 140, 15, GOLD)
+	if float(c["hp"]) < float(c["max_hp"]):
+		var fr: float = float(c["hp"]) / float(c["max_hp"])
+		draw_rect(Rect2(p + Vector2(-24, 14), Vector2(48, 5)), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(p + Vector2(-24, 14), Vector2(48 * fr, 5)), FRESH if fr > 0.5 else Color(1, 0.4, 0.3))
 
 
 func _frame(kind: String) -> Dictionary:
@@ -720,7 +723,7 @@ func _frame(kind: String) -> Dictionary:
 	var t: Texture2D = tex["rat"] if big else tex["roach"]
 	var n: int = 4
 	var fw: float = t.get_width() / float(n)
-	var i: int = int(Time.get_ticks_msec() / 140) % n
+	var i: int = 0 if OS.has_environment("RT_FREEZE") else int(Time.get_ticks_msec() / 140) % n
 	return {"tex": t, "src": Rect2(fw * i, 0, fw, t.get_height())}
 
 
@@ -739,18 +742,18 @@ func _draw_enemy(e: Dictionary) -> void:
 	var fr: Dictionary = _frame(e["kind"])
 	var sc: float = 1.8 * float(sim.cfg["prey"][e["kind"]]["scale"])
 	var size: Vector2 = fr["src"].size * sc
-	var p: Vector2 = e["pos"]
-	_shadow(p, 26 * sc)
-	var flip: float = -float(e["facing"])
-	draw_set_transform(p, 0.0, Vector2(flip, 1.0))
-	draw_texture_rect_region(fr["tex"], Rect2(-size / 2.0 - Vector2(0, size.y * 0.3), size), fr["src"], _enemy_tint(e["kind"]))
+	var g: Vector2 = e["pos"]
+	var p: Vector2 = P(g)
+	_shadow(g, 26 * sc)
+	draw_set_transform(p, 0.0, Vector2(-float(e["facing"]), 1.0))
+	draw_texture_rect_region(fr["tex"], Rect2(Vector2(-size.x / 2.0, -size.y + 6), size), fr["src"], _enemy_tint(e["kind"]))
 	draw_set_transform(Vector2.ZERO)
 	if e["trial"]:
-		draw_arc(p + Vector2(0, -size.y * 0.3), 30, 0, TAU, 20, Color(1, 0.8, 0.3, 0.7), 2)
+		_ground_arc(g, 30, Color(1, 0.8, 0.3, 0.7), 2)
 	var hf: float = float(e["hp"]) / float(e["max_hp"])
 	if hf < 1.0:
-		draw_rect(Rect2(p + Vector2(-20, -size.y * 0.9), Vector2(40, 4)), Color(0, 0, 0, 0.7))
-		draw_rect(Rect2(p + Vector2(-20, -size.y * 0.9), Vector2(40 * hf, 4)), Color(0.95, 0.4, 0.35))
+		draw_rect(Rect2(p + Vector2(-20, -size.y - 6), Vector2(40, 4)), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(p + Vector2(-20, -size.y - 6), Vector2(40 * hf, 4)), Color(0.95, 0.4, 0.35))
 
 
 func _draw_body(f: Dictionary, b: Dictionary) -> void:
@@ -758,12 +761,13 @@ func _draw_body(f: Dictionary, b: Dictionary) -> void:
 	var dp: float = float(b["digest_p"])
 	var sc: float = 1.6 * float(sim.cfg["prey"][b["kind"]]["scale"]) * (1.0 - 0.5 * dp)
 	var size: Vector2 = fr["src"].size * sc
-	var p: Vector2 = b["pos"]
+	var g: Vector2 = b["pos"]
+	var p: Vector2 = P(g)
 	var col: Color = Color(0.55, 0.5, 0.5, 0.9).lerp(Color(0.5, 0.55, 0.25, 0.6), dp)
 	draw_set_transform(p, PI, Vector2(1.0, 0.8))
 	draw_texture_rect_region(fr["tex"], Rect2(-size / 2.0, size), fr["src"], col)
 	draw_set_transform(Vector2.ZERO)
-	if sim.in_creep(f, p) and not b["claimed"]:
+	if sim.in_creep(f, g) and not b["claimed"]:
 		draw_arc(p, 22, -PI / 2, -PI / 2 + TAU * dp, 20, Color(0.8, 0.9, 0.4, 0.8), 3)
 	elif not b["claimed"]:
 		draw_string(font, p + Vector2(-40, -18), "rotting", HORIZONTAL_ALIGNMENT_CENTER, 80, 13, Color(0.7, 0.7, 0.7, 0.8))
@@ -771,28 +775,31 @@ func _draw_body(f: Dictionary, b: Dictionary) -> void:
 
 func _draw_fx(e: Dictionary) -> void:
 	var u: float = float(e["t"]) / float(e["life"])
+	var p: Vector2 = P(e["pos"])
 	match String(e["kind"]):
 		"text":
 			var col: Color = e["color"]
 			col.a = 1.0 - u
-			draw_string_outline(font, e["pos"] + Vector2(-150, -40 * u), e["text"], HORIZONTAL_ALIGNMENT_CENTER, 300, 20, 5, Color(0, 0, 0, col.a))
-			draw_string(font, e["pos"] + Vector2(-150, -40 * u), e["text"], HORIZONTAL_ALIGNMENT_CENTER, 300, 20, col)
+			draw_string_outline(font, p + Vector2(-150, -40 * u), e["text"], HORIZONTAL_ALIGNMENT_CENTER, 300, 20, 5, Color(0, 0, 0, col.a))
+			draw_string(font, p + Vector2(-150, -40 * u), e["text"], HORIZONTAL_ALIGNMENT_CENTER, 300, 20, col)
 		"needle":
-			var p: Vector2 = Vector2(e["pos"]).lerp(e["to"], u)
-			var dir: Vector2 = (Vector2(e["to"]) - Vector2(e["pos"])).normalized()
-			draw_line(p - dir * 16, p + dir * 6, Color(0.85, 1.0, 0.5, 0.5 + 0.5 * float(e["power"])), 3)
+			var a: Vector2 = p + Vector2(0, -70)
+			var b: Vector2 = P(e["to"]) + Vector2(0, -20)
+			var q: Vector2 = a.lerp(b, u)
+			var dir: Vector2 = (b - a).normalized()
+			draw_line(q - dir * 16, q + dir * 6, Color(0.85, 1.0, 0.5, 0.5 + 0.5 * float(e["power"])), 3)
 		"bite":
 			var t: Texture2D = tex["bite_fx"]
 			var s: float = 0.25
-			draw_texture_rect(t, Rect2(Vector2(e["pos"]) - t.get_size() * s / 2.0 - Vector2(0, 20), t.get_size() * s), false, Color(1, 1, 1, 1.0 - u))
+			draw_texture_rect(t, Rect2(p - t.get_size() * s / 2.0 - Vector2(0, 20), t.get_size() * s), false, Color(1, 1, 1, 1.0 - u))
 		"gulp":
 			var t2: Texture2D = tex["gulp_fx"]
 			var s2: float = 0.35 * (0.5 + u)
-			draw_texture_rect(t2, Rect2(Vector2(e["pos"]) - t2.get_size() * s2 / 2.0, t2.get_size() * s2), false, Color(1, 1, 1, 1.0 - u))
+			draw_texture_rect(t2, Rect2(p - t2.get_size() * s2 / 2.0, t2.get_size() * s2), false, Color(1, 1, 1, 1.0 - u))
 		"pop":
-			draw_circle(e["pos"], 10 + 30 * u, Color(1, 0.9, 0.6, 0.5 * (1.0 - u)))
+			draw_circle(p, 10 + 30 * u, Color(1, 0.9, 0.6, 0.5 * (1.0 - u)))
 		"flash":
-			draw_circle(e["pos"], 100 + 500 * u, Color(GOLD.r, GOLD.g, GOLD.b, 0.25 * (1.0 - u)) if e["ok"] else Color(1, 0.3, 0.3, 0.25 * (1.0 - u)))
+			_ground_circle(e["pos"], 100 + 500 * u, Color(GOLD.r, GOLD.g, GOLD.b, 0.25 * (1.0 - u)) if e["ok"] else Color(1, 0.3, 0.3, 0.25 * (1.0 - u)))
 
 
 func _draw_ghost(f: Dictionary) -> void:
@@ -800,16 +807,17 @@ func _draw_ghost(f: Dictionary) -> void:
 	var ok: bool = why == ""
 	var col: Color = Color(0.5, 1.0, 0.5, 0.55) if ok else Color(1.0, 0.4, 0.35, 0.55)
 	var species: String = plant_species
+	var pm: Vector2 = P(mouse)
 	if mode == "graft":
 		var c: Dictionary = sim.plant_by_id(f, selected)
 		if c.is_empty():
 			return
 		species = c["species"]
-		draw_dashed_line(c["pos"], mouse, GOLD, 2.0, 10.0)
-	draw_circle(mouse, float(sim.cfg["creep"]["footprint"]), col)
+		draw_dashed_line(P(c["pos"]), pm, GOLD, 2.0, 10.0)
+	_ground_circle(mouse, float(sim.cfg["creep"]["footprint"]), col)
 	var t: Texture2D = tex[species]
 	var sc: float = 0.38 if species == "spitter" else 0.40
-	draw_texture_rect(t, Rect2(mouse - Vector2(t.get_width() * sc / 2.0, t.get_height() * sc - 10), t.get_size() * sc), false, Color(1, 1, 1, 0.55))
+	draw_texture_rect(t, Rect2(pm - Vector2(t.get_width() * sc / 2.0, t.get_height() * sc - 10), t.get_size() * sc), false, Color(1, 1, 1, 0.55))
 	var tr_id: String = ""
 	if mode == "graft":
 		tr_id = String(sim.plant_by_id(f, selected).get("trait", ""))
@@ -819,7 +827,7 @@ func _draw_ghost(f: Dictionary) -> void:
 		tr_id = String(sim.cuttings[0]["trait"])
 	var probe: Dictionary = {"species": species, "trait": tr_id}
 	var reach: float = sim.plant_stat(probe, "range") if species == "spitter" else sim.plant_stat(probe, "reach")
-	draw_arc(mouse, reach, 0, TAU, 64, Color(col.r, col.g, col.b, 0.4), 2)
+	_ground_arc(mouse, reach, Color(col.r, col.g, col.b, 0.4), 2)
 	if not ok:
-		draw_string_outline(font, mouse + Vector2(-150, 60), why, HORIZONTAL_ALIGNMENT_CENTER, 300, 18, 5, Color.BLACK)
-		draw_string(font, mouse + Vector2(-150, 60), why, HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color(1, 0.7, 0.6))
+		draw_string_outline(font, pm + Vector2(-150, 60), why, HORIZONTAL_ALIGNMENT_CENTER, 300, 18, 5, Color.BLACK)
+		draw_string(font, pm + Vector2(-150, 60), why, HORIZONTAL_ALIGNMENT_CENTER, 300, 18, Color(1, 0.7, 0.6))

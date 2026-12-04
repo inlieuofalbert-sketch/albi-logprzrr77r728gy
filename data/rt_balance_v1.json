@@ -2,14 +2,16 @@
   "_note": "Albi Must Eat real-time rebuild, prototype v1 (2026-12-04). Every value is a provisional starting point for playtesting. Distances are world pixels on a 1920x1080 floor; times are seconds; food is the shared hive supply.",
   "world": {
     "w": 1920,
-    "h": 1080,
-    "wall_y": 250,
+    "h": 1400,
+    "wall_y": 110,
     "margin": 40,
     "heart": [
       960,
       650
     ],
-    "spawn_offscreen": 40
+    "spawn_offscreen": 40,
+    "_note": "Ground coordinates. The floor kit's stone lip sits at ground y 97 for both camera angles; the visible ground reaches about y 1183 at 50 deg and y 1361 at 35 deg, so h 1400 keeps bottom entries off-screen in both.",
+    "side_max_y": 1100
   },
   "food": {
     "start": 8

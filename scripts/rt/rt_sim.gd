@@ -178,9 +178,9 @@ func _spawn(f: Dictionary, kind: String) -> void:
 	var pos: Vector2
 	match side:
 		0:
-			pos = Vector2(-off, spawn_rng.randf_range(float(w["wall_y"]) + 60.0, float(w["h"]) - 60.0))
+			pos = Vector2(-off, spawn_rng.randf_range(float(w["wall_y"]) + 60.0, float(w.get("side_max_y", float(w["h"]) - 60.0))))
 		1:
-			pos = Vector2(float(w["w"]) + off, spawn_rng.randf_range(float(w["wall_y"]) + 60.0, float(w["h"]) - 60.0))
+			pos = Vector2(float(w["w"]) + off, spawn_rng.randf_range(float(w["wall_y"]) + 60.0, float(w.get("side_max_y", float(w["h"]) - 60.0))))
 		_:
 			pos = Vector2(spawn_rng.randf_range(100.0, float(w["w"]) - 100.0), float(w["h"]) + off)
 	var e: Dictionary = {"id": _id(), "kind": kind, "pos": pos, "hp": float(p["hp"]), "max_hp": float(p["hp"]),

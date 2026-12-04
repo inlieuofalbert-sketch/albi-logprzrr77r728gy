@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-04 (evening): central sewer junction feed, integration v1 (isolated)
+- Approved junction kit imported with the native-map contract (`assets/rt/junction_v1/`); originals kept unmodified in `docs/art/reference/junction_v1/`.
+- `JunctionFeedClip` drives the four native tracks from one shared frame index; standalone replay `scenes/rt/junction/JunctionFeedReplay_v1.tscn` with replay, step, slow, close-up, anchor overlay and baseline/grip-fix toggle.
+- `JunctionFeedBridge` maps the existing confirmed swallow (RtSim, unchanged) to the clip: frame 55 on the payment tick, cleanup on cancel, idle while a swallow is stalled before the grip. Isolated playable test `scenes/rt/junction/JunctionFeedTest_v1.tscn`.
+- Grip-drift fix in an isolated prey copy (`prey_native_gripfix_v1`): torso-axis wobble 15.9 to 5.7 degrees. Approved baseline untouched.
+- Checks `tools/rt/junction/junction_feed_checks.gd` (27, FAILS 0); notes `docs/rt/JUNCTION_FEED_INTEGRATION_V1.md`. No existing file changed; no builds re-exported.
+
 ## 2026-12-04 (afternoon, 3): camera pass closed at 50 deg
 - Ordinary-wave 1x check recorded (`tools/rt/clip_ordinary_wave_graft.gd`); decision noted in `docs/rt/RT_PROTOTYPE_V1_NOTES.md`.
 

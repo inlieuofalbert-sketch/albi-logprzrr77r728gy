@@ -1,0 +1,59 @@
+{
+  "camera_degrees": 50,
+  "albi_cell_rect": [
+    446,
+    270,
+    68,
+    68
+  ],
+  "enemy_spawns": [
+    [
+      96,
+      342
+    ],
+    [
+      864,
+      342
+    ]
+  ],
+  "feeding_clear_area": [
+    360,
+    280,
+    160,
+    100
+  ],
+  "native_art": [
+    480,
+    270
+  ],
+  "status": "review concept; anchors aligned to visible painted openings",
+  "root_sockets": [
+    [
+      400,
+      340
+    ],
+    [
+      564,
+      340
+    ],
+    [
+      478,
+      410
+    ]
+  ],
+  "mouth_delivery": [
+    480,
+    314
+  ],
+  "display_scale": 2,
+  "coordinates": "viewport pixels from top-left",
+  "albi_anchor": [
+    480,
+    332
+  ],
+  "game_rules_changed": false,
+  "viewport": [
+    960,
+    540
+  ]
+}

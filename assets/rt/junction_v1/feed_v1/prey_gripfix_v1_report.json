@@ -1,0 +1,231 @@
+{
+ "frames": [
+  {
+   "frame": 20,
+   "axis_before": 20.63,
+   "target": 13.65,
+   "correction": -6.99,
+   "axis_after": 11.34
+  },
+  {
+   "frame": 21,
+   "axis_before": 20.63,
+   "target": 14.03,
+   "correction": -6.6,
+   "axis_after": 11.34
+  },
+  {
+   "frame": 22,
+   "axis_before": 14.46,
+   "target": 14.42,
+   "correction": -0.04,
+   "axis_after": 14.08
+  },
+  {
+   "frame": 23,
+   "axis_before": 14.46,
+   "target": 14.81,
+   "correction": 0.35,
+   "axis_after": 14.08
+  },
+  {
+   "frame": 24,
+   "axis_before": 16.16,
+   "target": 15.19,
+   "correction": -0.96,
+   "axis_after": 16.67
+  },
+  {
+   "frame": 25,
+   "axis_before": 16.16,
+   "target": 15.58,
+   "correction": -0.57,
+   "axis_after": 16.67
+  },
+  {
+   "frame": 26,
+   "axis_before": 19.01,
+   "target": 15.97,
+   "correction": -3.04,
+   "axis_after": 14.17
+  },
+  {
+   "frame": 27,
+   "axis_before": 19.01,
+   "target": 16.35,
+   "correction": -2.65,
+   "axis_after": 14.07
+  },
+  {
+   "frame": 28,
+   "axis_before": 16.18,
+   "target": 16.74,
+   "correction": 0.56,
+   "axis_after": 10.15
+  },
+  {
+   "frame": 29,
+   "axis_before": 16.3,
+   "target": 17.13,
+   "correction": 0.83,
+   "axis_after": 15.13
+  },
+  {
+   "frame": 30,
+   "axis_before": 15.52,
+   "target": 17.51,
+   "correction": 1.99,
+   "axis_after": 20.71
+  },
+  {
+   "frame": 31,
+   "axis_before": 15.78,
+   "target": 17.9,
+   "correction": 2.12,
+   "axis_after": 19.99
+  },
+  {
+   "frame": 32,
+   "axis_before": 12.57,
+   "target": 18.29,
+   "correction": 5.72,
+   "axis_after": 19.27
+  },
+  {
+   "frame": 33,
+   "axis_before": 13.19,
+   "target": 18.67,
+   "correction": 5.49,
+   "axis_after": 16.83
+  },
+  {
+   "frame": 34,
+   "axis_before": 3.17,
+   "target": 19.06,
+   "correction": 15.89,
+   "axis_after": 12.87
+  },
+  {
+   "frame": 35,
+   "axis_before": 4.65,
+   "target": 19.45,
+   "correction": 14.8,
+   "axis_after": 24.3
+  },
+  {
+   "frame": 36,
+   "axis_before": 22.35,
+   "target": 19.83,
+   "correction": -2.52,
+   "axis_after": 20.9
+  },
+  {
+   "frame": 37,
+   "axis_before": 23.29,
+   "target": 20.22,
+   "correction": -3.07,
+   "axis_after": 17.09
+  },
+  {
+   "frame": 38,
+   "axis_before": 19.28,
+   "target": 20.61,
+   "correction": 1.33,
+   "axis_after": 22.1
+  },
+  {
+   "frame": 39,
+   "axis_before": 21.08,
+   "target": 20.99,
+   "correction": -0.08,
+   "axis_after": 21.13
+  },
+  {
+   "frame": 40,
+   "axis_before": 22.74,
+   "target": 21.38,
+   "correction": -1.36,
+   "axis_after": 22.02
+  },
+  {
+   "frame": 41,
+   "axis_before": 24.0,
+   "target": 21.77,
+   "correction": -2.23,
+   "axis_after": 21.67
+  },
+  {
+   "frame": 42,
+   "axis_before": 27.18,
+   "target": 22.15,
+   "correction": -5.03,
+   "axis_after": 22.31
+  },
+  {
+   "frame": 43,
+   "axis_before": 27.94,
+   "target": 22.54,
+   "correction": -5.4,
+   "axis_after": 21.25
+  },
+  {
+   "frame": 44,
+   "axis_before": 25.73,
+   "target": 22.93,
+   "correction": -2.8,
+   "axis_after": 22.0
+  },
+  {
+   "frame": 45,
+   "axis_before": 26.23,
+   "target": 23.31,
+   "correction": -2.92,
+   "axis_after": 17.93
+  },
+  {
+   "frame": 46,
+   "axis_before": 25.98,
+   "target": 23.7,
+   "correction": -2.28,
+   "axis_after": 25.15
+  },
+  {
+   "frame": 47,
+   "axis_before": 26.39,
+   "target": 24.09,
+   "correction": -2.31,
+   "axis_after": 21.22
+  },
+  {
+   "frame": 48,
+   "axis_before": 23.28,
+   "target": 24.47,
+   "correction": 1.19,
+   "axis_after": 27.42
+  },
+  {
+   "frame": 49,
+   "axis_before": 24.28,
+   "target": 24.86,
+   "correction": 0.58,
+   "axis_after": 26.84
+  }
+ ],
+ "method": "rotate working frame about root contact point to a linear torso-axis path, nearest /4 resample",
+ "summary": {
+  "grip_frames": [
+   20,
+   49
+  ],
+  "torso_axis_wobble_deg_before": 15.89,
+  "torso_axis_wobble_deg_after": 5.73,
+  "torso_to_grip_offset_range_px_before": [
+   1.91,
+   2.5
+  ],
+  "torso_to_grip_offset_range_px_after": [
+   1.99,
+   2.81
+  ]
+ }
+}

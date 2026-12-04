@@ -54,8 +54,20 @@ var overlay_box: VBoxContainer
 func _ready() -> void:
 	font = ThemeDB.fallback_font
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel art, including the floor kit
+	# Gameplay camera is locked at 50 deg. 35 deg is a developer comparison only:
+	# set RT_CAMERA=35 or launch with "-- --camera=35". There is no player-facing switch.
 	if OS.has_environment("RT_CAMERA"):
 		camera_deg = int(OS.get_environment("RT_CAMERA"))
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--camera="):
+			camera_deg = int(a.split("=")[1])
+	if not KIT_S.has(camera_deg):
+		camera_deg = 50
+	_occl_root = Node2D.new()
+	_occl_root.name = "OcclusionOutlines"
+	add_child(_occl_root)
+	_outline_mat = ShaderMaterial.new()
+	_outline_mat.shader = load("res://shaders/rt_occluded_rim.gdshader")
 	_load_textures()
 	_build_ui()
 	new_run(_load_lineage())
@@ -170,7 +182,6 @@ func _build_ui() -> void:
 	_btn("descend", "Descend (leave a clone)", func() -> void: _cmd(sim.descend()))
 	_btn("garden", "Visit B1F garden", _toggle_garden)
 	_btn("knot", "", func() -> void: _cmd(sim.use_material()))
-	_btn("camera", "", func() -> void: camera_deg = 35 if camera_deg == 50 else 50)
 	_btn("speed", "", func() -> void: speed = 2.0 if speed == 1.0 else 1.0)
 	_btn("pause", "", func() -> void: paused = not paused)
 	inspector = RichTextLabel.new()
@@ -292,7 +303,6 @@ func _refresh_ui() -> void:
 	buttons["knot"].visible = sim.materials > 0 and not viewing_garden
 	buttons["knot"].text = "Feed Albi a golden knot (%d)" % sim.materials
 	buttons["speed"].text = "Speed x%d" % int(speed)
-	buttons["camera"].text = "Camera %d° (switch)" % camera_deg
 	buttons["pause"].text = "Resume" if paused else "Pause"
 	_inspector(sel)
 	var lines: Array[String] = sim.log_lines.slice(maxi(0, sim.log_lines.size() - 5))
@@ -428,16 +438,28 @@ func _selftest(delta: float) -> void:
 	_selftest_frames += 1
 	if sim.fl()["plants"].is_empty() and sim.food >= sim.price("spitter"):
 		sim.plant("spitter", sim.fl()["heart"] + Vector2(-190, 40))
+	var dir: String = OS.get_executable_path().get_base_dir()
+	# occlusion moment: a sturdy rat walks a fixed lane at contact distance behind Albi
+	if _selftest_t >= 8.0 and not has_meta("st_rat"):
+		var r: Dictionary = sim.spawn_at("rat", sim.fl()["heart"] + Vector2(-124, -66))
+		r["hp"] = 40.0
+		r["max_hp"] = 40.0
+		r["path_to"] = sim.fl()["heart"] + Vector2(400, -66)
+		set_meta("st_rat", r)
+	if has_meta("st_rat") and not has_meta("st_shot") and _selftest_t >= 9.0:
+		set_meta("st_shot", true)
+		set_meta("st_masks", occlusion_pairs().size())
+		get_viewport().get_texture().get_image().save_png(dir.path_join("selftest_occlusion.png"))
 	if _selftest_t < 15.0:
 		return
-	var dir: String = OS.get_executable_path().get_base_dir()
 	var img: Image = get_viewport().get_texture().get_image()
 	img.save_png(dir.path_join("selftest_board.png"))
 	var rep: Dictionary = {"ok": sim.phase == "play" and int(sim.stats["kills"]) >= 1, "os": OS.get_name(), "version": Engine.get_version_info()["string"],
 			"renderer": RenderingServer.get_video_adapter_name(), "api": RenderingServer.get_video_adapter_api_version(),
 			"window": str(get_viewport().get_visible_rect().size), "fps_avg": snappedf(_selftest_frames / _selftest_t, 0.1),
 			"sim_t": snappedf(sim.t, 0.1), "wave": sim.fl()["wave_no"], "kills": sim.stats["kills"], "albi_hp": sim.albi["hp"],
-			"plants": sim.fl()["plants"].size(), "food": snappedf(sim.food, 0.1), "user_dir": OS.get_user_data_dir()}
+			"plants": sim.fl()["plants"].size(), "food": snappedf(sim.food, 0.1), "user_dir": OS.get_user_data_dir(),
+			"camera_deg": camera_deg, "occlusion_pairs_at_9s": get_meta("st_masks", -1), "hud_camera_switch": buttons.has("camera")}
 	var f := FileAccess.open(dir.path_join("selftest_report.txt"), FileAccess.WRITE)
 	f.store_string(JSON.stringify(rep, "  "))
 	f.close()
@@ -460,6 +482,7 @@ func _process(delta: float) -> void:
 			fx.erase(e)
 	_refresh_ui()
 	queue_redraw()
+	_update_occlusion()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -573,6 +596,92 @@ func _ground_arc(c: Vector2, r: float, col: Color, width: float) -> void:
 	draw_polyline(pts, col, width)
 
 
+# ======================= occlusion outlines =======================
+## Living vermin hidden behind Albi or an offspring get a thin warm bone rim, drawn only over the
+## occluder's own pixels (a clip-children mask), so the visible part of the rat is untouched and
+## normal depth sorting is preserved. Corpses are never outlined.
+
+const BONE: Color = Color8(238, 222, 188)
+var _occl_root: Node2D
+var _outline_mat: ShaderMaterial
+var _masks: Array = []  # pooled mask nodes, each with one outline child
+
+
+func _bbox(xf: Transform2D, r: Rect2) -> Rect2:
+	var pts: Array = [xf * r.position, xf * (r.position + Vector2(r.size.x, 0)), xf * (r.position + Vector2(0, r.size.y)), xf * r.end]
+	var out := Rect2(pts[0], Vector2.ZERO)
+	for q: Vector2 in pts:
+		out = out.expand(q)
+	return out
+
+
+func _mask_node(i: int) -> Node2D:
+	while _masks.size() <= i:
+		var m := Node2D.new()
+		m.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+		m.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var o := Node2D.new()
+		o.material = _outline_mat
+		o.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		m.add_child(o)
+		m.draw.connect(func() -> void:
+			var d: Dictionary = m.get_meta("occ")
+			m.draw_set_transform_matrix(d["xf"])
+			m.draw_texture_rect(d["tex"], d["rect"], false))
+		o.draw.connect(func() -> void:
+			for es: Dictionary in o.get_meta("vermin"):
+				o.draw_set_transform_matrix(es["xf"])
+				o.draw_texture_rect_region(es["tex"], es["rect"], es["src"], BONE))
+		_occl_root.add_child(m)
+		_masks.append(m)
+	return _masks[i]
+
+
+## Which living vermin are behind which occluders right now: [{occ, vermin: [sprites]}].
+func occlusion_pairs() -> Array:
+	var out: Array = []
+	if sim == null:
+		return out
+	var f: Dictionary = sim.garden() if viewing_garden else sim.fl()
+	var occs: Array = []
+	var hs: Dictionary = _heart_sprite(f)
+	hs["y"] = f["heart"].y
+	occs.append(hs)
+	for c: Dictionary in f["plants"]:
+		for end: Dictionary in sim.plant_ends(c):
+			var ps: Dictionary = _plant_sprite(c, end)
+			ps["y"] = end["pos"].y
+			occs.append(ps)
+	for o: Dictionary in occs:
+		var ob: Rect2 = _bbox(o["xf"], o["rect"])
+		var behind: Array = []
+		for e: Dictionary in f["enemies"]:
+			if e["pos"].y >= float(o["y"]):
+				continue  # in front of (or level with) the occluder: nothing is hidden
+			var es: Dictionary = _enemy_sprite(e)
+			if _bbox(es["xf"], es["rect"]).intersects(ob):
+				es["id"] = e["id"]
+				behind.append(es)
+		if not behind.is_empty():
+			out.append({"occ": o, "vermin": behind})
+	return out
+
+
+func _update_occlusion() -> void:
+	var pairs: Array = occlusion_pairs()
+	for i: int in maxi(pairs.size(), _masks.size()):
+		var m: Node2D = _mask_node(i) if i < pairs.size() else _masks[i]
+		if i >= pairs.size():
+			m.visible = false
+			continue
+		m.visible = true
+		m.set_meta("occ", pairs[i]["occ"])
+		var o: Node2D = m.get_child(0)
+		o.set_meta("vermin", pairs[i]["vermin"])
+		m.queue_redraw()
+		o.queue_redraw()
+
+
 # ======================= drawing =======================
 
 func _draw() -> void:
@@ -649,15 +758,15 @@ func _shadow(g: Vector2, r: float) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-func _draw_heart(f: Dictionary) -> void:
+## How Albi (or the garden's clone) is drawn: {tex, rect (screen), mod}. Shared by the floor drawing
+## and by the occlusion masks, so the outline clips to exactly the pixels you see.
+func _heart_sprite(f: Dictionary) -> Dictionary:
 	var g: Vector2 = f["heart"]
 	var p: Vector2 = P(g)
-	_shadow(g, 70)
 	if f["garden"]:
 		var t2: Texture2D = tex["clone_pot"]
 		var s2: float = 0.32
-		draw_texture_rect(t2, Rect2(p - Vector2(t2.get_width() * s2 / 2.0, t2.get_height() * s2 - 20), t2.get_size() * s2), false)
-		return
+		return {"tex": t2, "rect": Rect2(p - Vector2(t2.get_width() * s2 / 2.0, t2.get_height() * s2 - 20), t2.get_size() * s2), "mod": Color(1, 1, 1), "xf": Transform2D.IDENTITY}
 	var near: bool = not sim._nearest_enemy(f, g, 280.0).is_empty()
 	var key: String = "albi_fed" if int(sim.albi["swallowing"]) >= 0 else ("albi_alarmed" if near else ("albi_hungry" if sim.food < 3 else "albi"))
 	var t: Texture2D = tex[key]
@@ -667,11 +776,46 @@ func _draw_heart(f: Dictionary) -> void:
 			hurt = true
 	var bob: float = 0.0 if OS.has_environment("RT_FREEZE") else sin(Time.get_ticks_msec() / 300.0) * 3.0
 	var sc: float = 0.52 + 0.02 * int(sim.albi["bite"]) + 0.02 * int(sim.albi["rind"])
-	var mod: Color = Color(1, 0.55, 0.55) if hurt else Color(1, 1, 1)
-	draw_texture_rect(t, Rect2(p - Vector2(t.get_width() * sc / 2.0, t.get_height() * sc - 24 + bob), t.get_size() * sc), false, mod)
+	return {"tex": t, "rect": Rect2(p - Vector2(t.get_width() * sc / 2.0, t.get_height() * sc - 24 + bob), t.get_size() * sc),
+			"mod": Color(1, 0.55, 0.55) if hurt else Color(1, 1, 1), "xf": Transform2D.IDENTITY}
+
+
+func _draw_heart(f: Dictionary) -> void:
+	var g: Vector2 = f["heart"]
+	var p: Vector2 = P(g)
+	_shadow(g, 70)
+	var hs: Dictionary = _heart_sprite(f)
+	draw_texture_rect(hs["tex"], hs["rect"], false, hs["mod"])
+	if f["garden"]:
+		return
 	var frac: float = float(sim.albi["hp"]) / float(sim.albi["max_hp"])
 	draw_arc(p + Vector2(0, 10), 64, PI * 0.15, PI * 0.85, 24, Color(0, 0, 0, 0.6), 7)
 	draw_arc(p + Vector2(0, 10), 64, PI * 0.85 - (PI * 0.7) * frac, PI * 0.85, 24, Color(0.95, 0.35, 0.4) if frac < 0.5 else FRESH, 5)
+
+
+## How one plant end is drawn: {tex, rect (local), mod, xf (local -> screen)}.
+func _plant_sprite(c: Dictionary, end: Dictionary) -> Dictionary:
+	var p: Vector2 = P(end["pos"])
+	var grow: float = float(c["grow"])
+	var t: Texture2D = tex[c["species"]] if grow >= 0.35 else tex["sprout"]
+	var base: float = 0.38 if c["species"] == "spitter" else 0.40
+	var sc: float = base * (0.45 + 0.55 * grow) if grow < 1.0 else base
+	var rot: float = 0.0
+	var sy: float = 1.0
+	var mod: Color = Color(1, 1, 1)
+	if end["end"] == "source":
+		var p2: float = float(c["graft"]["p"])
+		mod = Color(1, 1, 1).lerp(Color(0.75, 0.48, 0.22), minf(1.0, p2 * 1.6))
+		rot = 0.75 * p2 * (1.0 if int(c["id"]) % 2 == 0 else -1.0)
+		sy = 1.0 - 0.5 * p2
+		sc = base * (1.0 - 0.25 * p2)
+	elif end["end"] == "dest":
+		var p3: float = float(c["graft"]["p"])
+		sc = base * (0.3 + 0.7 * p3)
+		mod = Color(0.7, 1.3, 0.6).lerp(Color(1, 1, 1), p3)
+	var size: Vector2 = t.get_size() * sc
+	return {"tex": t, "rect": Rect2(Vector2(-size.x / 2.0, -size.y + 10), size), "mod": mod,
+			"xf": Transform2D(rot, Vector2(1.0, sy), 0.0, p)}
 
 
 func _draw_plant_end(c: Dictionary, end: Dictionary) -> void:
@@ -700,9 +844,9 @@ func _draw_plant_end(c: Dictionary, end: Dictionary) -> void:
 		var r: float = sim.plant_stat(c, "range") if c["species"] == "spitter" else sim.plant_stat(c, "reach")
 		_ground_arc(g, r, Color(GOLD.r, GOLD.g, GOLD.b, 0.35), 2)
 	_shadow(g, 34 * sc / base)
-	draw_set_transform(p, rot, Vector2(1.0, sy))
-	var size: Vector2 = t.get_size() * sc
-	draw_texture_rect(t, Rect2(Vector2(-size.x / 2.0, -size.y + 10), size), false, mod)
+	var ps: Dictionary = _plant_sprite(c, end)
+	draw_set_transform_matrix(ps["xf"])
+	draw_texture_rect(ps["tex"], ps["rect"], false, ps["mod"])
 	draw_set_transform(Vector2.ZERO)
 	if end["end"] == "dest" or end["end"] == "source":
 		var label: String = "withering" if end["end"] == "source" else "growing"
@@ -738,15 +882,24 @@ func _enemy_tint(kind: String) -> Color:
 	return Color(1, 1, 1)
 
 
-func _draw_enemy(e: Dictionary) -> void:
+## How one living prey is drawn: {tex, src, rect (local), xf (local -> screen)}.
+func _enemy_sprite(e: Dictionary) -> Dictionary:
 	var fr: Dictionary = _frame(e["kind"])
 	var sc: float = 1.8 * float(sim.cfg["prey"][e["kind"]]["scale"])
 	var size: Vector2 = fr["src"].size * sc
+	return {"tex": fr["tex"], "src": fr["src"], "rect": Rect2(Vector2(-size.x / 2.0, -size.y + 6), size),
+			"xf": Transform2D(0.0, Vector2(-float(e["facing"]), 1.0), 0.0, P(e["pos"]))}
+
+
+func _draw_enemy(e: Dictionary) -> void:
+	var sc: float = 1.8 * float(sim.cfg["prey"][e["kind"]]["scale"])
 	var g: Vector2 = e["pos"]
 	var p: Vector2 = P(g)
+	var es: Dictionary = _enemy_sprite(e)
+	var size: Vector2 = es["rect"].size
 	_shadow(g, 26 * sc)
-	draw_set_transform(p, 0.0, Vector2(-float(e["facing"]), 1.0))
-	draw_texture_rect_region(fr["tex"], Rect2(Vector2(-size.x / 2.0, -size.y + 6), size), fr["src"], _enemy_tint(e["kind"]))
+	draw_set_transform_matrix(es["xf"])
+	draw_texture_rect_region(es["tex"], es["rect"], es["src"], _enemy_tint(e["kind"]))
 	draw_set_transform(Vector2.ZERO)
 	if e["trial"]:
 		_ground_arc(g, 30, Color(1, 0.8, 0.3, 0.7), 2)

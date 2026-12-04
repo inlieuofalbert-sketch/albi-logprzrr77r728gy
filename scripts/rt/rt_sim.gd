@@ -224,6 +224,15 @@ func _target_of(f: Dictionary, e: Dictionary) -> Dictionary:
 
 func _move_enemies(f: Dictionary, dt: float) -> void:
 	for e: Dictionary in f["enemies"]:
+		if e.has("path_to"):  # scripted lane (test captures only): walk there, then behave normally
+			var d: Vector2 = Vector2(e["path_to"]) - e["pos"]
+			if d.length() <= float(e["speed"]) * dt:
+				e["pos"] = e["path_to"]
+				e.erase("path_to")
+			else:
+				e["pos"] += d.normalized() * float(e["speed"]) * dt
+				e["facing"] = signf(d.x) if absf(d.x) > 0.5 else e["facing"]
+			continue
 		var tg: Dictionary = _target_of(f, e)
 		var to: Vector2 = tg["pos"] - e["pos"]
 		var stop: float = float(tg["radius"]) + float(e["radius"]) * 0.6

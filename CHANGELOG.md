@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 (afternoon, 2): B1F camera locked at 50 deg; occlusion outline
+- Gameplay camera locked at 50 deg; the player HUD camera switch is removed. 35 deg remains a developer comparison (`RT_CAMERA=35` or `-- --camera=35`).
+- Living vermin behind Albi or an offspring get a thin warm bone inner rim on the hidden part only (`shaders/rt_occluded_rim.gdshader`, clip-children masks of the exact occluder sprite). Depth sorting unchanged; corpses never outlined.
+- Measured at 50 deg: a rat behind Albi is never fully hidden (at least about 9% visible at contact distance, 5% even inside his footprint).
+- Tools: `tools/rt/clip_rat_behind_albi.gd` (movie-maker 1x clip with per-frame visibility), `tools/rt/creep_edge_click_test.gd`. Scripted lanes use a test-only `path_to` on prey. The self-test now also captures an occlusion moment.
+
 ## 2026-12-04 (afternoon): B1F floor kit and camera comparison (real-time v1)
 - B1F now draws the floor kit backgrounds (`assets/rt/b1f_floor_kit_v1/`, 50 deg default, 35 deg switchable from the side panel or `RT_CAMERA`), edge to edge with nearest filtering, replacing the panel C wall strip and the procedural bricks. Rules stay in flat ground coordinates; the view projects ground anchors, creep, ranges and the cursor with s = 0.7660 (50 deg) or 0.5736 (35 deg) around Albi's foot. Actors are depth-sorted by ground depth.
 - World bounds now in ground units (`wall_y` 110, `h` 1400, side entries up to y 1100) so entries stay off-screen at both angles. Play checks: 26 of 26 still pass.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-03 (night): V3.5 Individual Vermin experiment (separate rules, scene and build)
+- Will waived the V2 human-playtest gate at 22:08; V2 and V3.5 are to be played side by side instead.
+- New rules `HexRulesIndividual` (`scripts/hex/hex_rules_individual.gd`, extends `HexRules`) with numbers in `data/hex_floor_individual.json` (all experimental): one creature per hex with its own HP, shell and bite; visible pipe queues that release only onto the pipe hex or a free neighbour in a fixed order; no seedlings on pipe hexes; species instincts with fixed tie-breaks and an exact plant-phase preview (`plants_preview()`); waves of 8 / 12 / 16.
+- Gates: `scripts/hex/hex_rules_individual_test.gd` (35 checks, FAILS 0; preview matched in 1,006 sampled states).
+- Scene `HexFloorIndividual` (extends the v3.4 board; temporary sprites): HP in creature labels, queue badges, next-emergence rings, per-creature plant-hit preview in the inspector.
+- Build `builds/albie_hex_v3_5_individual_test_windows`. `hex_rules.gd`, `hex_floor.gd`, `hex_floor_35.gd`, `data/hex_floor.json`, `project.godot` and every earlier build are byte-identical.
+
 ## 2026-12-03 (evening): B1F visual integration test (v3.4 visual test build)
 - New separate scene `HexFloor35` (`scripts/hex/hex_floor_35.gd`): the same game on the 35-degree environment plate V4 with tide-driven water (`shaders/b1f_plate.gdshader`), the living root network, feeding and cultivation clips, combat feedback, tactical markers and intent icons, the textured HUD, tide segments, wave ripples, mastery pulse, wilt and rebirth. Every effect starts from a real rules event; reduce motion skips them all.
 - `hex_rules.gd` reports `bud`, `fed`, `block`, `defeat` and attacker details on `bite`/`acid` (presentation only; tests and bot summaries byte-identical).

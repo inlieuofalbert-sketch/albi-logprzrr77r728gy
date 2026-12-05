@@ -1,0 +1,86 @@
+ok   B1F opens with one readable rat at 2.5 s
+ok   second arrival waits for the first meal (meal 19.9 s, next arrival 22.6 s)
+ok   vermin arrive while others are still alive (39 overlapping arrivals in 4 min)
+ok   active-enemy cap respected (peak 5, cap now 5)
+ok   no wave counter or wave state ever advances
+ok   pressure eases in with active time (interval 7.00 s -> 3.56 s)
+ok   all food came from prey (101.0 from prey, no wave payouts)
+ok   meal 1: food awarded once on the payment tick (+3)
+ok   meal 2: food awarded once on the payment tick (+2)
+ok   every body paid exactly once (8 payments, 8 unique)
+ok   feed layer: frame 55 (prey gone) on every payment tick (8/8)
+ok   feed layer: prey visible in the mouth on the tick before payment (frame 54) (8/8)
+ok   a common cactus seedling plants on legal creep
+ok   the seedling sleeps, then wakes at 8.0 s (grow 8 s)
+ok   a sleeping seedling never attacks
+ok   the awake sprout bites with its own plant_bite events and kills the rat (5 bites, 1 kill)
+ok   its melee is weak (0.6 vs Albi 1.0)
+ok   ranged is not for sale: the Needle is an earned branch (after a Tank)
+ok   the sprout's combat clips play from its real events (seen: attack_v1, idle)
+ok   only the grate patches are lit; Albi's seam stays shaded
+ok   a sprout can be planted in the lit patch through the creep
+ok   with nothing banked, the first Suncabbage is not yet affordable (Needs 6 energy (has 0.3 absorbed, 0.0 banked).)
+ok   the lit sprout absorbs its own sunlight (6.0/6) and can become the first Suncabbage from an empty bank
+ok   first Suncabbage grows
+ok   a connected, mature Suncabbage in the lit patch accrues sunlight in active time (+2.50 in 10 s)
+ok   severed from the heart, the Suncabbage stops paying (sun stays 2.50)
+ok   darkness / a cut supply line never changes or withers Albi
+ok   Suncabbage needs a real lit patch even with energy banked
+ok   water collection is locked until a Suncabbage exists (after feeding and planting)
+ok   sprout -> Cactus Tank (4 energy)
+ok   Tank evolution paid 10 sunlight + 0 dungeon energy -> Padwall Tank (lineage sprout > tank > tank_pads)
+ok   Tank evolution paid 5 sunlight + 5 dungeon energy -> Hookrib Tank (lineage sprout > tank > tank_hook)
+ok   Tank evolution paid 0 sunlight + 10 dungeon energy -> Thornjaw Tank (lineage sprout > tank > tank_jaws)
+ok   sunlight-fed / mixed / dungeon-fed give three different forms
+ok   and they fight differently (pads hit 3, hook pins, jaws pick heavy targets)
+ok   dungeon energy alone can pay a full evolution cost
+ok   base capacity 3 per floor
+ok   a 4th sprout is refused at the cap: No room: 3/3 plants. Grow a Nursery Bulb (it needs no slot) or lose a plant.
+ok   a Nursery Bulb can be planted at the cap
+ok   the mature bulb adds slots: 3 -> 5
+ok   defenders and specialists share the 5 slots
+ok   live graft starts
+ok   the graft is charged once (4 food)
+ok   during the overlap both ends work at reduced output (0.45 / 0.15)
+ok   both graft ends count as one plant (5/5)
+ok   losing the bulb mid-graft drops capacity to 3; all plants stay active
+ok   planting is blocked while over the new cap
+ok   the graft still completes and stays one plant (5/3 used, over cap until something is lost)
+ok   a roach near a plant targets it, and a threat event marks the plant
+ok   a rat at the same spot goes for Albi (heart priority)
+ok   a roach between them picks the plant at aggro 0
+ok   after 2 aggro upgrades the same roach goes for Albi instead
+ok   on the garden floor the Heartbud has heart priority with the shared aggro level (2)
+ok   ...and without the upgrade that roach would take the garden plant (mobs can still target plants)
+ok   on B2F Albi is the priority target
+ok   descend: Albi goes to B2F, B1F becomes a Heartbud garden
+ok   a 10 HP Heartbud keeps B1F with the same plants and vines
+ok   the garden keeps producing while Albi is below (+2.50 sun)
+ok   Heartbud lost: B1F support cut, no more sunlight from it; banked 2.5 kept
+ok   the expedition continues on B2F
+ok   a Dew Cup grows by the puddle
+ok   every pipe drop is accounted once: 11 = caught 0 + puddle 11 + overflow 0
+ok   puddle = start + uncaught drops - scooped (0)
+ok   a second Dew Cup catches at the pipe
+ok   caught drops enter the plant once and never refill the puddle (+8 caught, +0 puddle)
+ok   banked water = caught + scooped (23)
+ok   water's job: tending the colony (heal)
+ok   test save loads
+ok   reload + replay gives the same food/sun/kills/payments, no duplicate income ([44.0, 8.74999999999982, 1, 1, 34.9999999999993])
+ok   no offline income: loaded sim time is the saved time
+ok   paused: the simulation does not advance or pay
+ok   stability check starts once 2 meals and 1 grown plant
+ok   measuring has not started before enemies engage
+ok   measuring begins at first contact (16.6 s)
+ok   the check resolves on its own (held, 2 enemies alive, Albi 15 HP)
+ok   a command invalidates the attempt
+ok   it can pass with Albi hit (60%%) and enemies still alive
+ok   Albi falls: full underground wipe
+ok   replant keeps hive levels, stats and energy
+ok   run mutations reset (food, plants, floors)
+ok   kept bite level is applied to the replanted Albi
+ok   no wave loop, payout or wave HUD text in the v2 scripts []
+ok   HUD floor island shows the floor and objective: "B1F  /  SEWER PAUSED"
+ok   action strip: SPROUT 4, BULB 10, BITE 5, RIND 5, AGGRO 6
+
+84 ok, 0 failed

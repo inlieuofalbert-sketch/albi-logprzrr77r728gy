@@ -59,6 +59,7 @@ const CLIPS: Dictionary = {
 	"hurt": {"path": COMBAT + "hurt.png", "frames": 17, "fps": 40.0, "loop": false},
 	"death": {"path": COMBAT + "death.png", "frames": 17, "fps": 20.0, "loop": false},
 }
+var clips: Dictionary = CLIPS.duplicate(true)  # subclasses add clip sets (e.g. Suncabbage)
 const HURT_GAP := 0.15  # s after a hurt clip ends before another hit may start a new one (no permanent blink)
 var sprout_set: bool = not OS.has_environment("INTEG_NO_SPROUT_SET")
 var attack_clip: String = "attack_v2" if OS.get_environment("INTEG_ATTACK") == "v2" else "attack_v1"
@@ -538,7 +539,7 @@ func _sprout_current(st: Dictionary) -> String:
 	var clip: String = st["clip"]
 	if clip == "idle":
 		return "idle"
-	var c: Dictionary = CLIPS[clip]
+	var c: Dictionary = clips[clip]
 	return clip if sim.t - float(st["t0"]) < float(c["frames"]) / float(c["fps"]) else "idle"
 
 
@@ -547,12 +548,12 @@ func _idle_frame(id: int, st: Dictionary) -> int:
 	var clip: String = st["clip"]
 	if clip == "idle":
 		return _clip_frame("idle", sim.t + id * 0.37)
-	var c: Dictionary = CLIPS[clip]
+	var c: Dictionary = clips[clip]
 	return _clip_frame("idle", sim.t - (float(st["t0"]) + float(c["frames"]) / float(c["fps"])))
 
 
 func _clip_frame(clip: String, t: float) -> int:
-	var c: Dictionary = CLIPS[clip]
+	var c: Dictionary = clips[clip]
 	var i: int = int(floor(t * float(c["fps"]) + 0.0001))
 	return posmod(i, int(c["frames"])) if c["loop"] else clampi(i, 0, int(c["frames"]) - 1)
 
@@ -567,7 +568,7 @@ func sprout_view(id: int) -> Array:
 
 
 func _sprout_tex(clip: String, frame: int) -> AtlasTexture:
-	return _atlas(CLIPS[clip]["path"], frame)
+	return _atlas(clips[clip]["path"], frame)
 
 
 func _draw_sprout_deaths() -> void:
@@ -599,26 +600,13 @@ func _draw_plant_end(c: Dictionary, end: Dictionary) -> void:
 	var g: Vector2 = end["pos"]
 	var p: Vector2 = P(g)
 	var grow: float = float(c["grow"])
-	var t: Texture2D = tex[c["species"]] if grow >= 0.35 else tex["sprout"]
 	var base: float = 0.38 if c["species"] == "spitter" else 0.40
 	var sc: float = base * (0.45 + 0.55 * grow) if grow < 1.0 else base
-	var rot: float = 0.0
-	var sy: float = 1.0
-	var mod: Color = Color(1, 1, 1)
-	if end["end"] == "source":
-		var p2: float = float(c["graft"]["p"])
-		mod = Color(1, 1, 1).lerp(Color(0.75, 0.48, 0.22), minf(1.0, p2 * 1.6))
-		rot = 0.75 * p2 * (1.0 if int(c["id"]) % 2 == 0 else -1.0)
-		sy = 1.0 - 0.5 * p2
-		sc = base * (1.0 - 0.25 * p2)
-	elif end["end"] == "dest":
-		var p3: float = float(c["graft"]["p"])
-		sc = base * (0.3 + 0.7 * p3)
-		mod = Color(0.7, 1.3, 0.6).lerp(Color(1, 1, 1), p3)
+	if end["end"] == "dest":
 		draw_circle(p + Vector2(0, -10), 26 + 10 * sin(Time.get_ticks_msec() / 160.0), Color(FRESH.r, FRESH.g, FRESH.b, 0.18))
 	if selected == int(c["id"]):
 		_ground_arc(g, 48, GOLD, 3)
-		var r: float = sim.plant_stat(c, "range") if c["species"] == "spitter" else sim.plant_stat(c, "reach")
+		var r: float = sim.plant_stat(c, "range") if c["species"] in ["spitter", "needle"] else sim.plant_stat(c, "reach")
 		_ground_arc(g, r, Color(GOLD.r, GOLD.g, GOLD.b, 0.35), 2)
 	_shadow(g, 34 * sc / base)
 	var ps: Dictionary = _plant_sprite(c, end)
@@ -631,8 +619,8 @@ func _draw_plant_end(c: Dictionary, end: Dictionary) -> void:
 		draw_string_outline(font, p + Vector2(-60, 38), label, HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, 6, Color.BLACK)
 		draw_string(font, p + Vector2(-60, 38), label, HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, lc)
 	if end["end"] != "source":
-		draw_string_outline(font, p + Vector2(-100, 56), sim.trait_label(c["trait"]), HORIZONTAL_ALIGNMENT_CENTER, 200, WORLD_LABEL, 6, Color(0, 0, 0, 0.8))
-		draw_string(font, p + Vector2(-100, 56), sim.trait_label(c["trait"]), HORIZONTAL_ALIGNMENT_CENTER, 200, WORLD_LABEL, GOLD)
+		draw_string_outline(font, p + Vector2(-100, 56), _plant_caption(c), HORIZONTAL_ALIGNMENT_CENTER, 200, WORLD_LABEL, 6, Color(0, 0, 0, 0.8))
+		draw_string(font, p + Vector2(-100, 56), _plant_caption(c), HORIZONTAL_ALIGNMENT_CENTER, 200, WORLD_LABEL, GOLD)
 	if float(c["hp"]) < float(c["max_hp"]):
 		var fr: float = float(c["hp"]) / float(c["max_hp"])
 		draw_rect(Rect2(p + Vector2(-24, 14), Vector2(48, 5)), Color(0, 0, 0, 0.7))
@@ -649,3 +637,9 @@ func _draw_fx(e: Dictionary) -> void:
 	col.a = 1.0 - u
 	draw_string_outline(font, p + Vector2(-200, -40 * u), e["text"], HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_FLOAT, 6, Color(0, 0, 0, col.a))
 	draw_string(font, p + Vector2(-200, -40 * u), e["text"], HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_FLOAT, col)
+
+
+
+## Caption under a plant (v1: its trait). Subclasses override.
+func _plant_caption(c: Dictionary) -> String:
+	return sim.trait_label(c["trait"])

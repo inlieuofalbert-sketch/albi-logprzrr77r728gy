@@ -1,0 +1,8 @@
+Regression checks on branch redesign-continuous-v1 (shared integration code changed: clips var, caption hook), Dec 5 2026:
+feed_v2_checks        27 ok, 0 failed
+integration_checks    30 ok, 0 failed
+sprout_combat_checks  27 ok, 0 failed
+sprout_stress_checks   7 ok, 0 failed
+ui_checks             32 ok, 0 failed
+v2_checks             84 ok, 0 failed (docs/rt/v2/v2_checks_result.txt)
+Export: Linux run of the Windows pck with -- --rt-selftest: ok=true, kills 1, user dir AlbiMustEat_Redesign_v2.

@@ -1,0 +1,73 @@
+{
+  "frame_duration_ms": 100,
+  "terminal_reference_frame": 16,
+  "loop": true,
+  "main_game_modified": false,
+  "cell": [
+    80,
+    56
+  ],
+  "anchor": [
+    61,
+    38
+  ],
+  "provenance": {
+    "gallery": "ea6feaf6-69ce-52ce-846e-510a1e6379b7",
+    "cleanup": "palette, binaryalpha, fixed base, exact endpoints, shortened blink and removed floating flecks",
+    "generations_used": 2,
+    "remaining": 634,
+    "job": "339b1064-8fc7-4632-b8c6-b09a2344ac58",
+    "generator": "PixelLab animate_image"
+  },
+  "asset": "suncabbage_idle",
+  "frame_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "atlas": {
+    "file": "suncabbage_idle_atlas_v1.png",
+    "rows": 3,
+    "columns": 8
+  },
+  "source_frame_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    11,
+    12,
+    13,
+    14,
+    15,
+    0,
+    0,
+    0,
+    0
+  ],
+  "status": "animation_review_candidate",
+  "simulation_events": [],
+  "version": "v1",
+  "blink_frames": [
+    6,
+    7
+  ],
+  "duration_ms": 1600,
+  "reference_status": "approved_by_Will_option_A"
+}

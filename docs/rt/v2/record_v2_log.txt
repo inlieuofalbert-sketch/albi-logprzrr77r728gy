@@ -1,0 +1,26 @@
+[   0.0 s sim | frame 1] start B1F; continuous arrivals, Albi shaded
+[  20.8 s sim | frame 416] first meal paid; food 7
+[  20.8 s sim | frame 417] plant common sprout (click): 
+[  28.8 s sim | frame 578] the seedling wakes
+[  36.4 s sim | frame 729] plant sprout in the lit grate patch: 
+[  47.3 s sim | frame 948] lit sprout was eaten; replant when the relay stands
+[  63.6 s sim | frame 1273] plant sprout in the lit grate patch: 
+[  91.6 s sim | frame 1834] first Suncabbage from its own absorbed light (bank was 0.0)
+[ 107.6 s sim | frame 2154] B1F: the relay sprout guarding the Suncabbage -> Cactus Tank (first sunlight spent)
+[ 107.6 s sim | frame 2154] Nursery Bulb at the cap: 
+[ 107.7 s sim | frame 2155] plant a seam defender: 
+[ 169.8 s sim | frame 3396] bulb open (capacity 5); second seam defender: 
+[ 169.9 s sim | frame 3398] start hands-off stability check
+[ 213.4 s sim | frame 4268] stability held (2 enemies alive, Albi 13 HP)
+[ 213.4 s sim | frame 4269] descend with 2 enemies on B1F
+[ 213.5 s sim | frame 4270] B2F: sprout on the dungeon-energy deposit: 
+[ 213.5 s sim | frame 4271] B2F: sprout for a Tank: 
+[ 221.6 s sim | frame 4432] Cactus Tank (paid from banked sunlight)
+[ 221.6 s sim | frame 4433] Mana Wick on the deposit
+[ 224.6 s sim | frame 4493] view the B1F Heartbud garden (it keeps running)
+[ 225.0 s sim | frame 4500] garden: heartbud 10.0 hp, plants ["tank 14", "suncabbage 12", "bulb 12", "sprout 2", "sprout 8"], enemies 3, sun 19.4 mana 0.7
+[ 232.6 s sim | frame 4653] back to B2F
+[ 240.0 s sim | frame 4800] garden: heartbud 10.0 hp, plants ["tank 11", "suncabbage 12", "bulb 12", "sprout 2", "sprout 8"], enemies 3, sun 23.1 mana 3.7
+[ 246.7 s sim | frame 4934] Tank evolution 5 sunlight + 5 dungeon energy -> Hookrib Tank
+[ 255.0 s sim | frame 5100] garden: heartbud 7.0 hp, plants ["tank 11", "suncabbage 12", "bulb 12", "sprout 2", "sprout 8"], enemies 3, sun 21.9 mana 1.7
+[ 258.7 s sim | frame 5174] end: stage 99, floors ["b1f", "b2f"], food 18, sun 22.8, mana 2.4, water 0, kills 34

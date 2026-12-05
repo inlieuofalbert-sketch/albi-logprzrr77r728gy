@@ -1,0 +1,8 @@
+ALBI MUST EAT — SUNCABBAGE COMBAT DEATH v1
+Review candidate using approved static Suncabbage v1. Combat death only; no withering/death from lack of light.
+80x56 transparent cells,anchor(61,38),8column640x168atlas. Frames0–16 at50ms,850ms one-shot. Hold final frame; never return to idle automatically. remains.png duplicates final frame for independent removal. SpriteFrames suncabbage_death_v1.tres animation death. Nearest filtering,integer2x.
+Simulation owns death, production shutdown and any rewards. Animation completion does not award resources, revive units or change rules. Death presentation supersedes hurt/absorption/idle. Remains lifetime is an integration decision.
+PixelLab animate_image job00e9341c-2ccd-4f1b-b808-220441749cd4,gallery87b8df26-f57d-5c9e-90e7-5bc40186668b;2units for delivered transition. Reference reused. Locked-palette/binaryalpha cleanup,exact first frame and bottom contact rowy>=38 restored. Upper leaves may collapse. No alternative generator. Raw export preserved. First animation3a281338-3633-4b32-afb0-29aff02cb1f9 rejected for detached flower/leaves (2units). Endpoint edit3b9796f3-f05a-4268-af42-293e4a0ed86a (10units), aligned to original ground anchor before animation. Total14units.
+Preview repeats for review only. Static B1Fv6 context in isolated Godot,not main-game integration or human combat playtest. Main project and hero feeding tracks untouched. See final_validation.json.
+
+Additional cleanup: integer vertical alignment of each frame to groundy38 before contact-row restoration. No resizing. Final frame holds the side-slumped pose. Total14units;616remain.

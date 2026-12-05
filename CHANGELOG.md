@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-05: feed runtime v2 (branch feed-runtime-v2, isolated)
+- Dec 5 feeding packages installed unchanged under `art/` (continuous, binding vine, holds, defensive bite, mouth-entry v2, rat approach, roach); originals in `docs/art/reference/feed_v2/`.
+- `FeedV2Runtime` / `FeedV2View` / `FeedV2Bridge`: five-track mouth entry (body / rear / prey / front / mouth_front, then the stone lip), separate prey and vine phases that never reset, animated hold at the grip, body-track defensive bite, phase-continuous resume, real-position corpse slide, compressed chained recovery. RtSim and food timing unchanged.
+- Replay `scenes/rt/feed_v2/FeedV2Replay.tscn` (9 scenarios) and isolated playable test `scenes/rt/feed_v2/FeedV2Test.tscn`.
+- Checks `tools/rt/feed_v2/feed_v2_checks.gd` (27 ok, FAILS 0); notes `docs/rt/FEED_RUNTIME_V2.md`. No existing file changed except this changelog and the asset log.
+
 ## 2026-12-04 (evening): central sewer junction feed, integration v1 (isolated)
 - Approved junction kit imported with the native-map contract (`assets/rt/junction_v1/`); originals kept unmodified in `docs/art/reference/junction_v1/`.
 - `JunctionFeedClip` drives the four native tracks from one shared frame index; standalone replay `scenes/rt/junction/JunctionFeedReplay_v1.tscn` with replay, step, slow, close-up, anchor overlay and baseline/grip-fix toggle.

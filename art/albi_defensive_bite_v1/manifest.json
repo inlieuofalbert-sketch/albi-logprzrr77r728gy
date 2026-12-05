@@ -1,0 +1,52 @@
+{
+  "tested_in_godot": false,
+  "first_equals_last": true,
+  "preview_bite_starts": [
+    24,
+    84
+  ],
+  "origin": [
+    179,
+    128
+  ],
+  "first_equals_held_idle": true,
+  "frames": 24,
+  "swallow_events": [],
+  "hold_phase": "global preview frame modulo96, never reset by bite",
+  "damage_events": [],
+  "food_events": [],
+  "source_body_frames": [
+    0,
+    40,
+    42,
+    44,
+    46,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    0,
+    0,
+    0,
+    0
+  ],
+  "loop": false,
+  "new_generation_cost": 0,
+  "duration_ms": 400,
+  "cell": [
+    80,
+    56
+  ],
+  "fps": 60
+}

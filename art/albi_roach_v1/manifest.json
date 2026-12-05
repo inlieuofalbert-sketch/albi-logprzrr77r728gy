@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "character": "Roach",
+  "status": "review candidate",
+  "cell": [
+    80,
+    56
+  ],
+  "fps": 60,
+  "clips": [
+    {
+      "name": "walk",
+      "frames": 24,
+      "duration_ms": 400,
+      "loop": true,
+      "job": "1616c78d-7d23-41ba-ac71-8457ff8c53d6"
+    },
+    {
+      "name": "struggle",
+      "frames": 24,
+      "duration_ms": 400,
+      "loop": true,
+      "job": "962aad88-b5df-404f-b705-33eae7494dcb"
+    }
+  ],
+  "source": "Existing roach_reused_preview_cutout.png, unscaled at (23,20) in transparent cell",
+  "pivot_cell": [
+    40,
+    34
+  ],
+  "pivot_note": "Provisional shell-center grip pivot; check drift in Godot before attaching roots.",
+  "ground_contact_cell": [
+    40,
+    42
+  ],
+  "native_map": [
+    480,
+    270
+  ],
+  "viewport": [
+    960,
+    540
+  ],
+  "camera_degrees": 50,
+  "tested_in_godot": false,
+  "root_layers": "Not included; prey-only clips",
+  "generations_spent": 2
+}

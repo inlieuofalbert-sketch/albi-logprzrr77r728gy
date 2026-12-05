@@ -1,0 +1,38 @@
+[
+  {
+    "not_hidden_by_mouth_overlay": 120,
+    "frame": 50,
+    "visible_in_mouth_bounds": 104,
+    "prey_pixels": 211
+  },
+  {
+    "not_hidden_by_mouth_overlay": 112,
+    "frame": 51,
+    "visible_in_mouth_bounds": 106,
+    "prey_pixels": 167
+  },
+  {
+    "not_hidden_by_mouth_overlay": 61,
+    "frame": 52,
+    "visible_in_mouth_bounds": 61,
+    "prey_pixels": 73
+  },
+  {
+    "not_hidden_by_mouth_overlay": 18,
+    "frame": 53,
+    "visible_in_mouth_bounds": 18,
+    "prey_pixels": 18
+  },
+  {
+    "not_hidden_by_mouth_overlay": 4,
+    "frame": 54,
+    "visible_in_mouth_bounds": 4,
+    "prey_pixels": 4
+  },
+  {
+    "not_hidden_by_mouth_overlay": 0,
+    "frame": 55,
+    "visible_in_mouth_bounds": 0,
+    "prey_pixels": 0
+  }
+]

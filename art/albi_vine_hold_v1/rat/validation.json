@@ -1,0 +1,9 @@
+{
+  "swallow_events": 0,
+  "prey_handoff_byte_identical": true,
+  "mouth_front_handoff_byte_identical": true,
+  "body_handoff_byte_identical": true,
+  "front_handoff_byte_identical": true,
+  "prey_present_all96": true,
+  "rear_handoff_byte_identical": true
+}

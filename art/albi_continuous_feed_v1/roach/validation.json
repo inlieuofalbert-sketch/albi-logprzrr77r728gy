@@ -1,0 +1,39 @@
+{
+  "hold_entry_same_grip": true,
+  "mouth_entry": [
+    {
+      "visible_prey_in_mouth": 80,
+      "frame": 98
+    },
+    {
+      "visible_prey_in_mouth": 73,
+      "frame": 99
+    },
+    {
+      "visible_prey_in_mouth": 37,
+      "frame": 100
+    },
+    {
+      "visible_prey_in_mouth": 8,
+      "frame": 101
+    },
+    {
+      "visible_prey_in_mouth": 2,
+      "frame": 102
+    }
+  ],
+  "mouth_front_first_matches_feed": true,
+  "prey_last_matches_feed": true,
+  "prey_missing_before_swallow": [],
+  "rear_last_matches_feed": true,
+  "body_first_matches_feed": true,
+  "prey_first_matches_feed": true,
+  "front_last_matches_feed": true,
+  "mouth_front_last_matches_feed": true,
+  "resume_same_grip": true,
+  "phases_continue_without_reset": true,
+  "rear_first_matches_feed": true,
+  "body_last_matches_feed": true,
+  "prey_after_swallow": [],
+  "front_first_matches_feed": true
+}

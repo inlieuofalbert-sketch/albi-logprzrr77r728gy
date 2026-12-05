@@ -1,0 +1,47 @@
+{
+  "walk_job": "0a155064-be28-46d7-8a6a-a656f3b0d86b",
+  "feed_origin": [
+    179,
+    128
+  ],
+  "endpoint_byte_identical": true,
+  "generations_spent": 2,
+  "settle_job": "36e1a301-679f-472c-a727-385896d44f00",
+  "fps": 60,
+  "native_map": [
+    480,
+    270
+  ],
+  "stride_native_pixels": 19.25,
+  "albi_contact": [
+    240,
+    166
+  ],
+  "walk_frames": 24,
+  "notes": "Preview travel is illustrative. Bind walk phase to simulation distance. Use same transform for settle end and feed frame 0. Do not award food from animation.",
+  "settle_preview_frames": 12,
+  "walk_preview_frames": 192,
+  "left_root_socket": [
+    200,
+    170
+  ],
+  "exit_preview_frames": 24,
+  "tested_in_godot": false,
+  "approach_root_tracks": "blank",
+  "settle_frames": 12,
+  "layers": [
+    "rear",
+    "prey",
+    "front",
+    "body"
+  ],
+  "viewport": [
+    960,
+    540
+  ],
+  "albi": "existing body frame 0",
+  "cell": [
+    80,
+    56
+  ]
+}

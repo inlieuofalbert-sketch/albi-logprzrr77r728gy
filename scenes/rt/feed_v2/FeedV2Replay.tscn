@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/rt/feed_v2/feed_v2_replay.gd" id="1"]
+
+[node name="FeedV2Replay" type="Node2D"]
+script = ExtResource("1")

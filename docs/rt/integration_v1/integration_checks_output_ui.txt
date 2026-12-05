@@ -1,0 +1,37 @@
+ok   env texture loads: 00_architecture
+ok   env texture loads: 01_floor
+ok   env texture loads: 02_foreground
+ok   env texture loads: patch
+ok   17 ivy frames load
+ok   B2F plate 00_architecture is 480x270
+ok   B1F plate 00_architecture is 480x270
+ok   B2F plate 01_floor is 480x270
+ok   B1F plate 01_floor is 480x270
+ok   B2F plate 02_foreground is 480x270
+ok   B1F plate 02_foreground is 480x270
+ok   Albi's cell (x200..279, y128..183) has no overhead sun
+ok   no rubble stone inside or touching a puddle (26x12 margin)
+ok   puddle centres sit inside the water placement mask
+ok   rubble stones sit inside the dry-rubble placement mask
+ok   impact point reacts at once
+ok   a point 100 px away reacts ~0.38 s later
+ok   points beyond 150 px never react
+ok   everything back at rest within 2 s
+ok   ivy has left its reaction window (rest frame shown)
+seed 3 legacy { "tag": "legacy", "seed": 3, "food": 33.0, "t": 89.983, "paid": 6, "paid_unique": 6, "kills": "14", "wave": 3, "hp": 20.0, "phase": "play", "sun_on_albi": 0 }
+seed 3 integ  { "tag": "integ", "seed": 3, "food": 33.0, "t": 90.0, "paid": 6, "paid_unique": 6, "kills": "14", "wave": 3, "hp": 20.0, "phase": "play", "sun_on_albi": 0 }
+ok   seed 3: same simulation outcome as the main-branch scene (food 33.00, 6 bodies paid, 14 kills, wave 3; sim time 89.983 vs 90.000, first-frame delta may differ by one step)
+ok   seed 3: every body paid exactly once (6 payments, 6 unique)
+ok   seed 3: Albi never inside a sun pool
+seed 9 legacy { "tag": "legacy", "seed": 9, "food": 33.0, "t": 90.0, "paid": 6, "paid_unique": 6, "kills": "12", "wave": 3, "hp": 20.0, "phase": "play", "sun_on_albi": 0 }
+seed 9 integ  { "tag": "integ", "seed": 9, "food": 33.0, "t": 90.0, "paid": 6, "paid_unique": 6, "kills": "12", "wave": 3, "hp": 20.0, "phase": "play", "sun_on_albi": 0 }
+ok   seed 9: same simulation outcome as the main-branch scene (food 33.00, 6 bodies paid, 12 kills, wave 3; sim time 90.000 vs 90.000, first-frame delta may differ by one step)
+ok   seed 9: every body paid exactly once (6 payments, 6 unique)
+ok   seed 9: Albi never inside a sun pool
+seed 21 legacy { "tag": "legacy", "seed": 21, "food": 40.0, "t": 90.0, "paid": 9, "paid_unique": 9, "kills": "11", "wave": 3, "hp": 20.0, "phase": "play", "sun_on_albi": 0 }
+seed 21 integ  { "tag": "integ", "seed": 21, "food": 40.0, "t": 90.0, "paid": 9, "paid_unique": 9, "kills": "11", "wave": 3, "hp": 20.0, "phase": "play", "sun_on_albi": 0 }
+ok   seed 21: same simulation outcome as the main-branch scene (food 40.00, 9 bodies paid, 11 kills, wave 3; sim time 90.000 vs 90.000, first-frame delta may differ by one step)
+ok   seed 21: every body paid exactly once (9 payments, 9 unique)
+ok   seed 21: Albi never inside a sun pool
+ok   environment clock (pedestrian shadows, ivy, puddles) has no effect on the simulation
+INTEGRATION CHECKS: 30 ok, 0 failed

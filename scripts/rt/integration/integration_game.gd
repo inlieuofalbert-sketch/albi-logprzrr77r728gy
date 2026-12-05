@@ -11,6 +11,8 @@ extends "res://scripts/rt/rt_game.gd"
 ##     phase from distance walked; corpses use the feed's corpse pose, so the claim causes no sprite swap.
 ## Not swapped (no approved asset): plants and sprouts, projectiles and hit effects, big/drain rats and
 ## drain beetles (legacy sprites), the garden clone (legacy pot sprite), Albi idle animation.
+## HUD: approved botanical UI v1 (catalog 77.21) on the native grid (BotanicalHud). Keys: 1-4 action cells,
+## 5-0 floor actions when available, G graft, S speed, Space pause, Tab inspector, Esc / right-click cancel.
 ## F2 toggles the main-branch look (before/after comparison); F3 toggles the surface-root overlay;
 ## F4 toggles B1F between environment v6 (default, no stone lip: v6's crack patch has no socket pits) and
 ## the approved junction background + stone-lip occlusion layer (the feed kit's reference setting).
@@ -37,6 +39,7 @@ var last_pos: Dictionary = {}
 var acc: float = 0.0
 var last_impact: float = -99.0
 var _atlas_cache: Dictionary = {}
+var hud: BotanicalHud  # approved botanical UI v1 (77.21), bound to RtSim state
 
 
 func _ready() -> void:
@@ -153,6 +156,8 @@ func _consume_events() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if hud != null and hud.route_key(event):
+			return
 		if event.keycode == KEY_F2:
 			legacy_view = not legacy_view
 			queue_redraw()
@@ -254,9 +259,7 @@ func _draw_heart(f: Dictionary) -> void:
 	draw_set_transform(p - Vector2(240, 166) * S, 0.0, Vector2(S, S))
 	FeedV2View.draw_on(self, vw, CELL_ORIGIN)
 	draw_set_transform(Vector2.ZERO)
-	var frac: float = float(sim.albi["hp"]) / float(sim.albi["max_hp"])
-	draw_arc(p + Vector2(0, 10), 64, PI * 0.15, PI * 0.85, 24, Color(0, 0, 0, 0.6), 7)
-	draw_arc(p + Vector2(0, 10), 64, PI * 0.85 - (PI * 0.7) * frac, PI * 0.85, 24, Color(0.95, 0.35, 0.4) if frac < 0.5 else FRESH, 5)
+	# Albi's health now lives in the botanical HUD's health island; no ring under his feet
 
 
 func _walk_kind(kind: String) -> String:
@@ -315,3 +318,70 @@ func _draw_body(f: Dictionary, b: Dictionary) -> void:
 		draw_arc(p, 22, -PI / 2, -PI / 2 + TAU * dp, 20, Color(0.8, 0.9, 0.4, 0.8), 3)
 	elif not b["claimed"]:
 		draw_string(font, p + Vector2(-40, -18), "rotting", HORIZONTAL_ALIGNMENT_CENTER, 80, 13, Color(0.7, 0.7, 0.7, 0.8))
+
+
+# ---------------- botanical HUD (77.21) ----------------
+
+func _build_ui() -> void:
+	ui = CanvasLayer.new()
+	add_child(ui)
+	hud = BotanicalHud.new(self, ui)
+	overlay = PanelContainer.new()  # the base class's overlay, kept only so shared code has a target
+	overlay.visible = false
+	overlay_box = VBoxContainer.new()
+	overlay.add_child(overlay_box)
+
+
+func _refresh_ui() -> void:
+	if sim == null or hud == null:
+		return
+	hud.refresh()
+	if sim.phase == "dead" and not lost_shown:
+		_show_lost()
+	if viewing_garden:
+		_show_garden_panel(sim.garden(), sim.plant_by_id(sim.garden(), selected) if selected >= 0 else {})
+	elif sim.phase == "play":
+		hud.overlay.visible = false
+
+
+func _input(event: InputEvent) -> void:
+	if hud != null and (event is InputEventMouseButton or event is InputEventMouseMotion):
+		if hud.route_mouse(event):
+			get_viewport().set_input_as_handled()
+
+
+func _show_garden_panel(g: Dictionary, sel: Dictionary) -> void:
+	var sig: String = "%d|%d|%d|%s" % [selected, int(g.get("materials_ready", 0)), sim.cuttings.size(), str(sel.get("cut", false))]
+	if hud.overlay.visible and sig == _garden_sig:
+		return
+	_garden_sig = sig
+	hud.clear_overlay()
+	var w: float = 170.0
+	hud.olabel("B1F GARDEN  /  ALBI'S CLONE", 8, BotanicalHud.GREEN, w)
+	var names: PackedStringArray = []
+	for c: Dictionary in g["plants"]:
+		names.append("%s (%s)" % [c["name"], sim.trait_label(c["trait"])])
+	hud.olabel("Below is paused while you are here. Plants: %s." % ", ".join(names), 8, BotanicalHud.MUTED, w)
+	hud.olabel("Makes %.2f food/s (%.1f so far). Golden root knots ready: %d." % [float(g["garden_rate"]), float(g.get("garden_food", 0.0)), int(g.get("materials_ready", 0))], 8, BotanicalHud.CREAM, w)
+	hud.obutton("COLLECT GOLDEN ROOT KNOTS", func() -> void: sim.collect_materials(); _garden_sig = ""; _refresh_ui(), w)
+	if not sel.is_empty():
+		hud.obutton("TAKE A CUTTING  /  %s" % String(sel["name"]).to_upper(), func() -> void: _cmd(sim.take_cutting(selected)); _garden_sig = "", w)
+	hud.show_overlay(Rect2(6, 104, w + 14, 0))
+	hud.fit_overlay()
+
+
+func _show_lost() -> void:
+	lost_shown = true
+	hud.clear_overlay()
+	var w: float = 300.0
+	hud.olabel("ALBI HAS BEEN EATEN", 10, BotanicalHud.HEALTH_LOW, w)
+	hud.olabel("The run is over and every garden dies with him. Preserve one seed: its trait will sprout for free at the start of your next run.", 8, BotanicalHud.CREAM, w)
+	var specs: Array = sim.specimens()
+	if specs.is_empty():
+		hud.olabel("No plants grew this run, so there is nothing to preserve.", 8, BotanicalHud.MUTED, w)
+	for s: Dictionary in specs:
+		var tr: Dictionary = sim.cfg["traits"][s["trait"]]
+		hud.obutton("PRESERVE %s  /  %s, %s  /  %s, KILLS %d" % [String(s["name"]).to_upper(), sim.cfg["plants"][s["species"]]["label"], tr["label"], String(s["floor"]).get_slice(" ", 0), int(s["kills"])],
+				func() -> void: _save_lineage(s), w)
+	hud.obutton("START A NEW RUN WITHOUT A SEED", func() -> void: _save_lineage({}), w)
+	hud.show_overlay(Rect2(83, 60, w + 14, 0))

@@ -6,7 +6,7 @@ ok   no wave counter or wave state ever advances
 ok   pressure eases in with active time (interval 7.00 s -> 3.56 s)
 ok   all food came from prey (101.0 from prey, no wave payouts)
 ok   meal 1: food awarded once on the payment tick (+3)
-ok   meal 2: food awarded once on the payment tick (+2)
+ok   meal 2: food awarded once on the payment tick (+3)
 ok   every body paid exactly once (8 payments, 8 unique)
 ok   feed layer: frame 55 (prey gone) on every payment tick (8/8)
 ok   feed layer: prey visible in the mouth on the tick before payment (frame 54) (8/8)

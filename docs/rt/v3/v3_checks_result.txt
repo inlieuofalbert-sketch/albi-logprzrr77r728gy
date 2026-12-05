@@ -1,0 +1,55 @@
+ok   grid_data.json: 25 tiles, Hunt 9 / Hold 7 / Grow 9
+ok   every tile has its supplied 24 px icon, an atlas ID and live rank data []
+ok   20 px frames, 4 px nine-slice margins, nearest filtering
+ok   Long Vine is the first Hunt tile; Quick Chew (replacing Long Jaw) follows it
+ok   Hunt tab shows its 9 tiles in grid order
+ok   Hold tab shows its 7 tiles in grid order
+ok   Grow tab shows its 9 tiles in grid order
+ok   selecting a tile inspects it and spends nothing
+ok   card shows current > next effect and the Buy cost: "Bite 1.0 dmg  >  Bite 2.0 dmg" / BUY 5
+ok   an enemy was engaging Albi when the grid opened
+ok   bought Long Vine during active combat: rank 1, 4 Morsels spent once
+ok   combat keeps running with the grid open (sim +3.0 s, 2 more bites)
+ok   the panel stays open and the game is not paused
+ok   Split Husk (no gameplay effect yet) shows as unavailable: No armored prey in the game yet.
+ok   pressing Buy on it anyway spends nothing
+ok   a prerequisite-locked tile explains itself ("Needs Long Vine.") and spends nothing
+ok   an unaffordable tile spends nothing ("Needs 4 Morsels (have 2).")
+ok   tiles without gameplay yet: ["split_husk", "second_snap", "flexible_stalk", "storage_bulb"]
+ok   a new game starts with no ranks and 4 Morsels
+ok   test save loads (F9 path)
+ok   restored ranks and Morsels match (Morsels 39)
+ok   restored effects re-applied (grab 180, bite 3.0, max HP 28, creep 345)
+ok   Mage replant keeps the hive's upgrade ranks and resets Morsels
+ok   Nature Heal spends 4 Mage Mana (not Morsels) and heals Albi 6
+ok   without enough Mage Mana it does nothing
+ok   Mage Mana and Nature Heal stay on screen with the grid open
+ok   Mage Mana regenerates over time (interim rule)
+ok   a corpse 150 px away is out of reach without Long Vine
+ok   Long Vine leaves bite reach unchanged (120)
+ok   with Long Vine (grab 180) Albi claims it
+ok   the far corpse pays once (+3 Morsels)
+ok   normal pull 65 ticks
+ok   Quick Pull: pull 65 -> 49 ticks; entry and chew unchanged
+ok   chew phase: normal 64 ticks (1.067 s), Quick Chew 32 ticks (0.533 s)
+ok   pull, mouth entry (4) and gulp (3) are the same in both
+ok   digestion cooldown is identical: 151 vs 151 ticks (2.5 s)
+ok   the single Morsel payout happens on the confirmed-swallow tick (normal tick 137, quick 105); nothing at digestion end
+ok   Quick Chew swallows 32 ticks sooner (104 vs 136 after claim)
+ok   normal chew: frame 55 (prey gone) shows on the confirmed-swallow tick, prey visible the tick before
+ok   normal chew: during chew the existing mouth-entry pose (frame 51) holds; the chew candidate art is not drawn
+ok   Quick Chew: frame 55 (prey gone) shows on the confirmed-swallow tick, prey visible the tick before
+ok   Quick Chew: during chew the existing mouth-entry pose (frame 51) holds; the chew candidate art is not drawn
+ok   mid-meal (chewing) before saving
+ok   after save/load mid-chew the corpse pays exactly once
+ok   a bite interrupts (holds) the meal; it resumes and still pays once
+ok   all 21 live tiles change their effect when bought []
+ok   Thicken Rind: a 1-damage hit lands as 0.75
+ok   Fast Germination: a new seedling wakes in 6.8 s (was 8)
+ok   Spore Attractor shortens the arrival interval (cap unchanged)
+ok   Sap Channels / Cupped Leaves / Quick Nursery locked until their specialists exist
+ok   planting a Nursery Bulb unlocks Quick Nursery
+ok   continuous arrivals unchanged under RtSim3 (27 overlapping arrivals in 3 min, no waves)
+ok   every corpse paid once over the run (23 payments)
+
+53 ok, 0 failed

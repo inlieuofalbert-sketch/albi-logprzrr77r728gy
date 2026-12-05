@@ -1,0 +1,219 @@
+{
+  "Hunt": [
+    {
+      "id": "long_vine",
+      "label": "Long Vine",
+      "description": "Increase corpse-grab range. First major upgrade.",
+      "requires": [],
+      "preview_cost": 4
+    },
+    {
+      "id": "quick_chew",
+      "label": "Quick Chew",
+      "description": "Shortens the chew phase. Digestion cooldown is separate.",
+      "requires": [
+        "long_vine"
+      ],
+      "preview_cost": 4
+    },
+    {
+      "id": "quick_pull",
+      "label": "Quick Pull",
+      "description": "Reels in a claimed corpse faster.",
+      "requires": [
+        "long_vine"
+      ],
+      "preview_cost": 5
+    },
+    {
+      "id": "sharpen_bite",
+      "label": "Sharpen Bite",
+      "description": "Increase bite damage.",
+      "requires": [],
+      "preview_cost": 5
+    },
+    {
+      "id": "quick_jaws",
+      "label": "Quick Jaws",
+      "description": "Shorten recovery between bites while preserving swallow timing.",
+      "requires": [
+        "sharpen_bite"
+      ],
+      "preview_cost": 6
+    },
+    {
+      "id": "split_husk",
+      "label": "Split Husk",
+      "description": "Improve bite damage against armored prey.",
+      "requires": [
+        "sharpen_bite"
+      ],
+      "preview_cost": 6
+    },
+    {
+      "id": "serrated_teeth",
+      "label": "Serrated Teeth",
+      "description": "Increase bite critical chance.",
+      "requires": [
+        "sharpen_bite"
+      ],
+      "preview_cost": 7
+    },
+    {
+      "id": "crushing_bite",
+      "label": "Crushing Bite",
+      "description": "Increase critical bite damage.",
+      "requires": [
+        "serrated_teeth"
+      ],
+      "preview_cost": 7
+    },
+    {
+      "id": "second_snap",
+      "label": "Second Snap",
+      "description": "Chance to bite nearby prey after a completed meal.",
+      "requires": [
+        "quick_jaws"
+      ],
+      "preview_cost": 8
+    }
+  ],
+  "Hold": [
+    {
+      "id": "thicken_rind",
+      "label": "Thicken Rind",
+      "description": "Reduce damage from small hits.",
+      "requires": [],
+      "preview_cost": 4
+    },
+    {
+      "id": "heart_scent",
+      "label": "Heart Scent",
+      "description": "Raise shared aggro for Albi and Heartbud. First B1F rank starts the trickle.",
+      "requires": [],
+      "preview_cost": 4
+    },
+    {
+      "id": "seal_wounds",
+      "label": "Seal Wounds",
+      "description": "Expensive repeatable passive HP regeneration for Albi.",
+      "requires": [
+        "thicken_rind"
+      ],
+      "preview_cost": 12
+    },
+    {
+      "id": "deep_core",
+      "label": "Deep Core",
+      "description": "Increase Albi\u2019s maximum health.",
+      "requires": [
+        "thicken_rind"
+      ],
+      "preview_cost": 5
+    },
+    {
+      "id": "bristle_rind",
+      "label": "Bristle Rind",
+      "description": "Deal a little damage back to biting pests.",
+      "requires": [
+        "thicken_rind"
+      ],
+      "preview_cost": 6
+    },
+    {
+      "id": "flexible_stalk",
+      "label": "Flexible Stalk",
+      "description": "Shorten recovery from interrupted actions.",
+      "requires": [
+        "thicken_rind"
+      ],
+      "preview_cost": 6
+    },
+    {
+      "id": "tough_petals",
+      "label": "Tough Petals",
+      "description": "Reduce Heartbud\u2019s first damage after a quiet period. Keep its 10 HP.",
+      "requires": [
+        "heart_scent"
+      ],
+      "preview_cost": 7
+    }
+  ],
+  "Grow": [
+    {
+      "id": "fast_germination",
+      "label": "Fast Germination",
+      "description": "Reduce the time it takes a seedling to wake and fight.",
+      "requires": [],
+      "preview_cost": 4
+    },
+    {
+      "id": "spore_attractor",
+      "label": "Spore Attractor",
+      "description": "Increase individual vermin arrivals up to the existing floor cap.",
+      "requires": [],
+      "preview_cost": 4
+    },
+    {
+      "id": "root_reach",
+      "label": "Root Reach",
+      "description": "Extend legal planting reach.",
+      "requires": [],
+      "preview_cost": 5
+    },
+    {
+      "id": "feeder_roots",
+      "label": "Feeder Roots",
+      "description": "Improve carcass digestion yield while preserving the whole-meal advantage.",
+      "requires": [
+        "root_reach"
+      ],
+      "preview_cost": 5
+    },
+    {
+      "id": "deep_graft",
+      "label": "Deep Graft",
+      "description": "Shorten the graft handoff.",
+      "requires": [
+        "root_reach"
+      ],
+      "preview_cost": 6
+    },
+    {
+      "id": "sap_channels",
+      "label": "Sap Channels",
+      "description": "Raise sunlight delivery from lit, connected Suncabbages.",
+      "requires": [
+        "suncabbage"
+      ],
+      "preview_cost": 6
+    },
+    {
+      "id": "cupped_leaves",
+      "label": "Cupped Leaves",
+      "description": "Draw stored puddle water faster within the shared pipe budget.",
+      "requires": [
+        "water_gatherer"
+      ],
+      "preview_cost": 7
+    },
+    {
+      "id": "storage_bulb",
+      "label": "Storage Bulb",
+      "description": "Increase resource storage where a storage cap exists.",
+      "requires": [
+        "root_reach"
+      ],
+      "preview_cost": 7
+    },
+    {
+      "id": "quick_nursery",
+      "label": "Quick Nursery",
+      "description": "Shorten capacity-bulb maturation.",
+      "requires": [
+        "nursery_bulb"
+      ],
+      "preview_cost": 8
+    }
+  ]
+}

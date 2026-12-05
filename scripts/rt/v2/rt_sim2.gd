@@ -318,12 +318,12 @@ func _move_enemies2(f: Dictionary, dt: float, active: bool) -> void:
 		_engage(f)
 		match String(tg["kind"]):
 			"heart":
-				albi["hp"] = float(albi["hp"]) - float(e["damage"])
+				albi["hp"] = float(albi["hp"]) - _albi_damage_from(f, e)
 				stats["albi_hits_taken"] += 1
 				events.append({"fx": "hit_albi", "pos": e["pos"]})
 			"heartbud":
 				var hb: Dictionary = f["heartbud"]
-				hb["hp"] = maxf(0.0, float(hb["hp"]) - float(e["damage"]))
+				hb["hp"] = maxf(0.0, float(hb["hp"]) - _heartbud_damage_from(f, e))
 				events.append({"fx": "hit_heartbud", "floor": f["id"], "pos": f["heart"], "hp": hb["hp"]})
 				if float(hb["hp"]) <= 0.0:
 					_heartbud_lost(f)
@@ -334,6 +334,15 @@ func _move_enemies2(f: Dictionary, dt: float, active: bool) -> void:
 					events.append({"fx": "hit_plant", "pos": tg["pos"], "id": c["id"], "floor": f["id"]})
 					if c["hp"] <= 0.0:
 						_plant_dies(f, c)
+
+
+## Damage hooks (subclasses apply defensive upgrades here).
+func _albi_damage_from(_f: Dictionary, e: Dictionary) -> float:
+	return float(e["damage"])
+
+
+func _heartbud_damage_from(_f: Dictionary, e: Dictionary) -> float:
+	return float(e["damage"])
 
 
 func _engage(f: Dictionary) -> void:

@@ -1,0 +1,23 @@
+{
+  "base_and_endpoint_pixels_restored": 4974,
+  "palette_pixels_corrected": 2662,
+  "changed_pixels_from_reference": [
+    0,
+    207,
+    231,
+    217,
+    226,
+    224,
+    225,
+    226,
+    219,
+    226,
+    225,
+    224,
+    226,
+    217,
+    231,
+    207,
+    0
+  ]
+}

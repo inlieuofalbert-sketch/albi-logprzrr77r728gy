@@ -14,6 +14,7 @@ var s: Node
 var n := 0
 var scen := ""
 var t0 := 0
+var t_start := 0.0
 var last_body := -1
 var interrupted: Dictionary = {}
 
@@ -35,6 +36,10 @@ func _process(_d: float) -> bool:
 		g.food = 30.0
 		if OS.has_environment("NOPLANTS"):
 			pass
+		elif OS.has_environment("GULPERS"):  # sprout combat test: three Gulpers as stand-in sprout hosts
+			var h: Vector2 = g.fl().heart
+			for off: Vector2 in [Vector2(-170, 40), Vector2(170, 40), Vector2(0, 140)]:
+				g.plant("gulper", h + off)
 		else:
 			g.plant("spitter", g.fl().heart + Vector2(-190, 40))
 			g.plant("gulper", g.fl().heart + Vector2(190, 60))
@@ -54,6 +59,7 @@ func _process(_d: float) -> bool:
 			print("descend: ", g.descend(), " at t=%.2f" % g.t)
 			g.events.clear()
 		t0 = s.bridge.rt.ticks
+		t_start = g.t
 	if scen == "react":
 		var hits: Dictionary = {30: Vector2(48, 92), 200: Vector2(330, 128), 380: Vector2(120, 160)}
 		if hits.has(n):
@@ -78,6 +84,8 @@ func _process(_d: float) -> bool:
 				print("feed %s frame %d %s" % [x["what"], x["tick"] - t0 + 1, x.get("sp", "")])
 		for x: Dictionary in s.bridge.log:
 			print("bridge ", x)
+		for x: Dictionary in s.sprout_log:
+			print("sprout %s id %d t %.3f frame %d" % [x["what"], x["id"], x["t"], roundi((x["t"] - t_start) * 60.0) + 1])
 		print("end t=%.2f food=%.1f floor=%s wave=%d" % [g.t, g.food, g.fl()["id"], g.fl()["wave_no"]])
 		quit()
 	return false

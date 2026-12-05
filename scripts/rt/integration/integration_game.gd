@@ -47,6 +47,25 @@ var woke_at: Dictionary = {}  # plant id -> sim time the simulation reported it 
 const SPROUT := "res://art/cactus_sprout_v1/"
 const SPROUT_ANCHOR := Vector2(61, 38)
 const WAKE_LEN := 17 * 0.05
+## Sprout combat set test (branch integration-sprout-combat-v1). Review candidates; presentation only.
+## The simulation has no grown cactus-sprout unit, so grown GULPERS (the existing short-range offspring)
+## stand in: their real gulper_bite, hit_plant and plant_dead events drive attack, hurt and death clips.
+## Their reach, damage, cooldown, HP and swallowing are unchanged. F5 toggles the stand-in, F6 attack v1/v2.
+const COMBAT := "res://art/cactus_sprout_v1/combat_review_v1/"
+const CLIPS: Dictionary = {
+	"idle": {"path": COMBAT + "idle.png", "frames": 16, "fps": 10.0, "loop": true},
+	"attack_v1": {"path": COMBAT + "attack.png", "frames": 16, "fps": 30.0, "loop": false},
+	"attack_v2": {"path": "res://art/cactus_sprout_v1/attack_v2/atlas.png", "frames": 17, "fps": 32.0, "loop": false},
+	"hurt": {"path": COMBAT + "hurt.png", "frames": 17, "fps": 40.0, "loop": false},
+	"death": {"path": COMBAT + "death.png", "frames": 17, "fps": 20.0, "loop": false},
+}
+const HURT_GAP := 0.15  # s after a hurt clip ends before another hit may start a new one (no permanent blink)
+var sprout_set: bool = not OS.has_environment("INTEG_NO_SPROUT_SET")
+var attack_clip: String = "attack_v2" if OS.get_environment("INTEG_ATTACK") == "v2" else "attack_v1"
+var sprout_state: Dictionary = {}  # gulper id -> {clip, t0, hurt_end}
+var sprout_deaths: Array = []  # {pos, t0, wave}: death clip, then held remains (presentation only)
+var gulper_pos: Dictionary = {}  # id -> ground pos, to recognise which plant a plant_dead event belongs to
+var sprout_log: Array = []  # {t, id, what} for checks
 
 
 func _ready() -> void:
@@ -65,6 +84,10 @@ func new_run(inherited: Dictionary) -> void:
 	walked.clear()
 	last_pos.clear()
 	woke_at.clear()
+	sprout_state.clear()
+	sprout_deaths.clear()
+	gulper_pos.clear()
+	sprout_log.clear()
 
 
 ## ground -> native 480 x 270 (same mapping as the feed tests)
@@ -106,6 +129,7 @@ func _process(delta: float) -> void:
 			for e: Dictionary in fresh:
 				if e["fx"] == "grown":
 					woke_at[int(e["id"])] = sim.t
+			_sprout_events(fresh)
 			_walk_track()
 			env.step(1.0 / 60.0)
 			_env_impacts(fresh)
@@ -179,6 +203,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_F4:
 			junction_bg = not junction_bg
 			return
+		if event.keycode == KEY_F5:
+			sprout_set = not sprout_set
+			return
+		if event.keycode == KEY_F6:
+			attack_clip = "attack_v2" if attack_clip == "attack_v1" else "attack_v1"
+			hud.flash_note("ATTACK " + attack_clip.substr(7).to_upper())
+			return
 	super._unhandled_input(event)
 
 
@@ -209,6 +240,8 @@ func _draw() -> void:
 	_draw_roots(f)
 	for b: Dictionary in f["bodies"]:
 		_draw_body(f, b)
+	if not viewing_garden:
+		_draw_sprout_deaths()
 	var actors: Array = [{"y": f["heart"].y, "kind": "heart"}]
 	for c: Dictionary in f["plants"]:
 		for end: Dictionary in sim.plant_ends(c):
@@ -416,7 +449,130 @@ func _plant_sprite(c: Dictionary, end: Dictionary) -> Dictionary:
 	elif woke_at.has(id) and sim.t - float(woke_at[id]) < WAKE_LEN:
 		path = SPROUT + "wake/atlas.png"
 		frame = mini(16, int((sim.t - float(woke_at[id])) / 0.05))
+	elif _is_sprout_host(c):
+		var v: Array = sprout_view(id)
+		return {"tex": _sprout_tex(v[0], v[1]), "rect": Rect2(-SPROUT_ANCHOR * S, Vector2(80, 56) * S), "mod": Color(1, 1, 1),
+				"xf": Transform2D(0.0, P(end["pos"]))}
 	else:
 		return super._plant_sprite(c, end)
 	return {"tex": _atlas(path, frame), "rect": Rect2(-SPROUT_ANCHOR * S, Vector2(80, 56) * S), "mod": Color(1, 1, 1),
 			"xf": Transform2D(0.0, P(end["pos"]))}
+
+
+# ---------------- sprout combat set on grown Gulpers (test) ----------------
+
+func _is_sprout_host(c: Dictionary) -> bool:
+	return sprout_set and not legacy_view and c["species"] == "gulper" and float(c["grow"]) >= 1.0 and c["graft"].is_empty()
+
+
+## Presentation policy (priority death > hurt > attack > idle):
+##  - attack: starts on each gulper_bite attributed to that Gulper; ignored while a hurt clip plays.
+##  - hurt: starts on hit_plant; cancels an attack; a hit during a running hurt does NOT restart it, and a new
+##    hurt can only start HURT_GAP s after the last one ended (damage still lands every time in the sim).
+##  - death: on plant_dead; plays once at the plant's last position, then the remains frame is held until the
+##    current wave ends (the sim has no remains entity; this lifetime is a presentation placeholder).
+##  - one-shot clips return to idle at idle frame 0 (= the ready pose every clip ends on), so the return is
+##    seamless; each plant's idle clock restarts there. Starting a clip interrupts idle at whatever frame it is
+##    on (never delayed); idle frames 4-13 differ from the ready pose by up to 70 of 355 pixels (see
+##    docs/rt/integration_v1/sprout_transition_snap_analysis.txt).
+func _sprout_events(evs: Array) -> void:
+	var f: Dictionary = sim.fl()
+	var now: Dictionary = {}
+	for c: Dictionary in f["plants"]:
+		if c["species"] == "gulper" and float(c["grow"]) >= 1.0 and c["graft"].is_empty():
+			now[int(c["id"])] = c["pos"]  # grown, single-ended Gulpers only: seedlings don't use the combat set
+	for e: Dictionary in evs:
+		match String(e["fx"]):
+			"gulper_bite":
+				var best: int = -1
+				var bd: float = 1e9
+				for c: Dictionary in f["plants"]:
+					if c["species"] == "gulper" and float(c["grow"]) >= 1.0:
+						var d: float = c["pos"].distance_to(e["pos"])
+						if d <= sim.plant_stat(c, "reach") + 1.0 and d < bd:
+							bd = d
+							best = int(c["id"])
+				if best >= 0:
+					_sprout_play(best, attack_clip)
+			"hit_plant":
+				if now.has(int(e["id"])):
+					_sprout_play(int(e["id"]), "hurt")
+				elif gulper_pos.has(int(e["id"])):
+					pass  # the killing hit: plant_dead in the same step handles it
+			"plant_dead":
+				for id in gulper_pos.keys():
+					if not now.has(id) and gulper_pos[id].distance_to(e["pos"]) < 1.0:
+						if sprout_set:
+							sprout_deaths.append({"pos": gulper_pos[id], "t0": sim.t, "wave": int(f["wave_no"]), "id": id})
+							sprout_log.append({"t": sim.t, "id": id, "what": "death"})
+						sprout_state.erase(id)
+	gulper_pos = now
+	# remains stay down until the wave they died in is over
+	var calm: bool = f["wave_state"] != "wave"
+	sprout_deaths = sprout_deaths.filter(func(d: Dictionary) -> bool:
+		return not (calm and sim.t - float(d["t0"]) > 17.0 / 20.0 + 0.5))
+
+
+func _sprout_play(id: int, clip: String) -> void:
+	var st: Dictionary = sprout_state.get(id, {"clip": "idle", "t0": 0.0, "hurt_end": -99.0})
+	var cur: String = _sprout_current(st)
+	if clip == "hurt":
+		if cur == "hurt" or sim.t < float(st["hurt_end"]) + HURT_GAP:
+			sprout_log.append({"t": sim.t, "id": id, "what": "hurt_suppressed"})
+			return
+		st["hurt_end"] = sim.t + 17.0 / 40.0
+	elif cur == "hurt":
+		sprout_log.append({"t": sim.t, "id": id, "what": "attack_suppressed_by_hurt"})
+		return
+	if cur != "idle":
+		sprout_log.append({"t": sim.t, "id": id, "what": "%s_interrupts_%s" % [clip, cur]})
+	st["from_idle_frame"] = _idle_frame(id, st)
+	st["clip"] = clip
+	st["t0"] = sim.t
+	sprout_state[id] = st
+	sprout_log.append({"t": sim.t, "id": id, "what": clip, "idle_frame": st["from_idle_frame"]})
+
+
+func _sprout_current(st: Dictionary) -> String:
+	var clip: String = st["clip"]
+	if clip == "idle":
+		return "idle"
+	var c: Dictionary = CLIPS[clip]
+	return clip if sim.t - float(st["t0"]) < float(c["frames"]) / float(c["fps"]) else "idle"
+
+
+## idle restarts from frame 0 when a one-shot ends; before any clip, a per-plant stagger
+func _idle_frame(id: int, st: Dictionary) -> int:
+	var clip: String = st["clip"]
+	if clip == "idle":
+		return _clip_frame("idle", sim.t + id * 0.37)
+	var c: Dictionary = CLIPS[clip]
+	return _clip_frame("idle", sim.t - (float(st["t0"]) + float(c["frames"]) / float(c["fps"])))
+
+
+func _clip_frame(clip: String, t: float) -> int:
+	var c: Dictionary = CLIPS[clip]
+	var i: int = int(floor(t * float(c["fps"]) + 0.0001))
+	return posmod(i, int(c["frames"])) if c["loop"] else clampi(i, 0, int(c["frames"]) - 1)
+
+
+## clip + frame a sprout host shows right now
+func sprout_view(id: int) -> Array:
+	var st: Dictionary = sprout_state.get(id, {"clip": "idle", "t0": 0.0, "hurt_end": -99.0})
+	var cur: String = _sprout_current(st)
+	if cur == "idle":
+		return ["idle", _idle_frame(id, st)]
+	return [cur, _clip_frame(cur, sim.t - float(st["t0"]))]
+
+
+func _sprout_tex(clip: String, frame: int) -> AtlasTexture:
+	return _atlas(CLIPS[clip]["path"], frame)
+
+
+func _draw_sprout_deaths() -> void:
+	for d: Dictionary in sprout_deaths:
+		var fr: int = _clip_frame("death", sim.t - float(d["t0"]))
+		var p: Vector2 = P(d["pos"])
+		draw_set_transform(p, 0.0, Vector2.ONE)
+		draw_texture_rect(_sprout_tex("death", fr), Rect2(-SPROUT_ANCHOR * S, Vector2(80, 56) * S), false)
+		draw_set_transform(Vector2.ZERO)

@@ -1,0 +1,75 @@
+{
+  "frame_duration_ms": 25,
+  "status": "review_candidate",
+  "directions": [
+    "front_elevated"
+  ],
+  "frame_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "version": "v1",
+  "anchor": [
+    61,
+    38
+  ],
+  "camera_degrees": 50,
+  "loop": false,
+  "phases": {
+    "flinch": [
+      0,
+      3
+    ],
+    "recovery": [
+      14,
+      16
+    ],
+    "compressed_hold": [
+      4,
+      13
+    ]
+  },
+  "cell": [
+    80,
+    56
+  ],
+  "simulation_events": [],
+  "grip_coordinates": null,
+  "asset": "common_cactus_sprout_hurt",
+  "atlas": {
+    "file": "sprout_hurt_atlas_v1.png",
+    "columns": 8,
+    "rows": 3
+  },
+  "provenance": {
+    "reference": "existing sprout_ready_v1.png",
+    "cleanup": "palette quantization, binary alpha, basal strip y>=34 fixed, exact endpoints",
+    "remaining": 674,
+    "generator": "PixelLab animate_image",
+    "gallery": "fb980f93-2aa1-5237-a500-f2deaea5d200",
+    "generations_used": 2,
+    "job": "7d497cf3-ca04-49d8-aafd-b5fa8adcfc8a"
+  },
+  "runtime_fps": 60,
+  "duration_ms": 425,
+  "integration_notes": [
+    "Presentation only: no stun or damage changes",
+    "Return to existing idle",
+    "No changes to hero feeding tracks"
+  ]
+}

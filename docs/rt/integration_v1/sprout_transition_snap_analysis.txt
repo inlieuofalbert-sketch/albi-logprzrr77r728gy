@@ -1,0 +1,43 @@
+Visible-pixel differences (80x56 cell; fully transparent pixels treated as equal) at each possible switch. 0 = seamless.
+The sprite has 355 opaque pixels at rest.
+Idle frame k -> first frame of each clip (interrupting idle at an arbitrary frame):
+k   attack_v1  attack_v2       hurt      death
+ 0          0          0          0          0
+ 1          0          0          0          0
+ 2          0          0          0          0
+ 3          2          2          2          2
+ 4         45         45         45         45
+ 5         57         57         57         57
+ 6         57         57         57         57
+ 7         39         39         39         39
+ 8          5          5          5          5
+ 9         64         64         64         64
+10         70         70         70         70
+11         37         37         37         37
+12         36         36         36         36
+13         37         37         37         37
+14          2          2          2          2
+15          0          0          0          0
+
+Last frame of each one-shot -> idle frame k (return to idle at the shared idle phase):
+k   attack_v1  attack_v2       hurt
+ 0          0          0          0
+ 1          0          0          0
+ 2          0          0          0
+ 3          2          2          2
+ 4         45         45         45
+ 5         57         57         57
+ 6         57         57         57
+ 7         39         39         39
+ 8          5          5          5
+ 9         64         64         64
+10         70         70         70
+11         37         37         37
+12         36         36         36
+13         37         37         37
+14          2          2          2
+15          0          0          0
+
+Mid-clip interruption, worst case (any frame j of attack -> hurt frame 0): {'attack_v1': 24, 'attack_v2': 231}
+Death interrupting idle/attack/hurt, worst case (any frame -> death 0): {'idle': 70, 'attack_v1': 24, 'attack_v2': 231, 'hurt': 215}
+Wake frame 16 -> idle frame 0: 0

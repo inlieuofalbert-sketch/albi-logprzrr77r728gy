@@ -1,0 +1,36 @@
+{
+  "anchor": [
+    61,
+    38
+  ],
+  "partial_alpha": 0,
+  "base_strip_mismatches": 0,
+  "per_frame_difference_from_rest": [
+    0,
+    145,
+    211,
+    196,
+    192,
+    191,
+    215,
+    311,
+    293,
+    232,
+    356,
+    362,
+    372,
+    383,
+    368,
+    392,
+    392
+  ],
+  "main_game_tested": false,
+  "runtime_test": "Godot 4.7.2 Windows isolated 288-frame 60fps movie; runtime error log empty",
+  "palette_violations": 0,
+  "native_cell": [
+    80,
+    56
+  ],
+  "death_vs_ready_pixels": 392,
+  "contact_rows_checked": "y>=38 only; upper leaves may change during collapse"
+}

@@ -1,0 +1,35 @@
+{
+  "base_strip_mismatches": 0,
+  "anchor": [
+    61,
+    38
+  ],
+  "frame16_vs_frame0_pixels": 0,
+  "main_game_tested": false,
+  "palette_violations": 0,
+  "runtime_test": "Godot4.7.2 Windows isolated288frame60fps render, runtime error log empty, SpriteFrames17-frame nonloop assertion passed",
+  "native_cell": [
+    80,
+    56
+  ],
+  "per_frame_difference_from_rest": [
+    0,
+    207,
+    231,
+    217,
+    226,
+    224,
+    225,
+    226,
+    219,
+    226,
+    225,
+    224,
+    226,
+    217,
+    231,
+    207,
+    0
+  ],
+  "partial_alpha": 0
+}

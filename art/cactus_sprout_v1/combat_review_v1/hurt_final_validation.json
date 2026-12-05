@@ -1,0 +1,35 @@
+{
+  "native_cell": [
+    80,
+    56
+  ],
+  "runtime_test": "Godot 4.7.2 Windows isolated 288-frame 60fps movie; runtime error log empty",
+  "palette_violations": 0,
+  "per_frame_difference_from_rest": [
+    0,
+    48,
+    176,
+    215,
+    206,
+    206,
+    209,
+    210,
+    210,
+    209,
+    210,
+    210,
+    209,
+    209,
+    150,
+    51,
+    0
+  ],
+  "base_strip_mismatches": 0,
+  "anchor": [
+    61,
+    38
+  ],
+  "frame16_vs_frame0_pixels": 0,
+  "partial_alpha": 0,
+  "main_game_tested": false
+}

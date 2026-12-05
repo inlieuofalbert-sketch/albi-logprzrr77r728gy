@@ -1,0 +1,13 @@
+plant: 
+plant: 
+on : food 17.0 kills 5 lost 1 hp 0.0 t 23.033
+off: food 17.0 kills 5 lost 1 hp 0.0 t 23.05
+ok   stress: simulation identical with the sprout set on and off
+ok   stress: the Gulper was killed by enemies (1 plants lost)
+stress clip log counts: { "hurt": 5, "attack_suppressed_by_hurt": 3, "hurt_suppressed": 6, "attack_v1": 1, "death": 1 }
+ok   stress: repeated hits during a running hurt did not restart it (6 suppressed, 5 hurt clips)
+ok   stress: exactly one death clip, at t=12.45
+ok   stress: death never loops or returns to idle; it holds frame 16 (636 ticks drawn)
+ok   stress: the dead plant is never drawn alive alongside its death clip
+ok   stress: remains stay down until the wave ends
+SPROUT STRESS CHECKS: 7 ok, 0 failed

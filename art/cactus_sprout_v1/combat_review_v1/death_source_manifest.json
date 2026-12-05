@@ -1,0 +1,82 @@
+{
+  "anchor": [
+    61,
+    38
+  ],
+  "runtime_fps": 60,
+  "simulation_events": [],
+  "camera_degrees": 50,
+  "frame_duration_ms": 50,
+  "hold_final": true,
+  "frame_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "cell": [
+    80,
+    56
+  ],
+  "remains": "remains.png",
+  "loop": false,
+  "provenance": {
+    "endpoint_job": "d4fc9589-e3c5-4644-a26a-c156e7852535",
+    "cleanup": "palette quantization, binary alpha, per-frame integer alignment, bottom contact row restored",
+    "rejected_job": "1e113e8f-a700-47b4-a09d-40ed90c0a8a2",
+    "job": "27f13ec3-19c0-48da-8d74-6cdc3a88a2d1",
+    "remaining": 660,
+    "generator": "PixelLab animate_image",
+    "generations_used": 14,
+    "gallery": "8b95277f-ea1e-582f-9b41-23088f52ddf0"
+  },
+  "version": "v1",
+  "status": "review_candidate",
+  "asset": "common_cactus_sprout_combat_death",
+  "phases": {
+    "slump": [
+      4,
+      9
+    ],
+    "collapse": [
+      10,
+      14
+    ],
+    "eyes_close": [
+      0,
+      3
+    ],
+    "settle": [
+      15,
+      16
+    ]
+  },
+  "integration_notes": [
+    "Combat death only; never darkness",
+    "Hold final frame until simulation removes remains",
+    "No changes to hero feeding tracks"
+  ],
+  "atlas": {
+    "columns": 8,
+    "rows": 3,
+    "file": "sprout_death_atlas_v1.png"
+  },
+  "duration_ms": 850,
+  "grip_coordinates": null,
+  "directions": [
+    "front_elevated"
+  ]
+}

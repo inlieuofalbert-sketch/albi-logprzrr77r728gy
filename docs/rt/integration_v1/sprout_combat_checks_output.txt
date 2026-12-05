@@ -1,0 +1,33 @@
+run { "set": true, "atk": "v1" }: food 99.0 kills 27 paid 27 plants_lost 0 hp 19.0 wave 5 t 150.0
+run { "set": true, "atk": "v2" }: food 99.0 kills 27 paid 27 plants_lost 0 hp 19.0 wave 5 t 150.0
+run { "set": false, "atk": "v1" }: food 99.0 kills 27 paid 27 plants_lost 0 hp 19.0 wave 5 t 150.0
+ok   simulation food identical with the sprout set on (v1, v2) and off: 99.0
+ok   simulation kills identical with the sprout set on (v1, v2) and off: 27
+ok   simulation paid identical with the sprout set on (v1, v2) and off: 27
+ok   simulation plants_lost identical with the sprout set on (v1, v2) and off: 0
+ok   simulation hp identical with the sprout set on (v1, v2) and off: 19.0
+ok   simulation wave identical with the sprout set on (v1, v2) and off: 5
+ok   simulation t identical with the sprout set on (v1, v2) and off: 150.0
+attack v1 clip log counts: { "attack_v1": 35, "attack_v1_interrupts_attack_v1": 2, "hurt_interrupts_attack_v1": 1, "hurt": 2 }
+ok   attack v1: the stand-in Gulpers attacked on screen during waves (35 attack clips)
+ok   attack v1: hurt clips played on real hits (2)
+ok   attack v1: hurt never restarts while playing or within 0.15 s after (0 suppressed repeat hits)
+ok   attack v1: no attack clip starts while hurt is playing (0 attacks suppressed)
+ok   attack v1: a dead Gulper is never drawn alive
+ok   attack v1: one death clip per Gulper the simulation killed (0 deaths, 0 plants lost)
+ok   attack v1: death clips never go backwards, never loop, and end held on the remains frame 16
+ok   attack v1: attack frames stay within the clip (0..15)
+ok   attack v1: every return to idle lands on idle frame 0, the ready pose (34 returns)
+ok   attack v1: 3 grown Gulpers used the sprout set
+attack v2 clip log counts: { "attack_v2": 35, "attack_v2_interrupts_attack_v2": 2, "hurt_interrupts_attack_v2": 1, "hurt": 2 }
+ok   attack v2: the stand-in Gulpers attacked on screen during waves (35 attack clips)
+ok   attack v2: hurt clips played on real hits (2)
+ok   attack v2: hurt never restarts while playing or within 0.15 s after (0 suppressed repeat hits)
+ok   attack v2: no attack clip starts while hurt is playing (0 attacks suppressed)
+ok   attack v2: a dead Gulper is never drawn alive
+ok   attack v2: one death clip per Gulper the simulation killed (0 deaths, 0 plants lost)
+ok   attack v2: death clips never go backwards, never loop, and end held on the remains frame 16
+ok   attack v2: attack frames stay within the clip (0..16)
+ok   attack v2: every return to idle lands on idle frame 0, the ready pose (34 returns)
+ok   attack v2: 3 grown Gulpers used the sprout set
+SPROUT COMBAT CHECKS: 27 ok, 0 failed

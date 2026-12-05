@@ -1,0 +1,28 @@
+{
+  "runtime_test": "Godot 4.7.2 Windows: 480 frames at 60fps; final runtime error log empty; all four SpriteFrames resource assertions pass",
+  "new_generation_cost": 0,
+  "source_atlases": [
+    {
+      "unchanged": true,
+      "asset": "idle",
+      "sha256": "EC894C9CD3B96C8D8CC188EE7278038A424B32D7FC22A13D37834D60BC355FC0"
+    },
+    {
+      "unchanged": true,
+      "asset": "attack",
+      "sha256": "624B2C50D5C22701F5736CA5C34AED2124A70E2C418CAB53F1DEFB6EFA06E45A"
+    },
+    {
+      "unchanged": true,
+      "asset": "hurt",
+      "sha256": "A2F18558FEA4FB1CA7C8FC1211E52852D989E53A22D2768F30A3C41B2754B752"
+    },
+    {
+      "unchanged": true,
+      "asset": "death",
+      "sha256": "3AED4862D908DC37DAC61EAFED718A0AC5FDE91283587D476B123B0BD9016231"
+    }
+  ],
+  "main_game_modified": false,
+  "test_scope": "isolated art playback, no combat simulation"
+}

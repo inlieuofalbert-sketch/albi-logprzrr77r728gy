@@ -28,6 +28,8 @@ var view: TextureRect
 var root: Control
 var face: Font
 var show_inspector: bool = true
+var note: String = ""
+var note_until: int = 0
 
 var hp_text: Label
 var hp_bar: ColorRect
@@ -363,6 +365,9 @@ func refresh() -> void:
 	floor_sub.add_theme_color_override("font_color", GOLD if game.paused else MUTED)
 	if game.paused:
 		floor_sub.text = "PAUSED"
+	if Time.get_ticks_msec() < note_until:
+		floor_sub.text = note
+		floor_sub.add_theme_color_override("font_color", GREEN)
 	# food
 	food_text.text = "FOOD  %d" % floori(sim.food)
 	food_sub.text = "" if g.is_empty() else "GARDEN  +%.2f/S" % float(g["garden_rate"])
@@ -509,3 +514,9 @@ func show_overlay(r: Rect2) -> void:
 func fit_overlay() -> void:
 	if overlay.visible:
 		overlay.size = Vector2(overlay.size.x, overlay_box.size.y + 12)
+
+
+## Short developer-toggle confirmation in the floor island (e.g. "ATTACK V2"), 1.5 s.
+func flash_note(text: String) -> void:
+	note = text
+	note_until = Time.get_ticks_msec() + 1500

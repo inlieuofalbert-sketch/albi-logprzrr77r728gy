@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ok   all 45 supplied SpriteFrames parse in Godot 4.7.2 with the expected frame counts, 80x56 regions, 8-column atlases and 60 fps []
+ok   98 imported atlases are lossless with no mipmaps; the view and scenes force nearest filtering
+ok   vine-feed and mouth-entry body atlases are pixel-identical to the approved junction body atlas (one Albi, same anchors)
+ok   hold body is the idle pose in all 96 frames; bite clip frames 0 and 23 equal the idle body (bite replaces the body track, never a second Albi)
+ok   atlases carry transparency (transparent cell corners)
+ok   mouth_front is empty outside frames 50-54 and confined to the mouth region in 50-54 (no full-body foreground)
+ok   view draw order back-to-front is body / rear / prey / front / mouth_front [&"prey_back", &"body", &"rear", &"prey", &"front", &"mouth"], the stone lip above; prey_back is only for a corpse sliding out from behind Albi
+ok   rat: uninterrupted runtime (live demo) reproduces all 96 authored vine-feed frames pixel-for-pixel from separate tracks (prey recomposed from 24 poses) []
+ok   rat: a runtime hold of 48 ticks at the grip with one sim bite reproduces the 144-frame continuous demo pixel-for-pixel (144 frames; vine resume branch, bite on the body track only) []
+ok   rat: in that run the sim pays once, on demo frame 103 (= feed frame 55 after the illustrative 48-tick pause)
+ok   roach: uninterrupted runtime (live demo) reproduces all 96 authored vine-feed frames pixel-for-pixel from separate tracks (prey recomposed from 24 poses) []
+ok   roach: a runtime hold of 48 ticks at the grip with one sim bite reproduces the 144-frame continuous demo pixel-for-pixel (144 frames; vine resume branch, bite on the body track only) []
+ok   roach: in that run the sim pays once, on demo frame 103 (= feed frame 55 after the illustrative 48-tick pause)
+ok   mouth entry, vine and root styles, rat and roach, live and corpse: prey stays visible on top of the body in frames 48-54, frames 52-54 show it only inside the mouth, and it is gone from 55 (no whole-body occlusion, no early disappearance)
+ok   holds interrupted at every feed position -17..54 (lead-in, capture, grip, pull, mouth entry), rat and roach, live and corpse, 1/9/48/120 ticks: food frame 55 appears exactly once, on the sim's pay tick; prey is drawn on every tick before it and never after
+ok   prey phase never resets: live prey advances exactly one phase per tick through capture, hold, bite and resume; corpses keep one fixed pose (no live struggle)
+ok   one body track at all times; the sim bite plays the bite clip on the body track whenever Albi's body is in its idle pose (interruptions before frame 40), and is not shown once his mouth is open (40-54)
+ok   no grip jump: on every tick of every hold, wait, ease-back and catch-up the prey sits exactly on the authored grip for the frame shown, and the shown frame moves by at most 2 per tick (largest prey move 5.1 native px in one tick, when catch-up skips a frame; the authored feed moves up to 2.2 px per frame)
+     vine phase discontinuity by state: { "free": 8, "catch_up": 8, "ease": 2, "late": 1 }   pull-start snap max: 8
+ok   vine phase never restarts: in the hold loop it advances one phase per tick; when the pull resumes it continues on the authored branch nearest the running phase (snap at most 8 of 32 phases, prey and grip exact); ease-back plays the pull backwards and catch-up skips phases (no reset)
+     vine phase snaps (max over interrupt positions): 8   positions with a frozen vine during the hold: 27, 40-54, 27, 40-54, 27, 40-54, 27, 40-54
+ok   cancel (death, removed target, replaced meal) at any tick clears prey, vine and mouth tracks at once and leaves the idle body; no stale prey []
+ok   Albi's death clears the tail, the bite and every track
+ok   back-to-back meals: the first gulp stays readable (>= 10 of the 14 gulp body frames shown, recovery compressed by at most 1.31x into the next lead-in), the old vine has retracted before the new one emerges, and Albi returns to full idle after the last meal
+ok   approach handoffs revalidated: the v1 rat settle no longer matches the new feeds' frame 0 (204 px off); drawn with a (2,-1) px repair it is pixel-identical for vine, root v2 and continuous feeds; the roach walk loop at phase 0 with a (-10,1) repair is identical to the roach feeds' frame 0
+ok   walk phase is driven by distance and lands on the handoff pose exactly on arrival (rat phase 23 then the 12-frame settle, roach phase 0); position changes only by the travelled distance (max 1.30 px per step)
+     slides { "positions": 144, "max_step_px": 4.0, "face_crossings": [], "not_at_grip_by_frame_8": [] }
+ok   real-position corpses: 144 start positions around Albi's reach slide to the grip start by feed frame 8 without teleporting (max 4.0 native px per tick), drawn behind Albi while a corpse that lay behind him is still overlapping him, and never moving onto his face (eyes, cheeks) in front of him
+     [{"albi_meals_paid":9,"bite_ticks_shown":1080,"food":35.0,"frame55_on_pay_tick":9,"holds":0,"identical_with_visuals_off":true,"kills":13,"max_start_offset_px":53.2353248596191,"meals_started":9,"seed":3},{"albi_meals_paid":16,"bite_ticks_shown":1344,"food":56.0,"frame55_on_pay_tick":16,"holds":1,"identical_with_visuals_off":true,"kills":18,"max_start_offset_px":52.2398300170898,"meals_started":16,"seed":6},{"albi_meals_paid":14,"bite_ticks_shown":1320,"food":51.0,"frame55_on_pay_tick":14,"holds":0,"identical_with_visuals_off":true,"kills":17,"max_start_offset_px":52.6117858886719,"meals_started":14,"seed":11}]
+ok   simulation outcomes (food, kills, Albi HP, paid body ids) are identical with the v2 visuals on and off, seeds 3, 6 and 11 over 150 s; the visuals never pay, damage or change targets
+ok   every Albi meal in those runs shows feed frame 55 on the exact tick the simulation pays, and never before
+
+27 ok, FAILS: 0  (report: /root/.local/share/godot/app_userdata/Magical Gardener/feed_v2_checks.json)

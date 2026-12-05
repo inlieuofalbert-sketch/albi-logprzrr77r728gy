@@ -1,0 +1,79 @@
+{
+  "phases": {
+    "inhale": [
+      0,
+      4
+    ],
+    "rest": [
+      12,
+      15
+    ],
+    "exhale": [
+      5,
+      11
+    ]
+  },
+  "provenance": {
+    "animation": "PixelLab animate_image",
+    "reference": "PixelLab Pro Flash",
+    "generations_used": 2,
+    "reference_job": "24f63a2f-2e84-4208-aa11-79001e194898 (reused)",
+    "postprocess": "reuse exact wake final reference, nearest locked-palette correction, restore reference basal strip y>=34, repack8columns; frames15-16 restored to reference; reference eye region restored except blink frames9-10",
+    "animation_job": "deadca05-e99b-4e0d-acb3-1ebffe0a24a5"
+  },
+  "separate_effects_queued": [
+    "drool",
+    "Zs"
+  ],
+  "atlas": {
+    "file": "seedling_sleep_atlas_v1.png",
+    "rows": 3,
+    "columns": 8,
+    "size": [
+      640,
+      168
+    ]
+  },
+  "loop_duration_ms": 1600,
+  "frame_duration_ms": 100,
+  "terminal_reference_frame": 16,
+  "status": "review_candidate",
+  "cell": [
+    80,
+    56
+  ],
+  "directions": [
+    "front_elevated"
+  ],
+  "growth_or_combat_trigger": false,
+  "asset": "cactus_sprout_awake_idle",
+  "anchor": [
+    61,
+    38
+  ],
+  "frame_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "runtime_fps": 60,
+  "camera_degrees": 50,
+  "version": "v1",
+  "blink_frames": [
+    9,
+    10
+  ]
+}

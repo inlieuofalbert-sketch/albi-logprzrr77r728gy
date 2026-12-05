@@ -1,0 +1,79 @@
+{
+  "asset": "common_cactus_sprout_melee_body_bump",
+  "frame_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "status": "review_candidate_not_approved",
+  "source_frame_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+  ],
+  "loop": false,
+  "cell": [
+    80,
+    56
+  ],
+  "anchor": [
+    61,
+    38
+  ],
+  "main_project_modified": false,
+  "proposed_visual_contact": {
+    "status": "art marker only; simulation owns damage",
+    "frame": 8,
+    "time_ms": 250
+  },
+  "no_gameplay_rule_change": true,
+  "duration_ms": 531.25,
+  "frame_duration_ms": 31.25,
+  "atlas": {
+    "file": "sprout_melee_atlas_v2.png",
+    "columns": 8,
+    "rows": 3
+  },
+  "provenance": {
+    "recovery": "reversed clean generated poses",
+    "rejected_recovery": "f84d7e9d-b346-46f7-b0b5-538cc81c9669",
+    "contact_edit": "841367a1-4824-486d-b642-324459a80a13",
+    "total_generations": 14,
+    "remaining_after": 646,
+    "into_contact": "5ce7857f-9a7f-469e-8aec-1e8b8d842fd2",
+    "generator": "PixelLab",
+    "rejected_attack": "5ee62a5a-de40-4d54-b875-bc0d99a407a6"
+  },
+  "directions": [
+    "screen_right"
+  ],
+  "version": "v2"
+}

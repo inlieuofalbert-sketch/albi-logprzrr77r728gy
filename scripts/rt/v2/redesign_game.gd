@@ -311,6 +311,14 @@ func _draw_plant_end(c: Dictionary, end: Dictionary) -> void:
 		return
 	# stand-in marks so a placeholder form reads at a glance (labelled; no new art)
 	var p: Vector2 = P(end["pos"])
+	_standin_marks(c, p)
+	if c["absorb_kind"] != "" and float(c["absorbed"]) > 0.0:
+		var need: float = float(sim.cfg["branches"][c["absorb_kind"]]["cost"])
+		var col: Color = Color(1.0, 0.85, 0.35) if c["absorb_kind"] == "suncabbage" else Color(0.75, 0.5, 1.0)
+		draw_arc(p + Vector2(0, -30), 30, -PI / 2, -PI / 2 + TAU * float(c["absorbed"]) / need, 20, col, 3)
+
+
+func _standin_marks(c: Dictionary, p: Vector2) -> void:
 	match String(c["species"]):
 		"tank", "tank_pads", "tank_hook", "tank_jaws":
 			draw_arc(p + Vector2(0, -26), 34, PI * 1.1, PI * 1.9, 12, Color("a8c76b"), 5)
@@ -331,10 +339,6 @@ func _draw_plant_end(c: Dictionary, end: Dictionary) -> void:
 			draw_circle(p + Vector2(0, -88), 7 + 2 * sin(sim.t * 4.0), Color(0.75, 0.5, 1.0, 0.8))
 		"bulb":
 			draw_circle(p + Vector2(0, -40), 14, Color(0.9, 0.6, 0.75, 0.55))
-	if c["absorb_kind"] != "" and float(c["absorbed"]) > 0.0:
-		var need: float = float(sim.cfg["branches"][c["absorb_kind"]]["cost"])
-		var col: Color = Color(1.0, 0.85, 0.35) if c["absorb_kind"] == "suncabbage" else Color(0.75, 0.5, 1.0)
-		draw_arc(p + Vector2(0, -30), 30, -PI / 2, -PI / 2 + TAU * float(c["absorbed"]) / need, 20, col, 3)
 
 
 func _draw_sprout_deaths() -> void:

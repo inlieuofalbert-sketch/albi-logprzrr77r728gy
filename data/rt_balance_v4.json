@@ -1,0 +1,487 @@
+{
+ "_note": "Sprout dock v4 (77.37): v3 + Sprout-first lineage and in-place Bulb evolution. All values provisional.",
+ "world": {
+  "w": 1920,
+  "h": 1400,
+  "wall_y": 110,
+  "margin": 40,
+  "heart": [
+   960,
+   650
+  ],
+  "spawn_offscreen": 40,
+  "side_max_y": 1100
+ },
+ "food": {
+  "start": 4
+ },
+ "albi": {
+  "hp": 20,
+  "damage": 1.0,
+  "reach": 120,
+  "cooldown": 0.9,
+  "radius": 52,
+  "swallow_time": 1.2,
+  "swallow_mult": 1.0,
+  "upgrades": {
+   "bite": {
+    "label": "Sharpen bite",
+    "cost": 5,
+    "cost_step": 3,
+    "damage": 1.0,
+    "effect": "+1 bite damage"
+   },
+   "rind": {
+    "label": "Thicken rind",
+    "cost": 5,
+    "cost_step": 3,
+    "max_hp": 8,
+    "heal": 8,
+    "effect": "+8 max HP and heal 8"
+   },
+   "aggro": {
+    "label": "Heart aggro",
+    "cost": 6,
+    "cost_step": 4,
+    "effect": "+1 aggro level: Albi and every Heartbud pull more enemy attention"
+   }
+  }
+ },
+ "aggro": {
+  "_note": "An enemy scores each reachable target as distance minus bonus and attacks the lowest. Heart = Albi on the active floor, Heartbud on a garden floor.",
+  "heart_bonus": {
+   "rat": 300,
+   "big_rat": 300,
+   "drain_rat": 260,
+   "roach": 0,
+   "drain_beetle": 40
+  },
+  "plant_bonus": {
+   "rat": 0,
+   "big_rat": 0,
+   "drain_rat": 0,
+   "roach": 160,
+   "drain_beetle": 160
+  },
+  "per_level": 140,
+  "tank_taunt": 320,
+  "retarget_every": 1.5
+ },
+ "creep": {
+  "heart_radius": 300,
+  "plant_radius": 220,
+  "footprint": 34,
+  "spacing": 72
+ },
+ "capacity": {
+  "base": 3,
+  "bulb_bonus": 2
+ },
+ "plants": {
+  "sprout": {
+   "label": "Common sprout",
+   "cost": 4,
+   "cost_step": 1,
+   "hp": 8,
+   "grow_time": 8.0,
+   "reach": 95,
+   "damage": 0.6,
+   "cooldown": 1.1,
+   "kind": "melee"
+  },
+  "bulb": {
+   "label": "Nursery Bulb",
+   "cost": 10,
+   "cost_step": 4,
+   "hp": 12,
+   "grow_time": 15.0,
+   "kind": "support",
+   "slot": false
+  },
+  "tank": {
+   "label": "Cactus Tank",
+   "hp": 22,
+   "reach": 105,
+   "damage": 0.8,
+   "cooldown": 1.2,
+   "kind": "melee",
+   "targets": 1,
+   "taunt": true
+  },
+  "tank_pads": {
+   "label": "Padwall Tank",
+   "hp": 30,
+   "reach": 110,
+   "damage": 0.6,
+   "cooldown": 1.1,
+   "kind": "melee",
+   "targets": 3,
+   "taunt": true,
+   "text": "Broad green pads brace against several small vermin: hits up to 3 at once."
+  },
+  "tank_hook": {
+   "label": "Hookrib Tank",
+   "hp": 26,
+   "reach": 110,
+   "damage": 1.0,
+   "cooldown": 1.2,
+   "kind": "melee",
+   "targets": 2,
+   "pin": 1.5,
+   "pin_slow": 0.4,
+   "taunt": true,
+   "text": "A hooked rib pins the toughest pest (slowed 60% for 1.5 s) while screening one more."
+  },
+  "tank_jaws": {
+   "label": "Thornjaw Tank",
+   "hp": 24,
+   "reach": 105,
+   "damage": 2.6,
+   "cooldown": 1.6,
+   "kind": "melee",
+   "targets": 1,
+   "heavy_first": true,
+   "ignore_small_hp": 3,
+   "taunt": true,
+   "text": "Pale thorn-lined jaws clamp one heavy threat; small pests can slip past."
+  },
+  "needle": {
+   "label": "Needle Cactus",
+   "hp": 8,
+   "range": 300,
+   "damage": 0.8,
+   "cooldown": 1.1,
+   "shot_speed": 650,
+   "kind": "ranged"
+  },
+  "suncabbage": {
+   "label": "Suncabbage",
+   "hp": 14,
+   "kind": "sun",
+   "sun_rate": 0.25
+  },
+  "manawick": {
+   "label": "Mana Wick",
+   "hp": 10,
+   "kind": "mana",
+   "mana_rate": 0.2
+  },
+  "dewcup": {
+   "label": "Dew Cup",
+   "hp": 10,
+   "kind": "water",
+   "catch_radius": 120,
+   "scoop_every": 1.5
+  }
+ },
+ "branches": {
+  "_note": "First branch of a grown common sprout. cost = evolution energy (sunlight first, dungeon energy may substitute). self_charge: a sprout standing on the right spot absorbs its own energy toward this branch (lets the first collector grow before anything is banked).",
+  "tank": {
+   "cost": 4,
+   "role": "combat",
+   "text": "Sturdy melee guard that draws pests (taunt)."
+  },
+  "suncabbage": {
+   "cost": 6,
+   "role": "resource",
+   "needs": "lit",
+   "self_charge": 0.3,
+   "text": "Collects sunlight (evolution energy) in a lit, connected patch. No attack."
+  },
+  "dewcup": {
+   "cost": 3,
+   "role": "utility",
+   "needs": "water",
+   "unlock": "any_suncabbage",
+   "text": "Catches potable water at the B1F pipe or scoops the puddle. No attack."
+  },
+  "manawick": {
+   "cost": 6,
+   "role": "resource",
+   "needs": "deposit",
+   "self_charge": 0.2,
+   "text": "Draws dungeon energy from a local deposit. No attack."
+  },
+  "needle": {
+   "cost": 6,
+   "role": "ranged",
+   "unlock": "any_tank",
+   "text": "Earned ranged escalation: spits needles at range."
+  }
+ },
+ "tank_evolution": {
+  "cost": 10,
+  "pads_min_sun_share": 0.75,
+  "jaws_max_sun_share": 0.25,
+  "presets": [
+   [
+    10,
+    0
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    0,
+    10
+   ]
+  ],
+  "_note": "Second evolution of a Cactus Tank. The share of sunlight in the 10 energy spent decides the form (77.29 example)."
+ },
+ "graft": {
+  "cost": 4,
+  "duration": 8.0,
+  "overlap_power": 0.6,
+  "min_strength_to_fire": 0.25
+ },
+ "prey": {
+  "rat": {
+   "label": "rat",
+   "hp": 3,
+   "speed": 62,
+   "damage": 1,
+   "cooldown": 1.2,
+   "radius": 24,
+   "swallow": 3,
+   "digest": 1,
+   "small": true,
+   "target": "heart",
+   "scale": 1.0
+  },
+  "big_rat": {
+   "label": "big rat",
+   "hp": 5,
+   "speed": 55,
+   "damage": 1,
+   "cooldown": 1.2,
+   "radius": 28,
+   "swallow": 4,
+   "digest": 1,
+   "target": "heart",
+   "scale": 1.25
+  },
+  "roach": {
+   "label": "roach",
+   "hp": 3,
+   "speed": 50,
+   "damage": 1,
+   "cooldown": 1.4,
+   "radius": 22,
+   "swallow": 2,
+   "digest": 1,
+   "small": true,
+   "target": "plant",
+   "scale": 1.0
+  },
+  "drain_rat": {
+   "label": "drain rat",
+   "hp": 5,
+   "speed": 68,
+   "damage": 2,
+   "cooldown": 1.2,
+   "radius": 26,
+   "swallow": 4,
+   "digest": 1,
+   "target": "heart",
+   "scale": 1.2
+  },
+  "drain_beetle": {
+   "label": "drain beetle",
+   "hp": 6,
+   "speed": 48,
+   "damage": 1,
+   "cooldown": 1.2,
+   "radius": 24,
+   "swallow": 3,
+   "digest": 1,
+   "target": "plant",
+   "scale": 1.15
+  }
+ },
+ "bodies": {
+  "digest_time": 14.0,
+  "rot_time": 25.0
+ },
+ "arrivals": {
+  "_note": "Continuous encounters: one arrival at a time, off-screen, whenever the interval elapses AND the floor is under its active-enemy cap. Interval and cap ease with ACTIVE time on that floor. No waves, counters, payouts or clear-all gates.",
+  "b1f": {
+   "first_at": 2.5,
+   "first_kind": "rat",
+   "hold_until_first_meal": 16.0,
+   "interval_start": 7.0,
+   "interval_min": 2.8,
+   "interval_drop_per_min": 0.9,
+   "max_active_start": 2,
+   "max_active_per_min": 1.0,
+   "max_active_cap": 6,
+   "mix": [
+    [
+     "rat",
+     1.0,
+     0.0
+    ],
+    [
+     "roach",
+     0.1,
+     0.12
+    ],
+    [
+     "big_rat",
+     0.0,
+     0.04
+    ]
+   ],
+   "pair_chance": 0.0
+  },
+  "b2f": {
+   "first_at": 8.0,
+   "first_kind": "drain_rat",
+   "hold_until_first_meal": 0.0,
+   "interval_start": 6.5,
+   "interval_min": 2.4,
+   "interval_drop_per_min": 0.8,
+   "max_active_start": 2,
+   "max_active_per_min": 1.0,
+   "max_active_cap": 7,
+   "mix": [
+    [
+     "drain_rat",
+     1.0,
+     0.0
+    ],
+    [
+     "drain_beetle",
+     0.35,
+     0.08
+    ],
+    [
+     "rat",
+     0.3,
+     0.0
+    ],
+    [
+     "roach",
+     0.2,
+     0.05
+    ]
+   ],
+   "pair_chance": 0.4,
+   "pair_gap": 0.6,
+   "_note": "Test values v2b: an 8 s settling window after descent, then pairs from opposite sides; ramps by active time. Needs playtest."
+  },
+  "garden_interval_mult": 2.2,
+  "garden_max_active_mult": 0.5,
+  "_mix_note": "mix rows: [kind, weight at 0 min, weight added per active minute]"
+ },
+ "sun": {
+  "_note": "Only B1F has overhead sunlight. Lit patches are the v6 grate pools (native-pixel polygons). Albi's cell is outside both.",
+  "patches_native": [
+   [
+    [
+     85,
+     108
+    ],
+    [
+     149,
+     108
+    ],
+    [
+     162,
+     132
+    ],
+    [
+     92,
+     132
+    ]
+   ],
+   [
+    [
+     323,
+     209
+    ],
+    [
+     385,
+     209
+    ],
+    [
+     403,
+     236
+    ],
+    [
+     333,
+     236
+    ]
+   ]
+  ],
+  "transfer_unit": 1.0
+ },
+ "mana": {
+  "deposits": {
+   "b2f": [
+    [
+     1180,
+     820,
+     90
+    ]
+   ]
+  },
+  "transfer_unit": 1.0
+ },
+ "water": {
+  "_note": "One B1F water budget, two collection points. Every pipe drip is either caught (enters a Dew Cup once) or falls into the puddle; uncaught drops refill the puddle up to its capacity, overflow runs off. Water job: heals the colony (Water command).",
+  "pipe": [
+   1272,
+   205
+  ],
+  "puddle": [
+   1376,
+   368
+  ],
+  "drip_every": 2.5,
+  "puddle_cap": 12,
+  "puddle_start": 4,
+  "heal_cost": 2,
+  "heal_hp": 6
+ },
+ "stability": {
+  "_note": "Hands-off floor check (replaces the marked trial wave). Measuring starts once an enemy actually engages (bites or is bitten). A player command invalidates the attempt. Albi may take hits and enemies may remain alive.",
+  "duration": 40.0,
+  "min_albi_hp_frac": 0.5,
+  "max_plants_lost": 0,
+  "unlock_meals": 2,
+  "unlock_grown_plants": 1
+ },
+ "heartbud": {
+  "hp": 10,
+  "label": "Heartbud"
+ },
+ "persist_path": "user://rt_v4_test/hive.json",
+ "save_path": "user://rt_v4_test/run_save.txt",
+ "traits": {},
+ "_changes_v2b": "After the first recorded playthrough: tank_taunt 90->320 (a grown Tank now pulls vermin off Albi/Heartbud unless aggro is upgraded), sprout reach 75->95, Tank reach 85->105/110, B2F settling window 8 s and gentler start, garden floors keep the pressure they were held at. All provisional.",
+ "feed": {
+  "_note": "Meal sequence (77.25 / 77.34): pull -> mouth entry -> chew -> gulp to confirmed swallow (payout, unchanged point) -> digestion cooldown. Ticks at 60 Hz. pull 65 ticks = the old claim-to-feed-frame-48 time; entry 4 ticks = feed frames 48-51; chew 2 cycles x 32 ticks (candidate timing 2 ticks/frame x 16 frames); gulp 3 ticks = frames 52-54, frame 55 shows on the payment tick. Digestion 150 ticks from confirmed swallow.",
+  "pull_ticks": 65,
+  "entry_ticks": 4,
+  "chew_cycle_ticks": 32,
+  "chew_cycles": 2,
+  "gulp_ticks": 3,
+  "digest_time": 2.5
+ },
+ "mage": {
+  "_note": "Interim Mage Mana (pool / regen are placeholders). Nature Heal per the 77.35 sheet proposal: 3 Mage Mana, restores 3 HP, 6 s cooldown, clamped to missing HP.",
+  "mana_max": 10,
+  "mana_start": 8,
+  "mana_regen": 0.2,
+  "heal_cost": 3,
+  "heal_hp": 3,
+  "heal_cooldown": 6.0
+ },
+ "bulb_evolve": {
+  "_note": "77.37 / Sprout Evolutions sheet pilot values: 6 Morsels, 6 s. Charged once. Growing Bulb keeps the Sprout slot, keeps full root reach, does not attack; at simulation maturity it frees the slot and adds capacity.bulb_bonus (+2).",
+  "cost": 6,
+  "time": 6.0,
+  "anim_frame_s": 0.08
+ }
+}

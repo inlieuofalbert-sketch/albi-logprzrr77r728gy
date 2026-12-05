@@ -1,0 +1,46 @@
+ok   dock 1 PLANT creates a common Sprout seedling on legal creep
+ok   the direct-plant Bulb command is gone (key 2 retired; plant("bulb") refused: Bulbs now grow from a grown Sprout: select it and Evolve.)
+ok   a seedling offers no evolution until it has grown
+ok   three grown Sprouts: 3/3
+ok   planting is blocked at 3/3
+ok   E opens the Evolve tray (grid closed)
+ok   Bulb card pressed in the tray
+ok   the evolution happened during active combat (Albi biting)
+ok   charged once: 6 Morsels
+ok   same unit id (2) and position
+ok   root links unchanged (supply tree identical)
+ok   while growing the readout stays 3/3 (slot held)
+ok   pressing again spends nothing (no longer a Sprout)
+ok   combat keeps running with the tray open (sim +7.0 s)
+ok   simulation maturity after ~6 s: one capacity grant
+ok   3/3 became 2/5 at maturity
+ok   the mature Bulb keeps its root link
+ok   a mature support Bulb has no melee attack
+ok   planting is open again (2/5)
+ok   the growing Bulb does not attack (decision: it is busy growing) - 25% grown
+ok   (before reload) it matured once
+ok   reload mid-growth: Bulb 25% grown, Morsels 19, 3/3 restored
+ok   one charge in total, not re-charged by the reload
+ok   after reload it matures once: one grant, 2/5
+ok   Bulb mature, five Sprouts: 5/5
+ok   the Bulb dies: capacity 5 -> 3, the other 5 plants stay alive
+ok   over cap (5/3): fresh planting blocked
+ok   a growing Bulb that dies: no capacity change, other plants alive
+ok   a v3 test save with existing Bulbs loads into v4
+ok   same readout after load: 1/5
+ok   the legacy growing Bulb matures under its old rule (+2 once): 1/7
+ok   losing a legacy Bulb removes its bonus; others stay
+ok   U while Evolve is open: the grid replaces the tray
+ok   E while the grid is open: the tray replaces the grid
+ok   the tray fits the 480x270 native grid above the dock and leaves Albi visible ([P: (262.0, 156.0), S: (212.0, 78.0)])
+ok   the grid also leaves Albi and the dock clear ([P: (262.0, 34.0), S: (216.0, 196.0)])
+ok   no tray or grid text below the HUD minimum (fs 5 = 6 px at native, 12 px on screen)
+ok   tray shows live costs and real lock reasons ["bulb: 6 MORSELS", "tank: Needs 4 energy (has 0.0 absorbed, 0.0 banked).", "suncabbage: Requires sunlight (a lit grate patch on B1F)."]
+ok   Nature Heal (H) works with the Evolve tray open
+ok   ...and with the upgrade grid open
+ok   upgrade purchases still work from the grid (Long Vine)
+ok   Bulb frames are 80x56 at the Sprout's pivot (61,38)
+ok   growth frames play once, hold the last pose while growing, then the mature sprite at simulation maturity ["0", "1", "2", "3", "4", "5", "6", "idle"]
+ok   Quick Nursery shortens Bulb growth 6.0 -> 5.4 s
+
+44 ok, 0 failed

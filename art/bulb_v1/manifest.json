@@ -1,0 +1,22 @@
+{
+  "cell_px": [
+    80,
+    56
+  ],
+  "pivot_px": [
+    61,
+    38
+  ],
+  "columns": 7,
+  "duration_s_per_frame": 0.08,
+  "loop": false,
+  "capacity_signal": "simulation_mature",
+  "source_frame_0": "Awake idle package frames/00.png",
+  "source_asset": "grown_sprout",
+  "target": "nursery_bulb",
+  "same_unit_id": true,
+  "allows_evolve_at_cap": true,
+  "used_slots_while_growing": 1,
+  "used_slots_mature": 0,
+  "prototype_slots_added": 2
+}

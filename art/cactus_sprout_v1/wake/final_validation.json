@@ -1,0 +1,16 @@
+{
+  "base_strip_mismatches": 0,
+  "main_game_tested": false,
+  "partial_alpha": 0,
+  "start_vs_stage4_rest_pixels": 0,
+  "palette_violations": 0,
+  "native_cell": [
+    80,
+    56
+  ],
+  "final_vs_ready_pixels": 0,
+  "anchor": [
+    61,
+    38
+  ]
+}

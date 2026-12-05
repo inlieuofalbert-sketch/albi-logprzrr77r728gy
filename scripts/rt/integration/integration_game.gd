@@ -9,7 +9,10 @@ extends "res://scripts/rt/rt_game.gd"
 ##     corpses. Food is still paid only by RtSim.
 ##   - Rats and roaches: approach-package walk cycles (rat walk v1, roach walk v1) on the native grid,
 ##     phase from distance walked; corpses use the feed's corpse pose, so the claim causes no sprite swap.
-## Not swapped (no approved asset): plants and sprouts, projectiles and hit effects, big/drain rats and
+##   - Offspring while growing: cactus seedling sleep loops, stages 1-4 by the simulation's grow fraction
+##     (77.25, review candidates), then the one-shot wake clip when the simulation reports "grown"; after
+##     that the species' legacy sprite. Growth, maturity and combat stay owned by RtSim.
+## Not swapped (no approved asset): grown plants, projectiles and hit effects, big/drain rats and
 ## drain beetles (legacy sprites), the garden clone (legacy pot sprite), Albi idle animation.
 ## HUD: approved botanical UI v1 (catalog 77.21) on the native grid (BotanicalHud). Keys: 1-4 action cells,
 ## 5-0 floor actions when available, G graft, S speed, Space pause, Tab inspector, Esc / right-click cancel.
@@ -40,6 +43,10 @@ var acc: float = 0.0
 var last_impact: float = -99.0
 var _atlas_cache: Dictionary = {}
 var hud: BotanicalHud  # approved botanical UI v1 (77.21), bound to RtSim state
+var woke_at: Dictionary = {}  # plant id -> sim time the simulation reported it grown (starts the wake clip)
+const SPROUT := "res://art/cactus_sprout_v1/"
+const SPROUT_ANCHOR := Vector2(61, 38)
+const WAKE_LEN := 17 * 0.05
 
 
 func _ready() -> void:
@@ -57,6 +64,7 @@ func new_run(inherited: Dictionary) -> void:
 	vw = bridge.rt.view()
 	walked.clear()
 	last_pos.clear()
+	woke_at.clear()
 
 
 ## ground -> native 480 x 270 (same mapping as the feed tests)
@@ -95,6 +103,9 @@ func _process(delta: float) -> void:
 			sim.step(1.0 / 60.0)
 			var fresh: Array = sim.events.slice(before)
 			vw = bridge.update(sim, fresh)
+			for e: Dictionary in fresh:
+				if e["fx"] == "grown":
+					woke_at[int(e["id"])] = sim.t
 			_walk_track()
 			env.step(1.0 / 60.0)
 			_env_impacts(fresh)
@@ -385,3 +396,27 @@ func _show_lost() -> void:
 				func() -> void: _save_lineage(s), w)
 	hud.obutton("START A NEW RUN WITHOUT A SEED", func() -> void: _save_lineage({}), w)
 	hud.show_overlay(Rect2(83, 60, w + 14, 0))
+
+
+# ---------------- cactus seedlings (77.25) ----------------
+
+## Growing offspring sleep as cactus seedlings (stage by grow fraction); right after the simulation reports
+## a plant grown, its wake clip plays once (0.85 s), then the species sprite takes over.
+func _plant_sprite(c: Dictionary, end: Dictionary) -> Dictionary:
+	if legacy_view or end["end"] != "only":
+		return super._plant_sprite(c, end)
+	var grow: float = float(c["grow"])
+	var id: int = int(c["id"])
+	var path: String
+	var frame: int
+	if grow < 1.0:
+		var stage: int = clampi(int(grow * 4.0), 0, 3) + 1
+		path = SPROUT + "stage%d_sleep/atlas.png" % stage
+		frame = posmod(int((sim.t + id * 0.37) / 0.1), 16)  # staggered so neighbours don't breathe in sync
+	elif woke_at.has(id) and sim.t - float(woke_at[id]) < WAKE_LEN:
+		path = SPROUT + "wake/atlas.png"
+		frame = mini(16, int((sim.t - float(woke_at[id])) / 0.05))
+	else:
+		return super._plant_sprite(c, end)
+	return {"tex": _atlas(path, frame), "rect": Rect2(-SPROUT_ANCHOR * S, Vector2(80, 56) * S), "mod": Color(1, 1, 1),
+			"xf": Transform2D(0.0, P(end["pos"]))}

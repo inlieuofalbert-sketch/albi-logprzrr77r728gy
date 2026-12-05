@@ -1,0 +1,35 @@
+{
+  "per_frame_difference_from_rest": [
+    0,
+    1,
+    1,
+    24,
+    108,
+    102,
+    103,
+    121,
+    143,
+    143,
+    142,
+    141,
+    141,
+    97,
+    44,
+    0,
+    0
+  ],
+  "anchor": [
+    61,
+    38
+  ],
+  "main_game_tested": false,
+  "partial_alpha": 0,
+  "frame16_vs_frame0_pixels": 0,
+  "base_strip_mismatches": 0,
+  "runtime_test": "Godot 4.7.2 Windows isolated 192-frame 60fps movie; render_error.log empty",
+  "native_cell": [
+    80,
+    56
+  ],
+  "palette_violations": 0
+}

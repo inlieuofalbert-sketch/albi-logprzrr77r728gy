@@ -81,3 +81,14 @@ v6 was taken for **lighting only**, as its README says: its static reference cha
 - `scripts/rt/feed_v2/feed_v2_view.gd` — `draw_on()`: draws a view into any CanvasItem with the same track order and clipping as the sprites.
 - `scenes/rt/integration/IntegrationGame_v1.tscn`, `tools/rt/integration/{integration_checks,record_integration}.gd`.
 - Art copied in, not modified: `art/env_b1f_v6/`, `art/env_three_floors_v1/`, reference zips.
+
+## 6. Update v1c — cactus seedlings (catalog 77.25), December 5, 2026
+| Kit | Path | Status | Used as |
+|---|---|---|---|
+| Seedling stage 1–4 sleep loops (16 × 100 ms) | `art/cactus_sprout_v1/stage{1..4}_sleep/atlas.png` | review candidates | any growing offspring: stage = floor(grow × 4) + 1, phase staggered per plant |
+| Sprout wake (17 × 50 ms, once) | `art/cactus_sprout_v1/wake/atlas.png` | review candidate | plays once when RtSim emits `grown`, then the species' legacy sprite |
+| Awake idle, melee right | `art/cactus_sprout_v1/{awake_idle,melee_right}/` | review candidates | **imported, not used**: the sim has no grown cactus-sprout unit; sprout melee and aggro rules are unresolved (77.23) |
+
+Source packages are archived in `docs/art/reference/sprout/`. Growing plants already don't act in RtSim (`_plants_act` skips grow < 1), so the sleeping seedlings match the 77.23 "seedling does not attack" direction without any rule change.
+**Flag:** after waking, a Spitter or Gulper still pops into its legacy hex-era sprite, because there's no approved grown-species art yet.
+Checks: `tools/rt/integration/sprout_checks.gd` 11/11; `ui_checks` 31/31.

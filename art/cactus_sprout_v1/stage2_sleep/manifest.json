@@ -1,0 +1,94 @@
+{
+  "terminal_reference_frame": 16,
+  "cell": [
+    80,
+    56
+  ],
+  "status": "review_candidate",
+  "loop_duration_ms": 1600,
+  "camera_degrees": 50,
+  "version": "v1",
+  "frame_order": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "provenance": {
+    "animation": "PixelLab animate_image",
+    "generations_used": 12,
+    "reference": "PixelLab Pro Flash",
+    "postprocess": "24x24 reference padded without scaling to80x56, nearest locked-palette correction, restore reference basal strip y>=34, repack8columns; frames15-16 restored to reference; discard over-stretched source8-12 and reverse early breath poses",
+    "animation_job": "b0063719-5ab1-454a-bad2-11c62aefce40",
+    "reference_job": "2dda38ee-b9cd-486e-b2a9-5f1c08d6ad54"
+  },
+  "separate_effects_queued": [
+    "drool",
+    "Zs"
+  ],
+  "growth_or_combat_trigger": false,
+  "phases": {
+    "rest": [
+      12,
+      15
+    ],
+    "inhale": [
+      0,
+      4
+    ],
+    "exhale": [
+      5,
+      11
+    ]
+  },
+  "directions": [
+    "front_elevated"
+  ],
+  "frame_duration_ms": 100,
+  "anchor": [
+    61,
+    38
+  ],
+  "runtime_fps": 60,
+  "asset": "cactus_seedling_stage2_sleep",
+  "atlas": {
+    "rows": 3,
+    "file": "seedling_sleep_atlas_v1.png",
+    "columns": 8,
+    "size": [
+      640,
+      168
+    ]
+  },
+  "source_frame_mapping": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1,
+    0,
+    0,
+    0
+  ]
+}

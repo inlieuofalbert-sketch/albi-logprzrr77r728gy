@@ -1,0 +1,12 @@
+ok   stage1_sleep atlas loads 640x168
+ok   stage2_sleep atlas loads 640x168
+ok   stage3_sleep atlas loads 640x168
+ok   stage4_sleep atlas loads 640x168
+ok   wake atlas loads 640x168
+ok   plant a Spitter
+ok   all four seedling stages shown while growing (stage1_sleep, stage2_sleep, stage3_sleep, stage4_sleep)
+ok   the simulation never targets with a growing plant (seedlings stay non-attacking)
+ok   wake plays once, frames 0..16 over ~0.85 s (52 ticks)
+ok   wake never loops back
+ok   after the wake the species sprite takes over
+SPROUT CHECKS: 11 ok, 0 failed

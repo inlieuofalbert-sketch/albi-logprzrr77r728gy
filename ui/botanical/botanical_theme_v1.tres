@@ -64,7 +64,7 @@ border_width_bottom = 1
 border_color = Color(0.65882355, 0.78039217, 0.41960785, 1)
 
 [resource]
-default_font_size = 8
+default_font_size = 10
 Button/colors/font_color = Color(0.8980392, 0.8666667, 0.68235296, 1)
 Button/colors/font_disabled_color = Color(0.3647059, 0.45490196, 0.4392157, 1)
 Button/colors/font_focus_color = Color(0.8980392, 0.8666667, 0.68235296, 1)

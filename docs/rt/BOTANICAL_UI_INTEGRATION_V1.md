@@ -56,3 +56,16 @@ Covered:
 - The inspector can cover the east lane while open (Tab or deselect closes it).
 - Plant name labels and "rotting" text in the world are still legacy.
 - Both B1F grate openings (native x 65..101 and 381..417, y 3..16) sit under the ALBI and FOOD islands, as they do in the approved mockup. The beams and floor pools stay visible.
+
+## Update v1e — readable pixel-styled font (December 5, 2026)
+- **Font:** Jersey 15 (SIL OFL 1.1, `ui/fonts/Jersey15-Regular.ttf` + `Jersey15_OFL.txt`).
+  - It's a bold pixel-styled vector face.
+  - Pixelify Sans was tried first and dropped: its B reads as G and its 5 as S at HUD sizes.
+  - VT323, DotGothic16 and Silkscreen were compared too (`captures_ui/font_candidates_compare.png`).
+- **Rendering:** the HUD SubViewport is now 960×540 with the layout still on the 480×270 grid (root scale ×2).
+  - Panels keep their pixel edges.
+  - Text renders at full window resolution as an MSDF font with smooth edges, instead of 1× jagged bitmap glyphs.
+  - Font sizes are the mockup's ×1.25 (`BotanicalHud.fs`).
+- **World labels:** plant names, "rotting" and floating "+food" messages use the same face (non-MSDF). They're enlarged from the base game's 13–20 px to 26–30 canvas px with an outline.
+- **Not changed:** the placement-reason text under the ghost.
+- **Checks:** UI 32/32, including the new click mapping; integration 30/30. The v1e pack's self-test passed on Linux.

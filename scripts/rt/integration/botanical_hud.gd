@@ -60,9 +60,40 @@ var overlay: BotanicalPanel
 var overlay_box: VBoxContainer
 
 
+## HUD and world font: Jersey 15 (SIL OFL 1.1, ui/fonts/Jersey15_OFL.txt), a bold pixel-styled vector
+## face (chosen over Pixelify Sans, whose B/G and 5/S read alike at HUD sizes) rendered smoothly (MSDF, antialiased) at window resolution, so it reads like pixel art without the
+## jagged, cramped look of a raw 1x bitmap font. Shared static instance.
+const FONT_SCALE := 1.25  # Jersey 15 runs small; HUD sizes below are written in the mockup's units
+static func fs(n: int) -> int:
+	return roundi(n * FONT_SCALE)
+
+
+static var _font: FontFile = null
+static func hud_font() -> FontFile:
+	if _font == null:
+		_font = load("res://ui/fonts/Jersey15-Regular.ttf").duplicate()
+		_font.multichannel_signed_distance_field = true
+		_font.msdf_pixel_range = 8
+		_font.msdf_size = 48
+		_font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		_font.hinting = TextServer.HINTING_LIGHT
+	return _font
+
+
+## Same face for world-space labels: those are drawn by a nearest-filtered node, so they use a normal
+## (non-MSDF) dynamic font that Godot rasterizes at window resolution.
+static var _world_font: FontFile = null
+static func world_font() -> FontFile:
+	if _world_font == null:
+		_world_font = load("res://ui/fonts/Jersey15-Regular.ttf").duplicate()
+		_world_font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+		_world_font.hinting = TextServer.HINTING_LIGHT
+	return _world_font
+
+
 static func make_theme() -> Theme:
 	var t := Theme.new()
-	t.default_font_size = 8
+	t.default_font_size = fs(8)
 	t.set_color("font_color", "Label", CREAM)
 	for st: String in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
 		var s := StyleBoxFlat.new()
@@ -99,16 +130,12 @@ static func make_theme() -> Theme:
 
 func _init(g: Node, layer: CanvasLayer) -> void:
 	game = g
-	face = ThemeDB.fallback_font.duplicate()
-	if face is FontFile:
-		face.antialiasing = TextServer.FONT_ANTIALIASING_NONE
-		face.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
-		face.hinting = TextServer.HINTING_NONE
+	face = hud_font()
 	var th: Theme = load(THEME_PATH) if ResourceLoader.exists(THEME_PATH) else make_theme()
 	th = th.duplicate()
 	th.default_font = face
 	sv = SubViewport.new()
-	sv.size = Vector2i(480, 270)
+	sv.size = Vector2i(960, 540)  # x2 of native: panels keep the 480x270 grid (root.scale 2), text gets full window resolution
 	sv.transparent_bg = true
 	sv.disable_3d = true
 	sv.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
@@ -118,6 +145,8 @@ func _init(g: Node, layer: CanvasLayer) -> void:
 	root = Control.new()
 	root.theme = th
 	root.size = Vector2(480, 270)
+	root.scale = Vector2(2, 2)
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # smooth glyph edges for the MSDF font
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sv.add_child(root)
 	view = TextureRect.new()
@@ -135,7 +164,7 @@ func _label(parent: Node, text: String, c: Color, size: int, pos: Vector2 = Vect
 	var l := Label.new()
 	l.text = text
 	l.add_theme_color_override("font_color", c)
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", fs(size))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if pos.x >= 0:
 		l.position = pos
@@ -155,7 +184,7 @@ func _panel(r: Rect2) -> BotanicalPanel:
 func _small_btn(parent: Control, r: Rect2, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", 7)
+	b.add_theme_font_size_override("font_size", fs(7))
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
 	parent.add_child(b)  # parent first, so the theme's small font sets the minimum before sizing
@@ -227,7 +256,7 @@ func _build() -> void:
 	for id: String in floor_order:
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(102, 12)
-		b.add_theme_font_size_override("font_size", 7)
+		b.add_theme_font_size_override("font_size", fs(7))
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.text = labels[id]
 		b.clip_text = true
@@ -303,11 +332,11 @@ func _floor_action(id: String) -> void:
 ## Mouse events: pushed into the native SubViewport. Returns true if the UI consumed it.
 func route_mouse(event: InputEvent) -> bool:
 	var e: InputEvent = event.duplicate()
-	var pos: Vector2 = game.get_canvas_transform().affine_inverse() * event.position / 4.0
+	var pos: Vector2 = game.get_canvas_transform().affine_inverse() * event.position / 2.0
 	e.position = pos
 	e.global_position = pos
 	if e is InputEventMouseMotion:
-		e.relative = event.relative / 4.0
+		e.relative = event.relative / 2.0
 	sv.push_input(e, true)
 	return sv.is_input_handled()
 
@@ -486,7 +515,7 @@ func olabel(text: String, size: int, color: Color, width: float) -> void:
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(width, 0)
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", fs(size))
 	l.add_theme_color_override("font_color", color)
 	overlay_box.add_child(l)
 
@@ -497,7 +526,7 @@ func obutton(text: String, cb: Callable, width: float) -> void:
 	b.clip_text = true
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size = Vector2(width, 13)
-	b.add_theme_font_size_override("font_size", 7)
+	b.add_theme_font_size_override("font_size", fs(7))
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(cb)
 	overlay_box.add_child(b)

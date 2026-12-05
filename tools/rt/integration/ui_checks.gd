@@ -62,7 +62,8 @@ func _process(_d: float) -> bool:
 	match n:
 		3:
 			check(root.size == Vector2i(960, 540), "window is 960x540 (got %s)" % root.size)
-			check(hud.sv.size == Vector2i(480, 270), "HUD renders on the 480x270 native grid")
+			check(hud.sv.size == Vector2i(960, 540) and hud.root.size == Vector2(480, 270) and hud.root.scale == Vector2(2, 2), "HUD layout on the 480x270 native grid, drawn x2 so text gets full window resolution")
+			check(hud.face is FontFile and String(hud.face.resource_path).is_empty() == false or hud.face.get_font_name() != "", "HUD font loaded: %s" % hud.face.get_font_name())
 			check(hud.view.size == Vector2(1920, 1080) and hud.view.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "native HUD shown x4 on the 1080p canvas with nearest filtering (= exact x2 in the window)")
 			check(hud.root.theme != null and ResourceLoader.exists(BotanicalHud.THEME_PATH), "reusable theme resource loaded (%s)" % BotanicalHud.THEME_PATH)
 			check(hud.hp_text.text == "HEALTH  %d/%d" % [ceili(float(sim.albi["hp"])), int(sim.albi["max_hp"])], "health island bound to Albi's HP (%s)" % hud.hp_text.text)

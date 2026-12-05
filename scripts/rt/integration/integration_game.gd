@@ -361,7 +361,8 @@ func _draw_body(f: Dictionary, b: Dictionary) -> void:
 	if sim.in_creep(f, b["pos"]) and not b["claimed"]:
 		draw_arc(p, 22, -PI / 2, -PI / 2 + TAU * dp, 20, Color(0.8, 0.9, 0.4, 0.8), 3)
 	elif not b["claimed"]:
-		draw_string(font, p + Vector2(-40, -18), "rotting", HORIZONTAL_ALIGNMENT_CENTER, 80, 13, Color(0.7, 0.7, 0.7, 0.8))
+		draw_string_outline(font, p + Vector2(-60, -18), "rotting", HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, 5, Color(0, 0, 0, 0.6))
+		draw_string(font, p + Vector2(-60, -18), "rotting", HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, Color(0.75, 0.75, 0.72, 0.9))
 
 
 # ---------------- botanical HUD (77.21) ----------------
@@ -576,3 +577,75 @@ func _draw_sprout_deaths() -> void:
 		draw_set_transform(p, 0.0, Vector2.ONE)
 		draw_texture_rect(_sprout_tex("death", fr), Rect2(-SPROUT_ANCHOR * S, Vector2(80, 56) * S), false)
 		draw_set_transform(Vector2.ZERO)
+
+
+## World labels (plant names, "+food", "rotting", float messages) use the same Jersey 15 face as the HUD.
+func _load_textures() -> void:
+	super._load_textures()
+	font = BotanicalHud.world_font()
+
+
+# ---------------- readable world labels (Jersey 15) ----------------
+## The base game draws plant / "rotting" / floating labels at 13-20 canvas px (about 7-10 window px), too
+## small to read. Same text and colours, drawn at WORLD_LABEL / WORLD_FLOAT sizes with an outline.
+const WORLD_LABEL := 26
+const WORLD_FLOAT := 30
+
+
+func _draw_plant_end(c: Dictionary, end: Dictionary) -> void:
+	if legacy_view:
+		super._draw_plant_end(c, end)
+		return
+	var g: Vector2 = end["pos"]
+	var p: Vector2 = P(g)
+	var grow: float = float(c["grow"])
+	var t: Texture2D = tex[c["species"]] if grow >= 0.35 else tex["sprout"]
+	var base: float = 0.38 if c["species"] == "spitter" else 0.40
+	var sc: float = base * (0.45 + 0.55 * grow) if grow < 1.0 else base
+	var rot: float = 0.0
+	var sy: float = 1.0
+	var mod: Color = Color(1, 1, 1)
+	if end["end"] == "source":
+		var p2: float = float(c["graft"]["p"])
+		mod = Color(1, 1, 1).lerp(Color(0.75, 0.48, 0.22), minf(1.0, p2 * 1.6))
+		rot = 0.75 * p2 * (1.0 if int(c["id"]) % 2 == 0 else -1.0)
+		sy = 1.0 - 0.5 * p2
+		sc = base * (1.0 - 0.25 * p2)
+	elif end["end"] == "dest":
+		var p3: float = float(c["graft"]["p"])
+		sc = base * (0.3 + 0.7 * p3)
+		mod = Color(0.7, 1.3, 0.6).lerp(Color(1, 1, 1), p3)
+		draw_circle(p + Vector2(0, -10), 26 + 10 * sin(Time.get_ticks_msec() / 160.0), Color(FRESH.r, FRESH.g, FRESH.b, 0.18))
+	if selected == int(c["id"]):
+		_ground_arc(g, 48, GOLD, 3)
+		var r: float = sim.plant_stat(c, "range") if c["species"] == "spitter" else sim.plant_stat(c, "reach")
+		_ground_arc(g, r, Color(GOLD.r, GOLD.g, GOLD.b, 0.35), 2)
+	_shadow(g, 34 * sc / base)
+	var ps: Dictionary = _plant_sprite(c, end)
+	draw_set_transform_matrix(ps["xf"])
+	draw_texture_rect(ps["tex"], ps["rect"], false, ps["mod"])
+	draw_set_transform(Vector2.ZERO)
+	if end["end"] == "dest" or end["end"] == "source":
+		var label: String = "withering" if end["end"] == "source" else "growing"
+		var lc: Color = Color(0.85, 0.6, 0.35) if end["end"] == "source" else FRESH
+		draw_string_outline(font, p + Vector2(-60, 38), label, HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, 6, Color.BLACK)
+		draw_string(font, p + Vector2(-60, 38), label, HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, lc)
+	if end["end"] != "source":
+		draw_string_outline(font, p + Vector2(-100, 56), sim.trait_label(c["trait"]), HORIZONTAL_ALIGNMENT_CENTER, 200, WORLD_LABEL, 6, Color(0, 0, 0, 0.8))
+		draw_string(font, p + Vector2(-100, 56), sim.trait_label(c["trait"]), HORIZONTAL_ALIGNMENT_CENTER, 200, WORLD_LABEL, GOLD)
+	if float(c["hp"]) < float(c["max_hp"]):
+		var fr: float = float(c["hp"]) / float(c["max_hp"])
+		draw_rect(Rect2(p + Vector2(-24, 14), Vector2(48, 5)), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(p + Vector2(-24, 14), Vector2(48 * fr, 5)), FRESH if fr > 0.5 else Color(1, 0.4, 0.3))
+
+
+func _draw_fx(e: Dictionary) -> void:
+	if legacy_view or String(e["kind"]) != "text":
+		super._draw_fx(e)
+		return
+	var u: float = float(e["t"]) / float(e["life"])
+	var p: Vector2 = P(e["pos"])
+	var col: Color = e["color"]
+	col.a = 1.0 - u
+	draw_string_outline(font, p + Vector2(-200, -40 * u), e["text"], HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_FLOAT, 6, Color(0, 0, 0, col.a))
+	draw_string(font, p + Vector2(-200, -40 * u), e["text"], HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_FLOAT, col)

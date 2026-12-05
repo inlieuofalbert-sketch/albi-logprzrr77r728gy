@@ -1,0 +1,33 @@
+ok   window is 960x540 (got (960, 540))
+ok   HUD layout on the 480x270 native grid, drawn x2 so text gets full window resolution
+ok   HUD font loaded: Jersey 15
+ok   native HUD shown x4 on the 1080p canvas with nearest filtering (= exact x2 in the window)
+ok   reusable theme resource loaded (res://ui/botanical/botanical_theme_v1.tres)
+ok   health island bound to Albi's HP (HEALTH  20/20)
+ok   food island bound to food (FOOD  8)
+ok   no alert while nothing is wrong
+ok   inspector hidden with no plant selected
+ok   floor-action panel hidden while no floor action is allowed
+ok   no invented 'root link' readout (food sub-line empty without a garden)
+ok   SPITTER cell disabled exactly when food < price
+ok   cells and food update when food changes
+ok   clicking cell 1 (window px (246.0, 500.0)) aims a Spitter
+ok   that click did not also plant in the world
+ok   planting shows a real alert: PLANTING  NEEDLE SPITTER
+ok   click on a HUD island never reaches the world (no plant, placement still armed)
+ok   clicking the active cell again cancels placement
+ok   key 2 aims a Gulper
+ok   Esc cancels
+ok   S toggles speed (x2)
+ok   pause button works through the native mapping
+ok   pause button resumes
+ok   key 3 routes to the existing Sharpen-bite purchase
+ok   a world click outside the HUD still plants (1 plants)
+ok   clicking a plant selects it and opens the inspector
+ok   inspector shows the selected plant's real name (BURR GULP)
+ok   graft disabled while the plant is still growing (G  GRAFT  4  (STILL GROWING))
+ok   Tab hides the inspector
+ok   Tab shows it again
+ok   low health raises the hurt alert
+ok   alert clears when the condition ends
+UI CHECKS: 32 ok, 0 failed

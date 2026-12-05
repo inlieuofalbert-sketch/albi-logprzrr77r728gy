@@ -45,7 +45,9 @@ func why_not_plant(species: String) -> String:
 		return "Bulbs now grow from a grown Sprout: select it and Evolve."
 	var f: Dictionary = fl()
 	if species == "sprout" and slots_used(f) >= capacity(f):
-		return "No room: %d/%d plants. Evolve a grown Sprout into a Bulb, or lose a plant." % [slots_used(f), capacity(f)]
+		return "At capacity. Evolve a Sprout into a Bulb."
+	if food < price(species):
+		return "Not enough Morsels (%d needed)." % price(species)
 	return super.why_not_plant(species)
 
 

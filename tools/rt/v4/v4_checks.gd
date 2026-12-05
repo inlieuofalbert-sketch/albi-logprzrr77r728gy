@@ -42,6 +42,7 @@ func _process(_d: float) -> bool:
 	t_trays()
 	t_bulb_art()
 	t_quick_nursery()
+	t_dock_polish()
 	print("\n%d ok, %d failed" % [ok, bad])
 	var fa := FileAccess.open("res://docs/rt/v4/v4_checks_result.txt", FileAccess.WRITE)
 	if fa:
@@ -120,7 +121,7 @@ func t_bulb_at_cap_in_combat() -> void:
 	var s: RtSim4 = fresh()
 	var ids: Array = three_grown(s)
 	check(s.slots_used(s.fl()) == 3 and s.capacity(s.fl()) == 3, "three grown Sprouts: 3/3")
-	check(s.why_not_plant("sprout").begins_with("No room"), "planting is blocked at 3/3")
+	check(s.why_not_plant("sprout").begins_with("At capacity"), "planting is blocked at 3/3")
 	# wait for active combat
 	var fighting: bool = false
 	for i in 60 * 30:
@@ -145,8 +146,10 @@ func t_bulb_at_cap_in_combat() -> void:
 	check(not c.is_empty() and c["species"] == "bulb" and c["pos"] == pos and int(c["id"]) == tid, "same unit id (%d) and position" % tid)
 	check(s.supply_tree(s.fl()) == tree0, "root links unchanged (supply tree identical)")
 	check(s.slots_used(s.fl()) == 3 and s.capacity(s.fl()) == 3, "while growing the readout stays 3/3 (slot held)")
+	check(not hud().tray.visible and g.selected == tid, "accepting the Bulb closes the tray; the transforming plant stays selected")
+	key(KEY_E)
 	press_tray("bulb")
-	check(food0 - s.food == 6.0, "pressing again spends nothing (no longer a Sprout)")
+	check(food0 - s.food == 6.0 and hud().tray.visible, "re-opened tray: pressing Bulb again spends nothing (no longer a Sprout)")
 	g.paused = false
 	var t0: float = s.t
 	var bites0: int = int(s.stats["albi_bites"])
@@ -224,7 +227,7 @@ func t_bulb_death() -> void:
 	var bulb: Dictionary = s.plant_by_id(s.fl(), int(ids[0]))
 	s._plant_dies(s.fl(), bulb)
 	check(s.capacity(s.fl()) == 3 and s.fl()["plants"].size() == count - 1, "the Bulb dies: capacity 5 -> 3, the other %d plants stay alive" % (count - 1))
-	check(s.why_not_plant("sprout").begins_with("No room"), "over cap (5/3): fresh planting blocked")
+	check(s.why_not_plant("sprout").begins_with("At capacity"), "over cap (5/3): fresh planting blocked")
 	# a growing Bulb that dies granted nothing
 	var s2: RtSim4 = fresh()
 	var ids2: Array = three_grown(s2)
@@ -333,3 +336,92 @@ func t_quick_nursery() -> void:
 	var t_base: float = s.bulb_time()
 	s.buy_upgrade("quick_nursery")
 	check(t_base == 6.0 and absf(s.bulb_time() - 5.4) < 0.001, "Quick Nursery shortens Bulb growth 6.0 -> %.1f s" % s.bulb_time())
+
+
+func dock_btn(id: String) -> Button:
+	return hud().dock_btns[id]["btn"]
+
+
+func t_dock_polish() -> void:
+	# 1. Plant at capacity: visible, explains itself on hover and on keyboard focus
+	var s: RtSim4 = fresh()
+	var ids: Array = three_grown(s)
+	g.selected = -1
+	g._refresh_ui()
+	var pb: Button = dock_btn("plant")
+	const CAP := "At capacity. Evolve a Sprout into a Bulb."
+	check(pb.is_visible_in_tree() and pb.disabled and hud().dock_tips["plant"] == CAP, "3/3: PLANT stays visible (disabled) with the capacity hint")
+	pb.mouse_entered.emit()
+	g._refresh_ui()
+	check(hud().hint.visible and hud().hint_label.text == CAP, "hover shows: %s" % hud().hint_label.text)
+	pb.mouse_exited.emit()
+	check(not hud().hint.visible, "the hint hides when the pointer leaves")
+	key(KEY_TAB)
+	check(hud().focus_id == "plant" and pb.has_focus() and hud().hint.visible and hud().hint_label.text == CAP, "keyboard focus (Tab) lands on PLANT and shows the same hint")
+	var r: Rect2 = Rect2(hud().hint.position, hud().hint.size)
+	check(Rect2(0, 0, 480, 270).encloses(r) and r.end.y <= 236.0, "the hint sits above the dock inside the native grid (%s)" % str(r))
+	key(KEY_TAB)
+	check(hud().focus_id == "evolve" and not hud().hint_label.text.begins_with("At capacity"), "Tab moves focus to EVOLVE (%s)" % hud().hint_label.text)
+	dock_btn("evolve").release_focus()
+	key(KEY_1)
+	check(hud().hint.visible and hud().hint_label.text == CAP and g.mode == "", "pressing 1 at capacity shows the hint and does not start placement")
+	# another reason blocks planting: show that reason instead
+	var s0: RtSim4 = fresh()
+	s0.food = 0.0
+	g._refresh_ui()
+	check(dock_btn("plant").disabled and hud().dock_tips["plant"] == "Not enough Morsels (%d needed)." % s0.price("sprout"), "below capacity but short on Morsels: %s" % hud().dock_tips["plant"])
+	s0.food = 30.0
+	g._refresh_ui()
+	check(not dock_btn("plant").disabled and hud().dock_tips["plant"].begins_with("Plant a common Sprout"), "plantable: %s" % hud().dock_tips["plant"])
+	# 2. three-card Sprout tray; accepting closes it, dock says Bulb growing, then Mature
+	s = fresh()
+	ids = three_grown(s)
+	var tid: int = int(ids[0])
+	g.selected = tid
+	key(KEY_E)
+	g._refresh_ui()
+	var cards: Array = hud().tray_box.get_children().filter(func(x: Node) -> bool: return not x.is_queued_for_deletion())
+	var opts: Array = s.evolve_options(s.plant_by_id(s.fl(), tid))
+	check(cards.size() == 3 and opts.map(func(o: Dictionary) -> String: return o["id"]) == ["bulb", "tank", "suncabbage"], "the Sprout tray keeps its three cards (Bulb, Tank, Suncabbage)")
+	press_tray("bulb")
+	g._refresh_ui()
+	check(not hud().tray.visible and g.selected == tid and hud().sel_state.text.begins_with("Bulb growing"), "conversion accepted: tray closed, Bulb still selected, dock reads \"%s\"" % hud().sel_state.text)
+	check(not dock_btn("evolve").disabled, "EVOLVE stays available while the Bulb grows (tray explains it)")
+	ticks(60 * 7)
+	g._refresh_ui()
+	check(hud().sel_state.text == "Mature · +2 capacity" and s.slots_used(s.fl()) == 2 and s.capacity(s.fl()) == 5, "maturity: dock reads \"%s\", 3/3 -> %d/%d" % [hud().sel_state.text, s.slots_used(s.fl()), s.capacity(s.fl())])
+	check(dock_btn("evolve").disabled and hud().dock_tips["evolve"] == "No further evolution.", "a mature Bulb disables EVOLVE: \"%s\"" % hud().dock_tips["evolve"])
+	dock_btn("evolve").mouse_entered.emit()
+	check(hud().hint.visible and hud().hint_label.text == "No further evolution.", "its hint shows on hover")
+	dock_btn("evolve").mouse_exited.emit()
+	key(KEY_E)
+	check(not hud().tray.visible and hud().hint_label.text == "No further evolution.", "E on a mature Bulb keeps the tray shut and shows the reason")
+	# 3. a growing Bulb's death frees its occupied slot and grants nothing
+	var s2: RtSim4 = fresh()
+	var ids2: Array = three_grown(s2)
+	g.selected = int(ids2[1])
+	key(KEY_E)
+	press_tray("bulb")
+	ticks(60 * 2)
+	check(s2.slots_used(s2.fl()) == 3 and s2.capacity(s2.fl()) == 3, "growing Bulb holds its slot: 3/3")
+	s2._plant_dies(s2.fl(), s2.plant_by_id(s2.fl(), int(ids2[1])))
+	ticks(60 * 6)
+	check(s2.slots_used(s2.fl()) == 2 and s2.capacity(s2.fl()) == 3 and int(s2.stats.get("bulb_grants", 0)) == 0, "growing Bulb dies: its slot is freed (2/3) and it never grants capacity (grants %d)" % int(s2.stats.get("bulb_grants", 0)))
+	g._refresh_ui()
+	check(hud().dock_tips["plant"] != CAP, "PLANT is open again after the loss (%s)" % hud().dock_tips["plant"])
+	# mid-growth reload keeps the dock state
+	var s3: RtSim4 = fresh()
+	var ids3: Array = three_grown(s3)
+	g.selected = int(ids3[2])
+	key(KEY_E)
+	press_tray("bulb")
+	ticks(60 * 2)
+	key(KEY_F8)
+	ticks(60 * 6)
+	key(KEY_F9)
+	g._refresh_ui()
+	var s3b: RtSim4 = g.sim
+	check(g.selected == int(ids3[2]) and hud().sel_state.text.begins_with("Bulb growing") and not hud().tray.visible and s3b.slots_used(s3b.fl()) == 3 and s3b.capacity(s3b.fl()) == 3, "mid-growth reload: the Bulb stays selected, dock reads \"%s\", 3/3" % hud().sel_state.text)
+	ticks(60 * 6)
+	g._refresh_ui()
+	check(hud().sel_state.text == "Mature · +2 capacity" and s3b.capacity(s3b.fl()) == 5 and int(s3b.stats.get("bulb_grants", 0)) == 1, "after reload it matures once: 2/5")

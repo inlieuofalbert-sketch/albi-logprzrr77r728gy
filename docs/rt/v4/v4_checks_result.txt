@@ -10,7 +10,8 @@ ok   charged once: 6 Morsels
 ok   same unit id (2) and position
 ok   root links unchanged (supply tree identical)
 ok   while growing the readout stays 3/3 (slot held)
-ok   pressing again spends nothing (no longer a Sprout)
+ok   accepting the Bulb closes the tray; the transforming plant stays selected
+ok   re-opened tray: pressing Bulb again spends nothing (no longer a Sprout)
 ok   combat keeps running with the tray open (sim +7.0 s)
 ok   simulation maturity after ~6 s: one capacity grant
 ok   3/3 became 2/5 at maturity
@@ -42,5 +43,26 @@ ok   upgrade purchases still work from the grid (Long Vine)
 ok   Bulb frames are 80x56 at the Sprout's pivot (61,38)
 ok   growth frames play once, hold the last pose while growing, then the mature sprite at simulation maturity ["0", "1", "2", "3", "4", "5", "6", "idle"]
 ok   Quick Nursery shortens Bulb growth 6.0 -> 5.4 s
+ok   3/3: PLANT stays visible (disabled) with the capacity hint
+ok   hover shows: At capacity. Evolve a Sprout into a Bulb.
+ok   the hint hides when the pointer leaves
+ok   keyboard focus (Tab) lands on PLANT and shows the same hint
+ok   the hint sits above the dock inside the native grid ([P: (248.5, 221.0), S: (141.0, 13.0)])
+ok   Tab moves focus to EVOLVE (Evolve the selected plant)
+ok   pressing 1 at capacity shows the hint and does not start placement
+ok   below capacity but short on Morsels: Not enough Morsels (4 needed).
+ok   plantable: Plant a common Sprout on lit creep: 4 Morsels
+ok   the Sprout tray keeps its three cards (Bulb, Tank, Suncabbage)
+ok   conversion accepted: tray closed, Bulb still selected, dock reads "Bulb growing  0%"
+ok   EVOLVE stays available while the Bulb grows (tray explains it)
+ok   maturity: dock reads "Mature · +2 capacity", 3/3 -> 2/5
+ok   a mature Bulb disables EVOLVE: "No further evolution."
+ok   its hint shows on hover
+ok   E on a mature Bulb keeps the tray shut and shows the reason
+ok   growing Bulb holds its slot: 3/3
+ok   growing Bulb dies: its slot is freed (2/3) and it never grants capacity (grants 0)
+ok   PLANT is open again after the loss (Plant a common Sprout on lit creep: 6 Morsels)
+ok   mid-growth reload: the Bulb stays selected, dock reads "Bulb growing  33%", 3/3
+ok   after reload it matures once: 2/5
 
-44 ok, 0 failed
+66 ok, 0 failed

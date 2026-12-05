@@ -94,3 +94,27 @@ The old action strip, the separate Mage Mana island and the plant inspector are 
   - feed_v2_checks: 27/27.
 - **Capture:** `albi_sprout_dock_v4_flow.mp4` and `captures/`, from the normal scene driven by keys and clicks.
 - **Packaged file:** the Windows pck self-test passes on Linux. It was **not launched on the Windows PC**; computer use can't operate File Explorer there.
+
+## Polish pass v4.1 (same branch, Dec 5 2026)
+
+- **Plant at capacity.** 1 PLANT stays visible, shown disabled. Hovering it or giving it keyboard focus (Tab) shows "At capacity. Evolve a Sprout into a Bulb." Pressing 1 shows the same hint. When something else blocks planting, the hint shows that reason instead (e.g. "Not enough Morsels (4 needed).").
+  - The dock hint is a small panel above the dock. Native tooltips never appear on keyboard focus, so the dock doesn't use them.
+  - Tab and Shift+Tab move focus across the dock buttons.
+  - A mouse click no longer leaves focus behind, so Space still pauses.
+- **Accepting a conversion closes the Evolve tray.** The transforming plant stays selected.
+  - The dock reads "Bulb growing  NN%" while it grows, then "Mature · +2 capacity".
+  - EVOLVE is disabled for a mature Bulb with no further branch. Its hint reads "No further evolution.", and E shows that hint instead of opening an empty tray.
+  - A mid-growth reload (F9) keeps the selected plant.
+- **Capacity readout.** The Sim's capacity reason now reads the same as the hint; the short-of-Morsels reason says Morsels.
+- **The Sprout tray still has three cards** (Bulb, Tank, Suncabbage).
+- **Checks.** v4_checks are now 66/66 (headless xvfb on Linux). The new ones cover:
+  - hover, focus and key-press hints;
+  - the other-reason case;
+  - the tray closing on accept;
+  - the dock texts;
+  - EVOLVE disabled at maturity;
+  - a growing Bulb's death freeing its slot with zero grants;
+  - 3/3 → 2/5;
+  - a mid-growth reload;
+  - Nature Heal with the tray or grid open.
+- **Captures.** `docs/rt/v4/polish_captures/`, rendered through the normal game scene. Hover is simulated by emitting the button's mouse_entered signal; there is no real pointer under xvfb.

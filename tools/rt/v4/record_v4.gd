@@ -85,6 +85,16 @@ func _process(_d: float) -> bool:
 				stage = 0
 				planted = s().fl()["plants"].size()
 			elif all_grown and s().food >= 6.0:
+				var hud0: RedesignHud4 = g.hud
+				if not has_meta("cap_hint"):
+					set_meta("cap_hint", s().t)
+					(hud0.dock_btns["plant"]["btn"] as Button).mouse_entered.emit()  # pointer over PLANT at 3/3
+					say("hover PLANT at %s: \"%s\"" % [slots(), hud0.dock_tips["plant"]])
+					shot("01_plant_at_capacity_hint")
+					return false
+				if s().t - float(get_meta("cap_hint")) < 1.0:
+					return false
+				(hud0.dock_btns["plant"]["btn"] as Button).mouse_exited.emit()
 				var c: Dictionary = s().fl()["plants"][0]
 				click(c["pos"], Vector2(0, -30))
 				say("click selects %s (%s)" % [c["name"], slots()])
@@ -104,6 +114,7 @@ func _process(_d: float) -> bool:
 					if opts[i]["id"] == "bulb":
 						(kids[i] as Button).pressed.emit()
 				bulb_id = g.selected
+				say("tray after accepting: %s; dock \"%s\"" % ["open" if hud.tray.visible else "closed", hud.sel_state.text])
 				say("Bulb card: -%d Morsels, unit id %d kept, %s while growing, Albi %s" % [int(f0 - s().food), bulb_id, slots(), "biting" if int(s().albi["target"]) >= 0 else "idle"])
 				stage = 3
 				stage_t = s().t
@@ -116,14 +127,22 @@ func _process(_d: float) -> bool:
 		4:
 			var b: Dictionary = s().plant_by_id(s().fl(), bulb_id)
 			if not b.is_empty() and float(b.get("bulb_p", 0.0)) >= 1.0:
-				say("simulation maturity: %s (+2 capacity, slot freed)" % slots())
+				g.selected = bulb_id
+				var hud4: RedesignHud4 = g.hud
+				g._refresh_ui()
+				(hud4.dock_btns["evolve"]["btn"] as Button).mouse_entered.emit()
+				say("simulation maturity: %s; dock \"%s\"; EVOLVE disabled: \"%s\"" % [slots(), hud4.sel_state.text, hud4.dock_tips["evolve"]])
 				shot("04_bulb_mature_2of5")
 				stage = 5
 				stage_t = s().t
+				set_meta("unhover", true)
 			elif b.is_empty():
 				say("Bulb lost while growing")
 				stage = 5
 		5:
+			if has_meta("unhover") and s().t - stage_t > 0.5:
+				remove_meta("unhover")
+				((g.hud as RedesignHud4).dock_btns["evolve"]["btn"] as Button).mouse_exited.emit()
 			if s().t - stage_t > 3.0:
 				key(KEY_F9)
 				say("F9 load: back to the mid-growth save (%s, %d%%)" % [slots(), roundi(float(s().plant_by_id(s().fl(), bulb_id).get("bulb_p", 0.0)) * 100)])
@@ -140,6 +159,11 @@ func _process(_d: float) -> bool:
 			if s().t - stage_t > 1.5:
 				if float(s().albi["hp"]) >= float(s().albi["max_hp"]):
 					s().albi["hp"] = float(s().albi["max_hp"]) - 5.0  # capture harness: room for a heal
+				for c3: Dictionary in s().fl()["plants"]:
+					if String(c3["species"]) == "sprout":
+						g.selected = int(c3["id"])
+						break
+				key(KEY_E)
 				var m0: float = s().mage_mana
 				key(KEY_H)
 				say("H: Nature Heal with the tray open (Mage Mana %d -> %d)" % [int(m0), int(s().mage_mana)])

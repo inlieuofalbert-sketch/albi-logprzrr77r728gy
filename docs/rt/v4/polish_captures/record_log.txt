@@ -1,0 +1,16 @@
+[   0.0 s sim | frame 1] start B1F
+[  21.1 s sim | frame 233] 1 PLANT + click: common Sprout #1 (1/3)
+[  38.3 s sim | frame 409] 1 PLANT + click: common Sprout #2 (2/3)
+[  64.8 s sim | frame 704] 1 PLANT + click: common Sprout #3 (3/3)
+[  73.7 s sim | frame 792] hover PLANT at 3/3: "At capacity. Evolve a Sprout into a Bulb."
+[  74.8 s sim | frame 803] click selects Sorrel Sprout (3/3)
+[  74.8 s sim | frame 803] E: Evolve tray (Bulb 6 MORSELS, Cactus Tank - Needs 4 energy (has 0.0 absorbed, 0.0 banked)., Suncabbage - Requires sunlight (a lit grate patch on B1F).)
+[  76.4 s sim | frame 818] tray after accepting: closed; dock "Bulb growing  0%"
+[  76.4 s sim | frame 818] Bulb card: -6 Morsels, unit id 4 kept, 3/3 while growing, Albi idle
+[  78.5 s sim | frame 835] F8 save mid-growth (35%, 3/3)
+[  82.4 s sim | frame 878] simulation maturity: 2/5; dock "Mature · +2 capacity"; EVOLVE disabled: "No further evolution."
+[  78.5 s sim | frame 911] F9 load: back to the mid-growth save (3/3, 35%)
+[  82.4 s sim | frame 947] matured again after reload: 2/5, grants 1
+[  84.0 s sim | frame 961] H: Nature Heal with the tray open (Mage Mana 10 -> 7)
+[  86.0 s sim | frame 979] U: upgrade grid replaces the tray
+[  89.1 s sim | frame 1007] end: 2/5, Morsels 6, bulb charges 1, grants 1, kills 9, paid 8/8

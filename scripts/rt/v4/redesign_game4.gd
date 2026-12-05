@@ -87,7 +87,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _after_load() -> void:
+	var keep: int = selected
 	super._after_load()
+	if keep >= 0 and not sim.plant_by_id(sim.fl(), keep).is_empty():
+		selected = keep  # a reload keeps the selected plant (e.g. a growing Bulb) in the dock
+		_refresh_ui()
 	(hud as RedesignHud4)._tray_sig = ""
 
 
@@ -108,9 +112,9 @@ func plant_state_text(c: Dictionary) -> String:
 	if float(c["grow"]) < 1.0:
 		return "SLEEPING %d%%  %s" % [roundi(float(c["grow"]) * 100), hp]
 	if s4().is_growing_bulb(c):
-		return "GROWING %d%%" % roundi(float(c["bulb_p"]) * 100)
+		return "Bulb growing  %d%%" % roundi(float(c["bulb_p"]) * 100)
 	if c["species"] == "bulb":
-		return "MATURE  +%d CAP" % int(sim.cfg["capacity"]["bulb_bonus"])
+		return "Mature · +%d capacity" % int(sim.cfg["capacity"]["bulb_bonus"])
 	if not c["graft"].is_empty():
 		return "GRAFTING %d%%" % roundi(float(c["graft"]["p"]) * 100)
 	return "READY  %s" % hp

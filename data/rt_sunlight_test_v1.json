@@ -1,0 +1,50 @@
+{
+  "_note": "Isolated sunlight-specialist test (catalog 77.14/77.15). EVERY number here is experimental, not a balance decision. Loaded only when RtSim.enable_sun_test() is called; the normal game never reads this file.",
+  "patches": {
+    "_note": "Ground coordinates, B1F only (B2F/B3F are enclosed). Placeholder spots under where grates would be; Albi's heart (960,650) stays in shade.",
+    "b1f": [
+      {
+        "pos": [
+          745,
+          515
+        ],
+        "r": 70
+      },
+      {
+        "pos": [
+          1290,
+          830
+        ],
+        "r": 70,
+        "_note": "376 from the heart: outside Albi's own creep disc, so it only connects through another plant's creep"
+      },
+      {
+        "pos": [
+          960,
+          905
+        ],
+        "r": 70
+      }
+    ]
+  },
+  "plants": {
+    "sprout": {
+      "label": "Sprout",
+      "cost": 3,
+      "cost_step": 1,
+      "hp": 6,
+      "grow_time": 5.0,
+      "traits": [],
+      "_note": "Common base sprout. Does nothing until it evolves."
+    },
+    "sunfan": {
+      "label": "Sunfan",
+      "hp": 8,
+      "grow_time": 6.0,
+      "evolve_cost": 3,
+      "sun_rate": 0.1,
+      "traits": [],
+      "_note": "Sunlight specialist (placeholder name and sprite). No attack. Produces food only while grown, inside a lit patch and connected to Albi through the creep."
+    }
+  }
+}

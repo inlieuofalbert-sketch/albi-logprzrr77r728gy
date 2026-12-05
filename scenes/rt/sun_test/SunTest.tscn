@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/rt/sun_test/sun_test_game.gd" id="1"]
+
+[node name="SunTest" type="Node2D"]
+script = ExtResource("1")

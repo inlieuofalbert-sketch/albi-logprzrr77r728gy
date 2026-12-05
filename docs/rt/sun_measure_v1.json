@@ -1,0 +1,1550 @@
+[
+ {
+  "albi_hp": 0.0,
+  "alive_s": 117.0,
+  "bank": 35.0,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 5,
+  "first_sun_t": -1.0,
+  "hunt": 27.0,
+  "kills": 12,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    0.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 8,
+  "seed": 3,
+  "spent": 0.0,
+  "strategy": "none",
+  "sun": 0.0,
+  "sunfans": 0,
+  "survived": false,
+  "swallowed": 27.0,
+  "uncleared_wave_s": 76.0,
+  "waves": 3
+ },
+ {
+  "albi_hp": 0.0,
+  "alive_s": 160.0,
+  "bank": 51.0,
+  "defenders": 0,
+  "digested": 3.0,
+  "enemies_left": 6,
+  "first_sun_t": -1.0,
+  "hunt": 43.0,
+  "kills": 21,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    0.0
+   ],
+   [
+    14.0,
+    0.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 10,
+  "seed": 5,
+  "spent": 0.0,
+  "strategy": "none",
+  "sun": 0.0,
+  "sunfans": 0,
+  "survived": false,
+  "swallowed": 40.0,
+  "uncleared_wave_s": 100.0,
+  "waves": 4
+ },
+ {
+  "albi_hp": 0.0,
+  "alive_s": 158.0,
+  "bank": 51.0,
+  "defenders": 0,
+  "digested": 3.0,
+  "enemies_left": 8,
+  "first_sun_t": -1.0,
+  "hunt": 43.0,
+  "kills": 19,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    0.0
+   ],
+   [
+    14.0,
+    0.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 9,
+  "seed": 8,
+  "spent": 0.0,
+  "strategy": "none",
+  "sun": 0.0,
+  "sunfans": 0,
+  "survived": false,
+  "swallowed": 40.0,
+  "uncleared_wave_s": 98.0,
+  "waves": 4
+ },
+ {
+  "albi_hp": 0.0,
+  "alive_s": 79.0,
+  "bank": 21.0,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 3,
+  "first_sun_t": -1.0,
+  "hunt": 13.0,
+  "kills": 6,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    0.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 8,
+  "seed": 11,
+  "spent": 0.0,
+  "strategy": "none",
+  "sun": 0.0,
+  "sunfans": 0,
+  "survived": false,
+  "swallowed": 13.0,
+  "uncleared_wave_s": 54.0,
+  "waves": 2
+ },
+ {
+  "albi_hp": 0.0,
+  "alive_s": 109.0,
+  "bank": 33.0,
+  "defenders": 0,
+  "digested": 1.0,
+  "enemies_left": 8,
+  "first_sun_t": -1.0,
+  "hunt": 25.0,
+  "kills": 9,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    0.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 7,
+  "seed": 13,
+  "spent": 0.0,
+  "strategy": "none",
+  "sun": 0.0,
+  "sunfans": 0,
+  "survived": false,
+  "swallowed": 24.0,
+  "uncleared_wave_s": 68.0,
+  "waves": 3
+ },
+ {
+  "albi_hp": 20.0,
+  "alive_s": 240.0,
+  "bank": 33.0,
+  "defenders": 5,
+  "digested": 14.0,
+  "enemies_left": 1,
+  "first_sun_t": -1.0,
+  "hunt": 75.0,
+  "kills": 69,
+  "per_minute_hunt_sun": [
+   [
+    6.0,
+    0.0
+   ],
+   [
+    17.0,
+    0.0
+   ],
+   [
+    27.0,
+    0.0
+   ],
+   [
+    25.0,
+    0.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 0,
+  "seed": 3,
+  "spent": 50.0,
+  "strategy": "offspring",
+  "sun": 0.0,
+  "sunfans": 0,
+  "survived": true,
+  "swallowed": 61.0,
+  "uncleared_wave_s": 100.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 20.0,
+  "alive_s": 240.0,
+  "bank": 32.0,
+  "defenders": 5,
+  "digested": 5.0,
+  "enemies_left": 4,
+  "first_sun_t": -1.0,
+  "hunt": 74.0,
+  "kills": 70,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    0.0
+   ],
+   [
+    28.0,
+    0.0
+   ],
+   [
+    10.0,
+    0.0
+   ],
+   [
+    23.0,
+    0.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 0,
+  "seed": 5,
+  "spent": 50.0,
+  "strategy": "offspring",
+  "sun": 0.0,
+  "sunfans": 0,
+  "survived": true,
+  "swallowed": 69.0,
+  "uncleared_wave_s": 95.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 20.0,
+  "alive_s": 240.0,
+  "bank": 35.0,
+  "defenders": 5,
+  "digested": 17.0,
+  "enemies_left": 0,
+  "first_sun_t": -1.0,
+  "hunt": 77.0,
+  "kills": 69,
+  "per_minute_hunt_sun": [
+   [
+    2.0,
+    0.0
+   ],
+   [
+    28.0,
+    0.0
+   ],
+   [
+    29.0,
+    0.0
+   ],
+   [
+    18.0,
+    0.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 0,
+  "seed": 8,
+  "spent": 50.0,
+  "strategy": "offspring",
+  "sun": 0.0,
+  "sunfans": 0,
+  "survived": true,
+  "swallowed": 60.0,
+  "uncleared_wave_s": 102.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 17.0,
+  "alive_s": 240.0,
+  "bank": 27.0,
+  "defenders": 5,
+  "digested": 18.0,
+  "enemies_left": 5,
+  "first_sun_t": -1.0,
+  "hunt": 69.0,
+  "kills": 70,
+  "per_minute_hunt_sun": [
+   [
+    5.0,
+    0.0
+   ],
+   [
+    24.0,
+    0.0
+   ],
+   [
+    11.0,
+    0.0
+   ],
+   [
+    29.0,
+    0.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 2,
+  "seed": 11,
+  "spent": 50.0,
+  "strategy": "offspring",
+  "sun": 0.0,
+  "sunfans": 0,
+  "survived": true,
+  "swallowed": 51.0,
+  "uncleared_wave_s": 94.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 20.0,
+  "alive_s": 240.0,
+  "bank": 33.0,
+  "defenders": 5,
+  "digested": 7.0,
+  "enemies_left": 0,
+  "first_sun_t": -1.0,
+  "hunt": 75.0,
+  "kills": 69,
+  "per_minute_hunt_sun": [
+   [
+    6.0,
+    0.0
+   ],
+   [
+    27.0,
+    0.0
+   ],
+   [
+    17.0,
+    0.0
+   ],
+   [
+    25.0,
+    0.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 0,
+  "seed": 13,
+  "spent": 50.0,
+  "strategy": "offspring",
+  "sun": 0.0,
+  "sunfans": 0,
+  "survived": true,
+  "swallowed": 68.0,
+  "uncleared_wave_s": 105.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 20.0,
+  "alive_s": 240.0,
+  "bank": 37.9,
+  "defenders": 5,
+  "digested": 12.0,
+  "enemies_left": 0,
+  "first_sun_t": 11.0,
+  "hunt": 63.0,
+  "kills": 69,
+  "per_minute_hunt_sun": [
+   [
+    6.0,
+    4.9
+   ],
+   [
+    19.0,
+    6.0
+   ],
+   [
+    17.0,
+    6.0
+   ],
+   [
+    21.0,
+    6.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 0,
+  "seed": 3,
+  "spent": 56.0,
+  "strategy": "sun1_then_offspring",
+  "sun": 22.9,
+  "sunfans": 1,
+  "survived": true,
+  "swallowed": 51.0,
+  "uncleared_wave_s": 102.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 17.0,
+  "alive_s": 240.0,
+  "bank": 57.9,
+  "defenders": 5,
+  "digested": 17.0,
+  "enemies_left": 2,
+  "first_sun_t": 11.0,
+  "hunt": 83.0,
+  "kills": 69,
+  "per_minute_hunt_sun": [
+   [
+    9.0,
+    4.9
+   ],
+   [
+    31.0,
+    6.0
+   ],
+   [
+    16.0,
+    6.0
+   ],
+   [
+    27.0,
+    6.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 1,
+  "seed": 5,
+  "spent": 56.0,
+  "strategy": "sun1_then_offspring",
+  "sun": 22.9,
+  "sunfans": 1,
+  "survived": true,
+  "swallowed": 66.0,
+  "uncleared_wave_s": 99.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 20.0,
+  "alive_s": 240.0,
+  "bank": 33.9,
+  "defenders": 5,
+  "digested": 14.0,
+  "enemies_left": 0,
+  "first_sun_t": 11.0,
+  "hunt": 59.0,
+  "kills": 69,
+  "per_minute_hunt_sun": [
+   [
+    5.0,
+    4.9
+   ],
+   [
+    22.0,
+    6.0
+   ],
+   [
+    18.0,
+    6.0
+   ],
+   [
+    14.0,
+    6.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 0,
+  "seed": 8,
+  "spent": 56.0,
+  "strategy": "sun1_then_offspring",
+  "sun": 22.9,
+  "sunfans": 1,
+  "survived": true,
+  "swallowed": 45.0,
+  "uncleared_wave_s": 108.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 16.0,
+  "alive_s": 240.0,
+  "bank": 39.9,
+  "defenders": 5,
+  "digested": 21.0,
+  "enemies_left": 6,
+  "first_sun_t": 11.0,
+  "hunt": 65.0,
+  "kills": 70,
+  "per_minute_hunt_sun": [
+   [
+    11.0,
+    4.9
+   ],
+   [
+    16.0,
+    6.0
+   ],
+   [
+    15.0,
+    6.0
+   ],
+   [
+    23.0,
+    6.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 2,
+  "seed": 11,
+  "spent": 56.0,
+  "strategy": "sun1_then_offspring",
+  "sun": 22.9,
+  "sunfans": 1,
+  "survived": true,
+  "swallowed": 44.0,
+  "uncleared_wave_s": 93.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 20.0,
+  "alive_s": 240.0,
+  "bank": 50.9,
+  "defenders": 5,
+  "digested": 10.0,
+  "enemies_left": 0,
+  "first_sun_t": 11.0,
+  "hunt": 76.0,
+  "kills": 69,
+  "per_minute_hunt_sun": [
+   [
+    9.0,
+    4.9
+   ],
+   [
+    28.0,
+    6.0
+   ],
+   [
+    14.0,
+    6.0
+   ],
+   [
+    25.0,
+    6.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 0,
+  "seed": 13,
+  "spent": 56.0,
+  "strategy": "sun1_then_offspring",
+  "sun": 22.9,
+  "sunfans": 1,
+  "survived": true,
+  "swallowed": 66.0,
+  "uncleared_wave_s": 104.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 12.0,
+  "alive_s": 240.0,
+  "bank": 65.5,
+  "defenders": 4,
+  "digested": 9.0,
+  "enemies_left": 0,
+  "first_sun_t": 29.8,
+  "hunt": 66.0,
+  "kills": 69,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    17.0,
+    12.0
+   ],
+   [
+    12.0,
+    12.0
+   ],
+   [
+    24.0,
+    12.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 2,
+  "seed": 3,
+  "spent": 49.0,
+  "strategy": "sun2_then_offspring",
+  "sun": 40.5,
+  "sunfans": 2,
+  "survived": true,
+  "swallowed": 57.0,
+  "uncleared_wave_s": 107.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 17.0,
+  "alive_s": 240.0,
+  "bank": 84.4,
+  "defenders": 4,
+  "digested": 13.0,
+  "enemies_left": 0,
+  "first_sun_t": 29.9,
+  "hunt": 85.0,
+  "kills": 69,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    32.0,
+    12.0
+   ],
+   [
+    14.0,
+    12.0
+   ],
+   [
+    26.0,
+    12.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 1,
+  "seed": 5,
+  "spent": 49.0,
+  "strategy": "sun2_then_offspring",
+  "sun": 40.4,
+  "sunfans": 2,
+  "survived": true,
+  "swallowed": 72.0,
+  "uncleared_wave_s": 105.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 13.0,
+  "alive_s": 240.0,
+  "bank": 82.1,
+  "defenders": 4,
+  "digested": 13.0,
+  "enemies_left": 8,
+  "first_sun_t": 31.5,
+  "hunt": 83.0,
+  "kills": 61,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.1
+   ],
+   [
+    23.0,
+    12.0
+   ],
+   [
+    25.0,
+    12.0
+   ],
+   [
+    22.0,
+    12.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 3,
+  "seed": 8,
+  "spent": 49.0,
+  "strategy": "sun2_then_offspring",
+  "sun": 40.1,
+  "sunfans": 2,
+  "survived": true,
+  "swallowed": 70.0,
+  "uncleared_wave_s": 108.0,
+  "waves": 7
+ },
+ {
+  "albi_hp": 12.0,
+  "alive_s": 240.0,
+  "bank": 84.1,
+  "defenders": 4,
+  "digested": 21.0,
+  "enemies_left": 1,
+  "first_sun_t": 26.8,
+  "hunt": 84.0,
+  "kills": 69,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    5.1
+   ],
+   [
+    18.0,
+    12.0
+   ],
+   [
+    23.0,
+    12.0
+   ],
+   [
+    30.0,
+    12.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 5,
+  "seed": 11,
+  "spent": 49.0,
+  "strategy": "sun2_then_offspring",
+  "sun": 41.1,
+  "sunfans": 2,
+  "survived": true,
+  "swallowed": 63.0,
+  "uncleared_wave_s": 100.0,
+  "waves": 8
+ },
+ {
+  "albi_hp": 15.0,
+  "alive_s": 240.0,
+  "bank": 88.5,
+  "defenders": 4,
+  "digested": 13.0,
+  "enemies_left": 8,
+  "first_sun_t": 29.8,
+  "hunt": 89.0,
+  "kills": 61,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    31.0,
+    12.0
+   ],
+   [
+    18.0,
+    12.0
+   ],
+   [
+    27.0,
+    12.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 3,
+  "seed": 13,
+  "spent": 49.0,
+  "strategy": "sun2_then_offspring",
+  "sun": 40.5,
+  "sunfans": 2,
+  "survived": true,
+  "swallowed": 76.0,
+  "uncleared_wave_s": 108.0,
+  "waves": 7
+ },
+ {
+  "albi_hp": 10.0,
+  "alive_s": 240.0,
+  "bank": 74.3,
+  "defenders": 3,
+  "digested": 20.0,
+  "enemies_left": 3,
+  "first_sun_t": 29.8,
+  "hunt": 82.0,
+  "kills": 53,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    25.0,
+    14.0
+   ],
+   [
+    20.0,
+    18.0
+   ],
+   [
+    24.0,
+    16.9
+   ]
+  ],
+  "plants_lost": 2,
+  "reached_albi": 3,
+  "seed": 3,
+  "spent": 69.0,
+  "strategy": "sun3_then_offspring",
+  "sun": 53.3,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 62.0,
+  "uncleared_wave_s": 124.0,
+  "waves": 7
+ },
+ {
+  "albi_hp": 15.0,
+  "alive_s": 240.0,
+  "bank": 79.8,
+  "defenders": 3,
+  "digested": 21.0,
+  "enemies_left": 1,
+  "first_sun_t": 29.9,
+  "hunt": 88.0,
+  "kills": 53,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    17.0,
+    13.5
+   ],
+   [
+    32.0,
+    16.9
+   ],
+   [
+    26.0,
+    18.0
+   ]
+  ],
+  "plants_lost": 2,
+  "reached_albi": 2,
+  "seed": 5,
+  "spent": 69.0,
+  "strategy": "sun3_then_offspring",
+  "sun": 52.8,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 67.0,
+  "uncleared_wave_s": 127.0,
+  "waves": 7
+ },
+ {
+  "albi_hp": 12.0,
+  "alive_s": 240.0,
+  "bank": 85.6,
+  "defenders": 3,
+  "digested": 26.0,
+  "enemies_left": 6,
+  "first_sun_t": 31.5,
+  "hunt": 72.0,
+  "kills": 54,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.1
+   ],
+   [
+    19.0,
+    16.5
+   ],
+   [
+    20.0,
+    18.0
+   ],
+   [
+    20.0,
+    18.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 4,
+  "seed": 8,
+  "spent": 51.0,
+  "strategy": "sun3_then_offspring",
+  "sun": 56.6,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 46.0,
+  "uncleared_wave_s": 120.0,
+  "waves": 7
+ },
+ {
+  "albi_hp": 1.0,
+  "alive_s": 240.0,
+  "bank": 61.8,
+  "defenders": 3,
+  "digested": 27.0,
+  "enemies_left": 4,
+  "first_sun_t": 26.8,
+  "hunt": 68.0,
+  "kills": 53,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    5.1
+   ],
+   [
+    19.0,
+    15.8
+   ],
+   [
+    13.0,
+    16.0
+   ],
+   [
+    23.0,
+    18.0
+   ]
+  ],
+  "plants_lost": 2,
+  "reached_albi": 7,
+  "seed": 11,
+  "spent": 69.0,
+  "strategy": "sun3_then_offspring",
+  "sun": 54.8,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 41.0,
+  "uncleared_wave_s": 124.0,
+  "waves": 7
+ },
+ {
+  "albi_hp": 3.0,
+  "alive_s": 240.0,
+  "bank": 76.1,
+  "defenders": 3,
+  "digested": 22.0,
+  "enemies_left": 5,
+  "first_sun_t": 29.8,
+  "hunt": 62.0,
+  "kills": 48,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    12.0,
+    16.6
+   ],
+   [
+    17.0,
+    18.0
+   ],
+   [
+    20.0,
+    18.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 6,
+  "seed": 13,
+  "spent": 51.0,
+  "strategy": "sun3_then_offspring",
+  "sun": 57.1,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 40.0,
+  "uncleared_wave_s": 135.0,
+  "waves": 6
+ },
+ {
+  "albi_hp": 20.0,
+  "alive_s": 240.0,
+  "bank": 89.2,
+  "defenders": 2,
+  "digested": 18.0,
+  "enemies_left": 8,
+  "first_sun_t": 77.9,
+  "hunt": 94.0,
+  "kills": 61,
+  "per_minute_hunt_sun": [
+   [
+    6.0,
+    0.0
+   ],
+   [
+    18.0,
+    5.8
+   ],
+   [
+    36.0,
+    10.9
+   ],
+   [
+    34.0,
+    11.5
+   ]
+  ],
+  "plants_lost": 2,
+  "reached_albi": 0,
+  "seed": 3,
+  "spent": 41.0,
+  "strategy": "offspring2_then_sun3",
+  "sun": 28.2,
+  "sunfans": 2,
+  "survived": true,
+  "swallowed": 76.0,
+  "uncleared_wave_s": 108.0,
+  "waves": 7
+ },
+ {
+  "albi_hp": 19.0,
+  "alive_s": 240.0,
+  "bank": 106.0,
+  "defenders": 2,
+  "digested": 24.0,
+  "enemies_left": 10,
+  "first_sun_t": 73.0,
+  "hunt": 100.0,
+  "kills": 59,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    0.0
+   ],
+   [
+    27.0,
+    9.1
+   ],
+   [
+    29.0,
+    12.0
+   ],
+   [
+    31.0,
+    10.9
+   ]
+  ],
+  "plants_lost": 1,
+  "reached_albi": 1,
+  "seed": 5,
+  "spent": 34.0,
+  "strategy": "offspring2_then_sun3",
+  "sun": 32.1,
+  "sunfans": 2,
+  "survived": true,
+  "swallowed": 76.0,
+  "uncleared_wave_s": 108.0,
+  "waves": 7
+ },
+ {
+  "albi_hp": 20.0,
+  "alive_s": 240.0,
+  "bank": 129.8,
+  "defenders": 2,
+  "digested": 20.0,
+  "enemies_left": 8,
+  "first_sun_t": 99.8,
+  "hunt": 121.0,
+  "kills": 61,
+  "per_minute_hunt_sun": [
+   [
+    2.0,
+    0.0
+   ],
+   [
+    24.0,
+    3.8
+   ],
+   [
+    48.0,
+    12.0
+   ],
+   [
+    47.0,
+    12.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 0,
+  "seed": 8,
+  "spent": 27.0,
+  "strategy": "offspring2_then_sun3",
+  "sun": 27.8,
+  "sunfans": 2,
+  "survived": true,
+  "swallowed": 101.0,
+  "uncleared_wave_s": 108.0,
+  "waves": 7
+ },
+ {
+  "albi_hp": 16.0,
+  "alive_s": 240.0,
+  "bank": 96.7,
+  "defenders": 2,
+  "digested": 27.0,
+  "enemies_left": 9,
+  "first_sun_t": 81.7,
+  "hunt": 94.0,
+  "kills": 60,
+  "per_minute_hunt_sun": [
+   [
+    5.0,
+    0.0
+   ],
+   [
+    22.0,
+    5.8
+   ],
+   [
+    34.0,
+    12.0
+   ],
+   [
+    33.0,
+    10.9
+   ]
+  ],
+  "plants_lost": 1,
+  "reached_albi": 3,
+  "seed": 11,
+  "spent": 34.0,
+  "strategy": "offspring2_then_sun3",
+  "sun": 28.7,
+  "sunfans": 2,
+  "survived": true,
+  "swallowed": 67.0,
+  "uncleared_wave_s": 108.0,
+  "waves": 7
+ },
+ {
+  "albi_hp": 20.0,
+  "alive_s": 240.0,
+  "bank": 98.0,
+  "defenders": 2,
+  "digested": 16.0,
+  "enemies_left": 4,
+  "first_sun_t": 78.9,
+  "hunt": 99.0,
+  "kills": 53,
+  "per_minute_hunt_sun": [
+   [
+    6.0,
+    0.0
+   ],
+   [
+    26.0,
+    5.9
+   ],
+   [
+    37.0,
+    12.0
+   ],
+   [
+    30.0,
+    12.0
+   ]
+  ],
+  "plants_lost": 2,
+  "reached_albi": 0,
+  "seed": 13,
+  "spent": 39.0,
+  "strategy": "offspring2_then_sun3",
+  "sun": 30.0,
+  "sunfans": 2,
+  "survived": true,
+  "swallowed": 83.0,
+  "uncleared_wave_s": 124.0,
+  "waves": 7
+ },
+ {
+  "albi_hp": 10.0,
+  "alive_s": 240.0,
+  "bank": 5.0,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 1,
+  "first_sun_t": 29.8,
+  "hunt": 25.0,
+  "kills": 8,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    12.0,
+    14.4
+   ],
+   [
+    0.0,
+    8.9
+   ],
+   [
+    0.0,
+    13.3
+   ]
+  ],
+  "plants_lost": 5,
+  "reached_albi": 3,
+  "seed": 3,
+  "spent": 69.0,
+  "strategy": "sun3_only_bank",
+  "sun": 41.0,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 25.0,
+  "uncleared_wave_s": 215.0,
+  "waves": 2
+ },
+ {
+  "albi_hp": 15.0,
+  "alive_s": 240.0,
+  "bank": 6.1,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 1,
+  "first_sun_t": 29.9,
+  "hunt": 25.0,
+  "kills": 8,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    12.0,
+    14.1
+   ],
+   [
+    0.0,
+    8.9
+   ],
+   [
+    0.0,
+    13.6
+   ]
+  ],
+  "plants_lost": 5,
+  "reached_albi": 2,
+  "seed": 5,
+  "spent": 68.0,
+  "strategy": "sun3_only_bank",
+  "sun": 41.1,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 25.0,
+  "uncleared_wave_s": 215.0,
+  "waves": 2
+ },
+ {
+  "albi_hp": 12.0,
+  "alive_s": 240.0,
+  "bank": 62.6,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 1,
+  "first_sun_t": 31.5,
+  "hunt": 25.0,
+  "kills": 8,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.1
+   ],
+   [
+    12.0,
+    16.5
+   ],
+   [
+    0.0,
+    18.0
+   ],
+   [
+    0.0,
+    18.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 4,
+  "seed": 8,
+  "spent": 27.0,
+  "strategy": "sun3_only_bank",
+  "sun": 56.6,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 25.0,
+  "uncleared_wave_s": 215.0,
+  "waves": 2
+ },
+ {
+  "albi_hp": 1.0,
+  "alive_s": 240.0,
+  "bank": 1.6,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 1,
+  "first_sun_t": 26.8,
+  "hunt": 25.0,
+  "kills": 8,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    5.1
+   ],
+   [
+    12.0,
+    14.2
+   ],
+   [
+    0.0,
+    5.4
+   ],
+   [
+    0.0,
+    0.0
+   ]
+  ],
+  "plants_lost": 6,
+  "reached_albi": 7,
+  "seed": 11,
+  "spent": 56.0,
+  "strategy": "sun3_only_bank",
+  "sun": 24.6,
+  "sunfans": 1,
+  "survived": true,
+  "swallowed": 25.0,
+  "uncleared_wave_s": 215.0,
+  "waves": 2
+ },
+ {
+  "albi_hp": 3.0,
+  "alive_s": 240.0,
+  "bank": 63.1,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 1,
+  "first_sun_t": 29.8,
+  "hunt": 25.0,
+  "kills": 8,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    12.0,
+    16.6
+   ],
+   [
+    0.0,
+    18.0
+   ],
+   [
+    0.0,
+    18.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 6,
+  "seed": 13,
+  "spent": 27.0,
+  "strategy": "sun3_only_bank",
+  "sun": 57.1,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 25.0,
+  "uncleared_wave_s": 215.0,
+  "waves": 2
+ },
+ {
+  "albi_hp": 18.0,
+  "alive_s": 240.0,
+  "bank": 3.7,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 1,
+  "first_sun_t": 29.8,
+  "hunt": 25.0,
+  "kills": 8,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    12.0,
+    14.0
+   ],
+   [
+    0.0,
+    8.7
+   ],
+   [
+    0.0,
+    15.5
+   ]
+  ],
+  "plants_lost": 3,
+  "reached_albi": 3,
+  "seed": 3,
+  "spent": 72.0,
+  "strategy": "sun3_then_albi",
+  "sun": 42.7,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 25.0,
+  "uncleared_wave_s": 215.0,
+  "waves": 2
+ },
+ {
+  "albi_hp": 24.0,
+  "alive_s": 240.0,
+  "bank": 7.2,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 1,
+  "first_sun_t": 29.9,
+  "hunt": 25.0,
+  "kills": 8,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    12.0,
+    12.6
+   ],
+   [
+    0.0,
+    9.5
+   ],
+   [
+    0.0,
+    16.7
+   ]
+  ],
+  "plants_lost": 3,
+  "reached_albi": 2,
+  "seed": 5,
+  "spent": 69.0,
+  "strategy": "sun3_then_albi",
+  "sun": 43.2,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 25.0,
+  "uncleared_wave_s": 215.0,
+  "waves": 2
+ },
+ {
+  "albi_hp": 36.0,
+  "alive_s": 240.0,
+  "bank": 0.6,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 1,
+  "first_sun_t": 31.5,
+  "hunt": 25.0,
+  "kills": 8,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.1
+   ],
+   [
+    12.0,
+    16.5
+   ],
+   [
+    0.0,
+    18.0
+   ],
+   [
+    0.0,
+    18.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 4,
+  "seed": 8,
+  "spent": 89.0,
+  "strategy": "sun3_then_albi",
+  "sun": 56.6,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 25.0,
+  "uncleared_wave_s": 215.0,
+  "waves": 2
+ },
+ {
+  "albi_hp": 25.0,
+  "alive_s": 240.0,
+  "bank": 5.4,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 1,
+  "first_sun_t": 26.8,
+  "hunt": 25.0,
+  "kills": 8,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    5.1
+   ],
+   [
+    12.0,
+    15.4
+   ],
+   [
+    0.0,
+    18.0
+   ],
+   [
+    0.0,
+    18.0
+   ]
+  ],
+  "plants_lost": 1,
+  "reached_albi": 7,
+  "seed": 11,
+  "spent": 84.0,
+  "strategy": "sun3_then_albi",
+  "sun": 56.4,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 25.0,
+  "uncleared_wave_s": 215.0,
+  "waves": 2
+ },
+ {
+  "albi_hp": 27.0,
+  "alive_s": 240.0,
+  "bank": 1.1,
+  "defenders": 0,
+  "digested": 0.0,
+  "enemies_left": 1,
+  "first_sun_t": 29.8,
+  "hunt": 25.0,
+  "kills": 8,
+  "per_minute_hunt_sun": [
+   [
+    13.0,
+    4.4
+   ],
+   [
+    12.0,
+    16.6
+   ],
+   [
+    0.0,
+    18.0
+   ],
+   [
+    0.0,
+    18.0
+   ]
+  ],
+  "plants_lost": 0,
+  "reached_albi": 6,
+  "seed": 13,
+  "spent": 89.0,
+  "strategy": "sun3_then_albi",
+  "sun": 57.1,
+  "sunfans": 3,
+  "survived": true,
+  "swallowed": 25.0,
+  "uncleared_wave_s": 215.0,
+  "waves": 2
+ }
+]

@@ -28,6 +28,8 @@ var inherited_pending: bool = false
 var materials: int = 0
 var cuttings: Array = []  # specimens collected in a garden, plantable for free below
 var _next_id: int = 1
+var sun_test: bool = false  # isolated sunlight-specialist test; off in the normal game (nothing below runs)
+const SUN_DATA_PATH: String = "res://data/rt_sunlight_test_v1.json"
 
 
 func _init(balance: Dictionary = {}, seed: int = 1, inherited: Dictionary = {}) -> void:
@@ -94,6 +96,8 @@ func step(dt: float) -> void:
 	_move_enemies(f, dt)
 	_albi_act(f, dt)
 	_plants_act(f, dt)
+	if sun_test:
+		_sun(dt)
 	_shots(f, dt)
 	_bodies(f, dt)
 	_grafts(f, dt)
@@ -413,6 +417,8 @@ func _plants_act(f: Dictionary, dt: float) -> void:
 			if c["grow"] >= 1.0:
 				events.append({"fx": "grown", "pos": c["pos"], "id": c["id"]})
 			continue
+		if c["species"] == "sprout" or c["species"] == "sunfan":
+			continue  # sunlight test plants never attack or swallow
 		var ends: Array = plant_ends(c)
 		if c["timers"].size() != ends.size():
 			c["timers"] = [0.0, 0.0].slice(0, ends.size())
@@ -631,6 +637,16 @@ func price(what: String) -> int:
 			return int(cfg["plants"][what]["cost"]) + int(cfg["plants"][what]["cost_step"]) * n
 		"graft":
 			return int(cfg["graft"]["cost"])
+		"sprout":
+			if not sun_test:
+				return 999
+			var ns: int = 0
+			for c: Dictionary in fl()["plants"]:
+				if c["species"] == "sprout" or c["species"] == "sunfan":
+					ns += 1
+			return int(cfg["plants"]["sprout"]["cost"]) + int(cfg["plants"]["sprout"]["cost_step"]) * ns
+		"evolve_sunfan":
+			return int(cfg["plants"]["sunfan"]["evolve_cost"]) if sun_test else 999
 	return 999
 
 
@@ -697,7 +713,8 @@ func plant(species: String, p: Vector2, source: String = "buy") -> String:
 		_command(f)
 	if trait_id == "":
 		var opts: Array = cfg["plants"][species]["traits"]
-		trait_id = String(opts[rng.randi() % opts.size()])
+		if not opts.is_empty():  # sunlight-test plants have no traits (and draw no random number)
+			trait_id = String(opts[rng.randi() % opts.size()])
 	if name == "":
 		name = _new_name(species)
 	var pc: Dictionary = cfg["plants"][species]
@@ -711,7 +728,10 @@ func plant(species: String, p: Vector2, source: String = "buy") -> String:
 	elif source.begins_with("cutting:"):
 		cuttings.remove_at(int(source.split(":")[1]))
 	events.append({"fx": "planted", "pos": p, "id": c["id"]})
-	say("%s sprouts: a %s with %s (%s)." % [name, String(pc["label"]), trait_label(trait_id), String(cfg["traits"][trait_id]["text"])])
+	if trait_id == "":
+		say("%s sprouts: a %s." % [name, String(pc["label"])])
+	else:
+		say("%s sprouts: a %s with %s (%s)." % [name, String(pc["label"]), trait_label(trait_id), String(cfg["traits"][trait_id]["text"])])
 	return ""
 
 
@@ -894,3 +914,123 @@ func specimens() -> Array:
 	for cut: Dictionary in cuttings:
 		out.append({"species": cut["species"], "trait": cut["trait"], "name": cut["name"], "kills": 0, "meals": 0, "floor": "cutting"})
 	return out
+
+
+# ======================= sunlight-specialist test (isolated, experimental) =======================
+## Catalog 77.14/77.15. Only B1F has overhead sunlight. A common Sprout planted in a lit patch can evolve
+## into a Sunfan, which turns sunlight into food (option A, Will, Dec 5 2026) while it is grown, inside a
+## lit patch and connected to Albi through the creep. Darkness never harms anything. Nothing here runs
+## unless enable_sun_test() was called, so the normal game is unchanged.
+
+func enable_sun_test() -> void:
+	sun_test = true
+	var d: Dictionary = _load(SUN_DATA_PATH)
+	cfg = cfg.duplicate(true)
+	cfg["sunlight"] = d
+	for k: String in d["plants"]:
+		cfg["plants"][k] = d["plants"][k]
+	stats["food_sun"] = 0.0
+
+
+func sun_patches(f: Dictionary) -> Array:
+	if not sun_test:
+		return []
+	return cfg["sunlight"]["patches"].get(String(f["id"]), [])
+
+
+func is_lit(f: Dictionary, p: Vector2) -> bool:
+	for pa: Dictionary in sun_patches(f):
+		if p.distance_to(Vector2(pa["pos"][0], pa["pos"][1])) <= float(pa["r"]):
+			return true
+	return false
+
+
+## Connected: the plant's creep disc belongs to the chain of overlapping creep discs that starts at the
+## heart (Albi, or the rooted clone on a garden floor). Its own disc alone does not count.
+func is_connected_to_heart(f: Dictionary, c: Dictionary) -> bool:
+	var discs: Array = [[f["heart"], float(cfg["creep"]["heart_radius"]), -1]]
+	for o: Dictionary in f["plants"]:
+		if float(o["grow"]) > 0.05:
+			discs.append([o["pos"], float(cfg["creep"]["plant_radius"]) * float(o["grow"]), int(o["id"])])
+	var reached: Array = [0]
+	var frontier: Array = [0]
+	while not frontier.is_empty():
+		var i: int = frontier.pop_back()
+		for j: int in discs.size():
+			if reached.has(j):
+				continue
+			if int(discs[j][2]) == int(c["id"]):
+				# the plant itself is connected if its position lies inside a reached disc
+				if c["pos"].distance_to(discs[i][0]) <= float(discs[i][1]):
+					return true
+				continue
+			if (discs[i][0] as Vector2).distance_to(discs[j][0]) <= float(discs[i][1]) + float(discs[j][1]):
+				reached.append(j)
+				frontier.append(j)
+	return false
+
+
+## Why the selected plant cannot evolve into a Sunfan ("" when it can). The option stays visible.
+func why_not_evolve(c: Dictionary, to: String = "sunfan") -> String:
+	if not sun_test or to != "sunfan":
+		return "Not available."
+	if c.get("species", "") != "sprout":
+		return "Only a Sprout can evolve."
+	if float(c["grow"]) < 1.0:
+		return "Still growing."
+	var f: Dictionary = _floor_of(c)
+	if not is_lit(f, c["pos"]):
+		return "Requires sunlight"
+	if food < price("evolve_sunfan"):
+		return "Not enough food (%d needed)." % price("evolve_sunfan")
+	return ""
+
+
+func _floor_of(c: Dictionary) -> Dictionary:
+	for g: Dictionary in floors:
+		if String(g["id"]) == String(c.get("floor", "")):
+			return g
+	return fl()
+
+
+func evolve(id: int, to: String = "sunfan") -> String:
+	if phase != "play":
+		return "Albi is gone."
+	var f: Dictionary = fl()
+	var c: Dictionary = plant_by_id(f, id)
+	if c.is_empty():
+		return "No such plant here."
+	var why: String = why_not_evolve(c, to)
+	if why != "":
+		return why
+	_command(f)
+	_spend(price("evolve_sunfan"))
+	var pc: Dictionary = cfg["plants"]["sunfan"]
+	c["species"] = "sunfan"
+	c["hp"] = float(pc["hp"])
+	c["max_hp"] = float(pc["hp"])
+	c["grow"] = 0.0
+	c["grow_time"] = float(pc["grow_time"])
+	c["sun_food"] = 0.0
+	events.append({"fx": "evolved", "pos": c["pos"], "id": c["id"], "to": "sunfan"})
+	say("%s turns its leaves to the light: a Sunfan." % c["name"])
+	return ""
+
+
+## Sunfans on every floor that has them (the active floor and garden floors) turn sunlight into food.
+func _sun(dt: float) -> void:
+	var rate: float = float(cfg["plants"]["sunfan"]["sun_rate"])
+	for g: Dictionary in floors:
+		if g != fl() and not g["garden"]:
+			continue
+		for c: Dictionary in g["plants"]:
+			if c["species"] != "sunfan":
+				continue
+			var on: bool = float(c["grow"]) >= 1.0 and c["graft"].is_empty() and is_lit(g, c["pos"]) and is_connected_to_heart(g, c)
+			c["producing"] = on
+			if on:
+				var add: float = rate * dt
+				food += add
+				stats["food_sun"] = float(stats["food_sun"]) + add
+				c["sun_food"] = float(c.get("sun_food", 0.0)) + add
+				c["food"] = float(c["food"]) + add

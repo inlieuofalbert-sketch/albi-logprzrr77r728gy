@@ -82,6 +82,11 @@ func _consume_events() -> void:
 			fx[i]["text"] = String(fx[i]["text"]).replace(" food (swallowed)", " Morsels").replace("(creep)", "Morsels (digested)")
 
 
+## v3 has no approved chew art, so it labels the chew; later builds with chew art turn this off.
+func _chew_label() -> bool:
+	return true
+
+
 func _draw() -> void:
 	super._draw()
 	if sim == null or legacy_view or viewing_garden:
@@ -92,7 +97,7 @@ func _draw() -> void:
 		# corpse-grab reach (Long Vine) vs bite reach, on the ground plane
 		_ground_arc(f["heart"], s.grab_reach(), Color(0.65, 0.85, 0.4, 0.55), 2)
 		_ground_arc(f["heart"], float(s.albi["reach"]), Color(0.95, 0.75, 0.4, 0.35), 2)
-	if not s.meal.is_empty() and s.meal["phase"] == "chew":
+	if _chew_label() and not s.meal.is_empty() and s.meal["phase"] == "chew":
 		var p: Vector2 = P(f["heart"]) + Vector2(0, -150 - 6.0 * absf(sin(sim.t * 12.0)))
 		draw_string_outline(font, p + Vector2(-60, 0), "chew", HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, 6, Color.BLACK)
 		draw_string(font, p + Vector2(-60, 0), "chew", HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, Color("e5ddae"))

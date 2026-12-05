@@ -1,0 +1,45 @@
+ok   a corpse on a socket's staging grip routes as [socket, staging grip] (zero drag)
+ok   all six close-up routes (rear/prey/front 96-frame atlases + ground) and the shared body/mouth/chew/gulp/settle atlases load
+ok   handoff art: every route's ground sprite is pixel-identical to its local prey at frames 0 and 28
+ok   local pickup: a corpse on the left staging grip is claimed at base range and goes straight to the close-up clip (from frame 0)
+ok   local pickup pays once at local frame 55 (prey clear), no drag
+ok   food awarded once (+3.0)
+ok   the full 96-frame clip plays before the chew (96 ticks)
+ok   gulp is a 27-tick visual beat after the chew
+ok   short range (rank 0, 40 px): the far corpse is rejected (route 207 px)
+ok   long range (rank 2, 140 px): still out of reach
+ok   map-wide (rank 3): the same corpse is claimed (socket right)
+ok   the route goes around the wall (14 points, no segment crosses it)
+ok   reach is measured along the route (207 px) not straight-line (150 px)
+ok   the dragged corpse follows the route back around the wall
+ok   drag takes route drag-distance / drag speed (369 ticks vs 368.4 expected)
+ok   it pays once, at local frame 55
+ok   the vine extends before the grip (78 ticks at 125 px/s)
+ok   drag speed does not depend on range: same corpse, rank 2 vs map-wide, 116 vs 116 ticks
+ok   a farther corpse takes longer to return (285 vs 116 ticks)
+ok   Quick Pull rank 1 scales drag speed by the 77.35 reel ratio (40.0 px/s)
+ok   unreachable corpses are never claimed, even map-wide
+ok   both are flagged 'no route' for the view
+ok   mid-drag (30 px dragged)
+ok   an enemy in bite reach holds the drag (Albi bites, the corpse stays put)
+ok   with the enemy gone, the drag resumes
+ok   release drops the claim and leaves the corpse mid-floor
+ok   it is re-claimed from there and still pays exactly once
+ok   a corpse that vanishes mid-drag cancels the meal and pays nothing
+ok   rat left: claimed on the left socket, drag ends on the staging grip, local clip takes over at frame 28 with no duplicate, pays once  [approved]
+ok   rat right: claimed on the right socket, drag ends on the staging grip, local clip takes over at frame 28 with no duplicate, pays once  [review candidate]
+ok   rat front: claimed on the front socket, drag ends on the staging grip, local clip takes over at frame 28 with no duplicate, pays once  [review candidate]
+ok   roach left: claimed on the left socket, drag ends on the staging grip, local clip takes over at frame 28 with no duplicate, pays once  [review candidate]
+ok   roach right: claimed on the right socket, drag ends on the staging grip, local clip takes over at frame 28 with no duplicate, pays once  [review candidate]
+ok   roach front: claimed on the front socket, drag ends on the staging grip, local clip takes over at frame 28 with no duplicate, pays once  [review candidate]
+ok   normal meal shows the 64-tick closed-mouth chew, 27-tick gulp, then settle ({ "local": 96, "chew": 64, "gulp": 27, "settle": 51, "": 1 })
+ok   Quick Chew shows the 32-tick quick chew instead
+ok   a bite during the chew holds it (food was already paid at frame 55)
+ok   save / load mid-drag restores the drag, the corpse position and the range rank
+ok   after loading, the drag finishes and pays once
+ok   2 min of normal play at rank 1: 14 corpses, 13 Albi meals, 13 paid, no double payment
+ok   test key V cycles the Long Vine rank (now 2)
+ok   test key C drops a corpse at the mouse; V wraps to rank 0
+ok   test key X releases the claim mid-drag
+
+43 ok, 0 failed

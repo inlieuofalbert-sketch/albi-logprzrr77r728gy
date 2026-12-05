@@ -1,0 +1,76 @@
+{
+  "route_origin_native": [
+    176,
+    122
+  ],
+  "route_cell": [
+    128,
+    96
+  ],
+  "shared_origin_native": [
+    179,
+    128
+  ],
+  "shared_cell": [
+    80,
+    56
+  ],
+  "atlas_columns": 8,
+  "fps": 60,
+  "phase_frames": {
+    "feed": 96,
+    "grip_closed": 26,
+    "first_pull": 29,
+    "prey_clear": 55,
+    "normal_chew": 64,
+    "quick_chew": 32,
+    "gulp_poses": 9,
+    "settle_poses": 17,
+    "ticks_per_gulp_or_settle_pose": 3
+  },
+  "draw_order": [
+    "shared body",
+    "rear root",
+    "prey",
+    "front root",
+    "shared mouth",
+    "optional junction lip"
+  ],
+  "socket_native": {
+    "left": [
+      200,
+      170
+    ],
+    "right": [
+      282,
+      170
+    ],
+    "front": [
+      239,
+      205
+    ]
+  },
+  "staged_grip_native": {
+    "left": [
+      204.5,
+      160
+    ],
+    "right": [
+      277.5,
+      160
+    ],
+    "front": [
+      237,
+      194
+    ]
+  },
+  "mouth_native": [
+    240,
+    158
+  ],
+  "dynamic_extension": "Integrate rootvine_travel.gd with gameplay-owned routing and range. This pack supplies fixed close-up atlases.",
+  "review_status": {
+    "rat_left": "approved",
+    "others": "review"
+  }
+}

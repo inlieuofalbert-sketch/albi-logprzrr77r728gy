@@ -1,0 +1,23 @@
+[  0.02 s sim | frame 2] 1. LOCAL PICKUP: rat corpse on the left staging grip, base range (Vine reach 40 px)
+[  4.25 s sim | frame 256]    paid once at local frame 55; chew, gulp and settle played
+[  4.27 s sim | frame 257] 2. DISTANT CORPSE behind the rubble wall, base range
+[  5.78 s sim | frame 348]    rejected: far, route 207 px > reach 40 px
+[  5.78 s sim | frame 348] buy long_vine -> rank 1 Vine reach 65 px (ok)
+[  5.78 s sim | frame 348] buy long_vine -> rank 2 Vine reach 140 px (ok)
+[  7.30 s sim | frame 439]    still far at Vine reach 140 px
+[  7.30 s sim | frame 439] buy long_vine -> rank 3 Map-wide vine (ok)
+[ 15.60 s sim | frame 937]    map-wide claim on the right socket; route 207 px; handed off to the close-up clip
+[ 18.55 s sim | frame 1114] 3. UNREACHABLE: one against the back wall, one wedged in the rubble (map-wide)
+[ 20.57 s sim | frame 1235]    noroute / noroute; Albi idle
+[ 20.78 s sim | frame 1248] 4. INTERRUPTED DRAG: far-left corpse
+[ 23.63 s sim | frame 1419]    a rat walks into bite reach mid-drag: the drag holds while Albi bites
+[ 35.35 s sim | frame 2122]    rat dead: drag resumes (40 px of 152)
+[ 37.87 s sim | frame 2273]    release: claim dropped, corpse stays mid-floor; re-claimed on the next look
+[ 42.45 s sim | frame 2548]    paid once (1 payments for this corpse)
+[  0.02 s sim | frame 2] 5. ROUTE rat left  (approved)
+[  6.67 s sim | frame 401] 5. ROUTE rat right  (review candidate)
+[ 12.73 s sim | frame 765] 5. ROUTE rat front  (review candidate)
+[ 18.93 s sim | frame 1137] 5. ROUTE roach left  (review candidate)
+[ 25.33 s sim | frame 1521] 5. ROUTE roach right  (review candidate)
+[ 31.40 s sim | frame 1885] 5. ROUTE roach front  (review candidate)
+[ 37.62 s sim | frame 2258] done: food paid 6 bodies, 6 payments recorded

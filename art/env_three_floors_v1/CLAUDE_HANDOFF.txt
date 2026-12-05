@@ -1,0 +1,12 @@
+Read sections 77.7 and 77.8 of the master catalog:
+https://docs.google.com/document/d/1h_P4YR2236kbDs1EzPNktvp_HDGLul08wrVfJH-D_O4/edit
+
+Review Albi_Three_Floors_v1 as a separate visual prototype. Read README.txt, validation.json and each placements.json. Open project/project.godot and compare all three floors at 480x270 native and 960x540 display size. Keys 1/2/3 change floor; E toggles effects; Space pauses; G reveals/retracts foliage.
+
+Preserve Panel C, the reference camera, exact feed origins and mouth target. The three floor treatments share one footprint. Static architectural plates are spatial cuts with no hidden surface reconstruction; do not parallax them. Water, foliage, air, lamps, shadows and particles have independent controls. Original raw PixelLab images are included.
+
+The preview ran in Godot 4.7.2 on Windows with the Compatibility renderer. Existing actors are static readability witnesses, not evidence of combat validation. The ambient clips are fixed-step recordings, not a benchmark. Inspect busy waves and feeding occlusion in an isolated integration branch before promoting approved art. Do not alter baseline builds, gameplay rules, collision, food timing or enemy eligibility to fit the art. Test final layering against the existing mouth_front and stone-lip contract.
+
+ChatGPT owns art production and separate Godot visual previews; Claude owns main-game integration, simulation connections and gameplay regression testing. Keep candidate status until Will approves the visuals. No additional PixelLab spending is needed to review this package.
+
+Next art direction: needle, thorn and seed projectiles, then magical variants. Keep projectile body, trail, launch and impact separate and drive hits from the simulation. No projectile assets are included in this background package.

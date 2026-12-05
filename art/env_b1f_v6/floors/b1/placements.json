@@ -1,0 +1,37 @@
+{
+  "native_size": [
+    480,
+    270
+  ],
+  "nominal_camera_degrees": 50,
+  "left_root_socket": [
+    200,
+    170
+  ],
+  "foliage": [
+    {
+      "y": 0,
+      "z": -10,
+      "asset": "hanging",
+      "x": 4
+    },
+    {
+      "y": 226,
+      "z": 22,
+      "asset": "leaves",
+      "x": 18
+    }
+  ],
+  "mouth": [
+    240,
+    158
+  ],
+  "contact": [
+    240,
+    166
+  ],
+  "cell_origin": [
+    179,
+    128
+  ]
+}

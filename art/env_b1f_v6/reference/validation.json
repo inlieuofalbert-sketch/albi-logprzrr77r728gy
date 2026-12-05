@@ -1,0 +1,38 @@
+{
+  "albi_origin": [
+    179,
+    128
+  ],
+  "albi_outside_sun": true,
+  "contact": [
+    240,
+    166
+  ],
+  "feeding_runtime": "not included; unchanged external baseline",
+  "ivy_pinned_rows": 8,
+  "native": [
+    480,
+    270
+  ],
+  "new_pixellab_credits": 0,
+  "pedestrian_shadows": "decorative only; do not affect resource generation",
+  "reactive_radius": 150,
+  "rubble_water_overlap_pixels": 0,
+  "scale": 2,
+  "sunlight_pool_bounds": [
+    [
+      85,
+      108,
+      77,
+      24
+    ],
+    [
+      323,
+      209,
+      80,
+      27
+    ]
+  ],
+  "sunlight_shafts": 2,
+  "wave_speed_px_sec": 260
+}

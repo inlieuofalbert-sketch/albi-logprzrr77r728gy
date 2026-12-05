@@ -1,0 +1,60 @@
+meal frame 1345 body 3 kind big_rat
+interrupt frame 1370 spawn roach
+meal frame 1554 body 5 kind roach
+interrupt frame 1579 spawn rat
+meal frame 1736 body 7 kind rat
+interrupt frame 1761 spawn roach
+meal frame 1918 body 11 kind roach
+meal frame 3106 body 13 kind rat
+meal frame 3179 body 14 kind rat
+meal frame 3252 body 15 kind rat
+meal frame 5210 body 22 kind roach
+meal frame 5283 body 23 kind rat
+meal frame 5356 body 21 kind rat
+feed start frame 1345 
+feed hold:seek frame 1371 
+feed hold:loop frame 1388 
+feed release:loop frame 1507 
+feed pull:feed snap 8 frame 1525 
+feed swallow_frame_at_payment frame 1553 
+feed start frame 1554 
+feed chain_tail_done frame 1570 
+feed hold:seek frame 1580 
+feed hold:loop frame 1597 
+feed release:loop frame 1689 
+feed pull:cont snap 3 frame 1707 
+feed swallow_frame_at_payment frame 1735 
+feed start frame 1736 
+feed chain_tail_done frame 1752 
+feed hold:seek frame 1762 
+feed hold:loop frame 1779 
+feed release:loop frame 1871 
+feed pull:cont snap 3 frame 1889 
+feed swallow_frame_at_payment frame 1917 
+feed start frame 1918 
+feed chain_tail_done frame 1934 
+feed pull:feed snap 0 frame 1962 
+feed swallow_frame_at_payment frame 1990 
+feed idle frame 2031 
+feed start frame 3106 
+feed pull:feed snap 0 frame 3150 
+feed swallow_frame_at_payment frame 3178 
+feed start frame 3179 
+feed chain_tail_done frame 3195 
+feed pull:feed snap 0 frame 3223 
+feed swallow_frame_at_payment frame 3251 
+feed start frame 3252 
+feed chain_tail_done frame 3268 
+feed pull:feed snap 0 frame 3296 
+feed swallow_frame_at_payment frame 3324 
+feed idle frame 3365 
+feed start frame 5210 
+feed pull:feed snap 0 frame 5254 
+feed swallow_frame_at_payment frame 5282 
+feed start frame 5283 
+feed chain_tail_done frame 5299 
+feed pull:feed snap 0 frame 5327 
+feed swallow_frame_at_payment frame 5355 
+feed start frame 5356 
+feed chain_tail_done frame 5372 
+feed pull:feed snap 0 frame 5400 

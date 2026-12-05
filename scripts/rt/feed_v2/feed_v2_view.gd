@@ -146,3 +146,31 @@ static func _img(path: String) -> Image:
 		im.convert(Image.FORMAT_RGBA8)
 		_imgs[path] = im
 	return _imgs[path]
+
+
+## Draw a view straight onto any CanvasItem (inside that item's own _draw), in the item's current
+## transform, with the 80 x 56 cell's top-left at `origin`. Same track order and clipping as the sprites.
+static func draw_on(ci: CanvasItem, vw: Dictionary, origin: Vector2, mod: Color = Color(1, 1, 1)) -> void:
+	var paths: Dictionary = atlas_paths(String(vw.get("species", "rat")))
+	for n: String in ["prey_back", "body", "rear", "prey", "front", "mouth"]:
+		var t = vw.get("prey") if n == "prey_back" else vw.get(n)
+		if t == null:
+			continue
+		if n.begins_with("prey"):
+			if bool(t.get("back", false)) != (n == "prey_back"):
+				continue
+			var tx: Texture2D = tex(paths[t["key"]])
+			var cols: int = 4 if t["key"] == "corpse_entry" else 8
+			var i: int = int(t["frame"])
+			var cell: Vector2 = Vector2((i % cols) * CW, (i / cols) * CH)
+			var off: Vector2i = t["off"]
+			if t["clip"]:
+				var x0: int = maxi(0, -off.x)
+				var y0: int = maxi(0, -off.y)
+				var sz: Vector2 = Vector2(CW - absi(off.x), CH - absi(off.y))
+				ci.draw_texture_rect_region(tx, Rect2(origin + Vector2(maxi(0, off.x), maxi(0, off.y)), sz), Rect2(cell + Vector2(x0, y0), sz), mod)
+			else:
+				ci.draw_texture_rect_region(tx, Rect2(origin + Vector2(off), Vector2(CW, CH)), Rect2(cell, Vector2(CW, CH)), mod)
+		else:
+			var j: int = int(t[1])
+			ci.draw_texture_rect_region(tex(paths[t[0]]), Rect2(origin, Vector2(CW, CH)), Rect2((j % 8) * CW, (j / 8) * CH, CW, CH), mod)

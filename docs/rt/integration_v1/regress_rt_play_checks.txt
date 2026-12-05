@@ -1,0 +1,50 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== 1. Survive: identical early pressure, food spent on Albi vs on offspring
+  seed 3 none      survived=false reached=8 hits=20 hp=0/20 albi_kills=12 plant_kills=0 harvested=27 plants=0
+  seed 3 albi      survived=true reached=2 hits=4 hp=32/36 albi_kills=27 plant_kills=0 harvested=34 plants=0
+  seed 3 offspring survived=true reached=0 hits=0 hp=20/20 albi_kills=0 plant_kills=27 harvested=31 plants=4
+  seed 5 none      survived=false reached=10 hits=20 hp=0/20 albi_kills=21 plant_kills=0 harvested=43 plants=0
+  seed 5 albi      survived=true reached=1 hits=1 hp=35/36 albi_kills=27 plant_kills=0 harvested=34 plants=0
+  seed 5 offspring survived=true reached=0 hits=0 hp=20/20 albi_kills=3 plant_kills=24 harvested=44 plants=5
+  seed 8 none      survived=false reached=9 hits=20 hp=0/20 albi_kills=19 plant_kills=0 harvested=43 plants=0
+  seed 8 albi      survived=true reached=2 hits=3 hp=33/36 albi_kills=27 plant_kills=0 harvested=38 plants=0
+  seed 8 offspring survived=true reached=0 hits=0 hp=20/20 albi_kills=1 plant_kills=26 harvested=34 plants=4
+ok   automatic combat: Albi kills wave 1 with no player command
+ok   prey reaching Albi over 3 seeds: spend nothing 27, feed Albi 5, grow offspring 0
+ok   feeding Albi makes Albi do more of the killing himself (27 vs 0)
+== 2. Improve the harvest: same 6 rats before and after grafting the Gulper next to the Spitter's kills
+  before graft: { "prey": 6, "bodies": 6, "food": 0.0, "per_prey": 0.0, "swallowed_food": 0.0, "rotted": 6, "kill_spot_x": [442] }
+ok   prey keep moving while the player aims a graft (moved 93 px in 1.5 s)
+ok   graft the Gulper beside the Spitter's kill zone (accepted)
+ok   graft charged once: 4 food
+ok   same specimen after the graft (id, name, trait kept), now at the destination, still one charge
+  after graft:  { "prey": 6, "bodies": 6, "food": 24.0, "per_prey": 4.0, "swallowed_food": 24.0, "rotted": 0, "kill_spot_x": [408] }
+ok   harvest from identical prey improved: 0.0 -> 24.0 food
+ok   more of it now comes from direct swallowing (0.0 -> 24.0)
+ok   every body paid at most once (13 bodies: 6 paid, 7 rotted, 0 double)
+ok   a body partly digested by creep (36%) and then swallowed pays the swallow once; digestion stops
+ok   Spitter graft midway: old end fired 2 times, new end 2 times, at different rats, both below full strength
+== 3. Earn the floor with an unattended trial, descend, spend garden food below, revisit the garden
+ok   marked trial wave starts (ok)
+  trial: { "start_t": 68.4666666666653, "attended": false, "albi_hp_start": 20.0, "albi_bites": 7, "albi_hits": 0, "plants_lost": 0, "food": 16.0, "result": "", "duration": 28.2333333333317, "albi_hp_end": 20.0, "albi_hp_frac": 1.0, "stable": true, "reasons": [] }
+ok   no player command during the trial
+ok   stable finish earns B1F (Albi 100% HP, 0 plants lost)
+ok   Albi bit or was hit during the trial (bites 7, hits 0) and it still counted
+ok   a trial with a player command during it does not earn the floor
+ok   Albi descends and leaves a rooted clone
+ok   B1F is now a garden with its clone and the same 2 plants
+  garden rate 0.390/s; food at descent 19.0; garden delivered 23.4 in 60 s below; spent below 32 on ["spitter", "rind", "rind", "rind"]
+ok   B2F purchases (32 food) exceeded what Albi carried down (19.0); the difference came from the garden (+23.4)
+ok   revisit: collected 1 golden root knot(s) and a cutting of Burr Needle (long_needle)
+== 4. Lose Albi below, preserve one lineage, restart
+ok   Albi dies on B2F with no further help (after 478s)
+  specimens offered: ["Burr Needle/long_needle", "Sorrel Gulp/wide_maw", "Nib Needle/quick_needle", "Burr Needle/long_needle"]
+  no_seed opening=["buy spitter 8", "sharpen bite"] reached=0 hp=20 bite=2 spitter=quick_needle range=360
+ok   new run: the old garden, plants, cuttings and knots are gone
+ok   new run: preserved Burr Needle seed waits in the pot with long_needle
+  seed    opening=["plant inherited spitter free", "sharpen bite", "sharpen bite"] reached=0 hp=20 bite=3 spitter=long_needle range=468
+ok   the inherited seed changed the opening decision
+ok   the inherited trait is on the new plant (long_needle)
+REPORT_JSON {"garden":{"bought_below":["spitter","rind","rind","rind"],"cutting":"Burr Needle","food_at_descent":19.0,"garden_food_60s":23.4,"garden_rate":0.390023612750905,"knots":1,"plants_upstairs":["Burr Needle (long_needle)","Sorrel Gulp (wide_maw)"],"spent_below":32.0,"trial":{"albi_bites":7,"albi_hits":0,"albi_hp_end":20.0,"albi_hp_frac":1.0,"albi_hp_start":20.0,"attended":false,"duration":28.2333333333317,"food":16.0,"plants_lost":0,"reasons":[],"result":"","stable":true,"start_t":68.4666666666653}},"harvest":{"after":{"bodies":6,"food":24.0,"kill_spot_x":[408],"per_prey":4.0,"prey":6,"rotted":0,"swallowed_food":24.0},"before":{"bodies":6,"food":0.0,"kill_spot_x":[442],"per_prey":0.0,"prey":6,"rotted":6,"swallowed_food":0.0},"graft_charges":1,"graft_cost":4.0,"spitter_graft_midway":{"dest_shots":2,"max_power":[0.3575,0.33],"source_shots":2}},"restart":{"albi_died_after_s_on_b2f":478,"preserved":{"name":"Burr Needle","species":"spitter","trait":"long_needle"},"runs":{"no_seed":{"albi_bite":2.0,"albi_hp":20.0,"first_plant_ready_t":0,"food_left":5,"opening_choices":["buy spitter 8","sharpen bite"],"reached_albi":0,"spitter_range":360.0,"spitter_trait":"quick_needle"},"seed":{"albi_bite":3.0,"albi_hp":20.0,"first_plant_ready_t":0,"food_left":2,"opening_choices":["plant inherited spitter free","sharpen bite","sharpen bite"],"reached_albi":0,"spitter_range":468.0,"spitter_trait":"long_needle"}}},"survive":{"albi_seed3":{"albi_hp":32.0,"albi_kills":27,"albi_max":36.0,"commands":5,"food_harvested":34.0,"food_left":5,"hits_taken":4,"plant_kills":0,"plants":0,"reached_albi":2,"survived_5_waves":true,"time":146},"albi_seed5":{"albi_hp":35.0,"albi_kills":27,"albi_max":36.0,"commands":5,"food_harvested":34.0,"food_left":5,"hits_taken":1,"plant_kills":0,"plants":0,"reached_albi":1,"survived_5_waves":true,"time":140},"albi_seed8":{"albi_hp":33.0,"albi_kills":27,"albi_max":36.0,"commands":5,"food_harvested":38.0,"food_left":9,"hits_taken":3,"plant_kills":0,"plants":0,"reached_albi":2,"survived_5_waves":true,"time":144},"none_seed3":{"albi_hp":0.0,"albi_kills":12,"albi_max":20.0,"commands":0,"food_harvested":27.0,"food_left":35,"hits_taken":20,"plant_kills":0,"plants":0,"reached_albi":8,"survived_5_waves":false,"time":117},"none_seed5":{"albi_hp":0.0,"albi_kills":21,"albi_max":20.0,"commands":0,"food_harvested":43.0,"food_left":51,"hits_taken":20,"plant_kills":0,"plants":0,"reached_albi":10,"survived_5_waves":false,"time":160},"none_seed8":{"albi_hp":0.0,"albi_kills":19,"albi_max":20.0,"commands":0,"food_harvested":43.0,"food_left":51,"hits_taken":20,"plant_kills":0,"plants":0,"reached_albi":9,"survived_5_waves":false,"time":158},"offspring_seed3":{"albi_hp":20.0,"albi_kills":0,"albi_max":20.0,"commands":4,"food_harvested":31.0,"food_left":3,"hits_taken":0,"plant_kills":27,"plants":4,"reached_albi":0,"survived_5_waves":true,"time":129},"offspring_seed5":{"albi_hp":20.0,"albi_kills":3,"albi_max":20.0,"commands":5,"food_harvested":44.0,"food_left":2,"hits_taken":0,"plant_kills":24,"plants":5,"reached_albi":0,"survived_5_waves":true,"time":126},"offspring_seed8":{"albi_hp":20.0,"albi_kills":1,"albi_max":20.0,"commands":4,"food_harvested":34.0,"food_left":6,"hits_taken":0,"plant_kills":26,"plants":4,"reached_albi":0,"survived_5_waves":true,"time":127}}}
+FAILS: 0

@@ -1,0 +1,185 @@
+extends Node2D
+var clock := 0.0
+var hit_time := -10.0
+var impact := Vector2(130,170)
+var paused := false
+var surface_roots := false
+var floor_id := "B1F"
+var frames: Array[Texture2D] = []
+var leaves: Array[Sprite2D] = []
+var captures := {}
+const IVY := [Vector2(32,25),Vector2(174,12),Vector2(302,17),Vector2(408,23)]
+const POOLS := [Vector2(92,198),Vector2(344,112)]
+const ROCKS := [Vector2(159,111),Vector2(171,116),Vector2(183,110),Vector2(364,216),Vector2(378,222),Vector2(391,216)]
+const GREEN := [Vector2(198,174),Vector2(230,201),Vector2(282,173),Vector2(321,236),Vector2(62,111)]
+func sprite(path: String, pos: Vector2, depth: int) -> Sprite2D:
+ var s:=Sprite2D.new()
+ s.texture=load(path);s.position=pos;s.centered=false;s.z_index=depth
+ add_child(s)
+ return s
+func _ready() -> void:
+ texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+ for n in ["00_architecture","01_floor","02_foreground"]:
+  sprite("res://floors/b1/"+n+".png",Vector2.ZERO,-30)
+ sprite("res://floor_patch.png",Vector2(176,136),-29)
+ sprite("res://shared/albi.png",Vector2(179,128),10)
+ sprite("res://shared/rat.png",Vector2(270,150),10)
+ sprite("res://shared/roach.png",Vector2(295,195),10)
+ for i in range(17): frames.append(load("res://ivy/%02d.png" % i))
+ for i in range(IVY.size()):
+  var s:=sprite("res://ivy/00.png",IVY[i]+Vector2(0,8),5)
+  s.region_enabled=true;s.region_rect=Rect2((i%2)*24,8,24,40)
+  s.modulate=Color(0.65,0.76,0.67);leaves.append(s)
+  var pin:=sprite("res://ivy/00.png",IVY[i],6)
+  pin.region_enabled=true;pin.region_rect=Rect2((i%2)*24,0,24,8);pin.modulate=s.modulate
+ export_masks()
+func major_impact(at: Vector2) -> void:
+ impact=at.round();hit_time=clock
+func age_at(at: Vector2, speed: float = 260.0) -> float:
+ if at.distance_to(impact)>150.0: return -1.0
+ return clock-hit_time-at.distance_to(impact)/speed
+func _process(delta: float) -> void:
+ if not paused: clock+=delta
+ if clock>=2.0 and clock-delta<2.0: major_impact(Vector2(130,140))
+ if clock>=4.0 and clock-delta<4.0: major_impact(Vector2(350,130))
+ for i in range(leaves.size()):
+  var a:=age_at(IVY[i]+Vector2(12,24))
+  leaves[i].texture=frames[mini(16,int(a/0.05))] if a>=0.0 and a<0.85 else frames[0]
+ if clock>=6.0 and clock-delta<6.0: surface_roots=true
+ queue_redraw()
+ for entry in [[1.0,"B1F_v6_rest.png"],[2.7,"B1F_v6_footstep.png"],[6.5,"B1F_v6_surface_roots.png"]]:
+  if clock>=entry[0] and not captures.has(entry[1]):
+   captures[entry[1]]=true;capture_frame(entry[1])
+func capture_frame(name: String) -> void:
+ await RenderingServer.frame_post_draw
+ get_viewport().get_texture().get_image().save_png("res://"+name)
+func poly(points: Array, color: Color) -> void:
+ draw_colored_polygon(PackedVector2Array(points),color)
+func _draw() -> void:
+ # Preserve v3 actor contact and its exact origin.
+ draw_set_transform(Vector2(240,166),0,Vector2(1,0.22))
+ draw_circle(Vector2.ZERO,8,Color(0.035,0.10,0.11,0.48));draw_set_transform(Vector2.ZERO)
+ draw_polyline(PackedVector2Array([Vector2(231,168),Vector2(235,167),Vector2(240,167),Vector2(245,168),Vector2(249,167)]),Color(0.10,0.21,0.23,0.7),1)
+ # Bounded light draws below every actor/projectile; no full-screen light overlay.
+ if floor_id=="B1F":
+  draw_sun_grate(0,Vector2(65,3),PackedVector2Array([Vector2(85,108),Vector2(149,108),Vector2(162,132),Vector2(92,132)]))
+  draw_sun_grate(1,Vector2(381,3),PackedVector2Array([Vector2(323,209),Vector2(385,209),Vector2(403,236),Vector2(333,236)]))
+ # Sparse rooted greenery, separate from masonry and cultivation state.
+ for p in GREEN:
+  draw_line(p,p+Vector2(0,-3),Color("344f38"),1)
+  draw_rect(Rect2(p+Vector2(-3,-3),Vector2(3,2)),Color("537745"))
+  draw_rect(Rect2(p+Vector2(1,-4),Vector2(3,2)),Color("729351"))
+ # Optional over-stone growth. Below actors; feeding tracks are not involved.
+ if surface_roots:
+  var paths: Array = [PackedVector2Array([Vector2(233,169),Vector2(222,173),Vector2(207,173),Vector2(198,174),Vector2(184,182),Vector2(168,184)]),PackedVector2Array([Vector2(247,169),Vector2(260,172),Vector2(273,169),Vector2(282,173),Vector2(304,178)])]
+  for path in paths:
+   draw_polyline(path,Color("273b30"),4,false)
+   draw_polyline(path,Color("827343"),2,false)
+   draw_polyline(path,Color("ad9753"),1,false)
+  for p in [Vector2(207,173),Vector2(273,169)]:
+   draw_rect(Rect2(p+Vector2(-2,-4),Vector2(4,2)),Color("57794b"))
+ for pool in POOLS:
+  # Integer scanline puddle mask, and ripple pixels clipped to that exact ellipse.
+  for y in range(-7,8):
+   var width:=int(22*sqrt(maxf(0,1-pow(y/8.0,2))))
+   draw_rect(Rect2(pool+Vector2(-width,y),Vector2(width*2+1,1)),Color("153843"))
+  draw_line(pool+Vector2(-13,-5),pool+Vector2(8,-5),Color("3c6369"),1)
+  var a:=age_at(pool)
+  if a>=0 and a<0.9:
+   for k in range(2):
+    var r:=a*26-k*7
+    if r>0 and r<21:
+     for j in range(48):
+      var p:=Vector2(cos(j*TAU/48)*r,sin(j*TAU/48)*r*0.32).round()
+      if pow(p.x/22,2)+pow(p.y/8,2)<=1: draw_rect(Rect2(pool+p,Vector2.ONE),Color(0.43,0.65,0.67,(1-a/0.9)*0.8))
+ for i in range(ROCKS.size()):
+  var a:=age_at(ROCKS[i]);var lift:=0.0
+  if a>=0 and a<0.44: lift=sin(a/0.44*PI)*(3+i%3)
+  var p:Vector2=ROCKS[i]-Vector2(0,round(lift))
+  draw_rect(Rect2(ROCKS[i]+Vector2(-2,1),Vector2(5,1)),Color("1b3033"))
+  poly([p+Vector2(-2,0),p+Vector2(-1,-2),p+Vector2(2,-1),p+Vector2(3,1),p+Vector2(0,2)],Color("526263"))
+  draw_line(p+Vector2(-1,-1),p+Vector2(1,-1),Color("819082"),1)
+ var age:=clock-hit_time
+ if age>=0 and age<0.65:
+  for i in range(12):
+   var v:=Vector2.from_angle(i*2.399)*(12+i%7*3)
+   v.y*=0.45
+   draw_rect(Rect2((impact+v*age+Vector2(0,-age*7)).floor(),Vector2.ONE),Color(0.65,0.61,0.45,(1-age/0.65)*0.7))
+func export_masks() -> void:
+ var water:=Image.create(480,270,false,Image.FORMAT_RGBA8)
+ var rubble:=Image.create(480,270,false,Image.FORMAT_RGBA8)
+ var sun:=Image.create(480,270,false,Image.FORMAT_RGBA8)
+ var overlap:=0
+ for y in range(270):
+  for x in range(480):
+   var p:=Vector2(x,y)
+   for pool in POOLS:
+    var q:Vector2=p-pool
+    if pow(q.x/22,2)+pow(q.y/8,2)<=1: water.set_pixel(x,y,Color.WHITE)
+   for rock in ROCKS:
+    if Rect2(rock-Vector2(5,7),Vector2(11,12)).has_point(p): rubble.set_pixel(x,y,Color.WHITE)
+   if water.get_pixel(x,y).a>0 and rubble.get_pixel(x,y).a>0: overlap+=1
+   if (y>=108 and y<=132 and x>=85 and x<=162) or (y>=209 and y<=236 and x>=323 and x<=403): sun.set_pixel(x,y,Color.WHITE)
+ water.save_png("res://water_placement_mask.png")
+ rubble.save_png("res://dry_rubble_placement_mask.png")
+ sun.save_png("res://sunlight_zone_guide.png")
+ var f:=FileAccess.open("res://validation.json",FileAccess.WRITE)
+ f.store_string(JSON.stringify({"native":[480,270],"scale":2,"rubble_water_overlap_pixels":overlap,"albi_origin":[179,128],"contact":[240,166],"sunlight_shafts":2,"sunlight_pool_bounds":[[85,108,77,24],[323,209,80,27]],"pedestrian_shadows":"decorative only; do not affect resource generation","albi_outside_sun":true,"ivy_pinned_rows":8,"reactive_radius":150,"wave_speed_px_sec":260,"feeding_runtime":"not included; unchanged external baseline","new_pixellab_credits":0},"  "))
+ assert(overlap==0)
+func _unhandled_input(event: InputEvent) -> void:
+ if event is InputEventMouseButton and event.pressed: major_impact(get_global_mouse_position())
+ if event is InputEventKey and event.pressed:
+  if event.keycode==KEY_SPACE: major_impact(Vector2(130,140))
+  if event.keycode==KEY_P: paused=not paused
+  if event.keycode==KEY_R: surface_roots=not surface_roots
+
+
+
+# Sunlight is rasterized on the native grid; shadows remove light rather than
+# painting a pedestrian onto the sewer floor. All rendering remains below actors.
+func shoe_shadow(u: float, v: float, t: float) -> bool:
+ for foot in range(2):
+  var cx:=t*1.3-0.22-foot*0.32
+  var cy:=0.32 if foot==0 else 0.69
+  var q:=Vector2((u-cx)/0.19,(v-cy)/0.12)
+  if q.length_squared()<1.0: return true
+ return false
+func draw_sun_grate(which: int, source: Vector2, patch: PackedVector2Array) -> void:
+ # Occasional pass, not continuous pulsing. Two feet cross each grate in sequence.
+ var local:=fposmod(clock-float(which)*3.0,12.0)
+ var crossing:=local>=2.0 and local<3.6
+ var phase:float=(local-2.0)/1.6
+ var cover:=0.0
+ if crossing: cover=sin(clampf(phase,0,1)*PI)*0.23
+ var beam:=PackedVector2Array([source+Vector2(3,12),source+Vector2(33,12),patch[2],patch[3]])
+ draw_colored_polygon(beam,Color(1.0,0.88,0.60,0.15*(1.0-cover)))
+ # Project the grate bars and moving footwear to the actual receiving floor plane.
+ var ymin:=int(patch[0].y)
+ var ymax:=int(patch[3].y)
+ for y in range(ymin,ymax+1):
+  var v:=float(y-ymin)/float(ymax-ymin)
+  var left:=patch[0].lerp(patch[3],v)
+  var right:=patch[1].lerp(patch[2],v)
+  for x in range(int(left.x),int(right.x)+1):
+   var u:float=(x-left.x)/(right.x-left.x)
+   var barred:=fposmod(u*6,1.0)<0.16 or absf(v-0.5)<0.035
+   var shadow:=crossing and shoe_shadow(u,v,phase)
+   var alpha:=0.36
+   if barred: alpha=0.045
+   if shadow: alpha=0.012
+   draw_rect(Rect2(x,y,1,1),Color(1.0,0.87,0.57,alpha))
+ # A visible ceiling opening, broad enough for a person's shoe to cross.
+ draw_rect(Rect2(source-Vector2(2,2),Vector2(40,18)),Color("263a3b"))
+ draw_rect(Rect2(source,Vector2(36,13)),Color("bca671"))
+ for y in range(13):
+  for x in range(36):
+   if crossing and shoe_shadow(x/35.0,y/12.0,phase):
+    draw_rect(Rect2(source+Vector2(x,y),Vector2.ONE),Color("303e3a"))
+ for i in range(7): draw_rect(Rect2(source+Vector2(i*6,0),Vector2(2,13)),Color("4a5347"))
+ draw_rect(Rect2(source+Vector2(0,6),Vector2(36,2)),Color("606653"))
+ draw_line(source+Vector2(-2,-2),source+Vector2(38,-2),Color("94906a"),1)
+ for i in range(5):
+  var v:=fposmod(i*0.19+clock*0.025,1.0)
+  var a:=source+Vector2(9+i*4,13)
+  var b:=patch[0].lerp(patch[1],0.2+i*0.14)
+  draw_rect(Rect2(a.lerp(b,v).floor(),Vector2.ONE),Color(1.0,0.89,0.64,0.30*(1-cover)))

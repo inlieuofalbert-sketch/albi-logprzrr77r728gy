@@ -1,0 +1,317 @@
+extends "res://scripts/rt/rt_game.gd"
+## Asset integration build v1 (branch integration-assets-v1). The real-time prototype's rules, HUD and
+## flow are unchanged (RtSim, data/rt_balance_v1.json, rt_game.gd); this subclass swaps presentation only:
+##   - B1F environment candidate v6 (art/env_b1f_v6): floor plates, crack patch, two overhead grate pools
+##     with decorative footstep shadows, wall ivy, puddles, dry rubble, crack greens, optional surface roots.
+##   - B2F: Three Floors v1 "Old Stone Vault" plates (art/env_three_floors_v1/floors/b2), no overhead sun.
+##   - Albi: the approved feed body on the native grid, driven by feed runtime v2 (FeedV2Bridge): five
+##     tracks, mouth entry, animated hold at the grip, body-track bite on every albi_bite, real-position
+##     corpses. Food is still paid only by RtSim.
+##   - Rats and roaches: approach-package walk cycles (rat walk v1, roach walk v1) on the native grid,
+##     phase from distance walked; corpses use the feed's corpse pose, so the claim causes no sprite swap.
+## Not swapped (no approved asset): plants and sprouts, projectiles and hit effects, big/drain rats and
+## drain beetles (legacy sprites), the garden clone (legacy pot sprite), Albi idle animation.
+## F2 toggles the main-branch look (before/after comparison); F3 toggles the surface-root overlay;
+## F4 toggles B1F between environment v6 (default, no stone lip: v6's crack patch has no socket pits) and
+## the approved junction background + stone-lip occlusion layer (the feed kit's reference setting).
+
+const FOOT: Vector2 = Vector2(960, 664)  # Albi contact (240,166) native x4: the feed kit anchor
+const S: float = 4.0  # native px -> 1080p canvas px (exact x2 of the 960 x 540 viewport)
+const CELL_ORIGIN: Vector2 = Vector2(179, 128)
+const WALK: Dictionary = {
+	"rat": {"atlas": "res://art/albi_rat_approach_v1/walk_atlas.png", "anchor": Vector2(24, 40), "stride": 19.25},
+	"roach": {"atlas": "res://art/albi_roach_v1/walk_atlas.png", "anchor": Vector2(37, 41), "stride": 16.0},
+}
+const GRIP: Vector2 = Vector2(25.5, 32)  # where a feed prey/corpse sits in its cell; matches FeedV2Bridge
+const IMPACT_GAP: float = 1.2  # s between environment reactions (heavy blows only)
+
+var env: EnvB1FV6
+var bridge: FeedV2Bridge
+var vw: Dictionary = {}
+var legacy_view: bool = false
+var junction_bg: bool = OS.has_environment("INTEG_JUNCTION")
+var jtex: Dictionary = {}
+var b2: Dictionary = {}
+var walked: Dictionary = {}  # enemy id -> native px walked
+var last_pos: Dictionary = {}
+var acc: float = 0.0
+var last_impact: float = -99.0
+var _atlas_cache: Dictionary = {}
+
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel contract: nearest sampling for every sprite
+	env = EnvB1FV6.new()
+	jtex = {"bg": load("res://assets/rt/junction_v1/junction_background_480.png"), "lip": load("res://assets/rt/junction_v1/socket_foreground_480.png")}
+	for n: String in ["00_architecture", "01_floor", "02_foreground"]:
+		b2[n] = load("res://art/env_three_floors_v1/floors/b2/%s.png" % n)
+	super._ready()
+
+
+func new_run(inherited: Dictionary) -> void:
+	super.new_run(inherited)
+	bridge = FeedV2Bridge.new("vine", native)
+	vw = bridge.rt.view()
+	walked.clear()
+	last_pos.clear()
+
+
+## ground -> native 480 x 270 (same mapping as the feed tests)
+func native(g: Vector2) -> Vector2:
+	var h: Vector2 = sim.fl()["heart"]
+	return Vector2(240.0 + (g.x - h.x) / S, 166.0 + (g.y - h.y) * cam_s() / S)
+
+
+func P(g: Vector2) -> Vector2:
+	if legacy_view:
+		return super.P(g)
+	var h: Vector2 = sim.fl()["heart"] if sim != null else Vector2(960, 650)
+	return Vector2(FOOT.x + (g.x - h.x), FOOT.y + (g.y - h.y) * cam_s())
+
+
+func G(sp: Vector2) -> Vector2:
+	if legacy_view:
+		return super.G(sp)
+	var h: Vector2 = sim.fl()["heart"] if sim != null else Vector2(960, 650)
+	return Vector2(h.x + (sp.x - FOOT.x), h.y + (sp.y - FOOT.y) / cam_s())
+
+
+# ---------------- loop: fixed 60 Hz steps so the feed runtime ticks once per sim step ----------------
+
+func _process(delta: float) -> void:
+	if sim == null:
+		return
+	_selftest(delta)
+	if not paused and not viewing_garden and sim.phase == "play":
+		acc += minf(delta, 0.1) * speed
+		var n: int = 0
+		while acc >= 1.0 / 60.0 and n < 8:
+			acc -= 1.0 / 60.0
+			n += 1
+			var before: int = sim.events.size()
+			sim.step(1.0 / 60.0)
+			var fresh: Array = sim.events.slice(before)
+			vw = bridge.update(sim, fresh)
+			_walk_track()
+			env.step(1.0 / 60.0)
+			_env_impacts(fresh)
+	elif viewing_garden:
+		sim._gardens(minf(delta, 0.05) * speed)
+		env.step(minf(delta, 0.05))
+	elif sim.phase != "play":
+		vw = bridge.update(sim, [])
+	_consume_events()
+	for e: Dictionary in fx.duplicate():
+		e["t"] = float(e["t"]) + delta
+		if e["t"] >= e["life"]:
+			fx.erase(e)
+	_refresh_ui()
+	queue_redraw()
+	_update_occlusion()
+
+
+func _walk_track() -> void:
+	var f: Dictionary = sim.fl()
+	var alive: Dictionary = {}
+	for e: Dictionary in f["enemies"]:
+		var id: int = int(e["id"])
+		alive[id] = true
+		var p: Vector2 = native(e["pos"])
+		if last_pos.has(id):
+			walked[id] = float(walked.get(id, 0.0)) + p.distance_to(last_pos[id])
+		last_pos[id] = p
+	for id in last_pos.keys():
+		if not alive.has(id):
+			last_pos.erase(id)
+			walked.erase(id)
+
+
+## Heavy blows only (Albi's or a Gulper's killing bite): one local reaction, at most every IMPACT_GAP s.
+func _env_impacts(evs: Array) -> void:
+	if sim.fl()["id"] != "b1f":
+		return
+	for e: Dictionary in evs:
+		if e["fx"] == "kill" and (e["by"] == "albi" or e["by"] == "gulper") and env.clock - last_impact >= IMPACT_GAP:
+			env.major_impact(native(e["pos"]))
+			last_impact = env.clock
+
+
+func _consume_events() -> void:
+	if legacy_view:
+		super._consume_events()
+		return
+	# Albi's bite and swallow are now shown on his own body by the feed runtime: drop the legacy
+	# bite/gulp overlay sprites for him (the "+food" text and everything else stay).
+	var albi_at: Array = []
+	for e: Dictionary in sim.events:
+		if e["fx"] == "albi_bite" or (e["fx"] == "swallow" and e.get("who", "") == "albi"):
+			albi_at.append(e["pos"])
+	super._consume_events()
+	if not albi_at.is_empty():
+		fx = fx.filter(func(x: Dictionary) -> bool: return not ((x["kind"] == "bite" or x["kind"] == "gulp") and albi_at.has(x["pos"]) and float(x["t"]) == 0.0))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F2:
+			legacy_view = not legacy_view
+			queue_redraw()
+			return
+		if event.keycode == KEY_F3:
+			env.surface_roots = not env.surface_roots
+			return
+		if event.keycode == KEY_F4:
+			junction_bg = not junction_bg
+			return
+	super._unhandled_input(event)
+
+
+# ---------------- drawing ----------------
+
+func _draw() -> void:
+	if sim == null:
+		return
+	if legacy_view:
+		super._draw()
+		return
+	var f: Dictionary = sim.garden() if viewing_garden else sim.fl()
+	var on_b1: bool = String(f["id"]) == "b1f"
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(S, S))
+	if on_b1 and junction_bg:
+		draw_texture(jtex["bg"], Vector2.ZERO)
+	elif on_b1:
+		env.draw_floor(self)
+		env.draw_ground(self, true)  # only B1F has overhead sunlight
+		env.draw_albi_contact(self)
+		env.draw_ivy(self)
+	else:
+		draw_texture(b2["00_architecture"], Vector2.ZERO)
+		draw_texture(b2["01_floor"], Vector2.ZERO)
+		env.draw_albi_contact(self)
+	draw_set_transform(Vector2.ZERO)
+	_draw_creep(f, mode != "")
+	_draw_roots(f)
+	for b: Dictionary in f["bodies"]:
+		_draw_body(f, b)
+	var actors: Array = [{"y": f["heart"].y, "kind": "heart"}]
+	for c: Dictionary in f["plants"]:
+		for end: Dictionary in sim.plant_ends(c):
+			actors.append({"y": end["pos"].y, "kind": "plant", "c": c, "end": end})
+	for e: Dictionary in f["enemies"]:
+		actors.append({"y": e["pos"].y, "kind": "enemy", "e": e})
+	actors.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["y"]) < float(b["y"]))
+	for a: Dictionary in actors:
+		match String(a["kind"]):
+			"heart":
+				_draw_heart(f)
+			"plant":
+				_draw_plant_end(a["c"], a["end"])
+			"enemy":
+				_draw_enemy(a["e"])
+	if on_b1 and junction_bg and not viewing_garden:
+		draw_set_transform(P(f["heart"]) - Vector2(240, 166) * S, 0.0, Vector2(S, S))
+		draw_texture(jtex["lip"], Vector2.ZERO)  # stone lip over Albi and the prey in his mouth
+		draw_set_transform(Vector2.ZERO)
+	for e: Dictionary in fx:
+		_draw_fx(e)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(S, S))
+	if on_b1 and junction_bg:
+		pass
+	elif on_b1:
+		env.draw_foreground(self)
+	else:
+		draw_texture(b2["02_foreground"], Vector2.ZERO)
+	draw_set_transform(Vector2.ZERO)
+	if mode != "" and not viewing_garden:
+		_draw_ghost(f)
+
+
+func _atlas(path: String, frame: int, cols: int = 8) -> AtlasTexture:
+	var key: String = "%s#%d" % [path, frame]
+	if not _atlas_cache.has(key):
+		var a := AtlasTexture.new()
+		a.atlas = FeedV2View.tex(path)
+		a.region = Rect2((frame % cols) * 80, (frame / cols) * 56, 80, 56)
+		_atlas_cache[key] = a
+	return _atlas_cache[key]
+
+
+## Albi for drawing and for the occlusion masks: the current feed body frame (bite clip included).
+func _heart_sprite(f: Dictionary) -> Dictionary:
+	if legacy_view or f["garden"]:
+		return super._heart_sprite(f)
+	var body = vw.get("body", ["feed_body", 0])
+	var path: String = FeedV2View.atlas_paths(String(vw.get("species", "rat")))[body[0]]
+	return {"tex": _atlas(path, int(body[1])), "rect": Rect2(P(f["heart"]) + (CELL_ORIGIN - Vector2(240, 166)) * S, Vector2(80, 56) * S),
+			"mod": Color(1, 1, 1), "xf": Transform2D.IDENTITY}
+
+
+func _draw_heart(f: Dictionary) -> void:
+	if legacy_view or f["garden"]:
+		super._draw_heart(f)
+		return
+	var p: Vector2 = P(f["heart"])
+	draw_set_transform(p - Vector2(240, 166) * S, 0.0, Vector2(S, S))
+	FeedV2View.draw_on(self, vw, CELL_ORIGIN)
+	draw_set_transform(Vector2.ZERO)
+	var frac: float = float(sim.albi["hp"]) / float(sim.albi["max_hp"])
+	draw_arc(p + Vector2(0, 10), 64, PI * 0.15, PI * 0.85, 24, Color(0, 0, 0, 0.6), 7)
+	draw_arc(p + Vector2(0, 10), 64, PI * 0.85 - (PI * 0.7) * frac, PI * 0.85, 24, Color(0.95, 0.35, 0.4) if frac < 0.5 else FRESH, 5)
+
+
+func _walk_kind(kind: String) -> String:
+	if kind == "rat":
+		return "rat"
+	if kind == "roach":
+		return "roach"
+	return ""  # big_rat, drain_rat, drain_beetle: no approved walk art yet (legacy sprite)
+
+
+func _enemy_sprite(e: Dictionary) -> Dictionary:
+	var wk: String = _walk_kind(String(e["kind"]))
+	if legacy_view or wk == "":
+		return super._enemy_sprite(e)
+	var w: Dictionary = WALK[wk]
+	var ph: int = posmod(int(float(walked.get(int(e["id"]), 0.0)) / float(w["stride"]) * 24.0), 24)
+	var sx: float = 1.0 if float(e["facing"]) >= 0.0 else -1.0
+	return {"tex": FeedV2View.tex(w["atlas"]), "src": Rect2((ph % 8) * 80, (ph / 8) * 56, 80, 56),
+			"rect": Rect2(-w["anchor"] * S, Vector2(80, 56) * S), "xf": Transform2D(0.0, Vector2(sx, 1.0), 0.0, P(e["pos"]))}
+
+
+func _draw_enemy(e: Dictionary) -> void:
+	if legacy_view or _walk_kind(String(e["kind"])) == "":
+		super._draw_enemy(e)
+		return
+	var g: Vector2 = e["pos"]
+	var p: Vector2 = P(g)
+	var es: Dictionary = _enemy_sprite(e)
+	draw_set_transform_matrix(es["xf"])
+	draw_texture_rect_region(es["tex"], es["rect"], es["src"])
+	draw_set_transform(Vector2.ZERO)
+	if e["trial"]:
+		_ground_arc(g, 30, Color(1, 0.8, 0.3, 0.7), 2)
+	var hf: float = float(e["hp"]) / float(e["max_hp"])
+	if hf < 1.0:
+		draw_rect(Rect2(p + Vector2(-20, -72), Vector2(40, 4)), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(p + Vector2(-20, -72), Vector2(40 * hf, 4)), Color(0.95, 0.4, 0.35))
+
+
+func _draw_body(f: Dictionary, b: Dictionary) -> void:
+	if legacy_view:
+		super._draw_body(f, b)
+		return
+	if int(b["id"]) == bridge.hidden_body():
+		return  # the feed's prey track is drawing this body right now
+	var sp: String = FeedV2Bridge.species_of(String(b["kind"]))
+	var dp: float = float(b["digest_p"])
+	var n: Vector2 = native(b["pos"])
+	var pose: Texture2D = FeedV2View.tex("res://art/albi_feed_runtime_v2/pose_%s.png" % sp)
+	var ph: int = int(FeedV2View.kits()[sp]["corpse_phase"])
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(S, S))
+	draw_texture_rect_region(pose, Rect2((n - GRIP).round(), Vector2(80, 56)), Rect2((ph % 8) * 80, (ph / 8) * 56, 80, 56), Color(1, 1, 1, 1.0 - 0.6 * dp))
+	draw_set_transform(Vector2.ZERO)
+	var p: Vector2 = P(b["pos"])
+	if sim.in_creep(f, b["pos"]) and not b["claimed"]:
+		draw_arc(p, 22, -PI / 2, -PI / 2 + TAU * dp, 20, Color(0.8, 0.9, 0.4, 0.8), 3)
+	elif not b["claimed"]:
+		draw_string(font, p + Vector2(-40, -18), "rotting", HORIZONTAL_ALIGNMENT_CENTER, 80, 13, Color(0.7, 0.7, 0.7, 0.8))

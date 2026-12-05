@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+== resources (native map contract)
+ok   rear_native.tres: 96 frames 'feed', 60 fps, no loop, 80x56 row-major cells on a 640x672 native atlas
+ok   prey_native.tres: 96 frames 'feed', 60 fps, no loop, 80x56 row-major cells on a 640x672 native atlas
+ok   front_native.tres: 96 frames 'feed', 60 fps, no loop, 80x56 row-major cells on a 640x672 native atlas
+ok   body_native.tres: 96 frames 'feed', 60 fps, no loop, 80x56 row-major cells on a 640x672 native atlas
+ok   prey_native_gripfix_v1.tres: 96 frames 'feed', 60 fps, no loop, 80x56 row-major cells on a 640x672 native atlas
+== one shared clock
+ok   all four tracks show the same frame at every millisecond 0-1599
+ok   916.667 ms is frame 55 (swallow), 916.0 ms is still frame 54
+ok   1599 ms is the last frame (95)
+== prey visibility and return to idle
+ok   idle: body frame 0 shown at the anchor, root and prey layers hidden
+ok   the last body frame (95) is pixel-identical to idle frame 0, so the cut back to idle is exact
+ok   prey visible with pixels in frames 0-54, hidden and empty from the swallow frame 55 on
+== root emergence at the left socket, behind the stone lip
+   root visible frames 1-76; nearest root pixel to the socket on its first frame: 0.0 native px; root pixels within 4 px of the socket covered by the lip: 23 of 1583
+ok   the root first appears at the left socket (400,340 viewport = 200,170 native)
+   lip top row at the socket: native y 172; free rows between the root base and the lip: -4 to 1 (0 = flush, negative = tucked under the lip); root pixels overlapped by the lip: 23
+ok   the root base is flush with or under the stone lip in 68 of 76 socket frames
+   OPEN ART ISSUE (approved root track, not edited): during retraction frames 63-70 the root base sits 1 native px (2 viewport px) above the lip, leaving a one-row gap
+ok   the root has fully retracted by frame 77 and both root layers stay empty to the end
+== one swallow, one reward, frame 55 on the payment tick
+ok   one swallow paid exactly once: +3.0 food (rat swallow value 3)
+ok   frame 55 is shown on the same tick the simulation pays (tick 72)
+ok   the reserved body is hidden from normal drawing while the animated prey stands in for it
+ok   clip runs forward only, reaches frame 95, then returns to idle (frame 55 shown on 1 tick(s))
+ok   replaying the clip three times changes nothing in the simulation
+== cancellation and cleanup
+ok   Albi dies mid-feed: clip cancelled to idle, nothing hidden, nothing paid
+ok   reserved body removed before the swallow completes: clip cancelled, no food, no stranded hidden body
+ok   Albi bites a newcomer before the root grips: clip shows idle and the real body stays drawn for 1.8 s, then the meal completes and pays once
+ok   a reloaded scene starts with an idle clip and no reservation
+ok   two back-to-back meals: each paid once (+6 total), clip ends idle (["start", "swallow_frame_at_payment", "cut_for_new_meal", "start", "swallow_frame_at_payment", "idle"])
+ok   show_idle() from any frame hides root and prey and resets to the idle body
+== existing waves: identical simulation with and without the bridge
+   without bridge: { "food": 37.0, "kills": 27, "paid": 19, "albi_meals": 9, "hp": 17.0, "waves": 5, "starts": 0, "frame55_on_payment": 0, "cancels": 0 }
+   with bridge:    { "food": 37.0, "kills": 27, "paid": 19, "albi_meals": 9, "hp": 17.0, "waves": 5, "starts": 9, "frame55_on_payment": 9, "cancels": 0 }
+ok   150 s of seed 3 waves: food, kills, payments, Albi HP and waves identical with the bridge attached
+ok   every one of Albi's 9 meals in those waves started the clip once and hit frame 55 on its payment tick
+FAILS: 0

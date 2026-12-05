@@ -41,7 +41,9 @@ func _sim_frame(sim: RtSim) -> int:
 
 
 ## Call once per rendered 60 Hz frame after the simulation stepped and before its events are cleared.
-func update(sim: RtSim) -> Dictionary:
+## new_events: the simulation events produced since the last call (defaults to sim.events, for callers
+## that clear events every frame). Pass a slice when the caller steps the simulation several times per frame.
+func update(sim: RtSim, new_events = null) -> Dictionary:
 	if sim.phase != "play":
 		if rt.meal or rt.tail:
 			rt.clear_all("albi_gone")
@@ -71,7 +73,7 @@ func update(sim: RtSim) -> Dictionary:
 				off = (to_native.call(b["pos"]) as Vector2) - Vector2(179.0 + 25.5, 128.0 + 32.0)
 			rt.start_meal(species_of(String(b["kind"])), off.round(), false, _sim_frame(sim))
 			log.append({"t": sim.t, "what": "start", "body": body_id, "off": off.round()})
-	for e: Dictionary in sim.events:
+	for e: Dictionary in (sim.events if new_events == null else new_events):
 		if e["fx"] == "albi_bite":
 			rt.albi_bit()
 	return rt.view()

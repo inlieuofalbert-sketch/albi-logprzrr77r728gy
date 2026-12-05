@@ -78,7 +78,14 @@ func _ready() -> void:
 	label.add_theme_constant_override("outline_size", 6)
 	ui.add_child(label)
 	_apply_view()
-	if OS.has_environment("FEEDV2_SEQ"):
+	if OS.has_environment("FEEDV2_CUSTOM"):  # one ad-hoc timeline, JSON {name, plan:[[kind,n]..], bites:[..], species, live, style}
+		var c: Dictionary = JSON.parse_string(OS.get_environment("FEEDV2_CUSTOM"))
+		species = c.get("species", "rat")
+		live = c.get("live", false)
+		style = c.get("style", "vine")
+		c["key"] = "custom"
+		play(c)
+	elif OS.has_environment("FEEDV2_SEQ"):
 		for item: String in OS.get_environment("FEEDV2_SEQ").split(","):
 			auto_queue.append(item.split(":"))
 		_next_auto()

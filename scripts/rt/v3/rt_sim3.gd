@@ -20,6 +20,7 @@ var grid: Dictionary = {}
 var meal: Dictionary = {}  # {id, phase, left, kind}
 var digest_left: float = 0.0
 var mage_mana: float = 0.0
+var heal_cd: float = 0.0
 var cfg0: Dictionary = {}  # unmodified balance (upgrades are re-applied from it)
 var feed_log: Array = []  # {t, what, id} phase transitions, for checks
 
@@ -74,8 +75,13 @@ func rank(id: String) -> int:
 # ======================= upgrades =======================
 
 func upgrade_cost(id: String) -> int:
-	var u: Dictionary = upg[id]
-	return int(u["cost"]) + int(u["step"]) * rank(id)
+	var c: Array = upg[id]["costs"]
+	return int(c[mini(rank(id), c.size() - 1)])
+
+
+func sheet(id: String, r: int) -> float:
+	var v: Array = upg[id]["values"]
+	return float(v[clampi(r, 0, v.size() - 1)])
 
 
 func unlocked(req: String) -> bool:
@@ -131,55 +137,48 @@ func effect_text(id: String, at_rank: int = -1) -> String:
 	if not bool(u["live"]):
 		return "-"
 	var v: Variant = _effect_value(id, r)
+	if id == "heart_scent":
+		v = r + 1  # the sheet's rating
 	return String(u["fmt"]) % v
 
 
 func _effect_value(id: String, r: int) -> Variant:
-	var u: Dictionary = upg[id]
 	var a0: Dictionary = cfg0["albi"]
+	var v: float = sheet(id, r)
 	match id:
 		"long_vine":
-			return int(float(a0["reach"]) + float(u["per"]) * r)
+			return int(float(a0["reach"]) + 4.0 * (v - sheet(id, 0)))
 		"quick_chew":
 			return chew_ticks_for(r) / 60.0
 		"quick_pull":
-			return float(cfg0["feed"]["pull_ticks"]) * pow(float(u["per"]), r) / 60.0
+			return float(cfg0["feed"]["pull_ticks"]) * sheet(id, 0) / v / 60.0
 		"sharpen_bite":
-			return float(a0["damage"]) + float(u["per"]) * r
+			return float(a0["damage"]) + (v - sheet(id, 0))
 		"quick_jaws":
-			return float(a0["cooldown"]) * (1.0 - float(u["per"]) * r)
+			return float(a0["cooldown"]) * v
 		"serrated_teeth":
-			return int(round(float(u["per"]) * r * 100.0))
+			return int(v)
 		"crushing_bite":
-			return 2.0 + float(u["per"]) * r
-		"thicken_rind":
-			return float(u["per"]) * r
-		"heart_scent":
-			return r
+			return v
+		"thicken_rind", "bristle_rind", "tough_petals", "heart_scent":
+			return int(v) - 1 if id == "heart_scent" else int(v)
 		"seal_wounds":
-			return float(u["per"]) * r
+			return v
 		"deep_core":
-			return int(float(a0["hp"]) + float(u["per"]) * r)
-		"bristle_rind":
-			return float(u["per"]) * r
-		"tough_petals":
-			return int(round(minf(1.0, float(u["per"]) * r) * 100.0))
+			return int(round(float(a0["hp"]) * v / 100.0))
 		"fast_germination":
-			return float(cfg0["plants"]["sprout"]["grow_time"]) * (1.0 - float(u["per"]) * r)
-		"spore_attractor":
-			return pow(float(u["per"]), r)
-		"root_reach":
-			return 1.0 + float(u["per"]) * r
-		"feeder_roots":
-			return 1.0 + float(u["per"]) * r
-		"deep_graft":
-			return float(cfg0["graft"]["duration"]) * (1.0 - float(u["per"]) * r)
-		"sap_channels":
-			return float(cfg0["plants"]["suncabbage"]["sun_rate"]) * (1.0 + float(u["per"]) * r)
-		"cupped_leaves":
-			return float(cfg0["plants"]["dewcup"]["scoop_every"]) * pow(float(u["per"]), r)
-		"quick_nursery":
-			return float(cfg0["plants"]["bulb"]["grow_time"]) * (1.0 - float(u["per"]) * r)
+			return v
+		"spore_attractor", "root_reach", "feeder_roots", "sap_channels", "cupped_leaves", "deep_graft", "quick_nursery":
+			match id:
+				"sap_channels":
+					return float(cfg0["plants"]["suncabbage"]["sun_rate"]) * v / 100.0
+				"cupped_leaves":
+					return float(cfg0["plants"]["dewcup"]["scoop_every"]) * 100.0 / v
+				"deep_graft":
+					return float(cfg0["graft"]["duration"]) * v / 100.0
+				"quick_nursery":
+					return float(cfg0["plants"]["bulb"]["grow_time"]) * v / 100.0
+			return int(v)
 	return 0
 
 
@@ -193,13 +192,11 @@ func _apply_upgrades(on_buy: bool, bought: String = "") -> void:
 	albi["bite"] = rank("sharpen_bite")
 	albi["rind"] = rank("deep_core")
 	var mx: float = float(_effect_value("deep_core", rank("deep_core")))
-	if on_buy and bought == "deep_core":
-		albi["hp"] = minf(mx, float(albi["hp"]) + float(upg["deep_core"]["per"]))
-	albi["max_hp"] = mx
+	albi["max_hp"] = mx  # current HP is preserved at purchase (sheet guardrail)
 	albi["hp"] = minf(float(albi["hp"]), mx)
-	aggro_level = rank("heart_scent")
+	aggro_level = rank("heart_scent")  # sheet rating = rank + 1; the live aggro level is the rank
 	albi["aggro"] = aggro_level
-	var rr: float = float(_effect_value("root_reach", rank("root_reach")))
+	var rr: float = float(_effect_value("root_reach", rank("root_reach"))) / 100.0
 	cfg["creep"]["heart_radius"] = float(cfg0["creep"]["heart_radius"]) * rr
 	cfg["creep"]["plant_radius"] = float(cfg0["creep"]["plant_radius"]) * rr
 	cfg["graft"]["duration"] = float(_effect_value("deep_graft", rank("deep_graft")))
@@ -231,7 +228,7 @@ func chew_ticks_for(quick_chew_rank: int) -> int:
 
 
 func pull_ticks() -> int:
-	return maxi(8, int(round(float(cfg["feed"]["pull_ticks"]) * pow(float(upg["quick_pull"]["per"]), rank("quick_pull")))))
+	return maxi(8, int(round(float(cfg["feed"]["pull_ticks"]) * sheet("quick_pull", 0) / sheet("quick_pull", rank("quick_pull")))))
 
 
 func phase_ticks(ph: String) -> int:
@@ -263,7 +260,7 @@ func _albi_act(f: Dictionary, dt: float) -> void:
 			events.append({"fx": "albi_bite", "pos": e["pos"]})
 			_engage(f)
 			var dmg: float = float(albi["damage"])
-			var cc: float = float(_effect_value("serrated_teeth", rank("serrated_teeth"))) / 100.0
+			var cc: float = float(_effect_value("serrated_teeth", rank("serrated_teeth"))) / 100.0  # crit x from Crushing Bite (sheet base 1.5)
 			if cc > 0.0 and rng.randf() < cc:
 				dmg *= float(_effect_value("crushing_bite", rank("crushing_bite")))
 				stats["crits"] = int(stats.get("crits", 0)) + 1
@@ -350,41 +347,42 @@ func descend() -> String:
 
 func _albi_damage_from(f: Dictionary, e: Dictionary) -> float:
 	var d: float = float(e["damage"])
-	var cut: float = float(_effect_value("thicken_rind", rank("thicken_rind")))
-	if cut > 0.0 and d <= 2.0:  # "small hits"
-		d = maxf(float(upg["thicken_rind"]["floor"]), d - cut)
+	var block: float = float(_effect_value("thicken_rind", rank("thicken_rind")))
+	if block > 0.0:
+		d = maxf(minf(d, float(upg["thicken_rind"]["min_damage"])), d - block)  # clamp to at least 1 (sheet)
 	var br: float = float(_effect_value("bristle_rind", rank("bristle_rind")))
 	if br > 0.0 and f["enemies"].has(e):
-		_hurt(f, e, br, "albi")
+		_hurt(f, e, br, "albi")  # one retaliation per landed hit, never recursive
 	return d
 
 
 func _heartbud_damage_from(f: Dictionary, e: Dictionary) -> float:
 	var d: float = float(e["damage"])
 	var hb: Dictionary = f["heartbud"]
-	var r: int = rank("tough_petals")
-	if r > 0 and t - float(hb.get("last_hit", -99.0)) >= float(upg["tough_petals"]["quiet"]):
-		d *= 1.0 - minf(1.0, float(upg["tough_petals"]["per"]) * r)
+	var block: float = float(_effect_value("tough_petals", rank("tough_petals")))
+	if block > 0.0 and t - float(hb.get("last_hit", -99.0)) >= float(upg["tough_petals"]["quiet"]):
+		d = maxf(0.0, d - block)
 	hb["last_hit"] = t
 	return d
 
 
 func _pay(b: Dictionary, amount: float, how: String) -> void:
 	if how == "digest":
-		amount *= float(_effect_value("feeder_roots", rank("feeder_roots")))
+		amount *= float(_effect_value("feeder_roots", rank("feeder_roots"))) / 100.0
 	super._pay(b, amount, how)
 
 
 func arrival_params(f: Dictionary) -> Dictionary:
 	var p: Dictionary = super.arrival_params(f)
 	if f == fl():
-		p["interval"] = float(p["interval"]) * float(_effect_value("spore_attractor", rank("spore_attractor")))
+		p["interval"] = float(p["interval"]) * 100.0 / float(_effect_value("spore_attractor", rank("spore_attractor")))
 	return p
 
 
 func step(dt: float) -> void:
 	if phase == "play":
 		mage_mana = minf(float(cfg["mage"]["mana_max"]), mage_mana + float(cfg["mage"]["mana_regen"]) * dt)
+		heal_cd = maxf(0.0, heal_cd - dt)
 		var rg: float = float(_effect_value("seal_wounds", rank("seal_wounds")))
 		if rg > 0.0 and float(albi["hp"]) > 0.0:
 			albi["hp"] = minf(float(albi["max_hp"]), float(albi["hp"]) + rg * dt)
@@ -413,10 +411,13 @@ func nature_heal() -> String:
 		return "Albi is gone."
 	if mage_mana < float(m["heal_cost"]):
 		return "Not enough Mage Mana (%d needed)." % int(m["heal_cost"])
+	if heal_cd > 0.0:
+		return "Nature Heal recharging (%.1f s)." % heal_cd
 	if float(albi["hp"]) >= float(albi["max_hp"]):
 		return "Albi is already at full health."
 	_command(fl())
 	mage_mana -= float(m["heal_cost"])
+	heal_cd = float(m["heal_cooldown"])
 	albi["hp"] = minf(float(albi["max_hp"]), float(albi["hp"]) + float(m["heal_hp"]))
 	events.append({"fx": "nature_heal"})
 	say("The Mage channels Nature Heal (%d Mage Mana): Albi mends." % int(m["heal_cost"]))
@@ -432,6 +433,7 @@ func save_state() -> Dictionary:
 	s["meal"] = meal.duplicate()
 	s["digest_left"] = digest_left
 	s["mage_mana"] = mage_mana
+	s["heal_cd"] = heal_cd
 	return s
 
 
@@ -441,6 +443,7 @@ func load_state(s: Dictionary) -> void:
 	meal = (s.get("meal", {}) as Dictionary).duplicate()
 	digest_left = float(s.get("digest_left", 0.0))
 	mage_mana = float(s.get("mage_mana", 0.0))
+	heal_cd = float(s.get("heal_cd", 0.0))
 	var hp: float = float(albi["hp"])
 	_apply_upgrades(false)
 	albi["hp"] = minf(hp, float(albi["max_hp"]))

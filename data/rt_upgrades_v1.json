@@ -1,205 +1,421 @@
 {
- "_note": "Live ranks, Morsel costs (cost + cost_step x rank owned) and effects for the 25 grid tiles (grid_data.json keeps the approved layout/labels). live=false: no gameplay effect yet, shown as unavailable and never spends. All numbers provisional.",
- "long_vine": {
-  "max": 3,
-  "cost": 4,
-  "step": 3,
-  "live": true,
-  "per": 60,
-  "unit": "grab",
-  "fmt": "Grab reach %d"
- },
- "quick_chew": {
-  "max": 1,
-  "cost": 4,
-  "step": 0,
-  "live": true,
-  "fmt": "Chew %.2f s"
- },
- "quick_pull": {
-  "max": 2,
-  "cost": 5,
-  "step": 3,
-  "live": true,
-  "per": 0.75,
-  "fmt": "Pull %.2f s"
- },
- "sharpen_bite": {
-  "max": 5,
-  "cost": 5,
-  "step": 3,
-  "live": true,
-  "per": 1.0,
-  "fmt": "Bite %.1f dmg"
- },
- "quick_jaws": {
-  "max": 3,
-  "cost": 6,
-  "step": 3,
-  "live": true,
-  "per": 0.12,
-  "fmt": "Bite every %.2f s"
- },
- "split_husk": {
-  "max": 1,
-  "cost": 6,
-  "step": 0,
-  "live": false,
-  "why": "No armored prey in the game yet."
- },
- "serrated_teeth": {
-  "max": 3,
-  "cost": 7,
-  "step": 3,
-  "live": true,
-  "per": 0.1,
-  "fmt": "Crit %d%%"
- },
- "crushing_bite": {
-  "max": 2,
-  "cost": 7,
-  "step": 4,
-  "live": true,
-  "per": 0.5,
-  "fmt": "Crit x%.1f"
- },
- "second_snap": {
-  "max": 1,
-  "cost": 8,
-  "step": 0,
-  "live": false,
-  "why": "Candidate mechanic, not built yet."
- },
- "thicken_rind": {
-  "max": 3,
-  "cost": 4,
-  "step": 3,
-  "live": true,
-  "per": 0.25,
-  "floor": 0.5,
-  "fmt": "Small hits -%.2f"
- },
- "heart_scent": {
-  "max": 4,
-  "cost": 6,
-  "step": 4,
-  "live": true,
-  "fmt": "Aggro level %d"
- },
- "seal_wounds": {
-  "max": 3,
-  "cost": 12,
-  "step": 8,
-  "live": true,
-  "per": 0.15,
-  "fmt": "Regen %.2f HP/s"
- },
- "deep_core": {
-  "max": 4,
-  "cost": 5,
-  "step": 3,
-  "live": true,
-  "per": 8,
-  "fmt": "Max HP %d"
- },
- "bristle_rind": {
-  "max": 3,
-  "cost": 6,
-  "step": 3,
-  "live": true,
-  "per": 0.5,
-  "fmt": "Return %.1f dmg"
- },
- "flexible_stalk": {
-  "max": 1,
-  "cost": 6,
-  "step": 0,
-  "live": false,
-  "why": "Albi has no hurt recovery to shorten yet."
- },
- "tough_petals": {
-  "max": 2,
-  "cost": 7,
-  "step": 5,
-  "live": true,
-  "per": 0.5,
-  "quiet": 5.0,
-  "fmt": "First hit -%d%%"
- },
- "fast_germination": {
-  "max": 3,
-  "cost": 4,
-  "step": 3,
-  "live": true,
-  "per": 0.15,
-  "fmt": "Seedling %.1f s"
- },
- "spore_attractor": {
-  "max": 3,
-  "cost": 4,
-  "step": 4,
-  "live": true,
-  "per": 0.85,
-  "fmt": "Arrivals x%.2f"
- },
- "root_reach": {
-  "max": 3,
-  "cost": 5,
-  "step": 4,
-  "live": true,
-  "per": 0.15,
-  "fmt": "Creep x%.2f"
- },
- "feeder_roots": {
-  "max": 3,
-  "cost": 5,
-  "step": 3,
-  "live": true,
-  "per": 0.25,
-  "fmt": "Digest yield x%.2f"
- },
- "deep_graft": {
-  "max": 2,
-  "cost": 6,
-  "step": 4,
-  "live": true,
-  "per": 0.2,
-  "fmt": "Graft %.1f s"
- },
- "sap_channels": {
-  "max": 3,
-  "cost": 6,
-  "step": 4,
-  "live": true,
-  "per": 0.25,
-  "fmt": "Sun %.2f/s each"
- },
- "cupped_leaves": {
-  "max": 2,
-  "cost": 7,
-  "step": 4,
-  "live": true,
-  "per": 0.75,
-  "fmt": "Scoop every %.2f s"
- },
- "storage_bulb": {
-  "max": 1,
-  "cost": 7,
-  "step": 0,
-  "live": false,
-  "why": "No storage caps exist yet."
- },
- "quick_nursery": {
-  "max": 2,
-  "cost": 8,
-  "step": 4,
-  "live": true,
-  "per": 0.25,
-  "fmt": "Bulb %.1f s"
- },
+ "_note": "Rank values, max ranks and Morsel costs per rank copied from Will's Upgrade catalog sheet (77.35, 'Upgrade catalog' tab, Dec 5 2026) - playtest proposals, not approvals. 'values' = sheet rank 0..3 in the sheet's own unit; rt_sim3.gd maps them onto the live sim (see 'map'). live=false: no gameplay yet; never spends.",
+ "_source": "https://docs.google.com/spreadsheets/d/1xcDbwyScgnzT1chTY9hQestfa-rGioi3a1EvNerhBUA/edit#gid=2133047429",
  "_unlocks": {
   "suncabbage": "Grow a Suncabbage first.",
   "water_gatherer": "Grow a Dew Cup first.",
   "nursery_bulb": "Plant a Nursery Bulb first."
+ },
+ "long_vine": {
+  "values": [
+   32,
+   48,
+   56,
+   64
+  ],
+  "costs": [
+   4,
+   7,
+   11
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Grab reach %d"
+ },
+ "quick_chew": {
+  "values": [
+   1.067,
+   0.533
+  ],
+  "costs": [
+   4
+  ],
+  "max": 1,
+  "live": true,
+  "fmt": "Chew %.2f s"
+ },
+ "quick_pull": {
+  "values": [
+   72,
+   90,
+   108,
+   126
+  ],
+  "costs": [
+   5,
+   8,
+   12
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Pull %.2f s"
+ },
+ "sharpen_bite": {
+  "values": [
+   3,
+   4,
+   5,
+   6
+  ],
+  "costs": [
+   5,
+   8,
+   12
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Bite %.1f dmg"
+ },
+ "quick_jaws": {
+  "values": [
+   1.0,
+   0.9,
+   0.8,
+   0.7
+  ],
+  "costs": [
+   6,
+   9,
+   13
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Bite every %.2f s"
+ },
+ "split_husk": {
+  "values": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "costs": [
+   6,
+   9,
+   14
+  ],
+  "max": 3,
+  "live": false,
+  "fmt": "",
+  "why": "No armored prey in the game yet."
+ },
+ "serrated_teeth": {
+  "values": [
+   0,
+   8,
+   16,
+   24
+  ],
+  "costs": [
+   7,
+   11,
+   16
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Crit %d%%"
+ },
+ "crushing_bite": {
+  "values": [
+   1.5,
+   1.75,
+   2.0,
+   2.25
+  ],
+  "costs": [
+   7,
+   12,
+   18
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Crit x%.2f"
+ },
+ "second_snap": {
+  "values": [
+   0,
+   10,
+   20,
+   30
+  ],
+  "costs": [
+   8,
+   13,
+   19
+  ],
+  "max": 3,
+  "live": false,
+  "fmt": "",
+  "why": "Candidate mechanic, not built yet."
+ },
+ "thicken_rind": {
+  "values": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "costs": [
+   4,
+   7,
+   11
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Blocks %d per hit",
+  "min_damage": 1.0
+ },
+ "heart_scent": {
+  "values": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "costs": [
+   4,
+   8,
+   13
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Aggro rating %d"
+ },
+ "seal_wounds": {
+  "values": [
+   0,
+   0.2,
+   0.3,
+   0.4
+  ],
+  "costs": [
+   12,
+   19,
+   28
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Regen %.1f HP/s"
+ },
+ "deep_core": {
+  "values": [
+   100,
+   110,
+   120,
+   130
+  ],
+  "costs": [
+   5,
+   9,
+   15
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Max HP %d"
+ },
+ "bristle_rind": {
+  "values": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "costs": [
+   6,
+   10,
+   15
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Return %d dmg"
+ },
+ "flexible_stalk": {
+  "values": [
+   0.6,
+   0.5,
+   0.4,
+   0.3
+  ],
+  "costs": [
+   6,
+   10,
+   15
+  ],
+  "max": 3,
+  "live": false,
+  "fmt": "",
+  "why": "Albi has no hurt recovery to shorten yet."
+ },
+ "tough_petals": {
+  "values": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "costs": [
+   7,
+   11,
+   17
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "First hit -%d",
+  "quiet": 8.0
+ },
+ "fast_germination": {
+  "values": [
+   8,
+   7,
+   6,
+   5
+  ],
+  "costs": [
+   4,
+   7,
+   11
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Seedling %.1f s"
+ },
+ "spore_attractor": {
+  "values": [
+   100,
+   115,
+   130,
+   145
+  ],
+  "costs": [
+   4,
+   8,
+   14
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Arrivals %d%%"
+ },
+ "root_reach": {
+  "values": [
+   100,
+   110,
+   120,
+   130
+  ],
+  "costs": [
+   5,
+   8,
+   12
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Creep %d%%"
+ },
+ "feeder_roots": {
+  "values": [
+   100,
+   110,
+   120,
+   130
+  ],
+  "costs": [
+   5,
+   8,
+   12
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Digest yield %d%%"
+ },
+ "deep_graft": {
+  "values": [
+   100,
+   90,
+   80,
+   70
+  ],
+  "costs": [
+   6,
+   10,
+   15
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Graft %.1f s"
+ },
+ "sap_channels": {
+  "values": [
+   100,
+   110,
+   120,
+   130
+  ],
+  "costs": [
+   6,
+   10,
+   16
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Sun %.2f/s each"
+ },
+ "cupped_leaves": {
+  "values": [
+   100,
+   115,
+   130,
+   145
+  ],
+  "costs": [
+   7,
+   11,
+   17
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Scoop every %.2f s"
+ },
+ "storage_bulb": {
+  "values": [
+   100,
+   125,
+   150,
+   175
+  ],
+  "costs": [
+   7,
+   11,
+   17
+  ],
+  "max": 3,
+  "live": false,
+  "fmt": "",
+  "why": "No storage caps exist yet."
+ },
+ "quick_nursery": {
+  "values": [
+   100,
+   90,
+   80,
+   70
+  ],
+  "costs": [
+   8,
+   12,
+   18
+  ],
+  "max": 3,
+  "live": true,
+  "fmt": "Bulb %.1f s"
+ },
+ "_map": {
+  "long_vine": "grab reach = live base 120 + 4 x (sheet native px - 32)",
+  "quick_pull": "pull ticks = 65 x 72 / speed",
+  "sharpen_bite": "live bite = live base 1 + (sheet - 3)  (sheet's 3-damage base is a different combat scale)",
+  "quick_jaws": "cooldown = live base 0.9 x sheet",
+  "deep_core": "max HP = 20 x sheet %",
+  "spore_attractor": "interval / (sheet %)",
+  "cupped_leaves": "scoop interval / (sheet %)",
+  "others": "sheet value used directly or as % of the live base"
  }
 }

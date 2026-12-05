@@ -34,41 +34,43 @@
 
 ## Tiles with real gameplay (21)
 
+Rank values, max ranks (3; Quick Chew 1) and Morsel costs per rank come from Will's **Upgrade catalog** sheet (77.35), stored in `data/rt_upgrades_v1.json`. They are playtest proposals, not approvals. Where the sheet uses a different combat scale, the step is mapped onto the live base (noted).
+
 **Hunt**
 
-| Tile | Effect per rank | Max ranks |
+| Tile | Live effect, ranks 0 → 3 | Costs R1 / R2 / R3 |
 |---|---|---|
-| Long Vine | corpse-grab reach 120 → +60 (bite reach unchanged) | 3 |
-| Quick Chew | chew 2 cycles → 1 (64 → 32 ticks) | 1 |
-| Quick Pull | pull 65 ticks × 0.75 | 2 |
-| Sharpen Bite | +1 damage | 5 |
-| Quick Jaws | bite cooldown −12 % | 3 |
-| Serrated Teeth | crit chance +10 % | 3 |
-| Crushing Bite | crit ×2 → +0.5 | 2 |
+| Long Vine | corpse-grab reach 120 → 184 → 216 → 248 (sheet 32/48/56/64 native px, mapped as +4 per px onto the live 120). Bite reach unchanged. | 4 / 7 / 11 |
+| Quick Chew | chew 1.067 → 0.533 s; max rank 1 | 4 |
+| Quick Pull | reel 72 → 90 → 108 → 126 px/s, so pull 65 → 52 → 43 → 37 ticks | 5 / 8 / 12 |
+| Sharpen Bite | +1 damage per rank (sheet 3→6, applied as steps on the live base of 1) | 5 / 8 / 12 |
+| Quick Jaws | recovery × 1 / 0.9 / 0.8 / 0.7 | 6 / 9 / 13 |
+| Serrated Teeth | crit 0 / 8 / 16 / 24 % | 7 / 11 / 16 |
+| Crushing Bite | crit × 1.5 / 1.75 / 2 / 2.25 | 7 / 12 / 18 |
 
 **Hold**
 
-| Tile | Effect per rank | Max ranks |
+| Tile | Live effect, ranks 0 → 3 | Costs R1 / R2 / R3 |
 |---|---|---|
-| Thicken Rind | hits of 2 or less lose 0.25, minimum 0.5 | 3 |
-| Heart Scent | shared Albi/Heartbud aggro level | 4 |
-| Seal Wounds | +0.15 HP/s regeneration | 3 |
-| Deep Core | +8 max HP | 4 |
-| Bristle Rind | biting pest takes 0.5 | 3 |
-| Tough Petals | Heartbud's first hit after 5 s of quiet −50 % | 2 |
+| Thicken Rind | blocks 0 / 1 / 2 / 3 per hit, clamped to at least 1. The 1-damage B1F rat hits are therefore unchanged; drain-rat hits drop. | 4 / 7 / 11 |
+| Heart Scent | aggro rating 1 → 4; the live shared aggro level = rank | 4 / 8 / 13 |
+| Seal Wounds | regen 0 / 0.2 / 0.3 / 0.4 HP/s | 12 / 19 / 28 |
+| Deep Core | max HP 100 / 110 / 120 / 130 % of 20; current HP kept at purchase | 5 / 9 / 15 |
+| Bristle Rind | 0 / 1 / 2 / 3 damage back per landed hit | 6 / 10 / 15 |
+| Tough Petals | Heartbud's first hit after 8 s of quiet blocked 0 / 1 / 2 / 3 | 7 / 11 / 17 |
 
 **Grow**
 
-| Tile | Effect per rank | Max ranks |
+| Tile | Live effect, ranks 0 → 3 | Costs R1 / R2 / R3 |
 |---|---|---|
-| Fast Germination | seedling grow −15 % | 3 |
-| Spore Attractor | arrival interval × 0.85, cap unchanged | 3 |
-| Root Reach | creep +15 % | 3 |
-| Feeder Roots | passive digest yield +25 % | 3 |
-| Deep Graft | graft −20 % | 2 |
-| Sap Channels | Suncabbage +25 % | 3 |
-| Cupped Leaves | scoop interval × 0.75 | 2 |
-| Quick Nursery | bulb grow −25 % | 2 |
+| Fast Germination | seedling 8 / 7 / 6 / 5 s (new seedlings) | 4 / 7 / 11 |
+| Spore Attractor | arrivals 100 / 115 / 130 / 145 % (interval ÷ rate, cap unchanged) | 4 / 8 / 14 |
+| Root Reach | creep 100 / 110 / 120 / 130 % | 5 / 8 / 12 |
+| Feeder Roots | passive digest yield 100 / 110 / 120 / 130 %; whole meals still pay more | 5 / 8 / 12 |
+| Deep Graft | graft 100 / 90 / 80 / 70 % | 6 / 10 / 15 |
+| Sap Channels | Suncabbage 100 / 110 / 120 / 130 % | 6 / 10 / 16 |
+| Cupped Leaves | puddle draw 100 / 115 / 130 / 145 % | 7 / 11 / 17 |
+| Quick Nursery | bulb maturation 100 / 90 / 80 / 70 % | 8 / 12 / 18 |
 
 **No gameplay yet (4; shown as SOON / LOCKED, never spend):**
 - Split Husk: no armored prey yet.
@@ -76,7 +78,7 @@
 - Flexible Stalk: Albi has no hurt recovery to shorten.
 - Storage Bulb: no storage caps exist.
 
-**Costs:** a base cost, plus a step for each rank already owned. The base cost is the pack's preview price; v2's Bite, Rind and Aggro prices are kept for Sharpen Bite, Deep Core and Heart Scent. All costs are provisional.
+The sheet's Digestion-tree proposals (Fast Digestion, Deep Stomach, Rich Breakdown) and a Digestion tab are not built; 77.35 calls them playtest decisions.
 
 **Mage replant:** keeps every rank and resets Morsels.
 
@@ -98,14 +100,14 @@ The meal is now a sequence of simulation phases:
 ## Mage Mana / Nature Heal: interim
 
 The live v2 build had neither, so v3 adds interim versions, labelled interim in their tooltips:
-- **Mage Mana:** max 10, starts at 8, regenerates 0.2/s. It has its own island with the pack's mage_mana icon.
-- **Nature Heal (H):** costs 4 Mage Mana and heals Albi 6. It never spends Morsels and is a command, so it voids a running stability check.
+- **Mage Mana:** max 10, starts at 8, regenerates 0.2/s. These pool numbers are interim placeholders. It has its own island with the pack's mage_mana icon.
+- **Nature Heal (H):** uses the 77.35 sheet proposal: 3 Mage Mana, heals Albi 3 (clamped to missing HP), 6 s cooldown. It never spends Morsels and is a command, so it voids a running stability check.
 
 The pack doesn't include the full Mage Mana bar or Nature Heal button art.
 
 ## Tests
 
-- **`tools/rt/v3/v3_checks.gd`:** 53 ok, 0 failed. Results in `v3_checks_result.txt`.
+- **`tools/rt/v3/v3_checks.gd`:** 54 ok, 0 failed. Results in `v3_checks_result.txt`.
 - **Regressions:**
   - v2_checks: 84/84, covering continuous arrivals, meals pay once and the rest of v2.
   - feed_v2_checks: 27/27.
@@ -121,6 +123,10 @@ The pack doesn't include the full Mage Mana bar or Nature Heal button art.
 
 ## Provisional values and art
 
-- **Provisional values:** every cost, rank count and per-rank effect above; the feed phase ticks (taken from the 77.25 candidate timing); the 2.5 s digestion; and the interim Mage numbers.
+- **Provisional values:**
+  - every sheet value, plus my mapping of Long Vine and Sharpen Bite onto the live scale;
+  - the feed phase ticks (from the 77.25 candidate timing);
+  - the 2.5 s digestion;
+  - the Mage pool numbers.
 - **Art not approved yet:** chew art (candidate, not drawn), and the v2 stand-ins (Tank forms, Needle, Dew Cup, Mana Wick, Bulb, Heartbud).
 - **Approved pack used as supplied:** grid icons and frames.

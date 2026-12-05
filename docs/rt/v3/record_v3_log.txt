@@ -6,7 +6,7 @@
 [  49.9 s sim | frame 1499] Grow tab
 [  52.0 s sim | frame 1560] Split Husk: No armored prey in the game yet.; Buy pressed anyway, spent 0
 [  54.0 s sim | frame 1621] Buy Quick Chew: spent 4; chew now 32 ticks (digestion still 2.5 s)
-[  79.1 s sim | frame 2373] H: Nature Heal, Mage Mana 10 -> 6
+[  79.1 s sim | frame 2373] H: Nature Heal, Mage Mana 10 -> 7
 [  81.1 s sim | frame 2434] F8 save: Morsels 9, ranks { "long_vine": 1, "quick_chew": 1 }
 [  87.1 s sim | frame 2615] 6 s later: Morsels 15
 [  81.1 s sim | frame 2615] F9 load: Morsels 9, ranks { "long_vine": 1, "quick_chew": 1 }, match=true

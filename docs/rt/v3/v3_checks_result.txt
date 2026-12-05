@@ -18,19 +18,20 @@ ok   an unaffordable tile spends nothing ("Needs 4 Morsels (have 2).")
 ok   tiles without gameplay yet: ["split_husk", "second_snap", "flexible_stalk", "storage_bulb"]
 ok   a new game starts with no ranks and 4 Morsels
 ok   test save loads (F9 path)
-ok   restored ranks and Morsels match (Morsels 39)
-ok   restored effects re-applied (grab 180, bite 3.0, max HP 28, creep 345)
+ok   restored ranks and Morsels match (Morsels 41)
+ok   restored effects re-applied (grab 184, bite 3.0, max HP 22, creep 330)
 ok   Mage replant keeps the hive's upgrade ranks and resets Morsels
-ok   Nature Heal spends 4 Mage Mana (not Morsels) and heals Albi 6
+ok   Nature Heal spends 3 Mage Mana (not Morsels) and heals Albi 3 (77.35 sheet values)
+ok   a second cast inside the 6 s cooldown does nothing
 ok   without enough Mage Mana it does nothing
 ok   Mage Mana and Nature Heal stay on screen with the grid open
 ok   Mage Mana regenerates over time (interim rule)
 ok   a corpse 150 px away is out of reach without Long Vine
 ok   Long Vine leaves bite reach unchanged (120)
-ok   with Long Vine (grab 180) Albi claims it
+ok   with Long Vine (grab 184) Albi claims it
 ok   the far corpse pays once (+3 Morsels)
 ok   normal pull 65 ticks
-ok   Quick Pull: pull 65 -> 49 ticks; entry and chew unchanged
+ok   Quick Pull rank 1 (reel 72 -> 90 px/s): pull 65 -> 52 ticks; entry and chew unchanged
 ok   chew phase: normal 64 ticks (1.067 s), Quick Chew 32 ticks (0.533 s)
 ok   pull, mouth entry (4) and gulp (3) are the same in both
 ok   digestion cooldown is identical: 151 vs 151 ticks (2.5 s)
@@ -44,12 +45,12 @@ ok   mid-meal (chewing) before saving
 ok   after save/load mid-chew the corpse pays exactly once
 ok   a bite interrupts (holds) the meal; it resumes and still pays once
 ok   all 21 live tiles change their effect when bought []
-ok   Thicken Rind: a 1-damage hit lands as 0.75
-ok   Fast Germination: a new seedling wakes in 6.8 s (was 8)
+ok   Thicken Rind rank 1 blocks 1 per hit, clamped to at least 1 (a 2-damage drain-rat hit lands as 1; a 1-damage rat hit is unchanged)
+ok   Fast Germination rank 1: a new seedling wakes in 7 s (was 8)
 ok   Spore Attractor shortens the arrival interval (cap unchanged)
 ok   Sap Channels / Cupped Leaves / Quick Nursery locked until their specialists exist
 ok   planting a Nursery Bulb unlocks Quick Nursery
 ok   continuous arrivals unchanged under RtSim3 (27 overlapping arrivals in 3 min, no waves)
 ok   every corpse paid once over the run (23 payments)
 
-53 ok, 0 failed
+54 ok, 0 failed

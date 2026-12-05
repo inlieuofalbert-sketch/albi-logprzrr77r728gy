@@ -130,7 +130,7 @@ func t_buy_in_combat() -> void:
 	for i in 60 * 3:
 		g._process(1.0 / 60.0)
 	check(fought, "an enemy was engaging Albi when the grid opened")
-	check(s.rank("long_vine") == 1 and spent == 4.0, "bought Long Vine during active combat: rank 1, 4 Morsels spent once")
+	check(s.rank("long_vine") == 1 and spent == 4.0 and s.grab_reach() == 184.0, "bought Long Vine during active combat: rank 1, 4 Morsels spent once")
 	check(s.t > t0 + 2.5 and int(s.stats["albi_bites"]) > bites0, "combat keeps running with the grid open (sim +%.1f s, %d more bites)" % [s.t - t0, int(s.stats["albi_bites"]) - bites0])
 	check(g.paused == false and panel().visible, "the panel stays open and the game is not paused")
 	g.paused = true
@@ -192,10 +192,13 @@ func t_nature_heal() -> void:
 	s.mage_mana = 8.0
 	var food0: float = s.food
 	(g.hud as RedesignHud3)._action("heal")
-	check(s.mage_mana == 4.0 and float(s.albi["hp"]) == 14.0 and s.food == food0, "Nature Heal spends 4 Mage Mana (not Morsels) and heals Albi 6")
-	s.mage_mana = 3.0
+	check(s.mage_mana == 5.0 and float(s.albi["hp"]) == 11.0 and s.food == food0, "Nature Heal spends 3 Mage Mana (not Morsels) and heals Albi 3 (77.35 sheet values)")
 	(g.hud as RedesignHud3)._action("heal")
-	check(s.mage_mana == 3.0 and float(s.albi["hp"]) == 14.0, "without enough Mage Mana it does nothing")
+	check(s.mage_mana == 5.0 and float(s.albi["hp"]) == 11.0, "a second cast inside the 6 s cooldown does nothing")
+	s.heal_cd = 0.0
+	s.mage_mana = 2.0
+	(g.hud as RedesignHud3)._action("heal")
+	check(s.mage_mana == 2.0 and float(s.albi["hp"]) == 11.0, "without enough Mage Mana it does nothing")
 	g.toggle_upgrades(true)
 	g._refresh_ui()
 	var heal_cell: Dictionary = (g.hud as RedesignHud3).cells[3]
@@ -217,7 +220,7 @@ func t_long_vine_and_pull() -> void:
 	var s: RtSim3 = fresh_game()
 	s.fl()["next_arrival"] = 999.0  # precondition: a quiet floor for this measurement
 	s.fl()["first_done"] = true
-	var b: Dictionary = _corpse(s, H + Vector2(150, 0))  # beyond bite/grab reach 120, inside Long Vine 180
+	var b: Dictionary = _corpse(s, H + Vector2(150, 0))  # beyond bite/grab reach 120, inside Long Vine rank 1 (184)
 	ticks(30)
 	check(s.meal.is_empty() and not b["claimed"], "a corpse 150 px away is out of reach without Long Vine")
 	s.food = 10.0
@@ -232,7 +235,7 @@ func t_long_vine_and_pull() -> void:
 	check(s.pull_ticks() == 65, "normal pull 65 ticks")
 	s.food = 20.0
 	s.buy_upgrade("quick_pull")
-	check(s.pull_ticks() == 49 and s.phase_ticks("chew") == 64 and s.phase_ticks("entry") == 4, "Quick Pull: pull 65 -> 49 ticks; entry and chew unchanged")
+	check(s.pull_ticks() == 52 and s.phase_ticks("chew") == 64 and s.phase_ticks("entry") == 4, "Quick Pull rank 1 (reel 72 -> 90 px/s): pull 65 -> 52 ticks; entry and chew unchanged")
 
 
 func _meal_timeline(quick: bool) -> Dictionary:
@@ -373,11 +376,10 @@ func t_live_effects() -> void:
 	var s2 := RtSim3.new({}, 1)
 	s2.food = 100.0
 	s2.buy_upgrade("thicken_rind")
-	var e: Dictionary = {"damage": 1.0}
-	check(s2._albi_damage_from(s2.fl(), e) == 0.75, "Thicken Rind: a 1-damage hit lands as 0.75")
+	check(s2._albi_damage_from(s2.fl(), {"damage": 2.0}) == 1.0 and s2._albi_damage_from(s2.fl(), {"damage": 1.0}) == 1.0, "Thicken Rind rank 1 blocks 1 per hit, clamped to at least 1 (a 2-damage drain-rat hit lands as 1; a 1-damage rat hit is unchanged)")
 	s2.buy_upgrade("fast_germination")
 	s2.plant("sprout", H + Vector2(240, 120))
-	check(absf(float(s2.fl()["plants"][-1]["grow_time"]) - 6.8) < 0.01, "Fast Germination: a new seedling wakes in 6.8 s (was 8)")
+	check(absf(float(s2.fl()["plants"][-1]["grow_time"]) - 7.0) < 0.01, "Fast Germination rank 1: a new seedling wakes in 7 s (was 8)")
 	var p0: float = float(s2.arrival_params(s2.fl())["interval"])
 	s2.buy_upgrade("spore_attractor")
 	check(float(s2.arrival_params(s2.fl())["interval"]) < p0, "Spore Attractor shortens the arrival interval (cap unchanged)")

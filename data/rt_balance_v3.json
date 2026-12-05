@@ -470,11 +470,12 @@
   "digest_time": 2.5
  },
  "mage": {
-  "_note": "Interim: Mage Mana and Nature Heal were not in the live build yet; placeholder rules, label as interim.",
+  "_note": "Interim Mage Mana (pool / regen are placeholders). Nature Heal per the 77.35 sheet proposal: 3 Mage Mana, restores 3 HP, 6 s cooldown, clamped to missing HP.",
   "mana_max": 10,
   "mana_start": 8,
   "mana_regen": 0.2,
-  "heal_cost": 4,
-  "heal_hp": 6
+  "heal_cost": 3,
+  "heal_hp": 3,
+  "heal_cooldown": 6.0
  }
 }

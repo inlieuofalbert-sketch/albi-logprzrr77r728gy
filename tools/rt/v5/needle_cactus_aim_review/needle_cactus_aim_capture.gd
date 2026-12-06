@@ -1,0 +1,46 @@
+extends SceneTree
+
+func _initialize() -> void:
+	call_deferred("_capture")
+
+
+func _capture() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() < 2:
+		quit(1)
+		return
+	root.content_scale_size = Vector2i(1920, 1080)
+	var scene: PackedScene = load("res://scenes/rt/v5/RedesignGame_v5ab.tscn")
+	var game = scene.instantiate()
+	game.set_script(load(args[0]))
+	root.add_child(game)
+	game.set_process(false)
+	game.s5().walls(game.s5().fl()).clear()
+	var overlay := CanvasLayer.new()
+	overlay.layer = 80
+	game.add_child(overlay)
+	var caption := Label.new()
+	caption.position = Vector2(1070, 886)
+	caption.add_theme_font_size_override("font_size", 39)
+	caption.add_theme_color_override("font_shadow_color", Color(0.01, 0.02, 0.02, 0.95))
+	caption.add_theme_constant_override("shadow_offset_x", 2)
+	caption.add_theme_constant_override("shadow_offset_y", 3)
+	overlay.add_child(caption)
+	var phases: Array[String] = []
+	for frame in 136:
+		game.cue_time = frame / 20.0
+		game.env.clock = game.cue_time
+		caption.text = game.phase_label()
+		if not phases.has(caption.text):
+			phases.append(caption.text)
+		game.queue_redraw()
+		await RenderingServer.frame_post_draw
+		var image := root.get_texture().get_image()
+		image.resize(480, 270, Image.INTERPOLATE_NEAREST)
+		if image.save_png(args[1].path_join("needle%03d.png" % frame)) != OK:
+			quit(2)
+			return
+		await process_frame
+	print("Captured 136 frames. Aimed directions: ", phases)
+	quit(0 if phases.size() == 8 else 3)
+

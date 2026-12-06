@@ -1,0 +1,47 @@
+ok   A wide_maw via the notebook (target none): evolved 
+ok   A wide_maw evolution clip in facing east (got east)
+ok   A wide_maw evolution showed all 32 frames once through (32)
+ok   A wide_maw hands off to idle_east (idle_east)
+ok   A wide_maw doesn't attack during its evolution clip
+ok   A wide_maw root fixed through evolution and idle
+ok   A needle via the notebook (target north_west): evolved 
+ok   A needle evolution clip in facing north_west (got north_west)
+ok   A needle evolution showed all 28 frames once through (28)
+ok   A needle hands off to idle_north_west (idle_north_west)
+ok   A needle doesn't attack during its evolution clip
+ok   A needle root fixed through evolution and idle
+ok   A wide_maw via the notebook (target south): evolved 
+ok   A wide_maw evolution clip in facing south (got south)
+ok   A wide_maw evolution showed all 32 frames once through (32)
+ok   A wide_maw hands off to idle_south (idle_south)
+ok   A wide_maw doesn't attack during its evolution clip
+ok   A wide_maw root fixed through evolution and idle
+ok   A needle via the notebook (target none): evolved 
+ok   A needle evolution clip in facing east (got east)
+ok   A needle evolution showed all 28 frames once through (28)
+ok   A needle hands off to idle_east (idle_east)
+ok   A needle doesn't attack during its evolution clip
+ok   A needle root fixed through evolution and idle
+ok   B needle attacks in all 8 facings: facing locked, effect once per strike on frame 1 (0.14 s), hits
+ok   B wide_maw attacks in all 8 facings: facing locked, effect once per strike on frame 6 (0.30 s), hits
+ok   C needle: repeating the strike step at release = one effect (1)
+ok   C needle: Move before release cancels the strike, no effect ()
+ok   C needle: a plant killed mid-windup never fires
+ok   C needle: composting mid-windup drops the strike
+ok   C wide_maw: repeating the strike step at release = one effect (1)
+ok   C wide_maw: Move before release cancels the strike, no effect ()
+ok   C wide_maw: a plant killed mid-windup never fires
+ok   C wide_maw: composting mid-windup drops the strike
+ok   C save/load mid-windup: the strike resumes and bites once (1)
+ok   D needle: rat hits play hurt_<facing> and return to idle
+ok   D needle: a hit during a committed strike is absorbed (facing stays locked)
+ok   D needle: defeat plays all 12 frames then holds the last (12 seen)
+ok   D needle: the existing cleanup removes the defeated plant (8 s)
+ok   D wide_maw: rat hits play hurt_<facing> and return to idle
+ok   D wide_maw: a hit during a committed strike is absorbed (facing stays locked)
+ok   D wide_maw: defeat plays all 15 frames then holds the last (15 seen)
+ok   D wide_maw: the existing cleanup removes the defeated plant (8 s)
+ok   E needle: the floor line (lowest opaque row, in each clip's anchor space) stays put across idle / attack / evolve end / hurt / defeat start, all facings (worst 1 native px)
+ok   E wide_maw: the floor line (lowest opaque row, in each clip's anchor space) stays put across idle / attack / evolve end / hurt / defeat start, all facings (worst 1 native px)
+ok   F the Evolve page lists all 7 forms incl. Wide Maw (bulb, tank, wide_maw, suncabbage, dewcup, manawick, needle)
+46 ok, 0 failed

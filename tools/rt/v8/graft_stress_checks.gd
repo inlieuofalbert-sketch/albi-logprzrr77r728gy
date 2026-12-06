@@ -235,7 +235,7 @@ func _run() -> void:
 	await frames(2)
 	key(KEY_ESCAPE)
 	await frames(2)
-	check(g.mode == "" and s.food == f2 and a["graft"].is_empty(), "G then Esc cancels Move, nothing charged")
+	check(g.mode == "" and int(a.get("graft_paid", 0)) == 0 and a["graft"].is_empty() and s.food >= f2 - 1.01, "G then Esc cancels Move, nothing charged")
 	# C2 move twice while moving; C3 move B at the same time
 	key(KEY_G)
 	await frames(2)
@@ -410,7 +410,7 @@ func _run() -> void:
 	for i in 10:
 		click_ground(to14)
 	await frames(3)
-	check(absf(f14 - s.food - s.price("graft")) < 0.01, "ten fast clicks on a legal spot charge one move (-%.0f)" % (f14 - s.food))
+	check(int(r14.get("graft_paid", 0)) == s.price("graft") and f14 - s.food < 2.0 * s.price("graft"), "ten fast clicks on a legal spot charge one move (paid %d, Morsels -%.0f incl. any upkeep tick)" % [int(r14.get("graft_paid", 0)), f14 - s.food])
 	await wait_move(r14)
 	_finish()
 

@@ -503,11 +503,11 @@ func _build_evo_pages() -> void:
 	bw["evo_photo"] = sprite_box(evo_page_root, Rect2(104, 95, 78, 52), 2)
 	bw["evo_state"] = tl(evo_page_txt, Rect2(101, 147, 84, 10), 7.5, true, LEAF, HORIZONTAL_ALIGNMENT_CENTER)
 	bw["evo_empty"] = tl(evo_page_txt, Rect2(64, 100, 160, 120), 9, true, F_INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER, true)
-	for i in 6:
-		var r: Rect2 = Rect2(59 + (i % 2) * 86, 163 + (i / 2) * 23, 84, 21)
+	for i in 8:  # 77.60: 2 x 4 (a Sprout can offer 7 forms with Wide Maw)
+		var r: Rect2 = Rect2(59 + (i % 2) * 86, 162 + (i / 2) * 19, 84, 18)
 		var b: Button = nb(evo_page_root, r, func() -> void: _evo_select(i))
-		var pic: Control = sprite_box(evo_page_root, Rect2(r.position + Vector2(2, 2), Vector2(18, 17)), 1, true)
-		var nm: Label = tl(evo_page_txt, Rect2(r.position + Vector2(21, 0), Vector2(61, 21)), 8, true)
+		var pic: Control = sprite_box(evo_page_root, Rect2(r.position + Vector2(2, 1), Vector2(16, 16)), 1, true)
+		var nm: Label = tl(evo_page_txt, Rect2(r.position + Vector2(20, 0), Vector2(62, 18)), 8, true)
 		evo_rows.append({"btn": b, "pic": pic, "name": nm})
 	# right: the chosen form
 	bw["evo_preview"] = sprite_box(evo_page_root, Rect2(256, 95, 64, 82), 2)
@@ -834,7 +834,7 @@ func paper_key(event: InputEventKey) -> bool:
 # ======================= refresh =======================
 
 func _paper_refresh(s: RtSim7) -> void:
-	var playing: bool = s.phase == "play" and not game.viewing_garden
+	var playing: bool = s.phase == "play"  # 77.60: a viewed garden takes commands too
 	var f: Dictionary = s.fl()
 	if game.selected != last_sel:
 		if armed_id >= 0:
@@ -844,7 +844,7 @@ func _paper_refresh(s: RtSim7) -> void:
 		if panel == "evolve":
 			evo_pick = _default_evo_pick()
 	var c: Dictionary = sel_plant()
-	if game.selected >= 0 and c.is_empty() and not game.viewing_garden:
+	if game.selected >= 0 and c.is_empty():
 		game.selected = -1
 		last_sel = -1
 	if book_open() and not playing:

@@ -475,9 +475,9 @@ func _build_history() -> void:
 
 func sel_plant() -> Dictionary:
 	var s: RtSim7 = s7()
-	if s == null or game.selected < 0 or game.viewing_garden or s.phase != "play":
+	if s == null or game.selected < 0 or s.phase != "play":
 		return {}
-	return s.plant_by_id(s.fl(), game.selected)
+	return s.plant_by_id(s.fl(), game.selected)  # 77.60: s.fl() is the viewed garden while one is on screen
 
 
 func open_panel(p: String) -> void:
@@ -522,6 +522,21 @@ func press_heal() -> void:
 
 func press_plant() -> void:
 	armed_id = -1
+	if game.viewing_garden:
+		# 77.60: plant on the viewed garden too (the older HUD's _action refuses while a garden is shown); same
+		# toggle / check / aim as _action("sprout"), and the game runs it on the garden floor
+		var s: RtSim7 = s7()
+		if s == null or s.phase != "play":
+			return
+		if game.mode == "plant" and game.plant_species == "sprout":
+			game.mode = ""
+			return
+		var why: String = s.why_not_plant("sprout")
+		if why != "":
+			game._cmd(why)
+			return
+		game._aim_plant("sprout", "buy")
+		return
 	_action("plant")
 
 
@@ -653,7 +668,7 @@ func paper_key(event: InputEventKey) -> bool:
 			refresh()
 			return true
 		return false
-	if game.viewing_garden or s.phase != "play":
+	if s.phase != "play":
 		return false
 	match k:
 		KEY_E:
@@ -993,7 +1008,7 @@ func refresh() -> void:
 
 ## Everything the paper HUD redraws each refresh (77.56: split out so FieldHud can replace the visuals and keep the rest).
 func _paper_refresh(s: RtSim7) -> void:
-	var playing: bool = s.phase == "play" and not game.viewing_garden
+	var playing: bool = s.phase == "play"  # 77.60: a viewed garden takes commands too
 	var f: Dictionary = s.fl()
 	# selection change cancels compost; a removed plant closes its card / shelf
 	if game.selected != last_sel:
@@ -1005,7 +1020,7 @@ func _paper_refresh(s: RtSim7) -> void:
 			evo_page = 0
 			evo_pick = -1
 	var c: Dictionary = sel_plant()
-	if game.selected >= 0 and c.is_empty() and not game.viewing_garden:
+	if game.selected >= 0 and c.is_empty():
 		game.selected = -1
 		last_sel = -1
 	if panel == "evolve" and c.is_empty():

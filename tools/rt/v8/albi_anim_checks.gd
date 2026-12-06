@@ -64,6 +64,8 @@ func key(k: int) -> void:
 func sample(n: int, label: String) -> void:
 	var t: float = 0.0
 	for i in n:
+		if g.sim.phase == "play":
+			g.sim.albi["hp"] = maxf(float(g.sim.albi["hp"]), float(g.sim.albi["max_hp"]) * 0.5)  # an animation check, not a survival run
 		await process_frame
 		t += 1.0 / 60.0
 		rec.append([label, g.sim.t, sig(), g.paused, g.idle_free() if g.has_method("idle_free") else g.albi_neutral()])

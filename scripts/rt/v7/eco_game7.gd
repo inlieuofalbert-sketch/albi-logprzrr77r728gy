@@ -59,6 +59,7 @@ func sim_tick() -> void:
 	var n0: int = sim.events.size()
 	super.sim_tick()
 	_step_fight(sim.events.slice(n0))
+	_p8_events()
 	if vermin != null and s7() != null:
 		for fe: Dictionary in s7().fetches:
 			if String(fe["phase"]) in ["grip", "drag", "wait"]:
@@ -71,6 +72,7 @@ func sim_tick() -> void:
 ## Cue events are read here (not only in sim_tick) so commands outside the tick (Compost, Graft, release keys)
 ## are seen too; each event is handled once (events can survive a frame on other floors).
 func _consume_events() -> void:
+	_p8_events()
 	if sim != null and s7() != null:
 		for ev: Dictionary in sim.events:
 			if not ev.has("_cued"):
@@ -294,7 +296,7 @@ func plant_state_text(c: Dictionary) -> String:
 
 # ---------------- Graft / Move preview ----------------
 
-func _draw_ghost(f: Dictionary) -> void:
+func _draw_ghost_main(f: Dictionary) -> void:
 	if mode == "graft" and s7() != null and selected >= 0 and not legacy_view:
 		var c: Dictionary = sim.plant_by_id(f, selected)
 		var sig: String = "%d|%d|%d" % [selected, f["plants"].size(), int(sim.t * 2.0)]
@@ -408,6 +410,12 @@ func draw_bounds_overlay(f: Dictionary) -> void:
 # ---------------- keys ----------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	var old: int = _enter_shown()
+	_unhandled_main(event)
+	_leave_shown(old)
+
+
+func _unhandled_main(event: InputEvent) -> void:
 	# 77.54: the paper HUD routes its keys (Esc, E, U, H, 1, G, K, shelf navigation) before anything in the world
 	if event is InputEventKey and event.pressed and not event.echo and hud is PaperHud and (hud as PaperHud).paper_key(event):
 		return
@@ -506,6 +514,7 @@ var heal_fx: Array = []  # 77.52 Nature Heal on a plant: {pos, t0}
 
 func _after_load() -> void:
 	super._after_load()
+	p8 = Plant8DView.new()  # clips restart from the loaded sim state (idle in the saved facing)
 	recoils.clear()
 	_vine_cache.clear()
 	dorm_view.clear()
@@ -750,7 +759,7 @@ func _cue_plant_sprite(c: Dictionary, end: Dictionary) -> Dictionary:
 	if not c["graft"].is_empty() and String(end.get("end", "only")) in ["source", "dest"]:
 		var only: Dictionary = end.duplicate()
 		only["end"] = "only"
-		var d: Dictionary = super._plant_sprite(c, only)
+		var d: Dictionary = _base_plant_sprite(c, only)
 		var dur: float = float(s.cfg["graft"]["duration"])
 		var el: float = float(c["graft"]["p"]) * dur
 		var mod: Color = d["mod"]
@@ -770,7 +779,7 @@ func _cue_plant_sprite(c: Dictionary, end: Dictionary) -> Dictionary:
 				d = _scaled(d, Vector2(0.83 + wake * 0.17, 0.30 + wake * 0.70 + sin(wake * TAU) * 0.08))
 		d["mod"] = mod
 		return d
-	var d2: Dictionary = super._plant_sprite(c, end)
+	var d2: Dictionary = _base_plant_sprite(c, end)
 	var rec: Dictionary = dorm_view.get(id, {})
 	if rec.is_empty() or float(c["grow"]) < 1.0:
 		return d2
@@ -1134,3 +1143,158 @@ func _node_native(f: Dictionary, id: int) -> Vector2:
 			var el: float = float(c["graft"]["p"]) * dur
 			return native(c["graft"]["to"] if el >= dur - UNFOLD_LEN else c["pos"])
 	return super._node_native(f, id)
+
+
+# ---------------- 77.60 Needle Cactus + Wide Maw (8-direction packs) ----------------
+var p8: Plant8DView = Plant8DView.new()
+
+
+## Feed fresh sim events to the 8D plant view once each (ticks and commands outside the tick); shown floor only.
+func _p8_events() -> void:
+	if sim == null or s7() == null:
+		return
+	var f: Dictionary = shown_floor()
+	var fresh: Array = []
+	for ev: Dictionary in sim.events:
+		if ev.has("_p8"):
+			continue
+		ev["_p8"] = true
+		if String(ev.get("floor", f["id"])) != String(f["id"]):
+			continue
+		fresh.append(ev)
+		if String(ev["fx"]) == "plant_bite" and ev.has("contact"):
+			var c: Dictionary = sim.plant_by_id(f, int(ev["id"]))
+			if not c.is_empty():
+				# the bite cue sits on the pack's contact point for the locked facing (native -> ground)
+				var n: Vector2 = p8.point("wide_maw", "contact", int(ev["facing"]))
+				var gp: Vector2 = Vector2(c["pos"]) + Vector2(n.x * S, n.y * S / cam_s()) + Vector2(0, 20.0 / cam_s())
+				fx.append({"kind": "bite", "pos": gp, "t": 0.0, "life": 0.3})
+				p8.log.append({"t": sim.t, "id": int(ev["id"]), "what": "contact", "facing": int(ev["facing"]), "pos": gp})
+		if String(ev["fx"]) == "spit" and ev.has("muzzle"):
+			p8.log.append({"t": sim.t, "id": int(ev["id"]), "what": "release", "facing": int(ev["facing"]), "pos": ev["pos"]})
+	if fresh.is_empty():
+		return
+	var by_id: Dictionary = {}
+	for c2: Dictionary in f["plants"]:
+		by_id[int(c2["id"])] = c2
+	p8.on_events(fresh, by_id, sim.t)
+
+
+func _base_plant_sprite(c: Dictionary, end: Dictionary) -> Dictionary:
+	if not legacy_view and p8 != null and Plant8DView.handles(String(c["species"])) and float(c["grow"]) >= 1.0:
+		var sp: Dictionary = p8.sprite(c, sim.t)
+		var t2: Texture2D = sp["tex"]
+		return {"tex": t2, "rect": Rect2((sp["offset"] as Vector2) * S, t2.get_size() * S), "mod": Color(1, 1, 1),
+				"xf": Transform2D(0.0, P(end["pos"])), "p8": sp}
+	return super._plant_sprite(c, end)
+
+
+func _standin_marks(c: Dictionary, p: Vector2) -> void:
+	if Plant8DView.handles(String(c["species"])) and not legacy_view:
+		return  # real art now
+	super._standin_marks(c, p)
+
+
+func _plant_caption(c: Dictionary) -> String:
+	if Plant8DView.handles(String(c["species"])) and float(c["grow"]) >= 1.0 and not legacy_view:
+		return String(sim.cfg["plants"][c["species"]]["label"]) if selected == int(c["id"]) or mode != "" else ""
+	return super._plant_caption(c)
+
+
+## Defeat: the 8D plants play defeat_<facing> once and hold the final pose until the existing cleanup (8 s, the
+## last second fading) drops the record; every other species keeps its own death drawing.
+func _draw_sprout_deaths() -> void:
+	if legacy_view or p8 == null:
+		super._draw_sprout_deaths()
+		return
+	var sid: String = shown_floor()["id"]
+	var mine: Array = []
+	var rest: Array = []
+	for d: Dictionary in plant_deaths:
+		(mine if Plant8DView.handles(String(d["species"])) else rest).append(d)
+	for d: Dictionary in mine:
+		if String(d["floor"]) != sid:
+			continue
+		var ds: Dictionary = p8.defeat_sprite(d, sim.t)
+		var t2: Texture2D = ds["tex"]
+		var age: float = sim.t - float(d["t0"])
+		draw_set_transform(P(d["pos"]), 0.0, Vector2.ONE)
+		draw_texture_rect(t2, Rect2((ds["offset"] as Vector2) * S, t2.get_size() * S), false, Color(1, 1, 1, clampf(8.0 - age, 0.0, 1.0)))
+		draw_set_transform(Vector2.ZERO)
+	if mine.is_empty():
+		super._draw_sprout_deaths()
+		return
+	var keep: Array = plant_deaths
+	plant_deaths = rest
+	super._draw_sprout_deaths()
+	plant_deaths = keep
+
+
+# ---------------- 77.60 commands on the garden you're looking at ----------------
+## Viewing a garden (the Heartbud floor Albi left behind) used to block Plant, Move and Compost: the input and the
+## HUD refused while a garden was on screen, and the sim's commands only act on Albi's floor. Now, while a garden is
+## shown, input handling, the HUD refresh and the Move preview run with the sim's command floor pointed at that
+## garden (restored right after; the sim's own ticking always runs on Albi's floor). Same rules, costs and checks
+## as on Albi's floor: the garden's Heartbud is its heart, so creep, capacity and connection are the garden's own.
+
+func garden_idx() -> int:
+	if sim == null or not viewing_garden:
+		return -1
+	var g2: Dictionary = sim.garden()
+	return sim.floors.find(g2) if not g2.is_empty() else -1
+
+
+func _enter_shown() -> int:
+	var gi: int = garden_idx()
+	if gi < 0:
+		return -1
+	var old: int = sim.cur
+	sim.cur = gi
+	return old
+
+
+func _leave_shown(old: int) -> void:
+	if old >= 0 and sim != null:
+		sim.cur = old
+
+
+## Run fn with the command floor = the floor on screen.
+func on_shown(fn: Callable) -> Variant:
+	var old: int = _enter_shown()
+	var r: Variant = fn.call()
+	_leave_shown(old)
+	return r
+
+
+func _input(event: InputEvent) -> void:
+	var old: int = _enter_shown()  # HUD buttons fire inside this (pushed into the HUD viewport synchronously)
+	super._input(event)
+	_leave_shown(old)
+
+
+func _refresh_ui() -> void:
+	var old: int = _enter_shown()
+	super._refresh_ui()
+	_leave_shown(old)
+
+
+func _aim_plant(species: String, source: String) -> void:
+	if sim.phase != "play":
+		return
+	mode = "plant"
+	plant_species = species
+	plant_source = source
+	_refresh_ui()
+
+
+func _aim_graft() -> void:
+	if selected < 0 or sim.phase != "play":
+		return
+	mode = "graft"
+	_refresh_ui()
+
+
+func _draw_ghost(f: Dictionary) -> void:
+	var old: int = _enter_shown()
+	_draw_ghost_main(f)
+	_leave_shown(old)

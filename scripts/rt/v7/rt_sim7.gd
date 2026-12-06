@@ -1014,6 +1014,11 @@ func step(dt: float) -> void:
 
 ## Dormant plants sit out: no attacks, swallows, production or transfers. (Enemies can still hurt them.)
 func _plants_act2(f: Dictionary, dt: float) -> void:
+	_plants_act3(f, dt)
+	_advance_strikes(f, dt)
+
+
+func _plants_act3(f: Dictionary, dt: float) -> void:
 	var all: Array = f["plants"]
 	var awake: Array = all.filter(func(c: Dictionary) -> bool: return not is_dormant(c))
 	if awake.size() == all.size():
@@ -1129,6 +1134,7 @@ func graft(id: int, to: Vector2) -> String:
 	why = super.graft(id, to)
 	if why == "":
 		c["graft_paid"] = int(round(before - food))
+		_drop_strike(c, "moved")
 	return why
 
 
@@ -1253,7 +1259,7 @@ func nature_heal() -> String:
 ## 77.51: Needle Cactus is always listed in a grown sprout's Evolve tray; until a Cactus Tank has been grown it shows
 ## locked with the reason instead of being hidden.
 func _relevant_branch(c: Dictionary, br: String) -> bool:
-	return true if br == "needle" else super._relevant_branch(c, br)
+	return true if br in ["needle", "wide_maw"] else super._relevant_branch(c, br)
 
 
 func why_not_branch(c: Dictionary, br: String) -> String:
@@ -1318,6 +1324,181 @@ func debug_goto_floor(id: String) -> String:
 
 
 # ======================= save / load =======================
+
+# ---------------- 77.60 committed strikes: Needle Cactus and Wide Maw (8-direction art) ----------------
+## These two plants attack on their art's release frame instead of the instant the cooldown is ready: the
+## cooldown commits one strike (facing locks toward the target), the effect resolves exactly once at
+## strike8d.<sp>.release s with the existing rules (Needle: a projectile from the facing's muzzle, flown and
+## landed by the existing shot logic; Wide Maw: the existing melee target / reach / damage rules), and the strike
+## clears at .length s. A plant that dies, starts a Move, evolves or is composted drops its strike unresolved.
+## Hits don't interrupt a strike (current rules: plant attacks aren't interrupted). After evolving into one of
+## them, the plant waits out its evolution clip (.evolve s) before its first attack. Deterministic: sim clock.
+
+func strike_cfg(sp: String) -> Dictionary:
+	return (cfg.get("strike8d", {}) as Dictionary).get(sp, {})
+
+
+func default_facing() -> int:
+	return int(cfg.get("strike8d", {}).get("default_facing", 0))
+
+
+## 0 east, 1 north_east, 2 north ... 7 south_east: plant -> target as seen on the 50 deg camera.
+func facing_to(from: Vector2, to: Vector2) -> int:
+	var v := Vector2(to.x - from.x, (to.y - from.y) * float(cfg.get("strike8d", {}).get("cam_s", 0.766)))
+	if v.length() < 0.001:
+		return default_facing()
+	return posmod(int(round(atan2(-v.y, v.x) / (PI / 4.0))), 8)
+
+
+func facing_of(c: Dictionary) -> int:
+	return int(c.get("facing", default_facing()))
+
+
+func _melee(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power: float) -> void:
+	if strike_cfg(String(c["species"])).is_empty():
+		super._melee(f, c, i, end, power)
+		return
+	_strike_ready(f, c, i, end, power)
+
+
+func _ranged(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power: float) -> void:
+	if strike_cfg(String(c["species"])).is_empty():
+		super._ranged(f, c, i, end, power)
+		return
+	_strike_ready(f, c, i, end, power)
+
+
+## Valid targets now under the existing rules: melee = within reach (nearest first); ranged = nearest in range.
+func _strike_targets(f: Dictionary, c: Dictionary, at: Vector2) -> Array:
+	var pc: Dictionary = cfg["plants"][c["species"]]
+	if String(pc.get("kind", "")) == "ranged":
+		var e: Dictionary = _nearest_enemy(f, at, float(pc["range"]))
+		return [] if e.is_empty() else [e]
+	var cand: Array = []
+	for e: Dictionary in f["enemies"]:
+		if at.distance_to(e["pos"]) - float(e["radius"]) * 0.5 <= float(pc["reach"]):
+			cand.append(e)
+	cand.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return at.distance_to(a["pos"]) < at.distance_to(b["pos"]))
+	return cand
+
+
+func _strike_ready(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power: float) -> void:
+	if float(c.get("evolve_left", 0.0)) > 0.0 or not c["graft"].is_empty() or String(end["end"]) != "only":
+		return  # evolution clip still playing / moving: no attacks (facing stays locked)
+	if not (c.get("strike", {}) as Dictionary).is_empty():
+		c["targets"][i] = int(c["strike"]["target"])
+		return  # one committed strike at a time
+	var cand: Array = _strike_targets(f, c, end["pos"])
+	if cand.is_empty():
+		return
+	var e: Dictionary = cand[0]
+	c["targets"][i] = e["id"]
+	c["facing"] = facing_to(end["pos"], e["pos"])  # idle turns toward its target between strikes
+	if c["timers"][i] > 0.0:
+		return
+	c["timers"][i] = float(cfg["plants"][c["species"]]["cooldown"])
+	stats["strikes"] = int(stats.get("strikes", 0)) + 1
+	c["strike_no"] = int(c.get("strike_no", 0)) + 1
+	c["strike"] = {"t": 0.0, "target": int(e["id"]), "facing": int(c["facing"]), "power": power, "done": false, "no": int(c["strike_no"]), "fresh": true}
+	events.append({"fx": "strike_start", "id": c["id"], "floor": f["id"], "species": c["species"], "facing": int(c["facing"]), "target": int(e["id"]), "no": int(c["strike_no"])})
+	_engage(f)
+
+
+func _advance_strikes(f: Dictionary, dt: float) -> void:
+	for c: Dictionary in f["plants"].duplicate():
+		if float(c.get("evolve_left", 0.0)) > 0.0:
+			c["evolve_left"] = maxf(0.0, float(c["evolve_left"]) - dt)
+		var st: Dictionary = c.get("strike", {})
+		if st.is_empty() or is_dormant(c):
+			continue
+		var sc: Dictionary = strike_cfg(String(c["species"]))
+		if sc.is_empty():
+			c["strike"] = {}
+			continue
+		if bool(st.get("fresh", false)):
+			st["fresh"] = false  # committed this tick: its clock starts with the next tick, like the clip on screen
+			continue
+		st["t"] = float(st["t"]) + dt
+		if not bool(st["done"]) and float(st["t"]) >= float(sc["release"]) - 0.0001:
+			st["done"] = true  # latched before resolving: the effect can only happen once per strike
+			_resolve_strike(f, c, st)
+			if not f["plants"].has(c):
+				continue
+		if float(st["t"]) >= float(sc["length"]) - 0.0001:
+			c["strike"] = {}
+
+
+func _resolve_strike(f: Dictionary, c: Dictionary, st: Dictionary) -> void:
+	var pc: Dictionary = cfg["plants"][c["species"]]
+	var at: Vector2 = c["pos"]
+	var cand: Array = _strike_targets(f, c, at)
+	var e: Dictionary = {}
+	for e2: Dictionary in cand:
+		if int(e2["id"]) == int(st["target"]):
+			e = e2  # the committed target, if it is still valid
+	if e.is_empty() and not cand.is_empty():
+		e = cand[0]  # it left or died: the nearest valid target instead (existing targeting)
+	stats["strike_effects"] = int(stats.get("strike_effects", 0)) + 1
+	if e.is_empty():
+		stats["strike_misses"] = int(stats.get("strike_misses", 0)) + 1
+		events.append({"fx": "strike_miss", "id": c["id"], "floor": f["id"], "species": c["species"], "facing": int(st["facing"]), "no": int(st["no"])})
+		return
+	var power: float = float(st["power"])
+	if String(pc.get("kind", "")) == "ranged":
+		var mz: Array = strike_cfg(String(c["species"]))["muzzles_ground"][int(st["facing"])]
+		var from: Vector2 = at + Vector2(float(mz[0]), float(mz[1]))
+		var d: float = from.distance_to(e["pos"])
+		f["shots"].append({"from": from, "target": e["id"], "dmg": float(pc["damage"]) * power, "eta": d / float(pc["shot_speed"]),
+				"plant": c["id"], "end": "only", "to": e["pos"], "no": int(st["no"])})
+		events.append({"fx": "spit", "pos": from, "to": e["pos"], "end": "only", "power": power, "id": c["id"], "floor": f["id"], "muzzle": true, "facing": int(st["facing"]), "no": int(st["no"])})
+		return
+	events.append({"fx": "plant_bite", "id": c["id"], "pos": e["pos"], "floor": f["id"], "end": "only", "species": c["species"], "facing": int(st["facing"]), "no": int(st["no"]), "contact": true})
+	var was: bool = f["enemies"].has(e)
+	_hurt(f, e, float(pc["damage"]) * power, "plant")
+	if was and not f["enemies"].has(e):
+		c["kills"] = int(c["kills"]) + 1
+
+
+func _drop_strike(c: Dictionary, why: String) -> void:
+	if not (c.get("strike", {}) as Dictionary).is_empty():
+		stats["strikes_dropped"] = int(stats.get("strikes_dropped", 0)) + 1
+		events.append({"fx": "strike_drop", "id": c["id"], "why": why, "no": int(c["strike"]["no"])})
+	c["strike"] = {}
+
+
+func _become(f: Dictionary, c: Dictionary, species: String) -> void:
+	_drop_strike(c, "evolved")
+	var sc: Dictionary = strike_cfg(species)
+	if not sc.is_empty():
+		# evolution facing: toward the current target when there is one, else the default
+		var t: Dictionary = {}
+		for tid in c.get("targets", []):
+			for e: Dictionary in f["enemies"]:
+				if int(e["id"]) == int(tid):
+					t = e
+		c["facing"] = facing_to(c["pos"], t["pos"]) if not t.is_empty() else default_facing()
+		c["evolve_left"] = float(sc["evolve"])
+	super._become(f, c, species)
+	if not sc.is_empty():
+		for k in range(events.size() - 1, -1, -1):
+			if String(events[k]["fx"]) == "evolved" and int(events[k].get("id", -1)) == int(c["id"]):
+				events[k]["facing"] = int(c["facing"])
+				break
+
+
+## Wide Maw is a first branch of a grown Common Sprout (77.60), offered right after the Cactus Tank.
+func evolve_options(c: Dictionary) -> Array:
+	var out: Array = super.evolve_options(c)
+	if c.is_empty() or float(c["grow"]) < 1.0 or String(c["species"]) != "sprout" or not cfg["branches"].has("wide_maw"):
+		return out
+	var at: int = out.size()
+	for k in out.size():
+		if String(out[k]["id"]) == "tank":
+			at = k + 1
+	out.insert(at, {"id": "wide_maw", "label": String(cfg["plants"]["wide_maw"]["label"]), "cost": "%d ENERGY" % int(cfg["branches"]["wide_maw"]["cost"]),
+			"sub": "BITER", "why": why_not_branch(c, "wide_maw"), "kind": "branch"})
+	return out
+
 
 func save_state() -> Dictionary:
 	var st: Dictionary = super.save_state()

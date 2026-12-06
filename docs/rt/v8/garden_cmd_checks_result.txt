@@ -1,0 +1,24 @@
+ok   B1F: 1 + click plants a sprout on this floor (2 -> 3, mode was plant)
+ok   B1F: click + G + click moves the plant on this floor (selected true, aim true, started true)
+ok   B1F: K, K composts it here (+1 Morsels)
+ok   descend: Albi on B2F, B1F is the garden ()
+ok   B2F: 1 + click plants a sprout on this floor (0 -> 1, mode was plant)
+ok   B2F: click + G + click moves the plant on this floor (selected true, aim true, started true)
+ok   B2F: K, K composts it here (+1 Morsels)
+ok   viewing the B1F garden
+ok   B1F garden (viewed from B2F): 1 + click plants a sprout on this floor (2 -> 3, mode was plant)
+ok   B1F garden (viewed from B2F): click + G + click moves the plant on this floor (selected true, aim true, started true)
+ok   B1F garden (viewed from B2F): K, K composts it here (+2 Morsels)
+ok   B1F garden (viewed from B2F): Albi's floor untouched and still current (0 plants)
+ok   back on B2F
+ok   B2F again: 1 + click plants a sprout on this floor (0 -> 1, mode was plant)
+ok   B2F again: click + G + click moves the plant on this floor (selected true, aim true, started true)
+ok   B2F again: K, K composts it here (+1 Morsels)
+ok   Shift+3 -> B3F
+ok   B3F: 1 + click plants a sprout on this floor (1 -> 2, mode was plant)
+ok   B3F: click + G + click moves the plant on this floor (selected true, aim true, started true)
+ok   B3F: K, K composts it here (+1 Morsels)
+ok   B2F after Shift+2: 1 + click plants a sprout on this floor (0 -> 1, mode was plant)
+ok   B2F after Shift+2: click + G + click moves the plant on this floor (selected true, aim true, started true)
+ok   B2F after Shift+2: K, K composts it here (+3 Morsels)
+23 ok, 0 failed

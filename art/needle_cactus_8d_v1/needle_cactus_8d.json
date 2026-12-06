@@ -1,0 +1,67 @@
+{
+  "cell_size": [
+    40,
+    36
+  ],
+  "root_anchor": [
+    18,
+    29
+  ],
+  "directions": [
+    "east",
+    "north-east",
+    "north",
+    "north-west",
+    "west",
+    "south-west",
+    "south",
+    "south-east"
+  ],
+  "poses": [
+    "idle",
+    "windup",
+    "fire",
+    "recover"
+  ],
+  "fire_muzzles": [
+    [
+      35,
+      16
+    ],
+    [
+      32,
+      11
+    ],
+    [
+      25,
+      7
+    ],
+    [
+      15,
+      6
+    ],
+    [
+      1,
+      16
+    ],
+    [
+      7,
+      15
+    ],
+    [
+      18,
+      25
+    ],
+    [
+      22,
+      26
+    ]
+  ],
+  "shoot_frame_durations": [
+    0.14,
+    0.1,
+    0.13
+  ],
+  "fire_atlas_column": 2,
+  "fire_animation_frame": 1
+}

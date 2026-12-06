@@ -541,7 +541,7 @@ func _consume_events() -> void:
 			"digested":
 				_float(e["pos"] + Vector2(0, -30), "+%.0f (creep)" % float(e["food"]), Color(0.75, 0.85, 0.6))
 			"spit":
-				fx.append({"kind": "needle", "pos": e["pos"] + Vector2(0, -70), "to": e["to"], "t": 0.0, "life": 0.25, "power": e["power"]})
+				fx.append({"kind": "needle", "pos": e["pos"], "to": e["to"], "t": 0.0, "life": 0.25, "power": e["power"], "muzzle": e.has("muzzle")})
 			"albi_bite", "gulper_bite":
 				fx.append({"kind": "bite", "pos": e["pos"], "t": 0.0, "life": 0.3})
 			"hit_albi":
@@ -936,7 +936,8 @@ func _draw_fx(e: Dictionary) -> void:
 			draw_string_outline(font, p + Vector2(-150, -40 * u), e["text"], HORIZONTAL_ALIGNMENT_CENTER, 300, 20, 5, Color(0, 0, 0, col.a))
 			draw_string(font, p + Vector2(-150, -40 * u), e["text"], HORIZONTAL_ALIGNMENT_CENTER, 300, 20, col)
 		"needle":
-			var a: Vector2 = p + Vector2(0, -70)
+			# 77.60: a committed Needle strike starts at its facing's muzzle (pos already is that point)
+			var a: Vector2 = p + (Vector2.ZERO if bool(e.get("muzzle", false)) else Vector2(0, -70))
 			var b: Vector2 = P(e["to"]) + Vector2(0, -20)
 			var q: Vector2 = a.lerp(b, u)
 			var dir: Vector2 = (b - a).normalized()

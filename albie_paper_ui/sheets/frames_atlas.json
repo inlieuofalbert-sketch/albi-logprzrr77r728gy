@@ -1,0 +1,529 @@
+{
+  "cell_size": [
+    24,
+    24
+  ],
+  "background": "#FF00FF",
+  "assets": {
+    "panel_paper": {
+      "cell": [
+        0,
+        0,
+        24,
+        24
+      ],
+      "region": [
+        2,
+        2,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "panel_ledger": {
+      "cell": [
+        24,
+        0,
+        24,
+        24
+      ],
+      "region": [
+        26,
+        2,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "panel_warning": {
+      "cell": [
+        48,
+        0,
+        24,
+        24
+      ],
+      "region": [
+        50,
+        2,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "tooltip": {
+      "cell": [
+        72,
+        0,
+        24,
+        24
+      ],
+      "region": [
+        74,
+        2,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "button_normal": {
+      "cell": [
+        96,
+        0,
+        24,
+        24
+      ],
+      "region": [
+        98,
+        2,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "button_hover": {
+      "cell": [
+        120,
+        0,
+        24,
+        24
+      ],
+      "region": [
+        122,
+        2,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "button_pressed": {
+      "cell": [
+        144,
+        0,
+        24,
+        24
+      ],
+      "region": [
+        146,
+        2,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "button_disabled": {
+      "cell": [
+        168,
+        0,
+        24,
+        24
+      ],
+      "region": [
+        170,
+        2,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "button_locked": {
+      "cell": [
+        0,
+        24,
+        24,
+        24
+      ],
+      "region": [
+        2,
+        26,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "button_selected": {
+      "cell": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "region": [
+        26,
+        26,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "button_focus": {
+      "cell": [
+        48,
+        24,
+        24,
+        24
+      ],
+      "region": [
+        50,
+        26,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "button_unaffordable": {
+      "cell": [
+        72,
+        24,
+        24,
+        24
+      ],
+      "region": [
+        74,
+        26,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "button_maxed": {
+      "cell": [
+        96,
+        24,
+        24,
+        24
+      ],
+      "region": [
+        98,
+        26,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "tab_normal": {
+      "cell": [
+        120,
+        24,
+        24,
+        24
+      ],
+      "region": [
+        122,
+        26,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "tab_hover": {
+      "cell": [
+        144,
+        24,
+        24,
+        24
+      ],
+      "region": [
+        146,
+        26,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "tab_selected": {
+      "cell": [
+        168,
+        24,
+        24,
+        24
+      ],
+      "region": [
+        170,
+        26,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "tab_focus": {
+      "cell": [
+        0,
+        48,
+        24,
+        24
+      ],
+      "region": [
+        2,
+        50,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "tab_locked": {
+      "cell": [
+        24,
+        48,
+        24,
+        24
+      ],
+      "region": [
+        26,
+        50,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "card_normal": {
+      "cell": [
+        48,
+        48,
+        24,
+        24
+      ],
+      "region": [
+        50,
+        50,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "card_hover": {
+      "cell": [
+        72,
+        48,
+        24,
+        24
+      ],
+      "region": [
+        74,
+        50,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "card_selected": {
+      "cell": [
+        96,
+        48,
+        24,
+        24
+      ],
+      "region": [
+        98,
+        50,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "card_locked": {
+      "cell": [
+        120,
+        48,
+        24,
+        24
+      ],
+      "region": [
+        122,
+        50,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "card_unaffordable": {
+      "cell": [
+        144,
+        48,
+        24,
+        24
+      ],
+      "region": [
+        146,
+        50,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "card_maxed": {
+      "cell": [
+        168,
+        48,
+        24,
+        24
+      ],
+      "region": [
+        170,
+        50,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "card_focus": {
+      "cell": [
+        0,
+        72,
+        24,
+        24
+      ],
+      "region": [
+        2,
+        74,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    },
+    "card_pressed": {
+      "cell": [
+        24,
+        72,
+        24,
+        24
+      ],
+      "region": [
+        26,
+        74,
+        20,
+        20
+      ],
+      "patch_margins_ltrb": [
+        5,
+        5,
+        5,
+        5
+      ]
+    }
+  }
+}

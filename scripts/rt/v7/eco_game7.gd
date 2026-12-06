@@ -10,6 +10,7 @@ extends "res://scripts/rt/v6/anim_game6.gd"
 const DATA_V7 := "res://data/rt_balance_v7.json"
 
 var show_bounds: bool = false
+var paper_ui: bool = not OS.has_environment("RT_LEGACY_HUD")  # 77.54 Sewer Field Notes paper HUD (RT_LEGACY_HUD=1: old dock)
 var _spots_cache: Array = []
 var _spots_sig: String = ""
 
@@ -22,7 +23,7 @@ func anim_path() -> String:
 func _build_ui() -> void:
 	ui = CanvasLayer.new()
 	add_child(ui)
-	hud = EcoHud7.new(self, ui)
+	hud = PaperHud.new(self, ui) if paper_ui else EcoHud7.new(self, ui)
 	overlay = PanelContainer.new()
 	overlay.visible = false
 	overlay_box = VBoxContainer.new()
@@ -296,6 +297,16 @@ func _draw_ghost(f: Dictionary) -> void:
 			draw_circle(P(g), 5.0, Color(0.55, 0.95, 0.5, 0.55))
 		var why: String = s7().why_not_move(c, mouse)
 		var pm: Vector2 = P(mouse)
+		if paper_ui:
+			# paper move preview: shape (check ellipse or X) + short reason with the cost
+			draw_set_transform(pm, 0.0, Vector2(S, S))
+			draw_texture(_paper_tex("move_legal" if why == "" else "move_blocked"), Vector2(-16, -8))
+			draw_set_transform(Vector2.ZERO)
+			var txt2: String = "Move  %d Morsels" % sim.price("graft") if why == "" else why.trim_suffix(".")
+			draw_string_outline(font, pm + Vector2(-200, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_LABEL - 2, 8, Color("29382B"))
+			draw_string(font, pm + Vector2(-200, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_LABEL - 2, Color("F2E7CB") if why == "" else Color("e8a08a"))
+			super._draw_ghost(f)
+			return
 		var txt: String = "MOVE HERE  /  %d MORSELS" % sim.price("graft") if why == "" else why
 		draw_string_outline(font, pm + Vector2(-200, -84), txt, HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_LABEL - 2, 6, Color.BLACK)
 		draw_string(font, pm + Vector2(-200, -84), txt, HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_LABEL - 2, Color(0.75, 1.0, 0.6) if why == "" else Color(1, 0.6, 0.5))
@@ -313,7 +324,11 @@ func _draw() -> void:
 	if not viewing_garden:
 		_draw_cues(f)
 	for c: Dictionary in f["plants"]:
-		if s.is_dormant(c):
+		if s.is_dormant(c) and paper_ui:
+			draw_set_transform(P(c["pos"]) + Vector2(0, -104), 0.0, Vector2(S, S))
+			draw_texture(_paper_tex("dormant"), Vector2(-8, -8))
+			draw_set_transform(Vector2.ZERO)
+		elif s.is_dormant(c):
 			var q: Vector2 = P(c["pos"]) + Vector2(0, -120)
 			draw_string_outline(font, q + Vector2(-60, 0), "Zz", HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, 6, Color.BLACK)
 			draw_string(font, q + Vector2(-60, 0), "Zz", HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, Color(0.7, 0.8, 1.0))
@@ -365,6 +380,9 @@ func draw_bounds_overlay(f: Dictionary) -> void:
 # ---------------- keys ----------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	# 77.54: the paper HUD routes its keys (Esc, E, U, H, 1, G, K, shelf navigation) before anything in the world
+	if event is InputEventKey and event.pressed and not event.echo and hud is PaperHud and (hud as PaperHud).paper_key(event):
+		return
 	if event is InputEventKey and event.pressed and not event.echo and sim != null and sim.phase == "play" and not viewing_garden:
 		var s: RtSim7 = s7()
 		if event.shift_pressed and event.keycode in [KEY_1, KEY_2, KEY_3]:
@@ -941,6 +959,30 @@ func _cue_mulch(spot: Vector2, amount: float) -> void:
 ## 77.50 graft ends: only the visible end draws (sprite + its shadow, caption and HP bar); the old
 ## "withering" / "growing" double-stem labels are gone, since the sprout now folds away and unfolds at the target.
 func _draw_plant_end(c: Dictionary, end: Dictionary) -> void:
+	# 77.54 paper UI: a floor-anchored selection ellipse replaces the gold ground arc
+	if paper_ui and not legacy_view and selected == int(c["id"]):
+		if String(end.get("end", "only")) != "source" or c["graft"].is_empty():
+			draw_set_transform(P(end["pos"]) + Vector2(0, 4), 0.0, Vector2(S, S))
+			draw_texture(_paper_tex("selection_ring"), Vector2(-16, -8))
+			draw_set_transform(Vector2.ZERO)
+		var keep: int = selected
+		selected = -1
+		_draw_plant_end_inner(c, end)
+		selected = keep
+		return
+	_draw_plant_end_inner(c, end)
+
+
+var _ptex: Dictionary = {}
+
+
+func _paper_tex(n: String) -> Texture2D:
+	if not _ptex.has(n):
+		_ptex[n] = load("res://albie_paper_ui/art/%s.png" % n)
+	return _ptex[n]
+
+
+func _draw_plant_end_inner(c: Dictionary, end: Dictionary) -> void:
 	if legacy_view or s7() == null or c["graft"].is_empty() or not String(end.get("end", "")) in ["source", "dest"]:
 		super._draw_plant_end(c, end)
 		return

@@ -1,0 +1,174 @@
+{
+  "cell_size": [
+    20,
+    12
+  ],
+  "background": "#FF00FF",
+  "assets": {
+    "bar_frame": {
+      "cell": [
+        0,
+        0,
+        20,
+        12
+      ],
+      "region": [
+        2,
+        2,
+        16,
+        8
+      ],
+      "patch_margins_ltrb": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "bar_back": {
+      "cell": [
+        20,
+        0,
+        20,
+        12
+      ],
+      "region": [
+        22,
+        2,
+        16,
+        8
+      ],
+      "patch_margins_ltrb": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "bar_health": {
+      "cell": [
+        40,
+        0,
+        20,
+        12
+      ],
+      "region": [
+        42,
+        2,
+        16,
+        8
+      ],
+      "patch_margins_ltrb": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "bar_mana": {
+      "cell": [
+        60,
+        0,
+        20,
+        12
+      ],
+      "region": [
+        62,
+        2,
+        16,
+        8
+      ],
+      "patch_margins_ltrb": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "bar_cooldown": {
+      "cell": [
+        80,
+        0,
+        20,
+        12
+      ],
+      "region": [
+        82,
+        2,
+        16,
+        8
+      ],
+      "patch_margins_ltrb": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "bar_danger": {
+      "cell": [
+        100,
+        0,
+        20,
+        12
+      ],
+      "region": [
+        102,
+        2,
+        16,
+        8
+      ],
+      "patch_margins_ltrb": [
+        2,
+        2,
+        2,
+        2
+      ]
+    },
+    "pip_empty": {
+      "cell": [
+        120,
+        0,
+        20,
+        12
+      ],
+      "region": [
+        126,
+        2,
+        8,
+        8
+      ],
+      "patch_margins_ltrb": null
+    },
+    "pip_full": {
+      "cell": [
+        140,
+        0,
+        20,
+        12
+      ],
+      "region": [
+        146,
+        2,
+        8,
+        8
+      ],
+      "patch_margins_ltrb": null
+    },
+    "pip_next": {
+      "cell": [
+        0,
+        12,
+        20,
+        12
+      ],
+      "region": [
+        6,
+        14,
+        8,
+        8
+      ],
+      "patch_margins_ltrb": null
+    }
+  }
+}

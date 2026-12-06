@@ -1,0 +1,54 @@
+{
+  "cell_size": [
+    36,
+    20
+  ],
+  "background": "#FF00FF",
+  "assets": {
+    "selection_ring": {
+      "cell": [
+        0,
+        0,
+        36,
+        20
+      ],
+      "region": [
+        2,
+        2,
+        32,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "move_legal": {
+      "cell": [
+        36,
+        0,
+        36,
+        20
+      ],
+      "region": [
+        38,
+        2,
+        32,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "move_blocked": {
+      "cell": [
+        72,
+        0,
+        36,
+        20
+      ],
+      "region": [
+        74,
+        2,
+        32,
+        16
+      ],
+      "patch_margins_ltrb": null
+    }
+  }
+}

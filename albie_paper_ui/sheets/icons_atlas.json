@@ -1,0 +1,489 @@
+{
+  "cell_size": [
+    20,
+    20
+  ],
+  "background": "#FF00FF",
+  "assets": {
+    "morsels": {
+      "cell": [
+        0,
+        0,
+        20,
+        20
+      ],
+      "region": [
+        2,
+        2,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "mage_mana": {
+      "cell": [
+        20,
+        0,
+        20,
+        20
+      ],
+      "region": [
+        22,
+        2,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "heal": {
+      "cell": [
+        40,
+        0,
+        20,
+        20
+      ],
+      "region": [
+        42,
+        2,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "vines": {
+      "cell": [
+        60,
+        0,
+        20,
+        20
+      ],
+      "region": [
+        62,
+        2,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "history": {
+      "cell": [
+        80,
+        0,
+        20,
+        20
+      ],
+      "region": [
+        82,
+        2,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "lock": {
+      "cell": [
+        100,
+        0,
+        20,
+        20
+      ],
+      "region": [
+        102,
+        2,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "bulb": {
+      "cell": [
+        120,
+        0,
+        20,
+        20
+      ],
+      "region": [
+        122,
+        2,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "suncabbage": {
+      "cell": [
+        140,
+        0,
+        20,
+        20
+      ],
+      "region": [
+        142,
+        2,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "quick_chew": {
+      "cell": [
+        0,
+        20,
+        20,
+        20
+      ],
+      "region": [
+        2,
+        22,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "quick_pull": {
+      "cell": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "region": [
+        22,
+        22,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "bite": {
+      "cell": [
+        40,
+        20,
+        20,
+        20
+      ],
+      "region": [
+        42,
+        22,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "tab_hunt_icon": {
+      "cell": [
+        60,
+        20,
+        20,
+        20
+      ],
+      "region": [
+        62,
+        22,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "tab_hold_icon": {
+      "cell": [
+        80,
+        20,
+        20,
+        20
+      ],
+      "region": [
+        82,
+        22,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "tab_grow_icon": {
+      "cell": [
+        100,
+        20,
+        20,
+        20
+      ],
+      "region": [
+        102,
+        22,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "tab_feed_icon": {
+      "cell": [
+        120,
+        20,
+        20,
+        20
+      ],
+      "region": [
+        122,
+        22,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "tab_tend_icon": {
+      "cell": [
+        140,
+        20,
+        20,
+        20
+      ],
+      "region": [
+        142,
+        22,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "sun": {
+      "cell": [
+        0,
+        40,
+        20,
+        20
+      ],
+      "region": [
+        2,
+        42,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "dungeon": {
+      "cell": [
+        20,
+        40,
+        20,
+        20
+      ],
+      "region": [
+        22,
+        42,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "water": {
+      "cell": [
+        40,
+        40,
+        20,
+        20
+      ],
+      "region": [
+        42,
+        42,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "upkeep": {
+      "cell": [
+        60,
+        40,
+        20,
+        20
+      ],
+      "region": [
+        62,
+        42,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "plant": {
+      "cell": [
+        80,
+        40,
+        20,
+        20
+      ],
+      "region": [
+        82,
+        42,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "evolve": {
+      "cell": [
+        100,
+        40,
+        20,
+        20
+      ],
+      "region": [
+        102,
+        42,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "upgrades": {
+      "cell": [
+        120,
+        40,
+        20,
+        20
+      ],
+      "region": [
+        122,
+        42,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "move": {
+      "cell": [
+        140,
+        40,
+        20,
+        20
+      ],
+      "region": [
+        142,
+        42,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "compost": {
+      "cell": [
+        0,
+        60,
+        20,
+        20
+      ],
+      "region": [
+        2,
+        62,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "dormant": {
+      "cell": [
+        20,
+        60,
+        20,
+        20
+      ],
+      "region": [
+        22,
+        62,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "heart": {
+      "cell": [
+        40,
+        60,
+        20,
+        20
+      ],
+      "region": [
+        42,
+        62,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "pause": {
+      "cell": [
+        60,
+        60,
+        20,
+        20
+      ],
+      "region": [
+        62,
+        62,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "resume": {
+      "cell": [
+        80,
+        60,
+        20,
+        20
+      ],
+      "region": [
+        82,
+        62,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "warn": {
+      "cell": [
+        100,
+        60,
+        20,
+        20
+      ],
+      "region": [
+        102,
+        62,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "capacity": {
+      "cell": [
+        120,
+        60,
+        20,
+        20
+      ],
+      "region": [
+        122,
+        62,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    },
+    "sprout_portrait": {
+      "cell": [
+        140,
+        60,
+        20,
+        20
+      ],
+      "region": [
+        142,
+        62,
+        16,
+        16
+      ],
+      "patch_margins_ltrb": null
+    }
+  }
+}

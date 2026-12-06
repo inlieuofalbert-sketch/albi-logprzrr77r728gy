@@ -1,0 +1,173 @@
+{
+  "native": [
+    480,
+    270
+  ],
+  "scales": [
+    2,
+    4
+  ],
+  "anchors": {
+    "health": "top-left",
+    "feeding": "top-left",
+    "floor": "top-center",
+    "resources": "top-right",
+    "upkeep": "top-right",
+    "mana": "bottom-left",
+    "heal": "bottom-left",
+    "plant": "bottom-left",
+    "upgrades": "bottom-right",
+    "field_card": "bottom-right",
+    "evolve_shelf": "bottom-center",
+    "upgrade_shelf": "bottom-center",
+    "history": "top-right",
+    "toast": "top-center"
+  },
+  "boxes": {
+    "health": [
+      8,
+      8,
+      128,
+      24
+    ],
+    "feeding": [
+      8,
+      33,
+      128,
+      19
+    ],
+    "floor": [
+      146,
+      8,
+      188,
+      34
+    ],
+    "resources": [
+      344,
+      8,
+      128,
+      34
+    ],
+    "upkeep": [
+      344,
+      44,
+      128,
+      16
+    ],
+    "mana": [
+      184,
+      245,
+      126,
+      14
+    ],
+    "heal": [
+      8,
+      242,
+      72,
+      20
+    ],
+    "plant": [
+      84,
+      242,
+      72,
+      20
+    ],
+    "upgrades": [
+      384,
+      242,
+      88,
+      20
+    ],
+    "field_card": [
+      306,
+      180,
+      166,
+      58
+    ],
+    "evolve_shelf": [
+      78,
+      178,
+      324,
+      60
+    ],
+    "upgrade_shelf": [
+      62,
+      178,
+      356,
+      60
+    ],
+    "history": [
+      314,
+      64,
+      158,
+      53
+    ],
+    "toast": [
+      146,
+      44,
+      188,
+      17
+    ]
+  },
+  "controls": {
+    "field_portrait": [
+      312,
+      184,
+      17,
+      17
+    ],
+    "field_name_state": [
+      334,
+      182,
+      132,
+      21
+    ],
+    "field_evolve": [
+      312,
+      204,
+      154,
+      15
+    ],
+    "field_move": [
+      312,
+      220,
+      74,
+      15
+    ],
+    "field_compost": [
+      390,
+      220,
+      76,
+      15
+    ],
+    "pause": [
+      295,
+      12,
+      15,
+      14
+    ],
+    "speed": [
+      312,
+      12,
+      18,
+      14
+    ],
+    "history_button": [
+      160,
+      242,
+      20,
+      20
+    ]
+  },
+  "world_anchor_reference": [
+    240,
+    166
+  ],
+  "field_card_visible_when": "plant selected and no shelf open",
+  "open_overlays": [
+    "field_card",
+    "evolve_shelf",
+    "upgrade_shelf",
+    "history"
+  ]
+}

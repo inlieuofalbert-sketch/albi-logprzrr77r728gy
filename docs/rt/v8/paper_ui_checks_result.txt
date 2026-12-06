@@ -1,0 +1,35 @@
+ok   EcoGame_v7 runs the paper HUD
+ok   idle: no card, shelf or history open
+ok   clicking a plant selects it and opens its Field Card (selected 2)
+ok   the card shows its name, growth/HP and upkeep: 'Bean Sprout' / 'Grown · 8/8HP' / 'Upkeep 1 in 19s'
+ok   Evolve on the card opens the Evolve shelf and hides the card (one overlay)
+ok   the shelf lists the real options ["Bulb", "Cactus Tank"] (sim: [["Bulb", ""], ["Cactus Tank", "Needs 4 energy (has 0.0 absorbed, 2.0 banked)."], ["Suncabbage", "Requires sunlight (a lit grate patch on B1F)."], ["Needle Cactus", "Grow a Tank first (a Cactus Tank unlocks the Needle)."]])
+ok   opening the shelf and picking a card charges nothing
+ok   Esc closes the shelf and the Field Card comes back for the same plant
+ok   U opens the Upgrade shelf (card hidden)
+ok   tabs Hunt / Hold / Grow / Feed / Tend
+ok   unaffordable (long_vine): Buy is disabled, says what's missing ('Buy 4' / 'Rank 0/5 · Needs 4 Morsels (have 2)'), and spends nothing
+ok   locked (quick_chew): Buy reads Locked, shows the reason ('Rank 0/1 · Needs Snatch Range'), and spends nothing
+ok   available: one explicit Buy = one rank, 4 Morsels
+ok   Nature Heal from the dock works with the Upgrade shelf open (HP 11, shelf still open)
+ok   the game keeps running while a shelf is open (sim t +0.60 s)
+ok   click-through: clicking the paper shelf while planting plants nothing
+ok   Esc cancels planting first, then closes the shelf
+ok   closing the shelf restores the Field Card of the still-selected plant
+ok   first Compost press only asks: 'Confirm +1' (refund shown, nothing paid)
+ok   Esc cancels the confirmation; the card and plant stay
+ok   selecting another plant cancels the armed Compost
+ok   two presses: composted once, refund +2, slot freed, card closed
+ok   G on a selected sprout starts Move (mode graft)
+ok   invalid Move spot (on Albi) is refused: no move, no charge, still choosing
+ok   valid Move spot: the move starts and charges 4 once
+ok   history tab opens the popover with the running log (6 lines)
+ok   unpaid upkeep: a dormant sprout, DEBT in the upkeep strip and a warning ('COMPOSTED  +2 MORSELS')
+ok   the dormant sprout's card shows its debt: 'Owes 1 · pay to wake'
+ok   low HP: exact HP '4/20' and a short alert 'Albie hurt! H to heal'
+ok   every paper control sits on whole native pixels
+ok   the floor centre and both vermin entrances stay clear of the HUD (in this state)
+ok   480 x 270 SubViewport shown x4 with nearest filtering (x2 at 960 x 540, x4 at 1920 x 1080)
+ok   Press Start 2P 8 px without smoothing
+ok   paper Upgrade shelf: all 32 tiles reachable by tab + page, each with its own icon (wrong [])
+ok   tile skins: available / unaffordable / locked / maxed are distinct { "owned": "card_maxed", "ok": "card_normal", "locked": "card_locked", "pending": "card_locked", "unaffordable": "card_unaffordable" } (bad [])

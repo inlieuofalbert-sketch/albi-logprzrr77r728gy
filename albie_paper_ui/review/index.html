@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sewer Field Notes · review</title>
+<style>
+@font-face{font-family:Jersey;src:url('../fonts/Jersey15-Regular.ttf')}
+body{margin:18px;background:#142627;color:#fff5db;font:21px Jersey,monospace}
+header{margin-bottom:14px} select{font:inherit} #bounds{position:relative}
+#scene{position:absolute;inset:0 auto auto 0;width:480px;height:270px;background:url('b1f_reference_plate.png');transform-origin:top left;image-rendering:pixelated}
+.layer{box-sizing:border-box;position:absolute;pointer-events:none;white-space:pre;image-rendering:pixelated}
+</style>
+<header>
+<label>Review state <select id="state"></select></label>
+<label>Scale <select id="scale"><option value="1">480 × 270</option><option value="2" selected>960 × 540</option><option value="4">1920 × 1080</option></select></label>
+</header>
+<div id="bounds"><div id="scene" aria-label="Staged B1F HUD preview"></div></div>
+<script type="module">
+const data=await fetch('live_layout.json').then(response=>response.json());
+const state=document.querySelector('#state'), scale=document.querySelector('#scale');
+const bounds=document.querySelector('#bounds'), scene=document.querySelector('#scene');
+for (const key of Object.keys(data)) state.add(new Option(key.replaceAll('_',' '),key));
+function render(){
+ const zoom=Number(scale.value);
+ bounds.style.width=480*zoom+'px'; bounds.style.height=270*zoom+'px';
+ scene.style.transform='scale('+zoom+')'; scene.replaceChildren();
+ for (const layer of data[state.value]){
+  const {kind,name,x,y,w,h,m,text,size,color,c,sleep}=layer;
+  const element=document.createElement(kind==='sprite'||(kind==='art'&&!m)?'img':'div');
+  element.className='layer'; element.style.left=x+'px'; element.style.top=y+'px';
+  if(w){element.style.width=w+'px'; element.style.height=h+'px';}
+  if(kind==='label'){
+   element.textContent=text; element.style.fontSize=size+'px'; element.style.color=color;
+   element.style.lineHeight='1'; element.style.transform='translateY(-2px)';
+  } else if(kind==='fill') element.style.backgroundColor=c;
+  else if(kind==='sprite'){
+   element.src='staged_sprout.png';element.alt='';if(sleep) element.style.filter='saturate(.35) brightness(.65)';
+  } else if(m){
+   element.style.border='solid transparent';
+   element.style.borderWidth=[m[1],m[2],m[3],m[0]].map(px=>px+'px').join(' ');
+   element.style.borderImage="url('../art/"+name+".png') "+[m[1],m[2],m[3],m[0]].join(' ')+" fill stretch";
+  } else {element.src='../art/'+name+'.png'; element.alt='';}
+  scene.append(element);
+ }
+}
+state.onchange=scale.onchange=render;render();
+</script>
+</html>

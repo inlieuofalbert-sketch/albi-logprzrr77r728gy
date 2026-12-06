@@ -510,7 +510,8 @@
   "mana_regen": 0.2,
   "heal_cost": 3,
   "heal_hp": 3,
-  "heal_cooldown": 6.0
+  "heal_cooldown": 6.0,
+  "_note_v7": "77.52: Nature Heal (same 3 Mage Mana / 6 s cooldown) mends Albi AND every hurt plant on the current floor by heal_hp each (clamped). Refused only when nothing is hurt."
  },
  "bulb_evolve": {
   "_note": "77.37 / Sprout Evolutions sheet pilot values: 6 Morsels, 6 s. Charged once. Growing Bulb keeps the Sprout slot, keeps full root reach, does not attack; at simulation maturity it frees the slot and adds capacity.bulb_bonus (+2).",

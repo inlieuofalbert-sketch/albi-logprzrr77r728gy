@@ -1135,6 +1135,50 @@ func compost(id: int) -> String:
 	return ""
 
 
+## 77.52: Nature Heal mends the colony too: Albi and every hurt plant on this floor get heal_hp (each clamped to its
+## missing HP). Same cost and cooldown. Refused only when nothing on the floor is hurt.
+func hurt_plants(f: Dictionary = {}) -> Array:
+	var ff: Dictionary = fl() if f.is_empty() else f
+	return ff["plants"].filter(func(c: Dictionary) -> bool: return float(c["hp"]) < float(c["max_hp"]) - 0.001)
+
+
+func why_not_heal() -> String:
+	var m: Dictionary = cfg["mage"]
+	if phase != "play":
+		return "Albi is gone."
+	if mage_mana < float(m["heal_cost"]):
+		return "Not enough Mage Mana (%d needed)." % int(m["heal_cost"])
+	if heal_cd > 0.0:
+		return "Nature Heal recharging (%.1f s)." % heal_cd
+	if float(albi["hp"]) >= float(albi["max_hp"]) and hurt_plants().is_empty():
+		return "Nothing is hurt."
+	return ""
+
+
+func nature_heal() -> String:
+	var why: String = why_not_heal()
+	if why != "":
+		return why
+	var m: Dictionary = cfg["mage"]
+	var f: Dictionary = fl()
+	_command(f)
+	mage_mana -= float(m["heal_cost"])
+	heal_cd = float(m["heal_cooldown"])
+	var amt: float = float(m["heal_hp"])
+	var albi_gain: float = minf(float(albi["max_hp"]) - float(albi["hp"]), amt)
+	albi["hp"] = float(albi["hp"]) + albi_gain
+	var healed: Array = []
+	for c: Dictionary in hurt_plants(f):
+		var g: float = minf(float(c["max_hp"]) - float(c["hp"]), amt)
+		c["hp"] = float(c["hp"]) + g
+		healed.append({"id": c["id"], "pos": c["pos"], "hp": g})
+		events.append({"fx": "plant_healed", "id": c["id"], "pos": c["pos"], "hp": g, "floor": f["id"]})
+	events.append({"fx": "nature_heal", "albi": albi_gain, "plants": healed.size()})
+	stats["plants_healed"] = int(stats.get("plants_healed", 0)) + healed.size()
+	say("The Mage channels Nature Heal (%d Mage Mana): %s." % [int(m["heal_cost"]), ("Albi and %d plant%s mend" % [healed.size(), "" if healed.size() == 1 else "s"]) if healed.size() > 0 and albi_gain > 0.0 else ("%d plant%s mend" % [healed.size(), "" if healed.size() == 1 else "s"] if healed.size() > 0 else "Albi mends")])
+	return ""
+
+
 ## 77.51: Needle Cactus is always listed in a grown sprout's Evolve tray; until a Cactus Tank has been grown it shows
 ## locked with the reason instead of being hidden.
 func _relevant_branch(c: Dictionary, br: String) -> bool:

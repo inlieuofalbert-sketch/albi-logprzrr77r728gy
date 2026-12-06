@@ -92,6 +92,10 @@ func refresh() -> void:
 	var s: RtSim7 = s7()
 	if s == null:
 		return
+	# 77.52: Nature Heal mends Albi and every hurt plant on this floor
+	var hwhy: String = s.why_not_heal()
+	var nh: int = s.hurt_plants().size()
+	_dock_state("heal", s.phase == "play" and not game.viewing_garden and hwhy == "", "Nature Heal: %d Mage Mana, +%d HP to Albi and every hurt plant on this floor (%d hurt now)%s" % [int(s.cfg["mage"]["heal_cost"]), int(s.cfg["mage"]["heal_hp"]), nh, "" if hwhy == "" else "\n" + hwhy], false)
 	var due: int = s.upkeep_total()
 	var owed: int = s.owed_total()
 	upkeep_text.text = "UPKEEP %d IN %ds" % [due, ceili(maxf(0.0, s.upkeep_left))] + ("  OWE %d" % owed if owed > 0 else "")

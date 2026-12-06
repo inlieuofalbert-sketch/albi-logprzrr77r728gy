@@ -13,7 +13,7 @@ var n := 0
 var stage := ""
 var k := 0
 var m: Dictionary = {}  # scratch for the running stage
-var queue: Array = ["release", "digest0", "digest2", "digest4", "graft", "dormant", "compost", "detect0", "detect4", "entry_view", "sim_only"]
+var queue: Array = ["release", "digest0", "digest2", "digest4", "graft", "dormant", "compost", "detect0", "detect4", "entry_view", "heal", "sim_only"]
 
 
 func check(c: bool, w: String) -> void:
@@ -436,6 +436,33 @@ func step_detect() -> bool:
 		check(int(m["dir_end"]) == int(m["want"]) and bool(e.get("aware", false)) and (e["pos"] as Vector2).distance_to(m["cue_pos"]) > 5.0, "Attractor %d: it pivots to face Albi (%s), then navigation takes the approach" % [r, Vermin8D.DIRS[int(m["dir_end"])]])
 		return true
 	return false
+
+
+# ---------------- 77.52: Nature Heal mends plants ----------------
+
+func start_heal() -> void:
+	var s: RtSim7 = s7()
+	var a: Dictionary = grow_sprout(Vector2(-180, 60))
+	var b: Dictionary = grow_sprout(Vector2(180, 60))
+	tick(2)
+	s.heal_cd = 0.0
+	s.mage_mana = 10.0
+	check(s.why_not_heal() == "Nothing is hurt.", "with Albi and every plant at full health, Nature Heal says so ('%s')" % s.why_not_heal())
+	a["hp"] = float(a["max_hp"]) - 5.0
+	b["hp"] = float(b["max_hp"]) - 1.0
+	var albi_hp: float = float(s.albi["hp"])
+	m["a"] = a
+	m["b"] = b
+	g.hud._action("heal")  # the dock button / H key path
+	tick(1)
+	var amt: float = float(s.cfg["mage"]["heal_hp"])
+	check(absf(float(a["hp"]) - (float(a["max_hp"]) - 5.0 + amt)) < 0.01 and absf(float(b["hp"]) - float(b["max_hp"])) < 0.01 and float(s.albi["hp"]) == albi_hp, "H with Albi at full HP heals the hurt plants: +%.0f to one, the other clamped to full (+1)" % amt)
+	check(absf(s.mage_mana - (10.0 - float(s.cfg["mage"]["heal_cost"]))) < 0.05 and s.heal_cd > 0.0, "costs %d Mage Mana once and starts the %.0f s cooldown" % [int(s.cfg["mage"]["heal_cost"]), float(s.cfg["mage"]["heal_cooldown"])])
+	check(g.cue_log.filter(func(x: Dictionary) -> bool: return x["what"] == "plant_heal").size() == 2 and not g.heal_fx.is_empty(), "each healed plant shows its +HP and green motes")
+
+
+func step_heal() -> bool:
+	return true
 
 
 # ---------------- G (view): entrance peek reveal ----------------

@@ -455,6 +455,7 @@ var compost_fx: Array = []  # {id, pos, food, t0, sprite}
 var _routes: Dictionary = {}
 var _bounds_cache: Dictionary = {}
 var cue_log: Array = []  # tests / captures: {t, what, id, ...}
+var heal_fx: Array = []  # 77.52 Nature Heal on a plant: {pos, t0}
 
 
 func _after_load() -> void:
@@ -491,6 +492,10 @@ func _on_cue_event(ev: Dictionary) -> void:
 			cue_log.append({"t": sim.t, "what": "entry", "id": int(ev["id"]), "kind": ev["kind"]})
 		"graft_start":
 			cue_log.append({"t": sim.t, "what": "graft", "id": int(ev["id"])})
+		"plant_healed":
+			heal_fx.append({"pos": ev["pos"], "t0": sim.t})
+			_float(Vector2(ev["pos"]) + Vector2(0, -110), "+%d HP" % roundi(float(ev["hp"])), FRESH)
+			cue_log.append({"t": sim.t, "what": "plant_heal", "id": int(ev["id"]), "hp": float(ev["hp"])})
 
 
 # ---------------- digestion idle ----------------
@@ -830,6 +835,20 @@ func _draw_cues(f: Dictionary) -> void:
 				var al2: float = sin(pulse * PI)
 				draw_rect(Rect2(end - Vector2.ONE, Vector2(3, 2)), Color(0.4, 0.57, 0.23, al2 * 0.43))
 				draw_rect(Rect2(end, Vector2.ONE), Color(0.78, 0.92, 0.45, al2))
+	# Nature Heal on plants: green motes rising around each healed plant
+	for hf: Dictionary in heal_fx.duplicate():
+		var ah: float = sim.t - float(hf["t0"])
+		if ah >= 0.9:
+			heal_fx.erase(hf)
+			continue
+		var hn: Vector2 = s.native_of(hf["pos"])
+		for i3 in 6:
+			var ang: float = i3 * TAU / 6.0 + ah * 2.0
+			var q5: Vector2 = (hn + Vector2(cos(ang) * (6.0 + ah * 4.0), -4.0 - ah * 16.0 - (i3 % 2) * 3.0)).round()
+			var al3: float = sin(clampf(ah / 0.9, 0.0, 1.0) * PI)
+			draw_rect(Rect2(q5, Vector2.ONE), Color(0.6, 0.95, 0.45, al3))
+			if i3 % 3 == 0:
+				draw_rect(Rect2(q5 + Vector2(0, -1), Vector2.ONE), Color(0.9, 1.0, 0.7, al3 * 0.8))
 	# vermin: sniff ticks during the attraction cue, dust on the entrance's first step
 	for e: Dictionary in f["enemies"]:
 		var n: Vector2 = s.native_of(e["pos"])

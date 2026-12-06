@@ -35,3 +35,11 @@ references. Each cue is re-implemented in `EcoGame_v7` / `RtSim7` and starts fro
   Tank. It used to be hidden from the Evolve tray until then. Now it is always listed for a grown sprout, locked
   with "Grow a Tank first". After a Tank, the next grown sprout can take it (6 energy).
 - cue_checks: 44 (+3 for these).
+
+## 77.52 Nature Heal mends plants (branch `plant-heal-v1`, build `builds\albi_plant_heal_windows\Play_PlantHeal.bat`)
+- Before: Nature Heal (H) healed only Albi, and the only plant heal (Water, from Dew Cups) has no button in the v4 dock,
+  so a damaged cactus could never heal.
+- Now: the same 3 Mage Mana / 6 s cooldown heals Albi **and every hurt plant on the current floor** by 3 HP each
+  (clamped). It is refused only when nothing is hurt ("Nothing is hurt."). Each healed plant floats "+N HP" with green
+  motes. The dock tooltip counts the hurt plants.
+- cue_checks: 48 (+4).

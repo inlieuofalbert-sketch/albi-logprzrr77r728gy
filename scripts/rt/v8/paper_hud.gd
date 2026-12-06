@@ -988,6 +988,11 @@ func refresh() -> void:
 	view.visible = overlay.visible
 	if s == null:
 		return
+	_paper_refresh(s)
+
+
+## Everything the paper HUD redraws each refresh (77.56: split out so FieldHud can replace the visuals and keep the rest).
+func _paper_refresh(s: RtSim7) -> void:
 	var playing: bool = s.phase == "play" and not game.viewing_garden
 	var f: Dictionary = s.fl()
 	# selection change cancels compost; a removed plant closes its card / shelf

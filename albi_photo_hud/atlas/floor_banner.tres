@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://albi_photo_hud/art/Selected_HUD_Art.png" id="1"]
+
+[resource]
+atlas = ExtResource("1")
+region = Rect2(476, 0, 753, 154)
+filter_clip = true

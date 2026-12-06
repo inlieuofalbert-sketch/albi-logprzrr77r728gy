@@ -136,7 +136,7 @@ func _draw() -> void:
 	super._draw()
 	if sim == null or legacy_view or viewing_garden:
 		return
-	if bool(get("paper_ui")):
+	if get("paper_ui") == true:
 		return  # 77.54: the paper HUD keeps the floor clean; the feed style shows in its F7 toast
 	var txt: String = "FEED " + variant_name(s5().feed_variant)
 	if not s5().meal.is_empty():

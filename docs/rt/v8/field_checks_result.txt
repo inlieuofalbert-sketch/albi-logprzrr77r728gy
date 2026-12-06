@@ -1,0 +1,43 @@
+ok   EcoGame_v7 runs the Selected Reference HUD (FieldHud)
+ok   idle: no Sprout Care card, book closed
+ok   clicking a Sprout selects it (gold ring) and opens Sprout Care
+ok   Sprout Care shows portrait, name and current upkeep: 'BEAN SPROUT' / 'DUE 1 IN 21s'
+ok   Move and Compost show live cost / refund: 'G  MOVE 4' / 'K  COMPOST +1'
+ok   Compost keeps its confirmation: first press asks 'CONFIRM +1', nothing paid
+ok   Esc cancels the Compost confirmation (plant and card stay)
+ok   E opens the Field Notebook on Evolve
+ok   the arena pauses under the book (paused true, speed x2 kept)
+ok   one overlay: Sprout Care hides under the book
+ok   Evolve lists the Sprout's real forms ["Bulb", "Cactus Tank", "Suncabbage", "Needle Cactus"]
+ok   clicks over the book never reach the arena (selection unchanged)
+ok   combat is paused while the book is open (sim t unchanged)
+ok   1 / Space / S don't reach the game while the book is open (mode '')
+ok   an unavailable form: confirm disabled with the reason ('Can't evolve yet' / 'Requires sunlight (a lit grate patch on B1F)')
+ok   clicking / Enter on a disabled Evolve changes nothing and charges nothing
+ok   arrow keys move the Evolve choice (2 -> 1)
+ok   Tab switches the book to Upgrades (still paused)
+ok   choosing Bulb previews it with its real cost: 'Evolve · 6 Morsels'
+ok   choosing a form doesn't evolve (a separate confirm is needed)
+ok   Evolve confirm: one evolution, charged 6 once
+ok   the book closes after evolving; running + x2 restored (paused false, x2)
+ok   the dock's Upgrades button opens the same book on Upgrades
+ok   Upgrades shows Hunt / Hold / Grow / Feed / Tend
+ok   Right arrow moves to the next category (Hold)
+ok   Down arrow inspects the next upgrade (long_vine -> quick_chew)
+ok   locked (quick_chew): Buy reads 'Locked', reason 'Needs Snatch Range'
+ok   clicking / Enter on a locked Buy charges nothing
+ok   unaffordable (long_vine): 'Need 4 Morsels' / 'You have 2', nothing spent
+ok   available: 'Buy · 4 Morsels'
+ok   one confirmed Buy = one rank, charged 4 once
+ok   Enter buys once (rank 2, -7)
+ok   max rank: 'Max rank', disabled, nothing spent
+ok   Esc closes the book and restores the player's pause (on) and speed (x1)
+ok   the dock's Evolve button opens the book on Evolve
+ok   the Esc tab closes the book; running restored
+ok   E with no Sprout selected: the book explains 'Close the book (Esc), click a Sprout in the arena, then press E to see its forms.'
+ok   E again closes the book
+ok   no clipping with every plant / upgrade name, MORSELS 9999, HP 120/120, 99 sun / dungeon ([])
+ok   HUD and notebook art on 480 x 270 native viewports, nearest filtering, shown x4 (x2 at 960 x 540)
+ok   every native HUD / notebook control sits on whole pixels
+ok   live labels use the bundled Roboto Condensed
+42 ok, 0 failed

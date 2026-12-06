@@ -36,8 +36,9 @@ func _process(_d: float) -> bool:
 		2:
 			click_ground(Vector2(m["c"]["pos"]) + Vector2(0, -10)); wait = 3; step = 3
 		3:
-			print(" sel=", g.selected, " card=", h.card.visible, " move=", h.card_move.text, " disabled=", h.card_move.disabled)
-			click_native(h.card_move.get_global_rect().get_center()); wait = 3; step = 4
+			# the Move button of whichever HUD runs (77.56 Sprout Care card, or the 77.54 paper Field Card)
+			var mb: Button = (h as FieldHud).hb["move"] if h is FieldHud else h.card_move
+			click_native(mb.get_global_rect().get_center()); wait = 3; step = 4
 		4:
 			print(" mode=", g.mode)
 			var spots: Array = s.move_spots(m["c"])

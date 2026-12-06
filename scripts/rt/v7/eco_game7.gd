@@ -23,7 +23,13 @@ func anim_path() -> String:
 func _build_ui() -> void:
 	ui = CanvasLayer.new()
 	add_child(ui)
-	hud = PaperHud.new(self, ui) if paper_ui else EcoHud7.new(self, ui)
+	# 77.56: the Selected Reference HUD + Field Notebook is the default; RT_PAPER_HUD=1 keeps the 77.54/55 paper HUD
+	if not paper_ui:
+		hud = EcoHud7.new(self, ui)
+	elif OS.has_environment("RT_PAPER_HUD"):
+		hud = PaperHud.new(self, ui)
+	else:
+		hud = FieldHud.new(self, ui)
 	overlay = PanelContainer.new()
 	overlay.visible = false
 	overlay_box = VBoxContainer.new()

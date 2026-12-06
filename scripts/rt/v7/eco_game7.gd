@@ -56,7 +56,9 @@ func s7() -> RtSim7:
 
 
 func sim_tick() -> void:
+	var n0: int = sim.events.size()
 	super.sim_tick()
+	_step_fight(sim.events.slice(n0))
 	if vermin != null and s7() != null:
 		for fe: Dictionary in s7().fetches:
 			if String(fe["phase"]) in ["grip", "drag", "wait"]:
@@ -578,7 +580,86 @@ func albi_neutral() -> bool:
 	return false if digest_pose() else super.albi_neutral()
 
 
+## 77.59 Albi is never a still frame. An idle owns his body whenever no other clip does: no feed close-up /
+## chew / gulp / settle, no bite (feed runtime or defensive), alive. That covers the vine reaching and dragging,
+## waiting between bites, the moment after a hit and digestion (root glow over the idle), which used to hold the
+## bare feed_body frame. Paused / notebook open: idles keep stepping on real time (presentation only).
+func idle_free() -> bool:
+	if sim == null or sim.phase != "play" or viewing_garden or legacy_view:
+		return false
+	if float(sim.albi["hp"]) <= 0.0:
+		return false
+	if rv_state()["mode"] != "" or defensive_frame() >= 0:
+		return false
+	if (bridge as FeedV5Bridge).biting() or vw.get("body", ["feed_body", 0]) != ["feed_body", 0]:
+		return false
+	return true
+
+
+func idle_busy() -> bool:
+	var s: RtSim5 = s5()
+	return s != null and (not s.meal.is_empty() or int(s.albi["target"]) >= 0 or sim.t - last_hit_albi < 0.6)
+
+
+## 77.59 fight pose. When an enemy is in reach during a meal the sim holds the meal ("a bite holds the meal"),
+## and Albi's bites are not drawn over a feed clip, so he used to stand on one close-up / chew / gulp frame for the
+## whole fight. Presentation only (sim, timing and payout unchanged): every albi_bite during the hold plays the
+## 24-frame defensive bite on his body (its first and last frames are the held pose), and between bites he keeps
+## chewing (chew / gulp holds) or fidgets on the defensive clip's opening frames (close-up holds). The vine, prey
+## and roots stay on their held frame; the mouth track is hidden like the sim's own defensive bite.
+const FIGHT_FIDGET: Array = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1]
+var fight_bite: int = -1
+var fight_ticks: int = 0
+
+
+func fight_hold() -> bool:
+	if sim == null or sim.phase != "play" or viewing_garden or legacy_view:
+		return false
+	var m: Dictionary = s5().meal
+	if m.is_empty() or not bool(m.get("held", false)) or int(m.get("bite_hold", 0)) > 0:
+		return false
+	return rv_state()["mode"] != ""
+
+
+## [atlas path, frame] of Albi's body during a fight hold, or [].
+func fight_body() -> Array:
+	if not fight_hold():
+		return []
+	if fight_bite >= 0:
+		return [RV + "shared/defensive_bite.png", clampi(fight_bite, 0, 23)]
+	var ph: String = String(s5().meal["phase"])
+	if ph in ["chew", "gulp"]:
+		return [RV + "shared/normal_chew.png", fight_ticks % 64]
+	return [RV + "shared/defensive_bite.png", int(FIGHT_FIDGET[(fight_ticks / 6) % FIGHT_FIDGET.size()])]
+
+
+func _step_fight(fresh: Array) -> void:
+	if fight_hold():
+		fight_ticks += 1
+		if fight_bite >= 0:
+			fight_bite += 1
+			if fight_bite >= 24:
+				fight_bite = -1
+		for e: Dictionary in fresh:
+			if e["fx"] == "albi_bite":
+				fight_bite = 0
+	else:
+		fight_bite = -1
+		fight_ticks = 0
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if idles != null and sim != null and (paused or sim.phase != "play"):
+		idles.busy = idle_busy()
+		idles.step(idle_free(), minf(delta, 0.1), sim.t)
+
+
 func _heart_sprite(f: Dictionary) -> Dictionary:
+	var fb: Array = fight_body() if not f["garden"] else []
+	if not fb.is_empty():
+		return {"tex": _atlas(fb[0], fb[1]), "rect": Rect2(P(f["heart"]) + (CELL_ORIGIN - Vector2(240, 166)) * S, BODY_CELL * S),
+				"mod": Color(1, 1, 1), "xf": Transform2D.IDENTITY}
 	var hs: Dictionary = super._heart_sprite(f)
 	if f["garden"] or not digest_pose():
 		return hs
@@ -595,6 +676,18 @@ func _heart_sprite(f: Dictionary) -> Dictionary:
 
 
 func _draw_heart(f: Dictionary) -> void:
+	var fb: Array = fight_body() if not f["garden"] else []
+	if not fb.is_empty():
+		var st: Dictionary = rv_state()
+		draw_set_transform(P(f["heart"]) - Vector2(240, 166) * S, 0.0, Vector2(S, S))
+		_cell(rv_tex(fb[0]), int(fb[1]), CELL_ORIGIN, BODY_CELL)
+		if st.has("sock") and (st["mode"] == "local" or String(st["mode"]).begins_with("pld")):
+			var vine: int = int(st.get("vine", st.get("frame", 0)))
+			var pre: String = RV + "%s/%s/" % [st["sp"], st["sock"]]
+			for layer: String in ["rear", "prey", "front"]:
+				_cell(rv_tex(pre + layer + ".png"), vine, ROUTE_ORIGIN, ROUTE_CELL)
+		draw_set_transform(Vector2.ZERO)
+		return
 	if not f["garden"] and digest_pose():
 		var a: Dictionary = digest_amount()
 		draw_set_transform(P(f["heart"]).round(), 0.0, Vector2(S, S))

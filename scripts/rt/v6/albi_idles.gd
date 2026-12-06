@@ -15,6 +15,13 @@ var wait: float = 0.0  # seconds of neutral time until the next clip
 var last: int = -1
 var log: Array = []  # {what: start|end|cut, id, at}
 var played: Dictionary = {}  # id -> times started
+## 77.59 chain mode (idle_schedule.chain): no gaps, the next clip starts the tick the last one ends or Albi's body
+## frees up, so he is never a still frame. busy (set by the game before step) skips idle_schedule.calm_only clips
+## while something is going on (a meal on the vine, an enemy in reach, a fresh hit). A wait >= 1e8 still disables
+## idles (the capture / check scripts use it).
+var chain: bool = false
+var busy: bool = false
+const OFF := 1e8
 
 
 func _init(data: Dictionary, seed: int = 1) -> void:
@@ -29,7 +36,14 @@ func _init(data: Dictionary, seed: int = 1) -> void:
 		var d: Dictionary = c.duplicate()
 		d["ends"] = ends
 		clips.append(d)
-	wait = _roll(sched["first_delay"])
+	chain = bool(sched.get("chain", false))
+	wait = 0.0 if chain else _roll(sched["first_delay"])
+
+
+func _gap(r: Array) -> float:
+	if wait >= OFF:
+		return wait
+	return 0.0 if chain else _roll(r)
 
 
 func _roll(r: Array) -> float:
@@ -39,11 +53,17 @@ func _roll(r: Array) -> float:
 func _pick() -> int:
 	if clips.size() <= 1:
 		return 0
-	var i: int = rng.randi_range(0, clips.size() - 1)
-	if bool(sched.get("no_repeat", true)):
-		while i == last:
-			i = rng.randi_range(0, clips.size() - 1)
-	return i
+	var pool: Array = []
+	var calm: Array = sched.get("calm_only", [])
+	for k in clips.size():
+		if busy and calm.has(clips[k]["id"]):
+			continue
+		if bool(sched.get("no_repeat", true)) and k == last:
+			continue
+		pool.append(k)
+	if pool.is_empty():
+		pool = range(clips.size())
+	return pool[rng.randi_range(0, pool.size() - 1)]
 
 
 ## One 1/60 s step. neutral: nothing else owns Albi's body this tick. at: sim time, for the log.
@@ -52,14 +72,16 @@ func step(neutral: bool, dt: float, at: float) -> void:
 		if cur >= 0:
 			log.append({"what": "cut", "id": clips[cur]["id"], "at": at})
 			cur = -1
-			wait = _roll(sched["after_interrupt"])
+			wait = _gap(sched["after_interrupt"])
 		return
 	if cur >= 0:
 		t += dt
 		if t >= float(clips[cur]["ends"][-1]) - 0.0001:
 			log.append({"what": "end", "id": clips[cur]["id"], "at": at})
 			cur = -1
-			wait = _roll(sched["delay"])
+			wait = _gap(sched["delay"])
+			if wait <= 0.0:
+				start(_pick(), at)
 		return
 	wait -= dt
 	if wait <= 0.0:

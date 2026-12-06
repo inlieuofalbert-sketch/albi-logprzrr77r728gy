@@ -79,13 +79,23 @@ func sim_tick() -> void:
 		if not m.is_empty() and String(m["phase"]) in ["grip", "drag", "local", "chew", "gulp"]:
 			vermin.end_death(int(m["id"]))
 	if idles != null:
-		idles.step(albi_neutral(), 1.0 / 60.0, sim.t)
+		idles.busy = idle_busy()
+		idles.step(idle_free(), 1.0 / 60.0, sim.t)
 
 
 # ---------------- Albi idles ----------------
 
+## Whether an idle may own Albi's body now (v6a: only when fully neutral; eco 77.59 widens it).
+func idle_free() -> bool:
+	return albi_neutral()
+
+
+func idle_busy() -> bool:
+	return false
+
+
 func idle_frame() -> Array:
-	if idles == null or not albi_neutral():
+	if idles == null or not idle_free():
 		return []
 	return idles.frame()
 

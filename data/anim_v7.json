@@ -347,7 +347,11 @@
    2.0,
    4.5
   ],
-  "no_repeat": true
+  "no_repeat": true,
+  "chain": true,
+  "calm_only": [
+   "cute_idles_v1/sleepy_nod"
+  ]
  },
  "death_handoff": {
   "crossfade_ticks": 8
@@ -356,5 +360,6 @@
  "vermin_aliases": {
   "drain_rat": "rat",
   "drain_beetle": "roach"
- }
+ },
+ "_note_77_59": "Albi is never a still frame: idle_schedule.chain plays idles back to back whenever no feed / bite / chew / gulp / settle clip owns his body (vine reach and drag, waiting between bites, after a hit, digestion, paused, notebook open). calm_only clips are skipped while busy."
 }

@@ -62,10 +62,189 @@ func _draw_body(f: Dictionary, b: Dictionary) -> void:
 	var sp: String = FeedV2Bridge.species_of(String(b["kind"]))
 	var sock: String = fe["sock"]
 	draw_set_transform(P(f["heart"]) - Vector2(240, 166) * S, 0.0, Vector2(S, S))
-	draw_vine(s.fetch_vine(fe))
+	draw_leafy_vine(s.fetch_vine(fe), s._travel(fe), fe)
 	var n: Vector2 = s.native_of(b["pos"])
 	draw_texture(rv_tex(RV + "%s/%s/ground.png" % [sp, sock]), ROUTE_ORIGIN + n.round() - s.stage_native(sock).round())
 	draw_set_transform(Vector2.ZERO)
+
+
+# ---------------- leafy rootvine (77.48; review pack renderer, Albi_Three_Vine_Readability) ----------------
+## Presentation only. The sim's route (RootvineTravel over the A* grid) stays authoritative: the tip is the route's
+## tip, so it meets the corpse exactly and stays on it through the drag. On top of that:
+##   - the socket -> staging-grip stretch is underground: the vine surfaces at its staging grip (a small soil
+##     hole) and only the stretch out to the corpse is drawn;
+##   - stable bends: offsets come from the distance along the route, so a curve stays put as the tip moves;
+##     the bend fades to zero over the last 9 px, and a bent point that would leave walkable floor is dropped;
+##   - leaves sit at fixed distances from the surfacing point and unfurl with their distance behind the tip;
+##   - the tip opens into a two-hook curl while reaching, closes on the corpse at the grab (grip_time) and holds
+##     through the drag, with distance-driven dust; a parked corpse keeps the closed curl at its staging grip.
+
+const LEAF_LIGHT := Color("71974b")
+const LEAF_DARK := Color("51763c")
+const LEAF_EDGE := Color("233a2b")
+const LEAF_VEIN := Color("99ad55")
+var vine_draw_log: Array = []  # tests: {id, phase, tip, corpse} per drawn vine (when log_vines)
+var log_vines: bool = false
+
+
+func draw_vine(points: PackedVector2Array) -> void:
+	var s: RtSim7 = s7()
+	if s == null or s.meal.is_empty():
+		super.draw_vine(points)
+		return
+	draw_leafy_vine(points, s.meal_travel(), s.meal)
+
+
+func draw_leafy_vine(points: PackedVector2Array, route: RootvineTravel, state: Dictionary) -> void:
+	if points.size() < 2:
+		return
+	var phase: String = String(state.get("phase", ""))
+	var hole: Vector2 = route.points[1]
+	_draw_soil_hole(hole)
+	var tip: Vector2 = points[-1]
+	if log_vines:
+		vine_draw_log.append({"id": int(state.get("id", -1)), "phase": phase, "tip": tip})
+	var path := surface_path(points, route, int(state.get("id", 0)))
+	if path.is_empty() and phase == "extend":
+		return  # still underground
+	if path.size() >= 2:
+		super.draw_vine(path)
+		_draw_leaves(path)
+	var forward: Vector2 = (points[-1] - points[-2]).normalized() if points[-1] != points[-2] else Vector2.LEFT
+	if path.size() >= 2 and path[-1] != path[-2]:
+		forward = (path[-1] - path[-2]).normalized()
+	var across := Vector2(-forward.y, forward.x)
+	var curl: float = 0.0
+	match phase:
+		"extend":
+			curl = 0.18 + 0.12 * sin(float(state.get("ext", 0.0)) * 0.16)
+		"grip":
+			curl = smoothstep(0.0, float(s7().rv().get("grip_time", 0.25)), float(state.get("grip_t", 0.0)))
+		"drag", "wait":
+			curl = 1.0
+		_:
+			return
+	var side_reach: float = lerpf(3.4, 5.6, curl)
+	var pinch: float = lerpf(0.9, 3.0, curl)
+	var extension: float = lerpf(5.5, 4.0, curl)
+	for side: float in [-1.0, 1.0]:
+		var hook := PackedVector2Array([
+			(tip - forward * 3.0).round(),
+			(tip + across * side * side_reach + forward * 1.5).round(),
+			(tip + across * side * side_reach + forward * extension).round(),
+			(tip + across * side * (side_reach - pinch) + forward * (extension + 1.6)).round(),
+		])
+		draw_polyline(hook, VINE_DARK, 2.0)
+		draw_polyline(hook, VINE_HI if side < 0.0 else VINE_MID, 1.0)
+	if phase == "drag":
+		for i: int in range(3):
+			var age: float = fposmod(float(state.get("drag", 0.0)) + i * 2.3, 7.0) / 7.0
+			var sd: float = -1.0 if i % 2 == 0 else 1.0
+			var dust: Vector2 = tip + forward * (8.0 + 6.0 * age) + across * sd * (3.0 + 2.0 * age)
+			draw_rect(Rect2(dust.round(), Vector2.ONE), Color(0.75, 0.67, 0.47, (1.0 - age) * 0.55))
+
+
+func _draw_soil_hole(at: Vector2) -> void:
+	var c: Vector2 = at.round()
+	draw_rect(Rect2(c + Vector2(-3, -1), Vector2(7, 3)), Color(0.07, 0.08, 0.07, 0.75))
+	draw_rect(Rect2(c + Vector2(-2, -2), Vector2(5, 1)), Color(0.2, 0.18, 0.13, 0.6))
+	for k in 3:
+		draw_rect(Rect2(c + Vector2(-4 + k * 4, 1 + k % 2), Vector2.ONE), Color(0.55, 0.47, 0.32, 0.7))
+
+
+## The visible path, surfacing at the staging grip (route point 1) and ending exactly on the sim's tip.
+## The A* route is a staircase of grid corners; the drawn vine follows a smoothed copy of the WHOLE route (so it
+## doesn't change as the tip moves) plus stable sine bends keyed to the distance along the route. Both fade out
+## over the last few px so the tip lands exactly on the authoritative route point (the corpse).
+func surface_path(visible: PackedVector2Array, route: RootvineTravel, seed_value: int) -> PackedVector2Array:
+	if visible.size() < 3:
+		return PackedVector2Array()  # the tip is still underground (socket -> surfacing point), or parked at it
+	var tip_d: float = route.offsets[1]
+	for i in range(2, visible.size()):
+		tip_d += visible[i - 1].distance_to(visible[i])
+	var start_d: float = route.offsets[1]
+	var ph: float = float(posmod(seed_value * 37, 101)) * 0.063
+	var poly: PackedVector2Array = s7().boundary(sim.fl())
+	var path := PackedVector2Array([route.points[1]])
+	var d: float = start_d + 4.0
+	while d < tip_d - 0.5:
+		var on_route: Vector2 = _route_at(route, d)
+		var smooth: Vector2 = _smoothed_at(route, d)
+		var settle: float = smoothstep(0.0, 12.0, tip_d - d) * smoothstep(0.0, 6.0, d - start_d)
+		var base: Vector2 = on_route.lerp(smooth, settle)
+		var ahead: Vector2 = _smoothed_at(route, minf(d + 3.0, route.reach_distance()))
+		var behind: Vector2 = _smoothed_at(route, maxf(d - 3.0, 0.0))
+		var heading: Vector2 = (ahead - behind).normalized() if ahead != behind else Vector2.RIGHT
+		var normal := Vector2(-heading.y, heading.x)
+		var wobble: float = (sin(d * 0.128 + ph) * 5.6 + sin(d * 0.053 + 1.7 + ph) * 3.2)
+		wobble *= smoothstep(0.0, 8.0, d - start_d) * smoothstep(0.0, 9.0, tip_d - d)
+		wobble *= clampf((_edge_dist(poly, base) - 2.0) / 9.0, 0.0, 1.0)
+		path.append(base + normal * wobble)
+		d += 4.0
+	path.append(visible[-1])
+	return path
+
+
+func _route_at(route: RootvineTravel, d: float) -> Vector2:
+	var dd: float = clampf(d, 0.0, route.reach_distance())
+	for i in range(1, route.points.size()):
+		if route.offsets[i] >= dd:
+			var seg: float = route.offsets[i] - route.offsets[i - 1]
+			return route.points[i - 1] if seg <= 0.0 else route.points[i - 1].lerp(route.points[i], (dd - route.offsets[i - 1]) / seg)
+	return route.points[-1]
+
+
+## Moving average of the route over +-12 px of route distance (window shrinks at the ends; ends stay put).
+func _smoothed_at(route: RootvineTravel, d: float) -> Vector2:
+	var w: float = minf(12.0, minf(d, route.reach_distance() - d))
+	if w <= 0.5:
+		return _route_at(route, d)
+	var acc := Vector2.ZERO
+	for k in 7:
+		acc += _route_at(route, d - w + w * k / 3.0)
+	return acc / 7.0
+
+
+func _edge_dist(poly: PackedVector2Array, p: Vector2) -> float:
+	if poly.size() < 3:
+		return 99.0
+	var best: float = INF
+	for i in poly.size():
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % poly.size()]
+		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b)))
+	return best if Geometry2D.is_point_in_polygon(p, poly) else 0.0
+
+
+func _draw_leaves(path: PackedVector2Array) -> void:
+	var surface := RootvineTravel.new(path)
+	var marker: float = 8.0
+	var leaf_index: int = 0
+	for i: int in range(1, path.size()):
+		var seg: Vector2 = path[i] - path[i - 1]
+		if seg == Vector2.ZERO:
+			continue
+		var heading: Vector2 = seg.normalized()
+		while marker < surface.offsets[i] and marker + 2.0 < surface.reach_distance():
+			var anchor: Vector2 = path[i - 1] + heading * (marker - surface.offsets[i - 1])
+			var side: float = 1.0 if leaf_index % 2 == 0 else -1.0
+			var spread: Vector2 = Vector2(-heading.y, heading.x) * side
+			var size: float = smoothstep(2.0, 13.0, surface.reach_distance() - marker)
+			_draw_leaf(anchor, spread, heading, size, leaf_index)
+			leaf_index += 1
+			marker += 14.0 if leaf_index % 3 == 0 else 19.0
+
+
+func _draw_leaf(anchor: Vector2, spread: Vector2, heading: Vector2, size: float, index: int) -> void:
+	if size < 0.26:
+		return
+	var base: Vector2 = anchor.round()
+	var tip: Vector2 = (base + spread * (6.4 * size) + heading * (2.3 * size)).round()
+	var e1: Vector2 = (base + spread * (3.0 * size) - heading * (2.2 * size)).round()
+	var e2: Vector2 = (base + spread * (3.4 * size) + heading * (3.0 * size)).round()
+	draw_colored_polygon(PackedVector2Array([base, e1, tip, e2]), LEAF_LIGHT if index % 3 == 0 else LEAF_DARK)
+	draw_polyline(PackedVector2Array([base, e1, tip, e2, base]), LEAF_EDGE, 1.0)
+	draw_line(base, base.lerp(tip, 0.74).round(), LEAF_VEIN, 1.0)
 
 
 # ---------------- dormant sprouts ----------------

@@ -1,0 +1,17 @@
+ok   stable bends: as the tip grows from 140 to 200 px, the 27 drawn points behind it stay exactly in place (0 moved)
+ok   the drawn vine surfaces at the staging grip (socket stretch underground), ends exactly on the route tip, and its bends stay within 8.8 px of the route
+ok   while the tip is still between Albi's socket and the surfacing point nothing is drawn (underground)
+ok   during the drag the vine retracts along the same bends (31 points unchanged) and its tip stays on the corpse
+ok   leaves unfurl as the vine grows: [2, 7, 11] open leaves at 60 / 120 / 200 px
+ok   every live vine's tip sits exactly on its corpse through the grab, drag and hold (max 0.0000 px off)
+ok   no corpse ever jumps: largest per-tick move 0.53 px (drag 32 px/s), including the grab, the park and the promotion to the mouth
+ok   three vines reach, grab and drag at the same time (181 ticks with three drags), each on its own corpse (0 shared claims)
+ok   the three corpses go to the mouth one at a time (meal order [5, 3, 7])
+ok   two corpses wait at their feeding positions while Albi finishes a meal and digests (81 ticks with both parked), then advance one at a time (2 promotions); each paid once
+ok   rat, rat and roach each paid exactly once (8 Morsels in)
+ok   two free vines and one far corpse: exactly one vine claims it (max 1 claimers on any tick)
+ok   a release mid-drag leaves the roach where the vine dropped it; it is regrabbed and pays exactly once
+ok   an interruption (Albi biting) freezes every vine mid-reach/drag; afterwards all three corpses are eaten once each
+ok   no snap of the corpse at the mouth handoff: on all 6 species/socket routes the close-up prey frame 28 is pixel-identical to the ground sprite the vine dragged, at the same origin; both a dragged and a promoted (parked) corpse handed off (frame diff near the grip incl. Albi's pose change: [["left", false, 183], ["right", true, 132]])
+
+15 ok, 0 failed

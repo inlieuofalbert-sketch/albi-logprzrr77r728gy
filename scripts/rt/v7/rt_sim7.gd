@@ -658,6 +658,8 @@ func _promote(f: Dictionary, fe: Dictionary) -> void:
 	meal = {"id": int(fe["id"]), "kind": fe["kind"], "sock": sock, "path": [[s.x, s.y], [g.x, g.y]], "reach": float(fe["reach"]),
 			"phase": "local", "tick": 0, "ext": 0.0, "drag": 0.0, "grip_t": 0.0, "variant": resolve_variant(String(fe["kind"]), sock),
 			"bite_hold": 0, "held": false, "fetched": true}
+	# a parked corpse was dragged to its staging grip, so it hands off exactly like a dragged one (same frame, no hold)
+	meal["tick"] = int(prof(String(meal["variant"]))["handoff"])
 	albi["swallowing"] = int(fe["id"])
 	albi["swallow_left"] = 1.0
 	stats["promoted"] = int(stats["promoted"]) + 1
@@ -685,6 +687,7 @@ func _claim_fetch(f: Dictionary) -> void:
 	if pick.is_empty():
 		return
 	pick_b["claimed"] = true
+	pick_b["rv_sock"] = pick["sock"]
 	var arr: Array = []
 	for p: Vector2 in pick["path"]:
 		arr.append([p.x, p.y])

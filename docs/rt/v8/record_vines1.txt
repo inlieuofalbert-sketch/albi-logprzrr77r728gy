@@ -1,0 +1,12 @@
+[  0.10 s] 1 vine(s); Snatch Range map-wide, Drag Speed 3; corpses placed
+[  0.20 s] idle
+[  0.28 s] mouth:left/extend
+[  2.37 s] mouth:left/grip
+[  2.37 s] still grab
+[  2.58 s] mouth:left/drag
+[  2.58 s] still drag_all
+[  6.92 s] mouth:left/local
+[  8.13 s] mouth:left/chew
+[  8.25 s] mouth:left/gulp
+[  8.35 s] digesting
+[  9.93 s] end: paid [3], promoted 0

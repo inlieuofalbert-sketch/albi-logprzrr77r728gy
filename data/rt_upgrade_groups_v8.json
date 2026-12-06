@@ -1,149 +1,115 @@
 {
-	"_note": "77.57 Upgrades by plant (Field Notebook). Each list is one page of the notebook's Upgrades tab; groups are the plant chips. Every sim upgrade id appears in exactly one list.",
-	"groups": [
-		{
-			"id": "albie",
-			"label": "Albie",
-			"blurb": "Albie himself",
-			"species": [],
-			"lists": [
-				"Hunt",
-				"Hold",
-				"Feed"
-			]
-		},
-		{
-			"id": "sprout",
-			"label": "Sprout",
-			"blurb": "Every common Sprout",
-			"species": [
-				"sprout"
-			],
-			"lists": [
-				"Sprout"
-			]
-		},
-		{
-			"id": "tank",
-			"label": "Tank",
-			"blurb": "All Cactus Tank forms",
-			"species": [
-				"tank",
-				"tank_pads",
-				"tank_hook",
-				"tank_jaws"
-			],
-			"lists": [
-				"Tank"
-			]
-		},
-		{
-			"id": "needle",
-			"label": "Needle",
-			"blurb": "Needle Cactus",
-			"species": [
-				"needle"
-			],
-			"lists": [
-				"Needle"
-			]
-		},
-		{
-			"id": "bulb",
-			"label": "Bulb",
-			"blurb": "Nursery Bulbs",
-			"species": [
-				"bulb"
-			],
-			"lists": [
-				"Bulb"
-			]
-		},
-		{
-			"id": "growers",
-			"label": "Growers",
-			"blurb": "Suncabbage, Dew Cup, Mana Wick",
-			"species": [
-				"suncabbage",
-				"dewcup",
-				"manawick"
-			],
-			"lists": [
-				"Growers"
-			]
-		},
-		{
-			"id": "garden",
-			"label": "Garden",
-			"blurb": "The whole garden: planting, moving, upkeep",
-			"species": [],
-			"lists": [
-				"Garden"
-			]
-		}
-	],
-	"lists": {
-		"Hunt": [
-			"long_vine",
-			"quick_chew",
-			"quick_pull",
-			"sharpen_bite",
-			"quick_jaws",
-			"split_husk",
-			"serrated_teeth",
-			"crushing_bite",
-			"second_snap"
-		],
-		"Hold": [
-			"thicken_rind",
-			"heart_scent",
-			"seal_wounds",
-			"deep_core",
-			"bristle_rind",
-			"flexible_stalk",
-			"tough_petals"
-		],
-		"Feed": [
-			"vine_capacity",
-			"digestion_speed",
-			"attractor",
-			"spawn_rate",
-			"spore_attractor",
-			"feeder_roots"
-		],
-		"Sprout": [
-			"sprout_thorns",
-			"sprout_hardy",
-			"sprout_reach",
-			"fast_germination"
-		],
-		"Tank": [
-			"tank_bulk",
-			"tank_spines",
-			"tank_guard"
-		],
-		"Needle": [
-			"needle_range",
-			"needle_barbs",
-			"needle_rate"
-		],
-		"Bulb": [
-			"quick_nursery",
-			"bulb_skin"
-		],
-		"Growers": [
-			"sap_channels",
-			"cupped_leaves",
-			"wick_draw",
-			"grower_hardy"
-		],
-		"Garden": [
-			"root_reach",
-			"deep_graft",
-			"storage_bulb",
-			"upkeep_efficiency",
-			"graft_cost",
-			"compost_yield"
-		]
-	}
+ "_note": "77.66 Field Notebook = macro upgrades only (Albi and the hive). Each list is one page; 'scope' says who a purchase affects. Unit (micro) upgrades are bought on the plant itself (data/rt_micro_upgrades_v9.json). 'legacy_form_wide' lists the 77.57 form-wide plant tracks: no longer sold; ranks already in a save still apply until a migration decision.",
+ "groups": [
+  {
+   "id": "albie",
+   "label": "Albie",
+   "blurb": "Albie himself",
+   "species": [],
+   "lists": [
+    "Hunt",
+    "Hold",
+    "Feed"
+   ]
+  },
+  {
+   "id": "hive",
+   "label": "Hive",
+   "blurb": "The whole hive: every plant, planting, moving, upkeep",
+   "species": [],
+   "lists": [
+    "Hive"
+   ]
+  }
+ ],
+ "lists": {
+  "Hunt": [
+   "long_vine",
+   "quick_chew",
+   "quick_pull",
+   "sharpen_bite",
+   "quick_jaws",
+   "split_husk",
+   "serrated_teeth",
+   "crushing_bite",
+   "second_snap"
+  ],
+  "Hold": [
+   "thicken_rind",
+   "heart_scent",
+   "seal_wounds",
+   "deep_core",
+   "bristle_rind",
+   "flexible_stalk",
+   "tough_petals"
+  ],
+  "Feed": [
+   "vine_capacity",
+   "digestion_speed",
+   "attractor",
+   "spawn_rate",
+   "spore_attractor",
+   "feeder_roots"
+  ],
+  "Hive": [
+   "fast_germination",
+   "quick_nursery",
+   "sap_channels",
+   "cupped_leaves",
+   "root_reach",
+   "deep_graft",
+   "storage_bulb",
+   "upkeep_efficiency",
+   "graft_cost",
+   "compost_yield"
+  ]
+ },
+ "scope": {
+  "long_vine": "Albi only",
+  "quick_chew": "Albi only",
+  "quick_pull": "Albi only",
+  "sharpen_bite": "Albi only",
+  "quick_jaws": "Albi only",
+  "split_husk": "Albi only",
+  "serrated_teeth": "Albi only",
+  "crushing_bite": "Albi only",
+  "second_snap": "Albi only",
+  "thicken_rind": "Albi only",
+  "heart_scent": "Albi + Heartbud",
+  "seal_wounds": "Albi only",
+  "deep_core": "Albi only",
+  "bristle_rind": "Albi only",
+  "flexible_stalk": "Albi only",
+  "tough_petals": "Heartbud",
+  "vine_capacity": "Albi only",
+  "digestion_speed": "Albi only",
+  "attractor": "Albi only",
+  "feeder_roots": "Whole hive (creep digestion)",
+  "spawn_rate": "Whole floor",
+  "spore_attractor": "Whole floor",
+  "fast_germination": "Whole hive (every seedling)",
+  "quick_nursery": "Whole hive (every Bulb)",
+  "sap_channels": "Whole hive (every Suncabbage)",
+  "cupped_leaves": "Whole hive (water)",
+  "root_reach": "Whole hive",
+  "deep_graft": "Whole hive",
+  "storage_bulb": "Whole hive",
+  "upkeep_efficiency": "Whole hive (every sprout)",
+  "graft_cost": "Whole hive",
+  "compost_yield": "Whole hive"
+ },
+ "legacy_form_wide": [
+  "sprout_thorns",
+  "sprout_hardy",
+  "sprout_reach",
+  "tank_bulk",
+  "tank_spines",
+  "tank_guard",
+  "needle_range",
+  "needle_barbs",
+  "needle_rate",
+  "bulb_skin",
+  "wick_draw",
+  "grower_hardy"
+ ]
 }

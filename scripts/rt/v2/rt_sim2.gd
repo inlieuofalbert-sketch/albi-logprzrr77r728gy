@@ -504,7 +504,7 @@ func _plants_act2(f: Dictionary, dt: float) -> void:
 				else:
 					say("%s wakes up and bares its spines." % c["name"])
 			continue
-		var pc: Dictionary = cfg["plants"][c["species"]]
+		var pc: Dictionary = unit_pc(c)
 		var ends: Array = plant_ends(c)
 		if c["timers"].size() != ends.size():
 			c["timers"] = [0.0, 0.0].slice(0, ends.size())
@@ -525,7 +525,7 @@ func _plants_act2(f: Dictionary, dt: float) -> void:
 
 
 func _melee(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power: float) -> void:
-	var pc: Dictionary = cfg["plants"][c["species"]]
+	var pc: Dictionary = unit_pc(c)
 	var reach: float = float(pc["reach"])
 	var cand: Array = []
 	for e: Dictionary in f["enemies"]:
@@ -561,7 +561,7 @@ func _melee(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power: float)
 
 
 func _ranged(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power: float) -> void:
-	var pc: Dictionary = cfg["plants"][c["species"]]
+	var pc: Dictionary = unit_pc(c)
 	var e: Dictionary = _nearest_enemy(f, end["pos"], float(pc["range"]))
 	if e.is_empty():
 		return
@@ -688,7 +688,7 @@ func _resources(f: Dictionary, dt: float) -> void:
 					_transfer_tick(f, c, add, "sun")
 			"manawick":
 				if on and on_deposit(f, c["pos"]):
-					var add2: float = float(cfg["plants"]["manawick"]["mana_rate"]) * dt
+					var add2: float = float(unit_pc(c)["mana_rate"]) * dt
 					mana += add2
 					ledger["mana_accrued"] = float(ledger["mana_accrued"]) + add2
 					_transfer_tick(f, c, add2, "mana")
@@ -866,6 +866,11 @@ func evolve_tank(id: int, sun_amt: float, mana_amt: float) -> String:
 	c["energy_mix"].append({"to": form, "sun": sun_amt, "mana": mana_amt})
 	_become(f, c, form)
 	return ""
+
+
+## 77.66: the stats one plant actually uses (its species row; RtSim7 adds that unit's own upgrades).
+func unit_pc(c: Dictionary) -> Dictionary:
+	return cfg["plants"][c["species"]]
 
 
 func _become(f: Dictionary, c: Dictionary, species: String) -> void:

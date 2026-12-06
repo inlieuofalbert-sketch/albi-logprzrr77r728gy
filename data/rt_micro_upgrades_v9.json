@@ -1,0 +1,304 @@
+{
+ "_note": "77.66 micro upgrades: bought from the clicked plant's Sprout Care pop-up, for that one unit only (ranks stored on the unit, keyed by its stable id). Every row here is a PLACEHOLDER: the effects and numbers are the 77.57 form-wide proposals (never approved as unit upgrades), kept so the per-unit system can be played and tested. Replace them with the Creative Director's approved designs. 'placeholders_buyable': false shows them but blocks purchase. values[r] = the stat change at rank r (add: + value, mul: x value); costs[r] = Morsels for rank r -> r+1.",
+ "placeholders_buyable": true,
+ "forms": {
+  "sprout": [
+   "m_sprout_thorns",
+   "m_sprout_hardy",
+   "m_sprout_reach"
+  ],
+  "tank": [
+   "m_tank_bulk",
+   "m_tank_spines",
+   "m_tank_guard"
+  ],
+  "tank_pads": [
+   "m_tank_bulk",
+   "m_tank_spines",
+   "m_tank_guard"
+  ],
+  "tank_hook": [
+   "m_tank_bulk",
+   "m_tank_spines",
+   "m_tank_guard"
+  ],
+  "tank_jaws": [
+   "m_tank_bulk",
+   "m_tank_spines",
+   "m_tank_guard"
+  ],
+  "needle": [
+   "m_needle_range",
+   "m_needle_barbs",
+   "m_needle_rate"
+  ],
+  "wide_maw": [],
+  "bulb": [
+   "m_bulb_skin"
+  ],
+  "suncabbage": [
+   "m_grower_hardy"
+  ],
+  "dewcup": [
+   "m_grower_hardy"
+  ],
+  "manawick": [
+   "m_wick_draw",
+   "m_grower_hardy"
+  ]
+ },
+ "upgrades": {
+  "m_sprout_thorns": {
+   "label": "Sharp Thorns",
+   "stat": "damage",
+   "op": "add",
+   "values": [
+    0,
+    0.2,
+    0.4,
+    0.6
+   ],
+   "costs": [
+    4,
+    7,
+    11
+   ],
+   "max": 3,
+   "fmt": "Damage %.1f",
+   "status": "placeholder",
+   "source": "77.57 sprout_thorns",
+   "description": "This Sprout hits harder."
+  },
+  "m_sprout_hardy": {
+   "label": "Hardy Stems",
+   "stat": "hp",
+   "op": "add",
+   "values": [
+    0,
+    2,
+    4,
+    6
+   ],
+   "costs": [
+    3,
+    6,
+    9
+   ],
+   "max": 3,
+   "fmt": "Max HP %d",
+   "status": "placeholder",
+   "source": "77.57 sprout_hardy",
+   "description": "This Sprout has more HP."
+  },
+  "m_sprout_reach": {
+   "label": "Long Arms",
+   "stat": "reach",
+   "op": "add",
+   "values": [
+    0,
+    10,
+    20,
+    30
+   ],
+   "costs": [
+    4,
+    7,
+    11
+   ],
+   "max": 3,
+   "fmt": "Reach %d",
+   "status": "placeholder",
+   "source": "77.57 sprout_reach",
+   "description": "This Sprout strikes from a little farther away."
+  },
+  "m_tank_bulk": {
+   "label": "Thick Pads",
+   "stat": "hp",
+   "op": "add",
+   "values": [
+    0,
+    4,
+    8,
+    12
+   ],
+   "costs": [
+    5,
+    8,
+    12
+   ],
+   "max": 3,
+   "fmt": "Max HP %d",
+   "status": "placeholder",
+   "source": "77.57 tank_bulk",
+   "description": "This Tank has more HP."
+  },
+  "m_tank_spines": {
+   "label": "Spine Coat",
+   "stat": "damage",
+   "op": "add",
+   "values": [
+    0,
+    0.3,
+    0.6,
+    0.9
+   ],
+   "costs": [
+    5,
+    8,
+    12
+   ],
+   "max": 3,
+   "fmt": "Damage %.1f",
+   "status": "placeholder",
+   "source": "77.57 tank_spines",
+   "description": "This Tank hits harder."
+  },
+  "m_tank_guard": {
+   "label": "Steady Guard",
+   "stat": "cooldown",
+   "op": "mul",
+   "values": [
+    1.0,
+    0.9,
+    0.8,
+    0.7
+   ],
+   "costs": [
+    6,
+    9,
+    13
+   ],
+   "max": 3,
+   "fmt": "Cooldown %.2f s",
+   "status": "placeholder",
+   "source": "77.57 tank_guard",
+   "description": "This Tank strikes more often."
+  },
+  "m_needle_range": {
+   "label": "Long Shot",
+   "stat": "range",
+   "op": "add",
+   "values": [
+    0,
+    40,
+    80,
+    120
+   ],
+   "costs": [
+    5,
+    8,
+    12
+   ],
+   "max": 3,
+   "fmt": "Range %d",
+   "status": "placeholder",
+   "source": "77.57 needle_range",
+   "description": "This Needle shoots from farther away."
+  },
+  "m_needle_barbs": {
+   "label": "Barbed Needles",
+   "stat": "damage",
+   "op": "add",
+   "values": [
+    0,
+    0.3,
+    0.6,
+    0.9
+   ],
+   "costs": [
+    5,
+    8,
+    12
+   ],
+   "max": 3,
+   "fmt": "Damage %.1f",
+   "status": "placeholder",
+   "source": "77.57 needle_barbs",
+   "description": "Each of this Needle's needles does more damage."
+  },
+  "m_needle_rate": {
+   "label": "Rapid Fire",
+   "stat": "cooldown",
+   "op": "mul",
+   "values": [
+    1.0,
+    0.9,
+    0.8,
+    0.7
+   ],
+   "costs": [
+    6,
+    9,
+    13
+   ],
+   "max": 3,
+   "fmt": "Cooldown %.2f s",
+   "status": "placeholder",
+   "source": "77.57 needle_rate",
+   "description": "This Needle shoots more often."
+  },
+  "m_bulb_skin": {
+   "label": "Thick Skin",
+   "stat": "hp",
+   "op": "add",
+   "values": [
+    0,
+    4,
+    8
+   ],
+   "costs": [
+    3,
+    6
+   ],
+   "max": 2,
+   "fmt": "Max HP %d",
+   "status": "placeholder",
+   "source": "77.57 bulb_skin",
+   "description": "This Bulb has more HP."
+  },
+  "m_grower_hardy": {
+   "label": "Sturdy Leaves",
+   "stat": "hp",
+   "op": "add",
+   "values": [
+    0,
+    3,
+    6
+   ],
+   "costs": [
+    3,
+    6
+   ],
+   "max": 2,
+   "fmt": "Max HP %d",
+   "status": "placeholder",
+   "source": "77.57 grower_hardy",
+   "description": "This grower has more HP."
+  },
+  "m_wick_draw": {
+   "label": "Deep Wick",
+   "stat": "mana_rate",
+   "op": "add",
+   "values": [
+    0,
+    0.05,
+    0.1,
+    0.15
+   ],
+   "costs": [
+    4,
+    7,
+    11
+   ],
+   "max": 3,
+   "fmt": "Mana %.2f /s",
+   "status": "placeholder",
+   "source": "77.57 wick_draw",
+   "description": "This Mana Wick draws dungeon energy faster."
+  }
+ },
+ "open_questions": [
+  "Do a unit's ranks carry over when it evolves? (now: kept on the unit, only the rows its current form lists apply)",
+  "Wide Maw has no unit upgrades yet (design gap)."
+ ]
+}

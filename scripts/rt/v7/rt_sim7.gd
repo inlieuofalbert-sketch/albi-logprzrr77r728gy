@@ -14,6 +14,8 @@ extends RtSim5
 
 const DATA_V7: String = "res://data/rt_balance_v7.json"
 const UPG_V7: String = "res://data/rt_upgrades_v7.json"
+const MICRO_V9: String = "res://data/rt_micro_upgrades_v9.json"
+const GROUPS_V8: String = "res://data/rt_upgrade_groups_v8.json"
 
 var fetches: Array = []  # extra vines: {id, kind, sock, path, reach, phase extend|grip|drag|wait, ext, drag, grip_t}
 var upkeep_left: float = 0.0
@@ -26,11 +28,17 @@ var bounds: Dictionary = {}  # floor id -> PackedVector2Array (native)
 ## look comes from hash(seed, floor, that floor's spawn count), so the gameplay RNG streams are untouched and the
 ## same run seed rebuilds the same wave of looks.
 var variant_seed: int = 0
+## 77.66 unit (micro) upgrades: catalog from MICRO_V9; each plant keeps its own ranks in c["micro"] {id: rank}.
+var micro: Dictionary = {}
+var legacy_form: Array = []  # the 77.57 form-wide tracks (no longer sold from the book)
 
 
 func _init(balance: Dictionary = {}, seed: int = 1, inherited: Dictionary = {}) -> void:
 	super._init(balance if not balance.is_empty() else _load(DATA_V7), seed, inherited)
 	variant_seed = hash([int(cfg.get("vermin_variants", {}).get("seed", 0)), seed])
+	micro = _load(MICRO_V9) if FileAccess.file_exists(MICRO_V9) else {"forms": {}, "upgrades": {}}
+	if FileAccess.file_exists(GROUPS_V8):
+		legacy_form = (JSON.parse_string(FileAccess.get_file_as_string(GROUPS_V8)) as Dictionary).get("legacy_form_wide", [])
 	_merge_tracks()
 	if inherited.has("ranks"):
 		for id: String in inherited["ranks"]:
@@ -211,6 +219,8 @@ func effect_text(id: String, at_rank: int = -1) -> String:
 
 
 func buy_state(id: String) -> Dictionary:
+	if id in legacy_form:
+		return {"kind": "locked", "why": "Now a unit upgrade: click the plant to buy it for that plant."}
 	var st: Dictionary = super.buy_state(id)
 	if id == "vine_capacity" and st["kind"] == "ok" and int(sheet(id, rank(id) + 1)) > int(cfg["vines"]["hard_cap"]):
 		return {"kind": "owned", "why": "Three feeding vines is the hard cap."}
@@ -950,6 +960,163 @@ func fetch_vine(fe: Dictionary) -> PackedVector2Array:
 	return PackedVector2Array()
 
 
+# ---------- 77.66 unit (micro) upgrades ----------
+
+## The upgrade ids a plant's current form offers (placeholders included).
+func micro_ids(c: Dictionary) -> Array:
+	return micro.get("forms", {}).get(String(c.get("species", "")), [])
+
+
+func micro_rank(c: Dictionary, id: String) -> int:
+	return int((c.get("micro", {}) as Dictionary).get(id, 0))
+
+
+func micro_def(id: String) -> Dictionary:
+	return micro.get("upgrades", {}).get(id, {})
+
+
+## The stats this unit uses: its species row with its own ranks applied (only the rows its current form lists).
+## A plant with no ranks reads the shared row unchanged.
+func unit_pc(c: Dictionary) -> Dictionary:
+	var base: Dictionary = cfg["plants"][c["species"]]
+	var mine: Dictionary = c.get("micro", {})
+	if mine.is_empty():
+		return base
+	var pc: Dictionary = base.duplicate()
+	for id: String in micro_ids(c):
+		var r: int = int(mine.get(id, 0))
+		if r <= 0:
+			continue
+		var d: Dictionary = micro_def(id)
+		var stat: String = String(d["stat"])
+		if stat == "hp":
+			continue  # HP lives on the unit (max_hp), raised once at purchase
+		var v: float = float(d["values"][r])
+		pc[stat] = float(pc.get(stat, 0.0)) * v if String(d["op"]) == "mul" else float(pc.get(stat, 0.0)) + v
+	return pc
+
+
+func plant_stat(c: Dictionary, key: String) -> float:
+	var base: float = float(unit_pc(c).get(key, 0.0))
+	var tr: Dictionary = cfg["traits"].get(c["trait"], {})
+	match key:
+		"range":
+			return base * float(tr.get("range_mult", 1.0))
+		"reach":
+			return base * float(tr.get("reach_mult", 1.0))
+		"cooldown":
+			return base * float(tr.get("cooldown_mult", 1.0))
+	return base
+
+
+## Extra max HP a unit's own ranks give it in its current form.
+func micro_hp_bonus(c: Dictionary) -> float:
+	var out: float = 0.0
+	for id: String in micro_ids(c):
+		var d: Dictionary = micro_def(id)
+		if String(d.get("stat", "")) == "hp":
+			out += float(d["values"][micro_rank(c, id)])
+	return out
+
+
+## The value a stat would have for this unit at rank r of one of its upgrades (for "now -> next" text).
+func micro_stat_at(c: Dictionary, id: String, r: int) -> float:
+	var d: Dictionary = micro_def(id)
+	var stat: String = String(d["stat"])
+	if stat == "hp":
+		return float(c["max_hp"]) - float(d["values"][micro_rank(c, id)]) + float(d["values"][r])
+	var cur: float = float(unit_pc(c).get(stat, 0.0))
+	var have: float = float(d["values"][micro_rank(c, id)])
+	var want: float = float(d["values"][r])
+	if String(d["op"]) == "mul":
+		return cur / maxf(have, 0.0001) * want
+	return cur - have + want
+
+
+func micro_text(c: Dictionary, id: String, r: int) -> String:
+	var d: Dictionary = micro_def(id)
+	var v: float = micro_stat_at(c, id, r)
+	var fmt: String = String(d["fmt"])
+	return fmt % (roundi(v) if fmt.contains("%d") else v)
+
+
+## {kind: ok | unaffordable | max | locked | placeholder, why, cost, rank, max, now, next}. The single source of
+## truth for both the pop-up and buy_micro (which asks again at confirm time).
+func micro_state(c: Dictionary, id: String) -> Dictionary:
+	var d: Dictionary = micro_def(id)
+	var out: Dictionary = {"kind": "locked", "why": "", "cost": 0, "rank": micro_rank(c, id), "max": int(d.get("max", 0)), "now": "", "next": ""}
+	if d.is_empty() or c.is_empty() or not (id in micro_ids(c)):
+		out["why"] = "Not an upgrade for this form."
+		return out
+	var r: int = int(out["rank"])
+	out["now"] = micro_text(c, id, r)
+	if r >= int(d["max"]):
+		out["kind"] = "max"
+		out["why"] = "Max rank"
+		return out
+	out["cost"] = int(d["costs"][r])
+	out["next"] = micro_text(c, id, r + 1)
+	if String(d.get("status", "")) == "placeholder" and not bool(micro.get("placeholders_buyable", false)):
+		out["kind"] = "placeholder"
+		out["why"] = "Placeholder: not approved yet"
+		return out
+	var why: String = ""
+	if float(c["grow"]) < 1.0:
+		why = "Still growing"
+	elif float(c.get("evolve_left", 0.0)) > 0.0:
+		why = "Evolving"
+	elif not (c.get("graft", {}) as Dictionary).is_empty():
+		why = "Moving"
+	elif is_dormant(c):
+		why = "Asleep: pay its upkeep first"
+	if why != "":
+		out["why"] = why
+		return out
+	if food < float(out["cost"]):
+		out["kind"] = "unaffordable"
+		out["why"] = "Need %d Morsels" % int(out["cost"])
+		return out
+	out["kind"] = "ok"
+	return out
+
+
+## Find a living plant by its stable id on any floor ({} if it's gone).
+func plant_anywhere(id: int) -> Dictionary:
+	for f: Dictionary in floors:
+		for c: Dictionary in f["plants"]:
+			if int(c["id"]) == id:
+				return c
+	return {}
+
+
+## Buy the next rank of a unit upgrade for one plant. Revalidates the unit (still alive, same form offers it, not
+## growing / evolving / moving / asleep) and the price at this moment; charges once. "" on success, else why.
+func buy_micro(plant_id: int, id: String) -> String:
+	var c: Dictionary = plant_anywhere(plant_id)
+	if c.is_empty():
+		return "That plant is gone."
+	var st: Dictionary = micro_state(c, id)
+	if String(st["kind"]) != "ok":
+		return String(st["why"])
+	var cost: int = int(st["cost"])
+	_command(fl())
+	_spend(cost)
+	if not c.has("micro"):
+		c["micro"] = {}
+	var r0: int = micro_rank(c, id)
+	c["micro"][id] = r0 + 1
+	var d: Dictionary = micro_def(id)
+	if String(d["stat"]) == "hp":
+		var gain: float = float(d["values"][r0 + 1]) - float(d["values"][r0])
+		c["max_hp"] = float(c["max_hp"]) + gain
+		c["hp"] = minf(float(c["max_hp"]), float(c["hp"]) + gain)
+	c["invested"] = int(c.get("invested", 0)) + cost
+	stats["micro_bought"] = int(stats.get("micro_bought", 0)) + 1
+	events.append({"fx": "micro_upgrade", "id": int(c["id"]), "upgrade": id, "rank": r0 + 1, "cost": cost, "pos": c["pos"]})
+	say("%s: %s rank %d (%d Morsels)." % [String(c["name"]), String(d["label"]), r0 + 1, cost])
+	return ""
+
+
 func _kill(f: Dictionary, e: Dictionary, by: String) -> Dictionary:
 	var b: Dictionary = super._kill(f, e, by)
 	if e.has("look"):
@@ -1455,7 +1622,7 @@ func _ranged(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power: float
 
 ## Valid targets now under the existing rules: melee = within reach (nearest first); ranged = nearest in range.
 func _strike_targets(f: Dictionary, c: Dictionary, at: Vector2) -> Array:
-	var pc: Dictionary = cfg["plants"][c["species"]]
+	var pc: Dictionary = unit_pc(c)
 	if String(pc.get("kind", "")) == "ranged":
 		var e: Dictionary = _nearest_enemy(f, at, float(pc["range"]))
 		return [] if e.is_empty() else [e]
@@ -1485,7 +1652,7 @@ func _strike_ready(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power:
 		c["facing"] = facing_to(end["pos"], e["pos"])  # idle turns toward its target between strikes (the destination's, mid-Move)
 	if c["timers"][i] > 0.0:
 		return
-	c["timers"][i] = float(cfg["plants"][c["species"]]["cooldown"])
+	c["timers"][i] = float(unit_pc(c)["cooldown"])
 	stats["strikes"] = int(stats.get("strikes", 0)) + 1
 	c["strike_no"] = int(c.get("strike_no", 0)) + 1
 	var fc: int = facing_to(end["pos"], e["pos"])
@@ -1529,7 +1696,7 @@ func strike_pos(c: Dictionary, st: Dictionary) -> Vector2:
 
 
 func _resolve_strike(f: Dictionary, c: Dictionary, st: Dictionary) -> void:
-	var pc: Dictionary = cfg["plants"][c["species"]]
+	var pc: Dictionary = unit_pc(c)
 	var at: Vector2 = strike_pos(c, st)
 	var cand: Array = _strike_targets(f, c, at)
 	var e: Dictionary = {}
@@ -1594,6 +1761,11 @@ func _become(f: Dictionary, c: Dictionary, species: String) -> void:
 		c["facing"] = facing_to(c["pos"], t["pos"]) if not t.is_empty() else default_facing()
 		c["evolve_left"] = float(sc["evolve"])
 	super._become(f, c, species)
+	var hb: float = micro_hp_bonus(c)  # 77.66: the unit's own HP ranks that its new form still lists
+	if hb > 0.0:
+		var fr: float = float(c["hp"]) / maxf(1.0, float(c["max_hp"]))
+		c["max_hp"] = float(c["max_hp"]) + hb
+		c["hp"] = maxf(1.0, float(c["max_hp"]) * fr)
 	if not sc.is_empty():
 		for k in range(events.size() - 1, -1, -1):
 			if String(events[k]["fx"]) == "evolved" and int(events[k].get("id", -1)) == int(c["id"]):

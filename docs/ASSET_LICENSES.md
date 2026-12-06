@@ -94,3 +94,4 @@ None in the game. `data/music.json` is the register (decision 102): a track play
 |---|---|---|
 | `albi_photo_hud/fonts/RobotoCondensed-Variable.ttf` | Google Fonts (Roboto Condensed) | SIL OFL 1.1 (`RobotoCondensed-OFL.txt`) |
 | `albi_photo_hud/fonts/DejaVuSansCondensed-Bold-arrows.ttf` | Subset of DejaVu Sans Condensed Bold (arrows U+2190–2199, triangles U+25B2–25C5, ✓✕ U+2713–2717), made with fontTools `pyftsubset` on 2026-12-06 as the HUD's fallback for symbols Roboto lacks (the web build has no system fonts) | Bitstream Vera / DejaVu free licence (`DejaVu-LICENSE.txt`) |
+| `albi_photo_hud/art/unit_upgrade_panel.png` | 77.66: the unit-upgrade pop-up's paper. Built in code (PIL, 2026-12-06) by tiling the Sprout Care card's own border, corners and paper fill from `Selected_HUD_Art_480.png`; no new art was generated | Same as the source HUD art (ChatGPT-made `albi_photo_hud` pack, see its row) |

@@ -54,6 +54,15 @@ var dock_pic: Control
 var pause_patch: Panel
 var floor_btn_nodes: Array = []  # [{btn, lbl}]
 var dig_max: float = 0.0
+# 77.66 unit (micro) upgrades: a Sprout Care paper pop-up above the care card for the selected plant
+const MICRO_RECT := Rect2(291, 79, 179, 74)
+const MICRO_ROWS := 3
+var micro_root: TextureRect
+var micro_txt: Control
+var micro_rows: Array = []  # [{bg, btn, name, rank, next, blbl, id}]
+var micro_open: bool = true  # Esc closes it; selecting a plant opens it again
+var micro_armed: String = ""  # "<plant id>:<upgrade id>" waiting for the confirm tap
+var scopes: Dictionary = {}  # macro upgrade id -> who it affects
 
 # notebook
 var prev_paused: bool = false
@@ -138,6 +147,7 @@ func _load_field() -> void:
 	var gd: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rt_upgrade_groups_v8.json"))
 	groups = gd["groups"]
 	lists = gd["lists"]
+	scopes = gd.get("scope", {})
 	upg_tab = "Hunt"
 	var base: FontFile = load(HUDP + "fonts/RobotoCondensed-Variable.ttf")
 	# 77.64: Roboto has no arrows / triangles; desktop borrowed them from system fonts, the web build has none.
@@ -439,6 +449,7 @@ func _build_hud() -> void:
 	hb["compost"] = nb(proot, Rect2(400, 200, 60, 32), func() -> void: press_compost())
 	w["move"] = tl(care_txt, L["move"].grow_individual(4, 1, 4, 1), 8, true, F_INK, HORIZONTAL_ALIGNMENT_CENTER)
 	w["compost"] = tl(care_txt, L["compost"].grow_individual(4, 1, 4, 1), 8, true, F_INK, HORIZONTAL_ALIGNMENT_CENTER)
+	_build_micro()
 	# bottom dock
 	w["mana"] = tl(htxt, L["mana"].grow_individual(0, 1, 4, 0), 8.5, true)
 	w["heal_key"] = tl(htxt, L["nature_heal_key"].grow_individual(1, 1, 1, 1), 7.5, true, F_INK, HORIZONTAL_ALIGNMENT_CENTER)
@@ -457,6 +468,125 @@ func _build_hud() -> void:
 	st(w["heal_key"], "H")
 	st(w["plant_key"], "1")
 	st(w["upg_key"], "U")
+
+
+## 77.66: the unit-upgrade pop-up. Paper built from the Sprout Care card's own border and stitching
+## (albi_photo_hud/art/unit_upgrade_panel.png); fixed inside the 480x270 frame so it never leaves the viewport;
+## STOP filter so a click on it never reaches the arena.
+func _build_micro() -> void:
+	micro_root = TextureRect.new()
+	micro_root.texture = load(HUDP + "art/unit_upgrade_panel.png")
+	micro_root.position = MICRO_RECT.position
+	micro_root.size = MICRO_RECT.size
+	micro_root.stretch_mode = TextureRect.STRETCH_KEEP
+	micro_root.mouse_filter = Control.MOUSE_FILTER_STOP
+	proot.add_child(micro_root)
+	micro_txt = Control.new()
+	micro_txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	micro_txt.size = Vector2(1920, 1080)
+	htxt.add_child(micro_txt)
+	var o: Vector2 = MICRO_RECT.position
+	w["mu_title"] = tl(micro_txt, Rect2(o + Vector2(8, 4), Vector2(112, 10)), 8, true)
+	w["mu_head"] = tl(micro_txt, Rect2(o + Vector2(118, 4), Vector2(54, 10)), 6, true, F_INK_SOFT, HORIZONTAL_ALIGNMENT_RIGHT)
+	w["mu_empty"] = tl(micro_txt, Rect2(o + Vector2(9, 19), Vector2(161, 46)), 7, false, F_INK_SOFT, HORIZONTAL_ALIGNMENT_LEFT, true)
+	st(w["mu_head"], "UNIT UPGRADES")
+	for i in MICRO_ROWS:
+		var rr := Rect2(o + Vector2(5, 16 + i * 18), Vector2(169, 17))
+		var bg := Panel.new()
+		bg.position = rr.position - MICRO_RECT.position
+		bg.size = rr.size
+		bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bg.add_theme_stylebox_override("panel", flat(Color(1, 0.97, 0.88, 0.4), Color("7c6a4e"), 1, 3))
+		micro_root.add_child(bg)
+		var br := Rect2(rr.position + Vector2(122, 1), Vector2(46, 15))
+		var ii: int = i
+		var b: Button = nb(proot, br, func() -> void: _micro_press(ii))
+		var bl: Label = tl(micro_txt, br.grow_individual(-1, 0, -1, 0), 6.5, true, F_INK, HORIZONTAL_ALIGNMENT_CENTER, true)
+		bl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		micro_rows.append({
+			"bg": bg, "btn": b, "blbl": bl, "id": "",
+			"name": tl(micro_txt, Rect2(rr.position + Vector2(3, 0.5), Vector2(92, 8.5)), 7, true),
+			"rank": tl(micro_txt, Rect2(rr.position + Vector2(94, 0.5), Vector2(26, 8.5)), 6.5, true, F_INK_SOFT, HORIZONTAL_ALIGNMENT_RIGHT),
+			"next": tl(micro_txt, Rect2(rr.position + Vector2(3, 8.5), Vector2(117, 8)), 6, false, F_INK_SOFT),
+		})
+
+
+func _show_micro(on: bool) -> void:
+	micro_root.visible = on
+	micro_txt.visible = on
+	for row: Dictionary in micro_rows:
+		(row["btn"] as Button).visible = on and String(row["id"]) != ""
+
+
+func micro_visible() -> bool:
+	return micro_root != null and micro_root.visible
+
+
+func _refresh_micro(s: RtSim7, c: Dictionary) -> void:
+	var form: String = String(s.cfg["plants"][c["species"]].get("label", c["species"]))
+	st(w["mu_title"], "%s · %s" % [String(c["name"]).to_upper(), form])
+	var ids: Array = s.micro_ids(c)
+	(w["mu_empty"] as Label).visible = ids.is_empty()
+	st(w["mu_empty"], "No unit upgrades approved for the %s yet. (Waiting on design.)" % form if ids.is_empty() else "")
+	for i in MICRO_ROWS:
+		var row: Dictionary = micro_rows[i]
+		var on: bool = i < ids.size()
+		row["id"] = String(ids[i]) if on else ""
+		for k: String in ["bg", "btn", "name", "rank", "next", "blbl"]:
+			(row[k] as CanvasItem).visible = on
+		if not on:
+			continue
+		var id: String = ids[i]
+		var d: Dictionary = s.micro_def(id)
+		var stt: Dictionary = s.micro_state(c, id)
+		var kind: String = stt["kind"]
+		var key: String = "%d:%s" % [int(c["id"]), id]
+		if micro_armed == key and kind != "ok":
+			micro_armed = ""
+		var armed: bool = micro_armed == key
+		var prov: bool = String(d.get("status", "")) == "placeholder"
+		st(row["name"], String(d["label"]), F_INK if kind in ["ok", "unaffordable", "max"] else FADE)
+		st(row["rank"], "R%d/%d" % [int(stt["rank"]), int(stt["max"])])
+		var change: String = "%s (max)" % stt["now"]
+		if kind != "max":
+			var sp: Array = _split_effect(String(stt["now"]), String(stt["next"]))
+			change = ("%s %s → %s" % sp).strip_edges()
+		st(row["next"], change + (" · provisional" if prov else ""), F_INK_SOFT)
+		var b: Button = row["btn"]
+		b.disabled = kind != "ok"
+		match kind:
+			"ok":
+				st(row["blbl"], ("CONFIRM %d" if armed else "BUY %d") % int(stt["cost"]), F_RED if armed else F_INK)
+				skin(b, flat(Color(0.75, 0.3, 0.2, 0.18), F_RED, 1, 3) if armed else flat(Color("cfe0ad"), Color("355d29"), 1, 3))
+			"unaffordable":
+				st(row["blbl"], "NEED %d" % int(stt["cost"]), F_RED)
+				skin(b, flat(Color(0.95, 0.86, 0.8, 0.5), Color(0.61, 0.23, 0.16, 0.6), 1, 3))
+			"max":
+				st(row["blbl"], "MAX", GOLDC)
+				skin(b, flat(Color(0.93, 0.86, 0.65, 0.55), GOLDC, 1, 3))
+			_:
+				st(row["blbl"], String(stt["why"]), FADE)
+				skin(b, flat(Color(0.85, 0.81, 0.72, 0.5), Color(0.55, 0.51, 0.44, 0.7), 1, 3))
+
+
+## First tap arms the row ("CONFIRM n"), the second buys. The sim revalidates the unit and price at that moment.
+func _micro_press(i: int) -> void:
+	var c: Dictionary = sel_plant()
+	var id: String = String(micro_rows[i]["id"])
+	if c.is_empty() or id == "":
+		return
+	var key: String = "%d:%s" % [int(c["id"]), id]
+	if micro_armed != key:
+		micro_armed = key
+		paper_log.append({"what": "micro_arm", "plant": int(c["id"]), "id": id})
+		refresh()
+		return
+	micro_armed = ""
+	var why: String = s7().buy_micro(int(c["id"]), id)
+	paper_log.append({"what": "micro_buy", "plant": int(c["id"]), "id": id, "why": why})
+	if why != "":
+		s7().say(why)
+	refresh()
 
 
 # ---------- Field Notebook ----------
@@ -603,7 +733,8 @@ func _build_upg_pages() -> void:
 	big.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	upg_page_root.add_child(big)
 	bw["upg_big"] = big
-	bw["upg_desc"] = tl(upg_page_txt, Rect2(310, 93, 108, 50), 7.5, false, F_INK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	bw["upg_desc"] = tl(upg_page_txt, Rect2(310, 99, 108, 44), 7.5, false, F_INK, HORIZONTAL_ALIGNMENT_LEFT, true)
+	bw["upg_scope"] = tl(upg_page_txt, Rect2(310, 90, 108, 8), 7, true, LEAF)
 	_hl_panel(upg_page_root, Rect2(255, 146, 100, 43), flat(Color(1, 0.97, 0.88, 0.35), Color("7c6a4e"), 1, 3))
 	_hl_panel(upg_page_root, Rect2(358, 146, 60, 43), flat(Color(1, 0.97, 0.88, 0.35), Color("7c6a4e"), 1, 3))
 	bw["upg_eff_h"] = tl(upg_page_txt, Rect2(258, 147, 94, 11), 7.5, true, F_INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
@@ -662,14 +793,9 @@ func open_panel(p: String) -> void:
 	upg_snap = true
 	drag = {}
 	if p == "upgrades" and (not was or panel != "upgrades"):
-		# by plant: the selected plant's own upgrades come first; with nothing selected, keep the last page
-		var c0: Dictionary = sel_plant()
-		if not c0.is_empty():
-			var gi: int = group_for_species(String(c0["species"]))
-			if gi != group_of(upg_tab):
-				upg_tab = String(groups[gi]["lists"][0])
-				upg_pick = ""
-		if upg_tab == "" or not lists.has(upg_tab):
+		# 77.66: the book is macro only (Albie / Hive). U always opens it on the last macro page, selected plant or
+		# not; a plant's own upgrades live on its pop-up.
+		if upg_tab == "" or not lists.has(upg_tab) or not (upg_tab in all_lists()):
 			upg_tab = "Hunt"
 		if upg_pick == "" or not (upg_pick in (lists[upg_tab] as Array)):
 			var nodes: Array = _upg_nodes()
@@ -902,6 +1028,13 @@ func _over_paper(native_pos: Vector2) -> bool:
 
 func paper_key(event: InputEventKey) -> bool:
 	if not book_open():
+		# 77.66: Esc closes the unit-upgrade pop-up first (the plant stays selected); a second Esc deselects
+		if event.keycode == KEY_ESCAPE and armed_id < 0 and game.mode == "" and micro_visible():
+			micro_open = false
+			micro_armed = ""
+			paper_log.append({"what": "micro_close", "why": "esc"})
+			refresh()
+			return true
 		return super.paper_key(event)
 	var k: int = event.keycode
 	match k:
@@ -946,6 +1079,8 @@ func _paper_refresh(s: RtSim7) -> void:
 			cancel_compost("selection changed")
 		last_sel = game.selected
 		book_sig = ""
+		micro_open = true  # 77.66: selecting a plant (re)opens its unit upgrades
+		micro_armed = ""
 		if panel == "evolve":
 			evo_pick = _default_evo_pick()
 	var c: Dictionary = sel_plant()
@@ -1058,6 +1193,10 @@ func _paper_refresh(s: RtSim7) -> void:
 	(hb["compost"] as Button).visible = show_care
 	if show_care:
 		_refresh_care(c)
+	var show_micro: bool = show_care and micro_open and game.mode == ""
+	if show_micro:
+		_refresh_micro(s, c)
+	_show_micro(show_micro)
 	# --- notebook
 	if book_open() != bk.visible:
 		_set_book_visible(book_open())
@@ -1354,6 +1493,7 @@ func _refresh_upg_book(s: RtSim7) -> void:
 	# right page: the picked upgrade
 	if upg_pick == "":
 		st(bw["rtitle"], "Upgrades")
+		st(bw["upg_scope"], "")
 		_confirm_state(false, "", "", "locked")
 		_focus_on(Rect2())
 		return
@@ -1365,6 +1505,7 @@ func _refresh_upg_book(s: RtSim7) -> void:
 	var st2: Dictionary = s.buy_state(upg_pick)
 	var kind2: String = st2["kind"]
 	st(bw["rtitle"], label)
+	st(bw["upg_scope"], "Affects: %s" % String(scopes.get(upg_pick, "Albi only")))
 	(bw["upg_big"] as TextureRect).texture = load("res://ui/upgrade_grid/icons/%s.png" % s.icon_id(upg_pick))
 	st(bw["upg_desc"], String(tile["description"]))
 	if not bool(u["live"]):

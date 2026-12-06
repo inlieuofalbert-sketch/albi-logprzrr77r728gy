@@ -1,0 +1,50 @@
+ok   EcoGame_v7 runs the Field HUD
+ok   clicking Sprout A selects it (gold ring is the existing selection ring)
+ok   selecting a plant opens its unit-upgrade pop-up
+ok   pop-up names the unit and its form: 'BEAN SPROUT · Common sprout'
+ok   row shows the upgrade and current rank: Sharp Thorns R0/3
+ok   row shows what the next rank changes and its Morsel cost: 'Damage 0.6 → 0.8 · provisional' / 'BUY 4'
+ok   undecided values are marked provisional
+ok   pop-up sits inside the 480x270 frame, above (not over) the care card's Move / Compost
+ok   Move and Compost stay on the care card
+ok   first tap only arms (no charge yet)
+ok   armed row asks to confirm: 'CONFIRM 4'
+ok   confirm charges exactly once (60 -> 56)
+ok   A is rank 1, B (same form) still rank 0
+ok   A hits for 0.80, B still 0.60
+ok   row updates to rank 1, next cost 7
+ok   Hardy Stem: A max HP 8 -> 10, B stays 8
+ok   two unit purchases counted
+ok   selecting B switches the pop-up to B
+ok   B shows its own ranks (R0) and A's armed row was dropped
+ok   confirm revalidates the price: 'Need 4 Morsels', no charge
+ok   confirm revalidates the unit (growing): 'Still growing'
+ok   an upgrade from another form is refused: 'Not an upgrade for this form.'
+ok   a missing unit is refused: 'That plant is gone.'
+ok   the pop-up counts as HUD paper (STOP)
+ok   a click on the pop-up does not reach the arena (still selected 3)
+ok   Esc closes the pop-up; B stays selected
+ok   a second Esc deselects
+ok   selecting again reopens the pop-up
+ok   U opens the book with a plant selected
+ok   U opens a macro page (Albie / Hive), not a plant page: 'Hunt'
+ok   the book has two groups: Albie and Hive
+ok   the pop-up hides under the book
+ok   the picked upgrade shows its scope: 'Affects: Albi only'
+ok   every macro upgrade has a scope
+ok   old form-wide plant tracks are off the book and locked
+ok   Hive page shows 'Whole hive' scope: 'Affects: Whole hive (every seedling)'
+ok   Deep Core (Albi only): Albie 20 -> 22, plants unchanged ('')
+ok   Upkeep Efficiency (whole hive): the one hive multiplier drops x1.00 -> x0.90, used for every plant's bill ('')
+ok   …and no unit's own ranks changed
+ok   the run reloads
+ok   A's ranks survive save / reload
+ok   HP and Morsels come back as saved (no second charge)
+ok   B still rank 0 after reload
+ok   A composted (''); new Sprout has a new id (2 -> 4)
+ok   the replacement unit starts with no ranks
+ok   buying for the old id charges nothing
+ok   Wide Maw pop-up says nothing is approved yet: 'No unit upgrades approved for the Wide Maw yet. (Waiting on design.)'
+ok   after evolving to Tank the Sprout rank is kept but not applied (max HP 22, Tank base 22)
+ok   the pop-up now lists the Tank's own rows
+49 ok, 0 failed

@@ -399,7 +399,7 @@ func _build_hud() -> void:
 	play.size = Vector2(16, 16)
 	play.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pause_patch.add_child(play)
-	hb["speed"] = nb(proot, Rect2(317, 16, 17, 17), func() -> void: game.speed = 2.0 if game.speed == 1.0 else 1.0)
+	hb["speed"] = nb(proot, Rect2(317, 16, 17, 17), func() -> void: _cycle_speed())
 	# floor actions (stability check, descend, garden, water) under the banner
 	for i in 2:
 		var r: Rect2 = Rect2(150 + i * 96, 59, 92, 12)

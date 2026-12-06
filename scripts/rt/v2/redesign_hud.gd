@@ -149,7 +149,10 @@ func route_key(event: InputEventKey) -> bool:
 		game._aim_graft()
 		return true
 	if k == KEY_S:
-		game.speed = 2.0 if game.speed == 1.0 else 1.0
+		if game.has_method("cycle_speed"):
+			game.cycle_speed()  # 77.61: x1 / x2 / x4 where the game offers it
+		else:
+			game.speed = 2.0 if game.speed == 1.0 else 1.0
 		return true
 	if k == KEY_TAB:
 		show_inspector = not show_inspector

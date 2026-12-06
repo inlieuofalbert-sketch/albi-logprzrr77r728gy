@@ -95,7 +95,7 @@ func _process(delta: float) -> void:
 	if not paused and sim.phase == "play":
 		acc += minf(delta, 0.1) * speed
 		var n: int = 0
-		while acc >= 1.0 / 60.0 and n < 8:
+		while acc >= 1.0 / 60.0 and n < 16:  # 77.61: room for x4 at 30 fps
 			acc -= 1.0 / 60.0
 			n += 1
 			sim_tick()

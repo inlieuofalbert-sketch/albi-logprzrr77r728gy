@@ -329,7 +329,7 @@ func _build_paper() -> void:
 	pause_b = pbutton(fl, Rect2(143, 2, 18, 14), "", "pause", func() -> void: _toggle_pause())
 	(pause_b.get_node("icon") as TextureRect).position = Vector2(1, -1)
 	pause_b.tooltip_text = "Pause / resume (Space)"
-	speed_b = pbutton(fl, Rect2(163, 2, 21, 14), "x1", "", func() -> void: game.speed = 2.0 if game.speed == 1.0 else 1.0)
+	speed_b = pbutton(fl, Rect2(163, 2, 21, 14), "x1", "", func() -> void: _cycle_speed())
 	speed_b.tooltip_text = "Game speed (S)"
 	_tight(speed_b, 2)
 	# --- top right: resources ledger + upkeep
@@ -472,6 +472,14 @@ func _build_history() -> void:
 
 
 # ======================= state helpers =======================
+
+func _cycle_speed() -> void:
+	if game.has_method("cycle_speed"):
+		game.cycle_speed()
+	else:
+		game.speed = 2.0 if game.speed == 1.0 else 1.0
+	refresh()
+
 
 func sel_plant() -> Dictionary:
 	var s: RtSim7 = s7()

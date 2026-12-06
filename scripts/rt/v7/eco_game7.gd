@@ -51,6 +51,15 @@ func new_run(inherited: Dictionary) -> void:
 	_refresh_ui()
 
 
+## 77.61: game speed cycles x1 -> x2 -> x4 -> x1 (speed button and S).
+const SPEEDS: Array = [1.0, 2.0, 4.0]
+
+
+func cycle_speed() -> void:
+	var i: int = SPEEDS.find(speed)
+	speed = SPEEDS[(i + 1) % SPEEDS.size()] if i >= 0 else 1.0
+
+
 func s7() -> RtSim7:
 	return sim as RtSim7
 

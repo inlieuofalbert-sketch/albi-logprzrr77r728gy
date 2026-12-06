@@ -1,0 +1,12 @@
+[  0.00 s | v5] start: continuous B1F, x1, three Sprouts attacking, Long Vine map-wide, rat-left socket
+[  3.02 s | v5] 1. corpse behind the front rubble wall
+[  9.95 s | v5]    paid once
+[ 12.47 s | v5] 2. far-left corpse
+[ 14.95 s | v5]    a rat steps into bite reach mid-drag: the grab holds
+[ 18.57 s | v5]    rat down, drag resumes
+[ 19.38 s | v5]    X: grab released mid-floor (no payout)
+[ 21.63 s | v5]    F8 save mid-grab (15 px dragged)
+[ 21.63 s | v5]    F9 reload: back to the saved mid-grab (drag, 15 px)
+[ 38.35 s | v5]    still waiting on the floor (Albi busy with closer corpses)
+[ 38.35 s | v5] 4. roach review: roach corpse on the left
+[ 64.23 s | v5] end: kills 11, Albi meals 8, bodies paid 8, payments 8, plants 3

@@ -566,6 +566,38 @@
    }
   },
   "handoff_frame": 28,
-  "_handoff_note": "Drag ends on the staging grip: the local clip starts at frame 28 (prey layer frames 0-28 are pixel-identical to ground.png, so the moving corpse and the local prey coincide); frame 29 starts the authored short pull. A corpse already at staging plays from frame 0."
+  "_handoff_note": "Drag ends on the staging grip: the local clip starts at frame 28 (prey layer frames 0-28 are pixel-identical to ground.png, so the moving corpse and the local prey coincide); frame 29 starts the authored short pull. A corpse already at staging plays from frame 0.",
+  "variants": {
+   "pld": {
+    "_note": "Polite Little Diner v1 (77.41 first A/B candidate). Retimed score over the same rat-left atlases: ticks 0-17 wrap (route frames 0-28), 18-65 slow limp pull (29-45), 66-71 anticipation (45), 72-89 open/hold/snap (46-63, mouth track on), 90-96 cheek bump (normal_chew poses), 97-102 gulp (gulp poses), 103-105 idle. Art prey clear at tick 81 (route frame 55). In the game the local clip is ticks 0-89, the cheek bump is the chew phase and the gulp poses are the gulp phase; the idle tail is the normal idle.",
+    "local_ticks": 90,
+    "handoff_tick": 17,
+    "prey_clear": 81,
+    "cheek_poses": [
+     12,
+     16,
+     26,
+     39,
+     48,
+     57,
+     62
+    ],
+    "quick_cheek_poses": [
+     12,
+     26,
+     48,
+     62
+    ],
+    "gulp_poses": [
+     2,
+     3,
+     4,
+     5,
+     6,
+     8
+    ],
+    "source": "docs/art/reference/feeding_ab/Albi_Polite_Little_Diner_v1.zip"
+   }
+  }
  }
 }

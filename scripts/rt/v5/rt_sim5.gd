@@ -19,6 +19,10 @@ const DATA_V5: String = "res://data/rt_balance_v5.json"
 const SOCKETS: Array = ["left", "right", "front"]
 
 var navs: Dictionary = {}  # floor id -> AStarGrid2D
+## Feeding presentation profile (77.41 A/B): "v5" (the 96-frame close-up clip + chew + gulp, default) or "pld"
+## (Polite Little Diner: 106-tick retimed score with its own cheek bump and gulp). The profile only sets clip
+## lengths and the art's prey-clear tick; claim, holds, release, the single payout and digestion are shared.
+var feed_variant: String = "v5"
 var force_socket: String = ""  # tests: restrict the claim to one socket
 var _retarget: float = 0.0
 var rv_log: Array = []
@@ -30,6 +34,19 @@ func _init(balance: Dictionary = {}, seed: int = 1, inherited: Dictionary = {}) 
 
 func rv() -> Dictionary:
 	return cfg["rootvine"]
+
+
+## Timing for the meal's own profile (a meal keeps the profile it was claimed with).
+func prof(v: String = "") -> Dictionary:
+	var id: String = v if v != "" else (String(meal.get("variant", feed_variant)) if not meal.is_empty() else feed_variant)
+	var c: Dictionary = rv()
+	if id == "pld":
+		var p: Dictionary = c["variants"]["pld"]
+		return {"id": "pld", "local": int(p["local_ticks"]), "handoff": int(p["handoff_tick"]), "clear": int(p["prey_clear"]),
+				"chew": (p["quick_cheek_poses"] as Array).size() if rank("quick_chew") > 0 else (p["cheek_poses"] as Array).size(),
+				"gulp": (p["gulp_poses"] as Array).size()}
+	return {"id": "v5", "local": int(c["feed_ticks"]), "handoff": int(c["handoff_frame"]), "clear": int(c["prey_clear"]),
+			"chew": phase_ticks("chew"), "gulp": int(c["gulp_ticks"])}
 
 
 # ---------- coordinates ----------
@@ -232,7 +249,7 @@ func _try_claim(f: Dictionary) -> void:
 	for p: Vector2 in path:
 		arr.append([p.x, p.y])
 	meal = {"id": int(pick_b["id"]), "kind": pick_b["kind"], "sock": pick["sock"], "path": arr, "reach": float(pick["reach"]),
-			"phase": "extend", "tick": 0, "ext": 0.0, "drag": 0.0, "grip_t": 0.0}
+			"phase": "extend", "tick": 0, "ext": 0.0, "drag": 0.0, "grip_t": 0.0, "variant": feed_variant}
 	albi["swallowing"] = int(pick_b["id"])
 	albi["swallow_left"] = 1.0
 	var travel := meal_travel()
@@ -260,6 +277,7 @@ func _advance_meal(f: Dictionary, dt: float) -> void:
 		return
 	var tr: RootvineTravel = meal_travel()
 	var c: Dictionary = rv()
+	var pr: Dictionary = prof()
 	match String(meal["phase"]):
 		"extend":
 			meal["ext"] = minf(float(meal["ext"]) + float(c["grow_speed"]) * dt, tr.reach_distance())
@@ -275,10 +293,10 @@ func _advance_meal(f: Dictionary, dt: float) -> void:
 			body["pos"] = native_to_ground(pts[-1])
 			if float(meal["drag"]) >= tr.drag_distance() - 0.0001:
 				body["pos"] = native_to_ground(stage_native(String(meal["sock"])))
-				_meal_to("local", int(c["handoff_frame"]))
+				_meal_to("local", int(pr["handoff"]))
 		"local":
 			meal["tick"] = int(meal["tick"]) + 1
-			if int(meal["tick"]) == int(c["prey_clear"]) and not paid:
+			if int(meal["tick"]) == int(pr["clear"]) and not paid:
 				# confirmed swallow = the art's prey-clear frame 55: the single payout point
 				_pay_swallow(f, body, float(cfg["albi"]["swallow_mult"]), 0.0, "albi")
 				albi["swallowing"] = -1
@@ -286,15 +304,15 @@ func _advance_meal(f: Dictionary, dt: float) -> void:
 				seen["meals"] = int(seen["meals"]) + 1
 				rv_log.append({"t": t, "what": "swallow", "id": meal["id"]})
 				events.append({"fx": "digest_start", "time": digest_left})
-			if int(meal["tick"]) >= int(c["feed_ticks"]):
+			if int(meal["tick"]) >= int(pr["local"]):
 				_meal_to("chew")
 		"chew":
 			meal["tick"] = int(meal["tick"]) + 1
-			if int(meal["tick"]) >= phase_ticks("chew"):
+			if int(meal["tick"]) >= int(pr["chew"]):
 				_meal_to("gulp")
 		"gulp":
 			meal["tick"] = int(meal["tick"]) + 1
-			if int(meal["tick"]) >= int(c["gulp_ticks"]):
+			if int(meal["tick"]) >= int(pr["gulp"]):
 				rv_log.append({"t": t, "what": "done", "id": meal["id"]})
 				events.append({"fx": "meal_done", "id": meal["id"]})
 				meal = {}
@@ -309,7 +327,7 @@ func _meal_to(ph: String, tick: int = 0) -> void:
 
 ## Drop the claim before the swallow: the corpse stays where the vine left it and can be claimed again.
 func release_meal(why: String) -> void:
-	if meal.is_empty() or String(meal["phase"]) in ["chew", "gulp"] or (String(meal["phase"]) == "local" and int(meal["tick"]) >= int(rv()["prey_clear"])):
+	if meal.is_empty() or String(meal["phase"]) in ["chew", "gulp"] or (String(meal["phase"]) == "local" and int(meal["tick"]) >= int(prof()["clear"])):
 		return
 	var b: Dictionary = _body_by_id(fl(), int(meal["id"]))
 	if not b.is_empty():
@@ -363,3 +381,14 @@ func descend() -> String:
 	if not meal.is_empty():
 		release_meal("descend")
 	return super.descend()
+
+
+func save_state() -> Dictionary:
+	var st: Dictionary = super.save_state()
+	st["feed_variant"] = feed_variant
+	return st
+
+
+func load_state(st: Dictionary) -> void:
+	super.load_state(st)
+	feed_variant = String(st.get("feed_variant", feed_variant))

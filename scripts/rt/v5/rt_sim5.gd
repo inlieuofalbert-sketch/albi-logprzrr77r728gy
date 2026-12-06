@@ -238,16 +238,17 @@ func _albi_act(f: Dictionary, dt: float) -> void:
 				stats["defensive_bites"] = int(stats.get("defensive_bites", 0)) + 1
 				events.append({"fx": "defensive_bite", "id": meal["id"], "tick": meal["tick"]})
 			_engage(f)
-			var dmg: float = float(albi["damage"])
-			var cc: float = float(_effect_value("serrated_teeth", rank("serrated_teeth"))) / 100.0
-			if cc > 0.0 and rng.randf() < cc:
-				dmg *= float(_effect_value("crushing_bite", rank("crushing_bite")))
-				stats["crits"] = int(stats.get("crits", 0)) + 1
-				events.append({"fx": "crit", "pos": e["pos"]})
-			var was: bool = f["enemies"].has(e)
-			_hurt(f, e, dmg, "albi")
-			if was and not f["enemies"].has(e):
-				stats["albi_kills"] += 1
+			if hit_check(f, e, "albi"):  # pilot: one roll per bite; crit only after a landed hit
+				var dmg: float = float(albi["damage"]) * attack_mult("albi", e)
+				var cc: float = float(_effect_value("serrated_teeth", rank("serrated_teeth"))) / 100.0
+				if cc > 0.0 and rng.randf() < cc:
+					dmg *= float(_effect_value("crushing_bite", rank("crushing_bite")))
+					stats["crits"] = int(stats.get("crits", 0)) + 1
+					events.append({"fx": "crit", "pos": e["pos"]})
+				var was: bool = f["enemies"].has(e)
+				_hurt(f, e, dmg, "albi")
+				if was and not f["enemies"].has(e):
+					stats["albi_kills"] += 1
 		if not meal.is_empty():
 			stats["meal_hold_ticks"] = int(stats.get("meal_hold_ticks", 0)) + 1
 			meal["held"] = true

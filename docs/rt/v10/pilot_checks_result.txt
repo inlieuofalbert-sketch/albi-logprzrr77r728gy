@@ -1,0 +1,54 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ok   Sharpen Bite and Deep Core ranks 1-3 keep the live effects and prices (bite Bite 4.0 dmg, HP Max HP 26)
+ok   both run to rank 100; rank 4 never costs less than rank 3 (12 -> 14)
+ok   Digestion Speed keeps its live 4 ranks
+ok   a new Sproutling takes 150 s (snapshot 150 s)
+ok   seed stage shows time left: 'SEED · 2:00 LEFT'
+ok   37.5 s+ is the Sprout stage: 'SPROUT · 1:45 LEFT'
+ok   no upkeep while growing
+ok   no evolution while growing
+ok   90 s+ is Young: 'YOUNG · 0:59 LEFT'
+ok   a Young Sproutling bites at half damage (0.90 dealt in 3 s, full bite 0.60)
+ok   it matures at 150 s (150.0)
+ok   upkeep starts at maturity
+ok   Fast Germination never changes a planted seed's time or progress (150 s, 0.40)
+ok   a seed planted after 10 ranks grows in 140.1 s (floor 120)
+ok   rank 100 stops at the cap (100) and 120 s floor (120.5)
+ok   growth round-trips through save / reload ('SPROUT · 1:15 LEFT' -> 'SPROUT · 1:15 LEFT')
+ok   no growth while paused
+ok   x4 speed grows 4 s per real second (0.0267)
+ok   no plant: cap stays at 2 (min 1-2.7)
+ok   no plant: the cap releases at 165 active s (165.0, time)
+ok   then +1 every 30 s (194 s: 2, 196 s: 3, 226 s: 4)
+ok   an earlier first maturity releases the cap (100.0 s, maturity)
+ok   no catch-up wave: 1 new arrival(s) in the 6 s after release
+ok   Albi: one roll per bite (112 bites, 112 rolls)
+ok   Needle: one roll per released shot (7 shots with a target, 7 rolls)
+ok   a dodged shot does no damage; a shot at a vanished target fizzles with no roll
+ok   crits (2) only on landed bites (8 landed, 5 dodged)
+ok   hit floor 50% holds at 99% dodge
+ok   Common Sprout pop-up rows: Briar Scout, Anchor Stem
+ok   Buy Max stops at rank 8, before the primary choice (8 bought: 'Stopped before a choice: Make Briar Scout primary. Anchor Stem stops at rank 8; its ranks stay.')
+ok   both paths reach rank 8 (Anchor Stem 8)
+ok   rank 9 needs an explicit confirmation: 'Make Briar Scout primary. Anchor Stem stops at rank 8; its ranks stay.'
+ok   confirm: Briar Scout is primary, charged once (8)
+ok   Anchor Stem is capped at 8 and keeps its 8 ranks (HP 12.0): 'Capped at 8: primary is Briar Scout'
+ok   Buy Max stops again at 14, before the specialization (Stopped before a choice: Specialize at rank 15: +10% damage (placeholder until the Creative Director pass))
+ok   rank 15 confirms the specialization (damage 0.84 -> 0.94)
+ok   the other Sprout is untouched (rank 0, no choice)
+ok   two Sprouts of the same form take different paths
+ok   no reroll: the rival can't be confirmed afterwards
+ok   evolving to Needle parks the Sprout ranks (["Briar Scout R15", "Anchor Stem R8"]) and shows Needle paths
+ok   parked Sprout ranks don't change the Needle's stats
+ok   the Sprout family's choice is remembered; the Needle family starts open
+ok   save / reload keeps both families' choices and ranks
+ok   Deadeye specialization: +30% landed vs Evasive roach, nothing vs rat
+ok   from rank 25: +50% total
+ok   notebook: Hunter's Focus Buy Max stops at 12 before the choice (Stopped before a choice: Make Hunter's Focus primary. Root Network stops at rank 12; its ranks stay.)
+ok   Root Network also reaches 12; plain Buy refuses rank 13
+ok   rank 13 confirmed: Root Network capped at 12 and keeps its ranks ('Capped at 12: Albi chose Hunter's Focus.')
+ok   Buy Max stops at 24 before the specialization
+ok   rank 100 fixture: stops at the cap, never overbuys (accuracy 80%)
+ok   rank 100 fixture: Sharpen Bite 0 -> 100 costs exactly the curve's total (17388 Morsels, bite 9.4)
+51 ok, 0 failed

@@ -1,0 +1,3107 @@
+[
+ {
+  "b2f_gross": 196.0,
+  "b2f_minutes": 5.00027777777323,
+  "build": "pilot_shelter",
+  "checks": 3,
+  "cleared_b1f": true,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 0.956333333333155,
+    "species": "sprout",
+    "t": 143.966666666673
+   },
+   {
+    "dormant": false,
+    "grow": 0.781999999999899,
+    "species": "sprout",
+    "t": 261.316666666758
+   },
+   {
+    "dormant": false,
+    "grow": 0.704555555555489,
+    "species": "sprout",
+    "t": 367.199999999995
+   },
+   {
+    "dormant": false,
+    "grow": 0.698777777777714,
+    "species": "sprout",
+    "t": 472.833333333232
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 485.116666666554
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 529.499999999847
+   },
+   {
+    "dormant": false,
+    "grow": 0.293222222222235,
+    "species": "sprout",
+    "t": 529.499999999847
+   },
+   {
+    "dormant": false,
+    "grow": 0.289888888888901,
+    "species": "sprout",
+    "t": 529.499999999847
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 695.799999999696
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 718.133333333009
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 752.266666666311
+   },
+   {
+    "dormant": false,
+    "grow": 0.765999999999906,
+    "species": "sprout",
+    "t": 810.916666666258
+   },
+   {
+    "dormant": false,
+    "grow": 0.73499999999992,
+    "species": "sprout",
+    "t": 828.766666666242
+   }
+  ],
+  "descend_t": 529.499999999847,
+  "dodges": 51,
+  "end_t": 829.516666666241,
+  "first_fork": -1.0,
+  "first_mature": 434.5166666666,
+  "first_plant": 0.5,
+  "first_spec": -1.0,
+  "gross": 409.0,
+  "marks": [
+   {
+    "albi_hp": 16.0,
+    "bank": 1.0,
+    "floor": "b1f",
+    "gross": 9.0,
+    "plants": 1,
+    "spent": 12.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 20.0,
+    "plants": 1,
+    "spent": 22.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 6.0,
+    "floor": "b1f",
+    "gross": 33.0,
+    "plants": 1,
+    "spent": 31.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 7.0,
+    "floor": "b1f",
+    "gross": 47.0,
+    "plants": 1,
+    "spent": 44.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 5.0,
+    "floor": "b1f",
+    "gross": 75.0,
+    "plants": 3,
+    "spent": 74.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 10.0,
+    "floor": "b1f",
+    "gross": 106.0,
+    "plants": 3,
+    "spent": 100.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 11.0,
+    "floor": "b1f",
+    "gross": 145.0,
+    "plants": 3,
+    "spent": 138.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 34.0,
+    "floor": "b1f",
+    "gross": 183.0,
+    "plants": 2,
+    "spent": 153.0,
+    "t": 480
+   },
+   {
+    "albi_hp": 24.0,
+    "bank": 6.0,
+    "floor": "b2f",
+    "gross": 213.0,
+    "plants": 3,
+    "spent": 211.0,
+    "t": 540
+   },
+   {
+    "albi_hp": 21.0,
+    "bank": 9.0,
+    "floor": "b2f",
+    "gross": 243.0,
+    "plants": 3,
+    "spent": 238.0,
+    "t": 600
+   },
+   {
+    "albi_hp": 20.0,
+    "bank": 1.0,
+    "floor": "b2f",
+    "gross": 282.0,
+    "plants": 3,
+    "spent": 285.0,
+    "t": 660
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 8.0,
+    "floor": "b2f",
+    "gross": 321.0,
+    "plants": 3,
+    "spent": 317.0,
+    "t": 720
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 11.0,
+    "floor": "b2f",
+    "gross": 370.0,
+    "plants": 3,
+    "spent": 363.0,
+    "t": 780
+   }
+  ],
+  "max_miss_streak": 3,
+  "open_release": [
+   165.000000000023,
+   "time"
+  ],
+  "planted": 16,
+  "plants_lost": 13,
+  "profile": "mixed",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 0,
+   "cupped_leaves": 0,
+   "deep_core": 4,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 4,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 3,
+   "quick_nursery": 0,
+   "quick_pull": 4,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 0,
+   "sharpen_bite": 6,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 3,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 1,
+   "wick_draw": 0
+  },
+  "rolls": 410,
+  "seed": 11,
+  "spent": 411.0,
+  "ttk": {
+   "drain_beetle": {
+    "mean": 2.14803921568432,
+    "median": 0.633333333332757,
+    "n": 17
+   },
+   "drain_rat": {
+    "mean": 0.874509803920773,
+    "median": 0.633333333332757,
+    "n": 34
+   },
+   "rat": {
+    "mean": 1.04942528735626,
+    "median": 0.899999999999949,
+    "n": 29
+   },
+   "roach": {
+    "mean": 3.51346153845947,
+    "median": 1.66666666666515,
+    "n": 26
+   }
+  }
+ },
+ {
+  "b2f_gross": 181.0,
+  "b2f_minutes": 5.00027777777491,
+  "build": "pilot_shelter",
+  "checks": 1,
+  "cleared_b1f": true,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 197.000000000049
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 371.083333333325
+   },
+   {
+    "dormant": false,
+    "grow": 0.862555555555419,
+    "species": "sprout",
+    "t": 400.399999999965
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 442.733333333259
+   },
+   {
+    "dormant": false,
+    "grow": 0.752222222222135,
+    "species": "sprout",
+    "t": 484.349999999888
+   }
+  ],
+  "descend_t": 197.000000000049,
+  "dodges": 28,
+  "end_t": 497.016666666543,
+  "first_fork": -1.0,
+  "first_mature": 150.516666666679,
+  "first_plant": 0.5,
+  "first_spec": -1.0,
+  "gross": 219.0,
+  "marks": [
+   {
+    "albi_hp": 14.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 6.0,
+    "plants": 1,
+    "spent": 8.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 3.0,
+    "floor": "b1f",
+    "gross": 21.0,
+    "plants": 1,
+    "spent": 22.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 9.0,
+    "floor": "b1f",
+    "gross": 32.0,
+    "plants": 1,
+    "spent": 27.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 6.0,
+    "floor": "b2f",
+    "gross": 48.0,
+    "plants": 1,
+    "spent": 46.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 8.0,
+    "floor": "b2f",
+    "gross": 76.0,
+    "plants": 3,
+    "spent": 72.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 10.0,
+    "floor": "b2f",
+    "gross": 114.0,
+    "plants": 3,
+    "spent": 108.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 8.0,
+    "floor": "b2f",
+    "gross": 159.0,
+    "plants": 3,
+    "spent": 155.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 14.0,
+    "floor": "b2f",
+    "gross": 210.0,
+    "plants": 3,
+    "spent": 200.0,
+    "t": 480
+   }
+  ],
+  "max_miss_streak": 2,
+  "open_release": [
+   150.533333333345,
+   "maturity"
+  ],
+  "planted": 8,
+  "plants_lost": 5,
+  "profile": "mixed",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 0,
+   "cupped_leaves": 0,
+   "deep_core": 3,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 3,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 3,
+   "quick_nursery": 0,
+   "quick_pull": 3,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 0,
+   "sharpen_bite": 4,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 3,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 1,
+   "wick_draw": 0
+  },
+  "rolls": 251,
+  "seed": 22,
+  "spent": 221.0,
+  "ttk": {
+   "drain_beetle": {
+    "mean": 2.71190476190269,
+    "median": 1.63333333333463,
+    "n": 14
+   },
+   "drain_rat": {
+    "mean": 1.02055555555481,
+    "median": 0.816666666665924,
+    "n": 30
+   },
+   "rat": {
+    "mean": 1.488888888889,
+    "median": 1.36666666666775,
+    "n": 15
+   },
+   "roach": {
+    "mean": 5.46333333332867,
+    "median": 2.61666666666429,
+    "n": 5
+   }
+  }
+ },
+ {
+  "b2f_gross": 188.0,
+  "b2f_minutes": 5.00027777777323,
+  "build": "pilot_shelter",
+  "checks": 2,
+  "cleared_b1f": true,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 0.860666666666531,
+    "species": "sprout",
+    "t": 129.616666666662
+   },
+   {
+    "dormant": false,
+    "grow": 0.887888888888741,
+    "species": "sprout",
+    "t": 264.700000000088
+   },
+   {
+    "dormant": false,
+    "grow": 0.68999999999994,
+    "species": "sprout",
+    "t": 398.016666666633
+   },
+   {
+    "dormant": false,
+    "grow": 0.93899999999983,
+    "species": "sprout",
+    "t": 405.866666666626
+   },
+   {
+    "dormant": false,
+    "grow": 0.800333333333225,
+    "species": "sprout",
+    "t": 433.566666666601
+   },
+   {
+    "dormant": false,
+    "grow": 0.67222222222217,
+    "species": "sprout",
+    "t": 534.849999999842
+   },
+   {
+    "dormant": false,
+    "grow": 0.850555555555425,
+    "species": "sprout",
+    "t": 537.09999999984
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 569.683333333144
+   },
+   {
+    "dormant": false,
+    "grow": 0.664666666666618,
+    "species": "sprout",
+    "t": 645.716666666408
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 742.499999999653
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 742.499999999653
+   },
+   {
+    "dormant": false,
+    "grow": 0.623222222222192,
+    "species": "sprout",
+    "t": 742.499999999653
+   },
+   {
+    "dormant": false,
+    "grow": 0.69099999999994,
+    "species": "sprout",
+    "t": 846.666666666225
+   },
+   {
+    "dormant": false,
+    "grow": 0.877666666666524,
+    "species": "sprout",
+    "t": 875.166666666199
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 940.66666666614
+   },
+   {
+    "dormant": false,
+    "grow": 0.692999999999939,
+    "species": "sprout",
+    "t": 957.966666666124
+   }
+  ],
+  "descend_t": 742.499999999653,
+  "dodges": 83,
+  "end_t": 1042.51666666605,
+  "first_fork": -1.0,
+  "first_mature": 565.516666666481,
+  "first_plant": 0.5,
+  "first_spec": -1.0,
+  "gross": 486.0,
+  "marks": [
+   {
+    "albi_hp": 16.9,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 6.0,
+    "plants": 1,
+    "spent": 8.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 17.9,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 20.0,
+    "plants": 1,
+    "spent": 22.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 17.9,
+    "bank": 3.0,
+    "floor": "b1f",
+    "gross": 30.0,
+    "plants": 1,
+    "spent": 31.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 16.9,
+    "bank": 6.0,
+    "floor": "b1f",
+    "gross": 46.0,
+    "plants": 1,
+    "spent": 44.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 15.9,
+    "bank": 3.0,
+    "floor": "b1f",
+    "gross": 67.0,
+    "plants": 2,
+    "spent": 68.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 17.9,
+    "bank": 9.0,
+    "floor": "b1f",
+    "gross": 96.0,
+    "plants": 3,
+    "spent": 91.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 17.9,
+    "bank": 3.0,
+    "floor": "b1f",
+    "gross": 131.0,
+    "plants": 3,
+    "spent": 132.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 18.9,
+    "bank": 12.0,
+    "floor": "b1f",
+    "gross": 157.0,
+    "plants": 3,
+    "spent": 149.0,
+    "t": 480
+   },
+   {
+    "albi_hp": 18.9,
+    "bank": 4.0,
+    "floor": "b1f",
+    "gross": 192.0,
+    "plants": 2,
+    "spent": 192.0,
+    "t": 540
+   },
+   {
+    "albi_hp": 18.9,
+    "bank": 1.0,
+    "floor": "b1f",
+    "gross": 230.0,
+    "plants": 3,
+    "spent": 233.0,
+    "t": 600
+   },
+   {
+    "albi_hp": 18.9,
+    "bank": 8.0,
+    "floor": "b1f",
+    "gross": 259.0,
+    "plants": 3,
+    "spent": 255.0,
+    "t": 660
+   },
+   {
+    "albi_hp": 18.9,
+    "bank": 18.0,
+    "floor": "b1f",
+    "gross": 286.0,
+    "plants": 3,
+    "spent": 272.0,
+    "t": 720
+   },
+   {
+    "albi_hp": 24.0,
+    "bank": 5.0,
+    "floor": "b2f",
+    "gross": 307.0,
+    "plants": 3,
+    "spent": 306.0,
+    "t": 780
+   },
+   {
+    "albi_hp": 24.0,
+    "bank": 16.0,
+    "floor": "b2f",
+    "gross": 336.0,
+    "plants": 3,
+    "spent": 324.0,
+    "t": 840
+   },
+   {
+    "albi_hp": 22.0,
+    "bank": 8.0,
+    "floor": "b2f",
+    "gross": 369.0,
+    "plants": 3,
+    "spent": 365.0,
+    "t": 900
+   },
+   {
+    "albi_hp": 20.0,
+    "bank": 11.0,
+    "floor": "b2f",
+    "gross": 416.0,
+    "plants": 3,
+    "spent": 409.0,
+    "t": 960
+   },
+   {
+    "albi_hp": 21.0,
+    "bank": 2.0,
+    "floor": "b2f",
+    "gross": 465.0,
+    "plants": 3,
+    "spent": 467.0,
+    "t": 1020
+   }
+  ],
+  "max_miss_streak": 3,
+  "open_release": [
+   165.000000000023,
+   "time"
+  ],
+  "planted": 19,
+  "plants_lost": 16,
+  "profile": "mixed",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 0,
+   "cupped_leaves": 0,
+   "deep_core": 5,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 4,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 3,
+   "quick_nursery": 0,
+   "quick_pull": 4,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 0,
+   "sharpen_bite": 7,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 3,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 2,
+   "wick_draw": 0
+  },
+  "rolls": 507,
+  "seed": 33,
+  "spent": 483.0,
+  "ttk": {
+   "drain_beetle": {
+    "mean": 2.21666666666465,
+    "median": 1.0666666666657,
+    "n": 15
+   },
+   "drain_rat": {
+    "mean": 0.705357142856501,
+    "median": 0.633333333332757,
+    "n": 28
+   },
+   "rat": {
+    "mean": 1.12179487179478,
+    "median": 0.900000000000716,
+    "n": 26
+   },
+   "roach": {
+    "mean": 4.70913978494271,
+    "median": 1.63333333333185,
+    "n": 31
+   }
+  }
+ },
+ {
+  "b2f_gross": 208.0,
+  "b2f_minutes": 5.00027777777323,
+  "build": "pilot_shelter",
+  "checks": 1,
+  "cleared_b1f": true,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 0.752333333333246,
+    "species": "sprout",
+    "t": 113.366666666662
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 308.000000000049
+   },
+   {
+    "dormant": false,
+    "grow": 0.750888888888802,
+    "species": "sprout",
+    "t": 422.149999999945
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 502.833333333205
+   },
+   {
+    "dormant": false,
+    "grow": 0.947111111110937,
+    "species": "sprout",
+    "t": 570.583333333143
+   }
+  ],
+  "descend_t": 308.000000000049,
+  "dodges": 27,
+  "end_t": 608.016666666442,
+  "first_fork": 565.499999999814,
+  "first_mature": 263.516666666756,
+  "first_plant": 0.5,
+  "first_spec": -1.0,
+  "gross": 288.0,
+  "marks": [
+   {
+    "albi_hp": 15.0,
+    "bank": 1.0,
+    "floor": "b1f",
+    "gross": 9.0,
+    "plants": 1,
+    "spent": 12.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 3.0,
+    "floor": "b1f",
+    "gross": 20.0,
+    "plants": 1,
+    "spent": 21.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 3.0,
+    "floor": "b1f",
+    "gross": 30.0,
+    "plants": 1,
+    "spent": 31.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 7.0,
+    "floor": "b1f",
+    "gross": 47.0,
+    "plants": 1,
+    "spent": 44.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 18.0,
+    "floor": "b1f",
+    "gross": 74.0,
+    "plants": 1,
+    "spent": 60.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 21.0,
+    "bank": 1.0,
+    "floor": "b2f",
+    "gross": 99.0,
+    "plants": 3,
+    "spent": 102.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 1.0,
+    "floor": "b2f",
+    "gross": 131.0,
+    "plants": 3,
+    "spent": 134.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 11.0,
+    "floor": "b2f",
+    "gross": 173.0,
+    "plants": 3,
+    "spent": 166.0,
+    "t": 480
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 10.0,
+    "floor": "b2f",
+    "gross": 227.0,
+    "plants": 3,
+    "spent": 221.0,
+    "t": 540
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 13.0,
+    "floor": "b2f",
+    "gross": 280.0,
+    "plants": 3,
+    "spent": 271.0,
+    "t": 600
+   }
+  ],
+  "max_miss_streak": 3,
+  "open_release": [
+   165.000000000023,
+   "time"
+  ],
+  "planted": 8,
+  "plants_lost": 5,
+  "profile": "mixed",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 0,
+   "cupped_leaves": 0,
+   "deep_core": 2,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 3,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 2,
+   "quick_nursery": 0,
+   "quick_pull": 3,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 0,
+   "sharpen_bite": 3,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 3,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 1,
+   "wick_draw": 0
+  },
+  "rolls": 302,
+  "seed": 101,
+  "spent": 281.0,
+  "ttk": {
+   "drain_beetle": {
+    "mean": 2.73333333333085,
+    "median": 1.66666666666515,
+    "n": 12
+   },
+   "drain_rat": {
+    "mean": 1.00450450450359,
+    "median": 0.816666666665924,
+    "n": 37
+   },
+   "rat": {
+    "mean": 1.38133333333325,
+    "median": 1.1333333333323,
+    "n": 25
+   },
+   "roach": {
+    "mean": 3.58181818181616,
+    "median": 1.36666666666542,
+    "n": 11
+   }
+  }
+ },
+ {
+  "b2f_gross": 196.0,
+  "b2f_minutes": 5.00027777777457,
+  "build": "pilot_shelter",
+  "checks": 1,
+  "cleared_b1f": true,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 209.000000000058
+   },
+   {
+    "dormant": false,
+    "grow": 0.926333333333169,
+    "species": "sprout",
+    "t": 348.466666666678
+   },
+   {
+    "dormant": false,
+    "grow": 0.787777777777675,
+    "species": "sprout",
+    "t": 398.683333333299
+   },
+   {
+    "dormant": false,
+    "grow": 0.978444444444257,
+    "species": "sprout",
+    "t": 443.783333333258
+   },
+   {
+    "dormant": false,
+    "grow": 0.755555555555467,
+    "species": "sprout",
+    "t": 462.349999999908
+   }
+  ],
+  "descend_t": 209.000000000058,
+  "dodges": 18,
+  "end_t": 509.016666666532,
+  "first_fork": -1.0,
+  "first_mature": 150.516666666679,
+  "first_plant": 0.5,
+  "first_spec": -1.0,
+  "gross": 235.0,
+  "marks": [
+   {
+    "albi_hp": 16.0,
+    "bank": 1.0,
+    "floor": "b1f",
+    "gross": 9.0,
+    "plants": 1,
+    "spent": 12.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 14.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 20.0,
+    "plants": 1,
+    "spent": 22.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 11.0,
+    "floor": "b1f",
+    "gross": 34.0,
+    "plants": 1,
+    "spent": 27.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 20.0,
+    "bank": 2.0,
+    "floor": "b2f",
+    "gross": 44.0,
+    "plants": 1,
+    "spent": 46.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 2.0,
+    "floor": "b2f",
+    "gross": 70.0,
+    "plants": 3,
+    "spent": 72.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 7.0,
+    "floor": "b2f",
+    "gross": 107.0,
+    "plants": 3,
+    "spent": 104.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 3.0,
+    "floor": "b2f",
+    "gross": 153.0,
+    "plants": 3,
+    "spent": 154.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 10.0,
+    "floor": "b2f",
+    "gross": 211.0,
+    "plants": 3,
+    "spent": 205.0,
+    "t": 480
+   }
+  ],
+  "max_miss_streak": 2,
+  "open_release": [
+   150.533333333345,
+   "maturity"
+  ],
+  "planted": 8,
+  "plants_lost": 5,
+  "profile": "mixed",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 0,
+   "cupped_leaves": 0,
+   "deep_core": 3,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 3,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 3,
+   "quick_nursery": 0,
+   "quick_pull": 3,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 0,
+   "sharpen_bite": 5,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 3,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 1,
+   "wick_draw": 0
+  },
+  "rolls": 233,
+  "seed": 202,
+  "spent": 236.0,
+  "ttk": {
+   "drain_beetle": {
+    "mean": 2.38222222222024,
+    "median": 0.733333333332666,
+    "n": 15
+   },
+   "drain_rat": {
+    "mean": 1.09843749999931,
+    "median": 0.733333333332666,
+    "n": 32
+   },
+   "rat": {
+    "mean": 1.81944444444502,
+    "median": 1.7999999999999,
+    "n": 12
+   },
+   "roach": {
+    "mean": 1.91666666666546,
+    "median": 0.816666666667317,
+    "n": 10
+   }
+  }
+ },
+ {
+  "b2f_gross": 196.0,
+  "b2f_minutes": 5.00027777777323,
+  "build": "pilot_shelter",
+  "checks": 2,
+  "cleared_b1f": true,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 0.787666666666563,
+    "species": "sprout",
+    "t": 118.666666666661
+   },
+   {
+    "dormant": false,
+    "grow": 0.826111111110991,
+    "species": "sprout",
+    "t": 242.933333333419
+   },
+   {
+    "dormant": false,
+    "grow": 0.702888888888823,
+    "species": "sprout",
+    "t": 348.450000000012
+   },
+   {
+    "dormant": false,
+    "grow": 0.888888888888741,
+    "species": "sprout",
+    "t": 430.849999999937
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 466.799999999904
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 539.499999999838
+   },
+   {
+    "dormant": false,
+    "grow": 0.67322222222217,
+    "species": "sprout",
+    "t": 539.499999999838
+   },
+   {
+    "dormant": false,
+    "grow": 0.483222222222246,
+    "species": "sprout",
+    "t": 539.499999999838
+   },
+   {
+    "dormant": false,
+    "grow": 0.778555555555456,
+    "species": "sprout",
+    "t": 656.799999999731
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 693.833333333031
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 725.349999999669
+   },
+   {
+    "dormant": false,
+    "grow": 0.980444444444256,
+    "species": "sprout",
+    "t": 810.083333332925
+   },
+   {
+    "dormant": false,
+    "grow": 0.678999999999945,
+    "species": "sprout",
+    "t": 827.366666666243
+   },
+   {
+    "dormant": false,
+    "grow": 0.862999999999863,
+    "species": "sprout",
+    "t": 832.966666666238
+   }
+  ],
+  "descend_t": 539.499999999838,
+  "dodges": 45,
+  "end_t": 839.516666666232,
+  "first_fork": -1.0,
+  "first_mature": 461.016666666576,
+  "first_plant": 0.5,
+  "first_spec": -1.0,
+  "gross": 397.0,
+  "marks": [
+   {
+    "albi_hp": 17.0,
+    "bank": 1.0,
+    "floor": "b1f",
+    "gross": 5.0,
+    "plants": 1,
+    "spent": 8.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 0.0,
+    "floor": "b1f",
+    "gross": 17.0,
+    "plants": 1,
+    "spent": 21.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 1.0,
+    "floor": "b1f",
+    "gross": 28.0,
+    "plants": 1,
+    "spent": 31.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 7.0,
+    "floor": "b1f",
+    "gross": 40.0,
+    "plants": 1,
+    "spent": 37.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 66.0,
+    "plants": 2,
+    "spent": 68.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 7.0,
+    "floor": "b1f",
+    "gross": 100.0,
+    "plants": 3,
+    "spent": 97.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 11.0,
+    "floor": "b1f",
+    "gross": 134.0,
+    "plants": 3,
+    "spent": 127.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 8.0,
+    "floor": "b1f",
+    "gross": 166.0,
+    "plants": 3,
+    "spent": 162.0,
+    "t": 480
+   },
+   {
+    "albi_hp": 24.0,
+    "bank": 26.0,
+    "floor": "b2f",
+    "gross": 201.0,
+    "plants": 1,
+    "spent": 179.0,
+    "t": 540
+   },
+   {
+    "albi_hp": 23.0,
+    "bank": 7.0,
+    "floor": "b2f",
+    "gross": 221.0,
+    "plants": 3,
+    "spent": 218.0,
+    "t": 600
+   },
+   {
+    "albi_hp": 22.0,
+    "bank": 6.0,
+    "floor": "b2f",
+    "gross": 251.0,
+    "plants": 2,
+    "spent": 249.0,
+    "t": 660
+   },
+   {
+    "albi_hp": 21.0,
+    "bank": 6.0,
+    "floor": "b2f",
+    "gross": 290.0,
+    "plants": 3,
+    "spent": 288.0,
+    "t": 720
+   },
+   {
+    "albi_hp": 20.0,
+    "bank": 2.0,
+    "floor": "b2f",
+    "gross": 346.0,
+    "plants": 3,
+    "spent": 348.0,
+    "t": 780
+   }
+  ],
+  "max_miss_streak": 3,
+  "open_release": [
+   165.000000000023,
+   "time"
+  ],
+  "planted": 17,
+  "plants_lost": 14,
+  "profile": "mixed",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 0,
+   "cupped_leaves": 0,
+   "deep_core": 4,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 4,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 3,
+   "quick_nursery": 0,
+   "quick_pull": 4,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 0,
+   "sharpen_bite": 6,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 3,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 2,
+   "wick_draw": 0
+  },
+  "rolls": 423,
+  "seed": 303,
+  "spent": 384.0,
+  "ttk": {
+   "drain_beetle": {
+    "mean": 2.60648148147911,
+    "median": 0.633333333332757,
+    "n": 18
+   },
+   "drain_rat": {
+    "mean": 0.880459770114142,
+    "median": 0.633333333332757,
+    "n": 29
+   },
+   "rat": {
+    "mean": 1.18793103448231,
+    "median": 0.916666666665833,
+    "n": 29
+   },
+   "roach": {
+    "mean": 4.32878787878595,
+    "median": 1.80000000000143,
+    "n": 22
+   }
+  }
+ },
+ {
+  "b2f_gross": 0.0,
+  "b2f_minutes": 0.0,
+  "build": "pilot_shelter",
+  "checks": 1,
+  "cleared_b1f": false,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 0.691222222222162,
+    "species": "sprout",
+    "t": 384.699999999979
+   },
+   {
+    "dormant": false,
+    "grow": 1.0,
+    "species": "sprout",
+    "t": 576.866666666471
+   },
+   {
+    "dormant": false,
+    "grow": 0.66066666666662,
+    "species": "sprout",
+    "t": 676.11666666638
+   },
+   {
+    "dormant": false,
+    "grow": 0.865555555555418,
+    "species": "sprout",
+    "t": 806.349999999595
+   }
+  ],
+  "descend_t": -1.0,
+  "dodges": 40,
+  "end_t": 900.016666666177,
+  "first_fork": -1.0,
+  "first_mature": 535.016666666509,
+  "first_plant": 281.000000000073,
+  "first_spec": -1.0,
+  "gross": 402.0,
+  "marks": [
+   {
+    "albi_hp": 18.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 9.0,
+    "plants": 0,
+    "spent": 11.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 6.0,
+    "floor": "b1f",
+    "gross": 20.0,
+    "plants": 0,
+    "spent": 18.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 16.9,
+    "bank": 3.0,
+    "floor": "b1f",
+    "gross": 32.0,
+    "plants": 0,
+    "spent": 33.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 16.9,
+    "bank": 10.0,
+    "floor": "b1f",
+    "gross": 48.0,
+    "plants": 0,
+    "spent": 42.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 15.9,
+    "bank": 9.0,
+    "floor": "b1f",
+    "gross": 74.0,
+    "plants": 1,
+    "spent": 69.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 3.0,
+    "floor": "b1f",
+    "gross": 107.0,
+    "plants": 1,
+    "spent": 108.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 12.0,
+    "floor": "b1f",
+    "gross": 136.0,
+    "plants": 1,
+    "spent": 128.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 12.0,
+    "floor": "b1f",
+    "gross": 170.0,
+    "plants": 1,
+    "spent": 162.0,
+    "t": 480
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 6.0,
+    "floor": "b1f",
+    "gross": 202.0,
+    "plants": 1,
+    "spent": 200.0,
+    "t": 540
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 14.0,
+    "floor": "b1f",
+    "gross": 237.0,
+    "plants": 1,
+    "spent": 227.0,
+    "t": 600
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 1.0,
+    "floor": "b1f",
+    "gross": 273.0,
+    "plants": 1,
+    "spent": 276.0,
+    "t": 660
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 23.0,
+    "floor": "b1f",
+    "gross": 299.0,
+    "plants": 1,
+    "spent": 280.0,
+    "t": 720
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 1.0,
+    "floor": "b1f",
+    "gross": 335.0,
+    "plants": 1,
+    "spent": 338.0,
+    "t": 780
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 372.0,
+    "plants": 1,
+    "spent": 374.0,
+    "t": 840
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 32.0,
+    "floor": "b1f",
+    "gross": 402.0,
+    "plants": 1,
+    "spent": 374.0,
+    "t": 900
+   }
+  ],
+  "max_miss_streak": 2,
+  "open_release": [
+   165.000000000023,
+   "time"
+  ],
+  "planted": 5,
+  "plants_lost": 4,
+  "profile": "damage_first",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 3,
+   "cupped_leaves": 0,
+   "deep_core": 0,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 0,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 3,
+   "quick_nursery": 0,
+   "quick_pull": 0,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 3,
+   "sharpen_bite": 13,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 0,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 0,
+   "wick_draw": 0
+  },
+  "rolls": 257,
+  "seed": 11,
+  "spent": 374.0,
+  "ttk": {
+   "rat": {
+    "mean": 0.984259259259219,
+    "median": 0.816666666667317,
+    "n": 18
+   },
+   "roach": {
+    "mean": 5.76428571428075,
+    "median": 5.499999999995,
+    "n": 7
+   }
+  }
+ },
+ {
+  "b2f_gross": 0.0,
+  "b2f_minutes": 0.0,
+  "build": "pilot_shelter",
+  "checks": 0,
+  "cleared_b1f": false,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 0.781555555555455,
+    "species": "sprout",
+    "t": 393.749999999971
+   },
+   {
+    "dormant": false,
+    "grow": 0.689333333333274,
+    "species": "sprout",
+    "t": 497.416666666543
+   },
+   {
+    "dormant": false,
+    "grow": 0.741444444444362,
+    "species": "sprout",
+    "t": 611.233333333106
+   },
+   {
+    "dormant": false,
+    "grow": 0.85011111111098,
+    "species": "sprout",
+    "t": 739.03333333299
+   },
+   {
+    "dormant": false,
+    "grow": 0.683888888888832,
+    "species": "sprout",
+    "t": 842.099999999563
+   }
+  ],
+  "descend_t": -1.0,
+  "dodges": 41,
+  "end_t": 900.016666666177,
+  "first_fork": -1.0,
+  "first_mature": -1.0,
+  "first_plant": 276.500000000077,
+  "first_spec": -1.0,
+  "gross": 396.0,
+  "marks": [
+   {
+    "albi_hp": 19.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 9.0,
+    "plants": 0,
+    "spent": 11.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 7.0,
+    "floor": "b1f",
+    "gross": 21.0,
+    "plants": 0,
+    "spent": 18.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 5.0,
+    "floor": "b1f",
+    "gross": 34.0,
+    "plants": 0,
+    "spent": 33.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 51.0,
+    "plants": 0,
+    "spent": 53.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 12.0,
+    "floor": "b1f",
+    "gross": 77.0,
+    "plants": 1,
+    "spent": 69.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 5.0,
+    "floor": "b1f",
+    "gross": 109.0,
+    "plants": 1,
+    "spent": 108.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 15.0,
+    "floor": "b1f",
+    "gross": 139.0,
+    "plants": 1,
+    "spent": 128.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 11.0,
+    "floor": "b1f",
+    "gross": 169.0,
+    "plants": 1,
+    "spent": 162.0,
+    "t": 480
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 5.0,
+    "floor": "b1f",
+    "gross": 205.0,
+    "plants": 1,
+    "spent": 204.0,
+    "t": 540
+   },
+   {
+    "albi_hp": 16.9,
+    "bank": 17.0,
+    "floor": "b1f",
+    "gross": 238.0,
+    "plants": 1,
+    "spent": 225.0,
+    "t": 600
+   },
+   {
+    "albi_hp": 16.9,
+    "bank": 23.0,
+    "floor": "b1f",
+    "gross": 271.0,
+    "plants": 1,
+    "spent": 252.0,
+    "t": 660
+   },
+   {
+    "albi_hp": 16.9,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 304.0,
+    "plants": 1,
+    "spent": 306.0,
+    "t": 720
+   },
+   {
+    "albi_hp": 16.9,
+    "bank": 28.0,
+    "floor": "b1f",
+    "gross": 334.0,
+    "plants": 1,
+    "spent": 310.0,
+    "t": 780
+   },
+   {
+    "albi_hp": 16.9,
+    "bank": 31.0,
+    "floor": "b1f",
+    "gross": 367.0,
+    "plants": 1,
+    "spent": 340.0,
+    "t": 840
+   },
+   {
+    "albi_hp": 15.9,
+    "bank": 24.0,
+    "floor": "b1f",
+    "gross": 396.0,
+    "plants": 1,
+    "spent": 376.0,
+    "t": 900
+   }
+  ],
+  "max_miss_streak": 3,
+  "open_release": [
+   165.000000000023,
+   "time"
+  ],
+  "planted": 6,
+  "plants_lost": 5,
+  "profile": "damage_first",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 3,
+   "cupped_leaves": 0,
+   "deep_core": 0,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 0,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 3,
+   "quick_nursery": 0,
+   "quick_pull": 0,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 3,
+   "sharpen_bite": 13,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 0,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 0,
+   "wick_draw": 0
+  },
+  "rolls": 257,
+  "seed": 22,
+  "spent": 376.0,
+  "ttk": {
+   "rat": {
+    "mean": 0.853571428571408,
+    "median": 0.81666666666662,
+    "n": 14
+   },
+   "roach": {
+    "mean": 6.42222222221681,
+    "median": 8.08333333332598,
+    "n": 9
+   }
+  }
+ },
+ {
+  "b2f_gross": 0.0,
+  "b2f_minutes": 0.0,
+  "build": "pilot_shelter",
+  "checks": 0,
+  "cleared_b1f": false,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 0.741444444444362,
+    "species": "sprout",
+    "t": 392.733333333305
+   },
+   {
+    "dormant": false,
+    "grow": 0.729999999999922,
+    "species": "sprout",
+    "t": 506.516666666535
+   },
+   {
+    "dormant": false,
+    "grow": 0.724333333333258,
+    "species": "sprout",
+    "t": 615.666666666435
+   },
+   {
+    "dormant": false,
+    "grow": 0.780666666666567,
+    "species": "sprout",
+    "t": 733.116666666329
+   },
+   {
+    "dormant": false,
+    "grow": 0.778555555555456,
+    "species": "sprout",
+    "t": 850.299999999555
+   }
+  ],
+  "descend_t": -1.0,
+  "dodges": 52,
+  "end_t": 900.016666666177,
+  "first_fork": -1.0,
+  "first_mature": -1.0,
+  "first_plant": 281.500000000073,
+  "first_spec": -1.0,
+  "gross": 389.0,
+  "marks": [
+   {
+    "albi_hp": 19.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 9.0,
+    "plants": 0,
+    "spent": 11.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 7.0,
+    "floor": "b1f",
+    "gross": 21.0,
+    "plants": 0,
+    "spent": 18.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 4.0,
+    "floor": "b1f",
+    "gross": 33.0,
+    "plants": 0,
+    "spent": 33.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 51.0,
+    "plants": 0,
+    "spent": 53.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 12.0,
+    "floor": "b1f",
+    "gross": 77.0,
+    "plants": 1,
+    "spent": 69.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 1.0,
+    "floor": "b1f",
+    "gross": 105.0,
+    "plants": 1,
+    "spent": 108.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 12.0,
+    "floor": "b1f",
+    "gross": 136.0,
+    "plants": 1,
+    "spent": 128.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 11.0,
+    "floor": "b1f",
+    "gross": 169.0,
+    "plants": 1,
+    "spent": 162.0,
+    "t": 480
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 20.0,
+    "floor": "b1f",
+    "gross": 200.0,
+    "plants": 1,
+    "spent": 184.0,
+    "t": 540
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 11.0,
+    "floor": "b1f",
+    "gross": 232.0,
+    "plants": 1,
+    "spent": 225.0,
+    "t": 600
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 15.0,
+    "floor": "b1f",
+    "gross": 263.0,
+    "plants": 1,
+    "spent": 252.0,
+    "t": 660
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 20.0,
+    "floor": "b1f",
+    "gross": 294.0,
+    "plants": 1,
+    "spent": 278.0,
+    "t": 720
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 16.0,
+    "floor": "b1f",
+    "gross": 322.0,
+    "plants": 1,
+    "spent": 310.0,
+    "t": 780
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 18.0,
+    "floor": "b1f",
+    "gross": 354.0,
+    "plants": 1,
+    "spent": 340.0,
+    "t": 840
+   },
+   {
+    "albi_hp": 14.0,
+    "bank": 17.0,
+    "floor": "b1f",
+    "gross": 389.0,
+    "plants": 1,
+    "spent": 376.0,
+    "t": 900
+   }
+  ],
+  "max_miss_streak": 3,
+  "open_release": [
+   165.000000000023,
+   "time"
+  ],
+  "planted": 6,
+  "plants_lost": 5,
+  "profile": "damage_first",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 3,
+   "cupped_leaves": 0,
+   "deep_core": 0,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 0,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 3,
+   "quick_nursery": 0,
+   "quick_pull": 0,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 3,
+   "sharpen_bite": 13,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 0,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 0,
+   "wick_draw": 0
+  },
+  "rolls": 272,
+  "seed": 33,
+  "spent": 376.0,
+  "ttk": {
+   "rat": {
+    "mean": 0.867777777777565,
+    "median": 0.81666666666662,
+    "n": 15
+   },
+   "roach": {
+    "mean": 6.6062499999945,
+    "median": 8.98333333332516,
+    "n": 8
+   }
+  }
+ },
+ {
+  "b2f_gross": 0.0,
+  "b2f_minutes": 0.0,
+  "build": "pilot_shelter",
+  "checks": 0,
+  "cleared_b1f": false,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 0.700888888888824,
+    "species": "sprout",
+    "t": 381.649999999982
+   },
+   {
+    "dormant": false,
+    "grow": 0.693555555555494,
+    "species": "sprout",
+    "t": 486.049999999887
+   },
+   {
+    "dormant": false,
+    "grow": 0.833888888888765,
+    "species": "sprout",
+    "t": 611.599999999772
+   },
+   {
+    "dormant": false,
+    "grow": 0.700666666666602,
+    "species": "sprout",
+    "t": 717.116666666343
+   },
+   {
+    "dormant": false,
+    "grow": 0.79044444444434,
+    "species": "sprout",
+    "t": 836.083333332902
+   }
+  ],
+  "descend_t": -1.0,
+  "dodges": 32,
+  "end_t": 900.016666666177,
+  "first_fork": -1.0,
+  "first_mature": -1.0,
+  "first_plant": 276.500000000077,
+  "first_spec": -1.0,
+  "gross": 381.0,
+  "marks": [
+   {
+    "albi_hp": 19.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 9.0,
+    "plants": 0,
+    "spent": 11.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 7.0,
+    "floor": "b1f",
+    "gross": 21.0,
+    "plants": 0,
+    "spent": 18.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 8.0,
+    "floor": "b1f",
+    "gross": 37.0,
+    "plants": 0,
+    "spent": 33.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 51.0,
+    "plants": 0,
+    "spent": 53.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 12.0,
+    "floor": "b1f",
+    "gross": 77.0,
+    "plants": 1,
+    "spent": 69.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 7.0,
+    "floor": "b1f",
+    "gross": 111.0,
+    "plants": 1,
+    "spent": 108.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 13.0,
+    "floor": "b1f",
+    "gross": 137.0,
+    "plants": 1,
+    "spent": 128.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 16.0,
+    "bank": 16.0,
+    "floor": "b1f",
+    "gross": 174.0,
+    "plants": 1,
+    "spent": 162.0,
+    "t": 480
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 3.0,
+    "floor": "b1f",
+    "gross": 203.0,
+    "plants": 1,
+    "spent": 204.0,
+    "t": 540
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 13.0,
+    "floor": "b1f",
+    "gross": 234.0,
+    "plants": 1,
+    "spent": 225.0,
+    "t": 600
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 19.0,
+    "floor": "b1f",
+    "gross": 267.0,
+    "plants": 1,
+    "spent": 252.0,
+    "t": 660
+   },
+   {
+    "albi_hp": 14.0,
+    "bank": 16.0,
+    "floor": "b1f",
+    "gross": 294.0,
+    "plants": 1,
+    "spent": 282.0,
+    "t": 720
+   },
+   {
+    "albi_hp": 14.0,
+    "bank": 17.0,
+    "floor": "b1f",
+    "gross": 323.0,
+    "plants": 1,
+    "spent": 310.0,
+    "t": 780
+   },
+   {
+    "albi_hp": 14.0,
+    "bank": 11.0,
+    "floor": "b1f",
+    "gross": 351.0,
+    "plants": 1,
+    "spent": 344.0,
+    "t": 840
+   },
+   {
+    "albi_hp": 14.0,
+    "bank": 9.0,
+    "floor": "b1f",
+    "gross": 381.0,
+    "plants": 1,
+    "spent": 376.0,
+    "t": 900
+   }
+  ],
+  "max_miss_streak": 3,
+  "open_release": [
+   165.000000000023,
+   "time"
+  ],
+  "planted": 6,
+  "plants_lost": 5,
+  "profile": "damage_first",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 3,
+   "cupped_leaves": 0,
+   "deep_core": 0,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 0,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 3,
+   "quick_nursery": 0,
+   "quick_pull": 0,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 3,
+   "sharpen_bite": 13,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 0,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 0,
+   "wick_draw": 0
+  },
+  "rolls": 246,
+  "seed": 101,
+  "spent": 376.0,
+  "ttk": {
+   "rat": {
+    "mean": 0.96888888888889,
+    "median": 0.816666666667317,
+    "n": 15
+   },
+   "roach": {
+    "mean": 7.43333333332677,
+    "median": 9.09999999999172,
+    "n": 7
+   }
+  }
+ },
+ {
+  "b2f_gross": 0.0,
+  "b2f_minutes": 0.0,
+  "build": "pilot_shelter",
+  "checks": 0,
+  "cleared_b1f": false,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 0.849444444444314,
+    "species": "sprout",
+    "t": 407.933333333291
+   },
+   {
+    "dormant": false,
+    "grow": 0.732666666666588,
+    "species": "sprout",
+    "t": 517.916666666524
+   },
+   {
+    "dormant": false,
+    "grow": 0.668111111111061,
+    "species": "sprout",
+    "t": 618.2333333331
+   },
+   {
+    "dormant": false,
+    "grow": 0.771666666666571,
+    "species": "sprout",
+    "t": 734.266666666328
+   },
+   {
+    "dormant": false,
+    "grow": 0.741888888888806,
+    "species": "sprout",
+    "t": 854.799999999551
+   }
+  ],
+  "descend_t": -1.0,
+  "dodges": 29,
+  "end_t": 900.016666666177,
+  "first_fork": -1.0,
+  "first_mature": -1.0,
+  "first_plant": 280.500000000074,
+  "first_spec": -1.0,
+  "gross": 391.0,
+  "marks": [
+   {
+    "albi_hp": 19.0,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 9.0,
+    "plants": 0,
+    "spent": 11.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 7.0,
+    "floor": "b1f",
+    "gross": 21.0,
+    "plants": 0,
+    "spent": 18.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 19.0,
+    "bank": 6.0,
+    "floor": "b1f",
+    "gross": 35.0,
+    "plants": 0,
+    "spent": 33.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 3.0,
+    "floor": "b1f",
+    "gross": 52.0,
+    "plants": 0,
+    "spent": 53.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 17.0,
+    "bank": 12.0,
+    "floor": "b1f",
+    "gross": 77.0,
+    "plants": 1,
+    "spent": 69.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 13.0,
+    "floor": "b1f",
+    "gross": 103.0,
+    "plants": 1,
+    "spent": 94.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 13.0,
+    "floor": "b1f",
+    "gross": 137.0,
+    "plants": 1,
+    "spent": 128.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 17.0,
+    "floor": "b1f",
+    "gross": 175.0,
+    "plants": 1,
+    "spent": 162.0,
+    "t": 480
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 3.0,
+    "floor": "b1f",
+    "gross": 203.0,
+    "plants": 1,
+    "spent": 204.0,
+    "t": 540
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 12.0,
+    "floor": "b1f",
+    "gross": 233.0,
+    "plants": 1,
+    "spent": 225.0,
+    "t": 600
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 15.0,
+    "floor": "b1f",
+    "gross": 263.0,
+    "plants": 1,
+    "spent": 252.0,
+    "t": 660
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 22.0,
+    "floor": "b1f",
+    "gross": 296.0,
+    "plants": 1,
+    "spent": 278.0,
+    "t": 720
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 20.0,
+    "floor": "b1f",
+    "gross": 326.0,
+    "plants": 1,
+    "spent": 310.0,
+    "t": 780
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 24.0,
+    "floor": "b1f",
+    "gross": 360.0,
+    "plants": 1,
+    "spent": 340.0,
+    "t": 840
+   },
+   {
+    "albi_hp": 15.0,
+    "bank": 19.0,
+    "floor": "b1f",
+    "gross": 391.0,
+    "plants": 1,
+    "spent": 376.0,
+    "t": 900
+   }
+  ],
+  "max_miss_streak": 2,
+  "open_release": [
+   165.000000000023,
+   "time"
+  ],
+  "planted": 6,
+  "plants_lost": 5,
+  "profile": "damage_first",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 3,
+   "cupped_leaves": 0,
+   "deep_core": 0,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 0,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 3,
+   "quick_nursery": 0,
+   "quick_pull": 0,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 3,
+   "sharpen_bite": 13,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 0,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 0,
+   "wick_draw": 0
+  },
+  "rolls": 249,
+  "seed": 202,
+  "spent": 376.0,
+  "ttk": {
+   "rat": {
+    "mean": 0.854545454545438,
+    "median": 0.81666666666662,
+    "n": 11
+   },
+   "roach": {
+    "mean": 7.82619047618372,
+    "median": 10.5499999999904,
+    "n": 7
+   }
+  }
+ },
+ {
+  "b2f_gross": 0.0,
+  "b2f_minutes": 0.0,
+  "build": "pilot_shelter",
+  "checks": 0,
+  "cleared_b1f": false,
+  "dead_t": -1.0,
+  "deaths": [
+   {
+    "dormant": false,
+    "grow": 0.695888888888826,
+    "species": "sprout",
+    "t": 389.399999999975
+   },
+   {
+    "dormant": false,
+    "grow": 0.70988888888882,
+    "species": "sprout",
+    "t": 495.999999999878
+   },
+   {
+    "dormant": false,
+    "grow": 0.810555555555442,
+    "species": "sprout",
+    "t": 617.599999999767
+   },
+   {
+    "dormant": false,
+    "grow": 0.803111111111001,
+    "species": "sprout",
+    "t": 742.483333332987
+   },
+   {
+    "dormant": false,
+    "grow": 0.76744444444435,
+    "species": "sprout",
+    "t": 857.633333332882
+   }
+  ],
+  "descend_t": -1.0,
+  "dodges": 37,
+  "end_t": 900.016666666177,
+  "first_fork": -1.0,
+  "first_mature": -1.0,
+  "first_plant": 285.000000000069,
+  "first_spec": -1.0,
+  "gross": 387.0,
+  "marks": [
+   {
+    "albi_hp": 19.0,
+    "bank": 1.0,
+    "floor": "b1f",
+    "gross": 8.0,
+    "plants": 0,
+    "spent": 11.0,
+    "t": 60
+   },
+   {
+    "albi_hp": 18.0,
+    "bank": 5.0,
+    "floor": "b1f",
+    "gross": 19.0,
+    "plants": 0,
+    "spent": 18.0,
+    "t": 120
+   },
+   {
+    "albi_hp": 16.9,
+    "bank": 7.0,
+    "floor": "b1f",
+    "gross": 28.0,
+    "plants": 0,
+    "spent": 25.0,
+    "t": 180
+   },
+   {
+    "albi_hp": 16.9,
+    "bank": 7.0,
+    "floor": "b1f",
+    "gross": 45.0,
+    "plants": 0,
+    "spent": 42.0,
+    "t": 240
+   },
+   {
+    "albi_hp": 15.9,
+    "bank": 6.0,
+    "floor": "b1f",
+    "gross": 71.0,
+    "plants": 1,
+    "spent": 69.0,
+    "t": 300
+   },
+   {
+    "albi_hp": 15.9,
+    "bank": 8.0,
+    "floor": "b1f",
+    "gross": 112.0,
+    "plants": 1,
+    "spent": 108.0,
+    "t": 360
+   },
+   {
+    "albi_hp": 15.9,
+    "bank": 2.0,
+    "floor": "b1f",
+    "gross": 142.0,
+    "plants": 1,
+    "spent": 144.0,
+    "t": 420
+   },
+   {
+    "albi_hp": 15.9,
+    "bank": 17.0,
+    "floor": "b1f",
+    "gross": 175.0,
+    "plants": 1,
+    "spent": 162.0,
+    "t": 480
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 11.0,
+    "floor": "b1f",
+    "gross": 211.0,
+    "plants": 1,
+    "spent": 204.0,
+    "t": 540
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 19.0,
+    "floor": "b1f",
+    "gross": 240.0,
+    "plants": 1,
+    "spent": 225.0,
+    "t": 600
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 22.0,
+    "floor": "b1f",
+    "gross": 270.0,
+    "plants": 1,
+    "spent": 252.0,
+    "t": 660
+   },
+   {
+    "albi_hp": 14.9,
+    "bank": 24.0,
+    "floor": "b1f",
+    "gross": 298.0,
+    "plants": 1,
+    "spent": 278.0,
+    "t": 720
+   },
+   {
+    "albi_hp": 16.8,
+    "bank": 19.0,
+    "floor": "b1f",
+    "gross": 325.0,
+    "plants": 1,
+    "spent": 310.0,
+    "t": 780
+   },
+   {
+    "albi_hp": 15.8,
+    "bank": 17.0,
+    "floor": "b1f",
+    "gross": 353.0,
+    "plants": 1,
+    "spent": 340.0,
+    "t": 840
+   },
+   {
+    "albi_hp": 15.8,
+    "bank": 15.0,
+    "floor": "b1f",
+    "gross": 387.0,
+    "plants": 1,
+    "spent": 376.0,
+    "t": 900
+   }
+  ],
+  "max_miss_streak": 2,
+  "open_release": [
+   165.000000000023,
+   "time"
+  ],
+  "planted": 6,
+  "plants_lost": 5,
+  "profile": "damage_first",
+  "ranks": {
+   "attractor": 0,
+   "bristle_rind": 0,
+   "bulb_skin": 0,
+   "compost_yield": 0,
+   "crushing_bite": 3,
+   "cupped_leaves": 0,
+   "deep_core": 0,
+   "deep_graft": 0,
+   "digestion_speed": 0,
+   "fast_germination": 0,
+   "feeder_roots": 0,
+   "flexible_stalk": 0,
+   "graft_cost": 0,
+   "grower_hardy": 0,
+   "heart_scent": 0,
+   "hunters_focus": 0,
+   "long_vine": 0,
+   "needle_barbs": 0,
+   "needle_range": 0,
+   "needle_rate": 0,
+   "quick_chew": 0,
+   "quick_jaws": 3,
+   "quick_nursery": 0,
+   "quick_pull": 0,
+   "root_network": 0,
+   "root_reach": 0,
+   "sap_channels": 0,
+   "seal_wounds": 0,
+   "second_snap": 0,
+   "serrated_teeth": 3,
+   "sharpen_bite": 13,
+   "spawn_rate": 0,
+   "split_husk": 0,
+   "spore_attractor": 0,
+   "sprout_hardy": 0,
+   "sprout_reach": 0,
+   "sprout_thorns": 0,
+   "storage_bulb": 0,
+   "tank_bulk": 0,
+   "tank_guard": 0,
+   "tank_spines": 0,
+   "thicken_rind": 0,
+   "tough_petals": 0,
+   "upkeep_efficiency": 0,
+   "vine_capacity": 0,
+   "wick_draw": 0
+  },
+  "rolls": 260,
+  "seed": 303,
+  "spent": 376.0,
+  "ttk": {
+   "rat": {
+    "mean": 1.05128205128185,
+    "median": 0.816666666667317,
+    "n": 13
+   },
+   "roach": {
+    "mean": 4.57499999999647,
+    "median": 1.63333333333463,
+    "n": 12
+   }
+  }
+ }
+]

@@ -551,7 +551,9 @@ func _melee(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power: float)
 	events.append({"fx": "plant_bite", "id": c["id"], "pos": cand[0]["pos"], "floor": f["id"], "end": end["end"], "species": c["species"]})
 	for k: int in n:
 		var e: Dictionary = cand[k]
-		var dmg: float = float(pc["damage"]) * power * (1.0 if k == 0 else 0.5 if c["species"] == "tank_hook" else 1.0)
+		if not hit_check(f, e, c):
+			continue  # dodged (pilot only; the live game always lands)
+		var dmg: float = float(pc["damage"]) * power * (1.0 if k == 0 else 0.5 if c["species"] == "tank_hook" else 1.0) * attack_mult(c, e)
 		if c["species"] == "tank_hook" and k == 0:
 			e["pinned"] = float(pc["pin"])
 		var was: bool = f["enemies"].has(e)
@@ -570,8 +572,8 @@ func _ranged(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power: float
 		return
 	c["timers"][i] = float(pc["cooldown"])
 	var d: float = end["pos"].distance_to(e["pos"])
-	f["shots"].append({"from": end["pos"], "target": e["id"], "dmg": float(pc["damage"]) * power, "eta": d / float(pc["shot_speed"]),
-			"plant": c["id"], "end": end["end"], "to": e["pos"]})
+	f["shots"].append({"from": end["pos"], "target": e["id"], "dmg": float(pc["damage"]) * power * attack_mult(c, e), "eta": d / float(pc["shot_speed"]),
+			"plant": c["id"], "end": end["end"], "to": e["pos"], "hit": hit_check(f, e, c)})
 	events.append({"fx": "spit", "pos": end["pos"], "to": e["pos"], "end": end["end"], "power": power, "id": c["id"], "floor": f["id"]})
 	_engage(f)
 
@@ -866,6 +868,17 @@ func evolve_tank(id: int, sun_amt: float, mana_amt: float) -> String:
 	c["energy_mix"].append({"to": form, "sun": sun_amt, "mana": mana_amt})
 	_become(f, c, form)
 	return ""
+
+
+## Pilot hooks (progression pilot 77.67): does this attack land against this mob, and a landed-damage multiplier.
+## The live game always lands (no roll, no RNG draw), so these change nothing unless a subclass overrides them.
+## who: "albi" or the attacking plant's dictionary.
+func hit_check(_f: Dictionary, _e: Dictionary, _who: Variant) -> bool:
+	return true
+
+
+func attack_mult(_who: Variant, _e: Dictionary) -> float:
+	return 1.0
 
 
 ## 77.66: the stats one plant actually uses (its species row; RtSim7 adds that unit's own upgrades).

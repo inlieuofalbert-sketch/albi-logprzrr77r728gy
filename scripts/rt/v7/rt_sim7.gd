@@ -988,6 +988,8 @@ func unit_pc(c: Dictionary) -> Dictionary:
 		if r <= 0:
 			continue
 		var d: Dictionary = micro_def(id)
+		if not d.has("values"):
+			continue  # not a ranked stat row (the 77.67 pilot's paths apply themselves)
 		var stat: String = String(d["stat"])
 		if stat == "hp":
 			continue  # HP lives on the unit (max_hp), raised once at purchase
@@ -1715,14 +1717,16 @@ func _resolve_strike(f: Dictionary, c: Dictionary, st: Dictionary) -> void:
 		var mz: Array = strike_cfg(String(c["species"]))["muzzles_ground"][int(st["facing"])]
 		var from: Vector2 = at + Vector2(float(mz[0]), float(mz[1]))
 		var d: float = from.distance_to(e["pos"])
-		f["shots"].append({"from": from, "target": e["id"], "dmg": float(pc["damage"]) * power, "eta": d / float(pc["shot_speed"]),
-				"plant": c["id"], "end": String(st.get("end", "only")), "to": e["pos"], "no": int(st["no"])})
+		f["shots"].append({"from": from, "target": e["id"], "dmg": float(pc["damage"]) * power * attack_mult(c, e), "eta": d / float(pc["shot_speed"]),
+				"plant": c["id"], "end": String(st.get("end", "only")), "to": e["pos"], "no": int(st["no"]), "hit": hit_check(f, e, c)})
 		events.append({"fx": "spit", "pos": from, "to": e["pos"], "end": String(st.get("end", "only")), "power": power, "id": c["id"], "floor": f["id"], "muzzle": true, "facing": int(st["facing"]), "no": int(st["no"]), "root": at})
 		return
 	events.append({"fx": "plant_bite", "id": c["id"], "pos": e["pos"], "floor": f["id"], "end": String(st.get("end", "only")), "species": c["species"], "facing": int(st["facing"]), "no": int(st["no"]), "contact": true, "power": power, "root": at})
+	if not hit_check(f, e, c):
+		return  # dodged at release (pilot only)
 	events.append({"fx": "strike_hit", "id": c["id"], "floor": f["id"], "no": int(st["no"]), "species": c["species"]})
 	var was: bool = f["enemies"].has(e)
-	_hurt(f, e, float(pc["damage"]) * power, "plant")
+	_hurt(f, e, float(pc["damage"]) * power * attack_mult(c, e), "plant")
 	if was and not f["enemies"].has(e):
 		c["kills"] = int(c["kills"]) + 1
 
@@ -1738,7 +1742,7 @@ func _drop_strike(c: Dictionary, why: String, key: String = "strike") -> void:
 func _shots(f: Dictionary, dt: float) -> void:
 	var due: Array = []
 	for sh: Dictionary in f["shots"]:
-		if sh.has("no") and float(sh["eta"]) - dt <= 0.0:
+		if sh.has("no") and float(sh["eta"]) - dt <= 0.0 and bool(sh.get("hit", true)):
 			for e: Dictionary in f["enemies"]:
 				if int(e["id"]) == int(sh["target"]):
 					due.append(sh)

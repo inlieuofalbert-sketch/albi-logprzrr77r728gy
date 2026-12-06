@@ -1,0 +1,185 @@
+[
+ {
+  "fixture": "light",
+  "idempotent": true,
+  "loads_in_pilot": true,
+  "original_loads_in_live": true,
+  "plan": {
+   "already": false,
+   "flags": [
+    "Fast Germination rank 2 (-25% growth, 11 Morsels paid) has no matching effect under 150 s growth (the pilot's best is -20% at rank 100). Proposed: same spend, rank 2 (Growth 148 s). Approve, or keep the old percentage as a separate bonus.",
+    "Plant 2: m_sprout_thorns+m_sprout_reach ranks cost 33 but map to p_briar_scout R3 (worth 11). Proposed credit 22 Morsels; needs approval.",
+    "Plant 4 is a seed on the live 6 s timer: proposed keep its own timer (it matures fast once). Approve or restart it on 150 s."
+   ],
+   "ops": [
+    {
+     "effect": "Bite 4.0 dmg",
+     "id": "sharpen_bite",
+     "matches": true,
+     "rank": 3,
+     "what": "keep rank"
+    },
+    {
+     "effect": "Max HP 20",
+     "id": "deep_core",
+     "matches": true,
+     "rank": 0,
+     "what": "keep rank"
+    },
+    {
+     "effect": "Digest 1.2 s",
+     "id": "digestion_speed",
+     "matches": true,
+     "rank": 3,
+     "what": "keep rank"
+    },
+    {
+     "from": 2,
+     "id": "fast_germination",
+     "new_effect": "Growth 148 s (-2%)",
+     "old_effect": "6 s of 8 s (-25%)",
+     "old_spend": 11,
+     "to": 2,
+     "what": "map rank"
+    },
+    {
+     "from": [
+      "m_sprout_thorns R2",
+      "m_sprout_reach R3"
+     ],
+     "new_value": 11,
+     "old_spend": 33,
+     "plant": 2,
+     "to": "p_briar_scout R3",
+     "what": "map unit rows to path (no path chosen)"
+    },
+    {
+     "from": [
+      "m_sprout_hardy R1"
+     ],
+     "new_value": 3,
+     "old_spend": 3,
+     "plant": 2,
+     "to": "p_anchor_stem R1",
+     "what": "map unit rows to path (no path chosen)"
+    },
+    {
+     "grow": 0.5,
+     "grow_time": 6.0,
+     "plant": 4,
+     "what": "keep seed timer"
+    }
+   ]
+  },
+  "second_run": {
+   "already": true,
+   "flags": [],
+   "ops": []
+  },
+  "source_untouched": true
+ },
+ {
+  "fixture": "heavy",
+  "idempotent": true,
+  "loads_in_pilot": true,
+  "original_loads_in_live": true,
+  "plan": {
+   "already": false,
+   "flags": [
+    "Fast Germination rank 2 (-25% growth, 11 Morsels paid) has no matching effect under 150 s growth (the pilot's best is -20% at rank 100). Proposed: same spend, rank 2 (Growth 148 s). Approve, or keep the old percentage as a separate bonus.",
+    "Old form-wide plant tracks: proposed one-time credit of 16 Morsels (their provable spend). Needs approval; nothing is credited automatically.",
+    "Plant 2: m_sprout_thorns+m_sprout_reach ranks cost 33 but map to p_briar_scout R3 (worth 11). Proposed credit 22 Morsels; needs approval.",
+    "Plant 3: m_needle_barbs+m_needle_rate ranks cost 19 but map to p_pin_cushion R2 (worth 7). Proposed credit 12 Morsels; needs approval.",
+    "Plant 4 is a seed on the live 6 s timer: proposed keep its own timer (it matures fast once). Approve or restart it on 150 s."
+   ],
+   "ops": [
+    {
+     "effect": "Bite 4.0 dmg",
+     "id": "sharpen_bite",
+     "matches": true,
+     "rank": 3,
+     "what": "keep rank"
+    },
+    {
+     "effect": "Max HP 20",
+     "id": "deep_core",
+     "matches": true,
+     "rank": 0,
+     "what": "keep rank"
+    },
+    {
+     "effect": "Digest 1.2 s",
+     "id": "digestion_speed",
+     "matches": true,
+     "rank": 3,
+     "what": "keep rank"
+    },
+    {
+     "from": 2,
+     "id": "fast_germination",
+     "new_effect": "Growth 148 s (-2%)",
+     "old_effect": "6 s of 8 s (-25%)",
+     "old_spend": 11,
+     "to": 2,
+     "what": "map rank"
+    },
+    {
+     "id": "sprout_thorns",
+     "provable_spend": 11,
+     "rank": 2,
+     "what": "retire form-wide rank (not copied to units)"
+    },
+    {
+     "id": "tank_bulk",
+     "provable_spend": 5,
+     "rank": 1,
+     "what": "retire form-wide rank (not copied to units)"
+    },
+    {
+     "from": [
+      "m_sprout_thorns R2",
+      "m_sprout_reach R3"
+     ],
+     "new_value": 11,
+     "old_spend": 33,
+     "plant": 2,
+     "to": "p_briar_scout R3",
+     "what": "map unit rows to path (no path chosen)"
+    },
+    {
+     "from": [
+      "m_sprout_hardy R1"
+     ],
+     "new_value": 3,
+     "old_spend": 3,
+     "plant": 2,
+     "to": "p_anchor_stem R1",
+     "what": "map unit rows to path (no path chosen)"
+    },
+    {
+     "from": [
+      "m_needle_barbs R2",
+      "m_needle_rate R1"
+     ],
+     "new_value": 7,
+     "old_spend": 19,
+     "plant": 3,
+     "to": "p_pin_cushion R2",
+     "what": "map unit rows to path (no path chosen)"
+    },
+    {
+     "grow": 0.5,
+     "grow_time": 6.0,
+     "plant": 4,
+     "what": "keep seed timer"
+    }
+   ]
+  },
+  "second_run": {
+   "already": true,
+   "flags": [],
+   "ops": []
+  },
+  "source_untouched": true
+ }
+]

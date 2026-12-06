@@ -44,7 +44,11 @@ func new_run(inherited: Dictionary) -> void:
 	super.new_run(inherited)
 	var keep: String = s5().feed_variant
 	var sd: int = int(OS.get_environment("RT_SEED")) if OS.has_environment("RT_SEED") else int(Time.get_ticks_usec() % 100000)
-	sim = RtSim7.new(_cfg_v2(), sd, _load_hive())
+	# 77.67: the progression pilot is isolated: only RT_PILOT=1 or the pilot build's project setting switches it on
+	if pilot_on():
+		sim = RtSimPilot.new(_cfg_v2(), sd, _load_hive())
+	else:
+		sim = RtSim7.new(_cfg_v2(), sd, _load_hive())
 	s5().feed_variant = keep
 	if OS.has_environment("RT_OVERLAY"):
 		show_bounds = true
@@ -80,6 +84,10 @@ func sim_tick() -> void:
 
 ## Cue events are read here (not only in sim_tick) so commands outside the tick (Compost, Graft, release keys)
 ## are seen too; each event is handled once (events can survive a frame on other floors).
+static func pilot_on() -> bool:
+	return OS.get_environment("RT_PILOT") == "1" or bool(ProjectSettings.get_setting("albi/progression_pilot", false))
+
+
 func _consume_events() -> void:
 	_p8_events()
 	if sim != null and s7() != null:
@@ -87,6 +95,8 @@ func _consume_events() -> void:
 			if not ev.has("_cued"):
 				ev["_cued"] = true
 				_on_cue_event(ev)
+				if String(ev["fx"]) == "dodged" and String(ev.get("floor", shown_floor()["id"])) == String(shown_floor()["id"]):
+					_float(ev["pos"] + Vector2(0, -56), "Dodged", Color(0.82, 0.9, 1.0))
 	super._consume_events()
 
 

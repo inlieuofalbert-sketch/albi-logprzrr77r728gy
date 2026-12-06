@@ -1,0 +1,80 @@
+{
+ "_note": "77.67 progression pilot (isolated: only RtSimPilot reads this; the live game is unchanged). Every number is a pilot setting from the Director tabs of the balance sheet, not an approved balance value.",
+ "version": "pilot_v1",
+ "phases": {"A": true, "B": true, "C": true},
+ "curves": {
+  "Cheap": {"c0": 3, "k": 10, "p": 1.5},
+  "Standard": {"c0": 4, "k": 10, "p": 1.6},
+  "Premium": {"c0": 6, "k": 8, "p": 1.7}
+ },
+ "anchored": {
+  "_note": "Phase A. Ranks 1-3 keep the live effects and prices exactly; later ranks continue on the Standard curve's shape, scaled from the last live price, with a small per-rank gain and a milestone bonus every 10 ranks.",
+  "sharpen_bite": {"max": 100, "values": [3, 4, 5, 6], "costs": [5, 8, 12], "per_rank": 0.03, "milestone_every": 10, "milestone_bonus": 0.25, "curve": "Standard"},
+  "deep_core": {"max": 100, "values": [100, 110, 120, 130], "costs": [5, 9, 15], "per_rank": 2.0, "milestone_every": 10, "milestone_bonus": 10.0, "curve": "Standard"}
+ },
+ "growth": {
+  "_note": "Phase A. Seed 0 s, Sprout 37.5 s, Young 90 s (attacks at half damage), Mature 150 s. Upkeep, evolution and resource production start at maturity (live rules). Fast Germination shortens the growth time snapshotted at planting, to 120 s at best.",
+  "sprout_seconds": 150,
+  "young_at": 0.6,
+  "young_damage_mult": 0.5,
+  "stages": [["Seed", 0.0], ["Sprout", 0.25], ["Young", 0.6], ["Mature", 1.0]],
+  "fast_germination": {"max": 100, "floor_seconds": 120, "k": 25, "curve": "Standard"}
+ },
+ "opening": {
+  "_note": "Phase A. B1F only. The live first-meal gate stays. At most 2 enemies at once until the first Sproutling matures or 165 active seconds pass, whichever comes first; then the cap rises by 1 every 30 s up to the live ramp. No catch-up wave.",
+  "floors": ["b1f"],
+  "cap": 2,
+  "release_active_s": 165,
+  "ramp_step_s": 30
+ },
+ "dodge": {
+  "_note": "Phase B. One roll per eligible attack at release: Albi's bite, a plant's melee strike per target, a Needle shot (the result rides with the shot). Physical misses (target gone) never roll. Corpse drag never rolls. Crit only after a landed hit.",
+  "hit_floor": 0.5,
+  "prey": {
+   "rat": {"dodge": 0.05, "evasive": false},
+   "big_rat": {"dodge": 0.05, "evasive": false},
+   "roach": {"dodge": 0.20, "evasive": true},
+   "drain_rat": {"dodge": 0.12, "evasive": false},
+   "drain_beetle": {"dodge": 0.03, "evasive": false}
+  },
+  "stress_fixture": {"dodge": 0.35, "evasive": true}
+ },
+ "accuracy": {"_note": "Share of dodge removed: A = limit x (1 - e^(-rank/k)). Hit chance = max(hit floor, 1 - dodge x (1 - A)).", "limit": 0.8, "k": 9},
+ "macro": {
+  "_note": "Phase B+C. Field Notebook pair. Both can reach 12. Rank 13 needs a confirmation that makes it the primary path (the rival stops at 12). Rank 25 needs a confirmation (specialization). Bulk buying stops before either.",
+  "support_cap": 12,
+  "primary_at": 13,
+  "spec_at": 25,
+  "tracks": {
+   "hunters_focus": {"label": "Hunter's Focus", "rival": "root_network", "list": "Hunt", "scope": "Albi only", "curve": "Cheap", "max": 100, "icon": "serrated_teeth",
+    "description": "Albi's bites land more often on mobs that dodge. Only his own bites.", "spec_text": "No specialization effect yet (needs the Creative Director)."},
+   "root_network": {"label": "Root Network", "rival": "hunters_focus", "list": "Hive", "scope": "Whole hive (creep coverage)", "curve": "Cheap", "max": 100, "icon": "root_reach", "limit": 0.6, "k": 40,
+    "description": "Wider creep for the whole hive, on top of Root Reach. No new upkeep effect.", "spec_text": "No specialization effect yet (needs the Creative Director)."}
+  }
+ },
+ "micro": {
+  "_note": "Phase C. Per unit, in its click pop-up. Both paths can reach 8. Rank 9 needs a confirmation that makes it the primary path (the rival stops at 8). Rank 15 needs a confirmation (specialization). Bulk buying stops before either. Ranks and choices are kept per family; evolving to another family parks them.",
+  "support_cap": 8,
+  "primary_at": 9,
+  "spec_at": 15,
+  "families": {"sprout": ["sprout"], "needle": ["needle"]},
+  "forms": {
+   "sprout": ["p_briar_scout", "p_anchor_stem"],
+   "needle": ["p_deadeye", "p_pin_cushion", "m_needle_range"]
+  },
+  "paths": {
+   "p_briar_scout": {"family": "sprout", "rival": "p_anchor_stem", "label": "Briar Scout", "curve": "Cheap", "max": 100,
+    "effects": [{"stat": "damage", "per_rank": 0.01, "every": 10, "bonus": 0.1}, {"stat": "reach", "limit": 40, "k": 30}],
+    "spec": {"stat": "damage", "mul": 1.1}, "spec_text": "+10% damage (placeholder until the Creative Director pass)"},
+   "p_anchor_stem": {"family": "sprout", "rival": "p_briar_scout", "label": "Anchor Stem", "curve": "Cheap", "max": 100,
+    "effects": [{"stat": "hp", "per_rank": 0.5, "every": 10, "bonus": 2.0}],
+    "spec": {"stat": "hp", "mul": 1.15}, "spec_text": "+15% max HP (placeholder until the Creative Director pass)"},
+   "p_deadeye": {"family": "needle", "rival": "p_pin_cushion", "label": "Deadeye", "curve": "Cheap", "max": 100,
+    "effects": [{"stat": "accuracy", "limit": 0.8, "k": 9}],
+    "spec": {"evasive_bonus": 0.3}, "spec2_at": 25, "spec2": {"evasive_bonus": 0.5}, "spec_text": "+30% landed damage vs Evasive mobs (+50% from rank 25)"},
+   "p_pin_cushion": {"family": "needle", "rival": "p_deadeye", "label": "Pin Cushion", "curve": "Cheap", "max": 100,
+    "effects": [{"stat": "damage", "per_rank": 0.02, "every": 10, "bonus": 0.15}, {"stat": "cooldown", "mult_limit": 0.65, "k": 25}],
+    "spec": {}, "spec_text": "No specialization effect yet (needs the Creative Director)"}
+  }
+ }
+}

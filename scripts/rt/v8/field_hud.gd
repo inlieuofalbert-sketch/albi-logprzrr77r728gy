@@ -63,6 +63,10 @@ var micro_rows: Array = []  # [{bg, btn, name, rank, next, blbl, id}]
 var micro_open: bool = true  # Esc closes it; selecting a plant opens it again
 var micro_armed: String = ""  # "<plant id>:<upgrade id>" waiting for the confirm tap
 var scopes: Dictionary = {}  # macro upgrade id -> who it affects
+# 77.67 progression pilot (only when the sim is RtSimPilot): bulk-buy amount shared by the notebook and the pop-up
+const BULKS: Array = [1, 5, 10, -1]
+var bulk_n: int = 1
+var pilot_merged: bool = false
 
 # notebook
 var prev_paused: bool = false
@@ -490,6 +494,8 @@ func _build_micro() -> void:
 	w["mu_head"] = tl(micro_txt, Rect2(o + Vector2(118, 4), Vector2(54, 10)), 6, true, F_INK_SOFT, HORIZONTAL_ALIGNMENT_RIGHT)
 	w["mu_empty"] = tl(micro_txt, Rect2(o + Vector2(9, 19), Vector2(161, 46)), 7, false, F_INK_SOFT, HORIZONTAL_ALIGNMENT_LEFT, true)
 	st(w["mu_head"], "UNIT UPGRADES")
+	hb["mu_bulk"] = nb(proot, Rect2(o + Vector2(130, 3), Vector2(43, 11)), func() -> void: _cycle_bulk())
+	(hb["mu_bulk"] as Button).visible = false
 	for i in MICRO_ROWS:
 		var rr := Rect2(o + Vector2(5, 16 + i * 18), Vector2(169, 17))
 		var bg := Panel.new()
@@ -511,9 +517,41 @@ func _build_micro() -> void:
 		})
 
 
+func is_pilot() -> bool:
+	return s7() != null and s7().has_method("buy_micro_bulk")
+
+
+func bulk_label() -> String:
+	return "BUY ×%d" % bulk_n if bulk_n > 0 else "BUY MAX"
+
+
+func _cycle_bulk() -> void:
+	bulk_n = BULKS[(BULKS.find(bulk_n) + 1) % BULKS.size()]
+	micro_armed = ""
+	paper_log.append({"what": "bulk", "n": bulk_n})
+	book_sig = ""
+	upg_sig = ""
+	refresh()
+
+
+## Pilot notebook rows (Hunter's Focus, Root Network) join their lists once, with their scope lines.
+func _pilot_merge() -> void:
+	if pilot_merged or not is_pilot():
+		return
+	pilot_merged = true
+	var pl: Dictionary = s7().pilot_lists()
+	for l: String in pl:
+		if lists.has(l):
+			for id: String in pl[l]:
+				if not (id in (lists[l] as Array)):
+					(lists[l] as Array).append(id)
+				scopes[id] = s7().pilot_scope(id)
+
+
 func _show_micro(on: bool) -> void:
 	micro_root.visible = on
 	micro_txt.visible = on
+	(hb["mu_bulk"] as Button).visible = on and is_pilot()
 	for row: Dictionary in micro_rows:
 		(row["btn"] as Button).visible = on and String(row["id"]) != ""
 
@@ -524,7 +562,10 @@ func micro_visible() -> bool:
 
 func _refresh_micro(s: RtSim7, c: Dictionary) -> void:
 	var form: String = String(s.cfg["plants"][c["species"]].get("label", c["species"]))
-	st(w["mu_title"], "%s · %s" % [String(c["name"]).to_upper(), form])
+	var pilot: bool = is_pilot()
+	var pk: Array = s.parked(c) if pilot else []
+	st(w["mu_title"], "%s · %s%s" % [String(c["name"]).to_upper(), form, (" · %d parked" % pk.size()) if not pk.is_empty() else ""])
+	st(w["mu_head"], bulk_label() if pilot else "UNIT UPGRADES", F_INK if pilot else F_INK_SOFT)
 	var ids: Array = s.micro_ids(c)
 	(w["mu_empty"] as Label).visible = ids.is_empty()
 	st(w["mu_empty"], "No unit upgrades approved for the %s yet. (Waiting on design.)" % form if ids.is_empty() else "")
@@ -541,20 +582,29 @@ func _refresh_micro(s: RtSim7, c: Dictionary) -> void:
 		var stt: Dictionary = s.micro_state(c, id)
 		var kind: String = stt["kind"]
 		var key: String = "%d:%s" % [int(c["id"]), id]
-		if micro_armed == key and kind != "ok":
+		if micro_armed == key and kind != "ok" and not kind.begins_with("confirm"):
 			micro_armed = ""
 		var armed: bool = micro_armed == key
 		var prov: bool = String(d.get("status", "")) == "placeholder"
-		st(row["name"], String(d["label"]), F_INK if kind in ["ok", "unaffordable", "max"] else FADE)
+		var path: bool = pilot and s.is_path(id)
+		var conf: bool = kind.begins_with("confirm")
+		st(row["name"], String(d["label"]) + ("  ·  primary" if path and String(s.path_state(c, String(s.path_def(id)["family"])).get("primary", "")) == id else ""), F_INK if kind in ["ok", "unaffordable", "max"] or conf else FADE)
 		st(row["rank"], "R%d/%d" % [int(stt["rank"]), int(stt["max"])])
 		var change: String = "%s (max)" % stt["now"]
 		if kind != "max":
 			var sp: Array = _split_effect(String(stt["now"]), String(stt["next"]))
 			change = ("%s %s → %s" % sp).strip_edges()
-		st(row["next"], change + (" · provisional" if prov else ""), F_INK_SOFT)
+		if path and kind == "locked":
+			change = String(stt["why"])
+		elif conf:
+			change = String(stt.get("short", stt["why"]))
+		st(row["next"], change + (" · provisional" if prov else ""), F_RED if conf else F_INK_SOFT)
 		var b: Button = row["btn"]
-		b.disabled = kind != "ok"
+		b.disabled = kind != "ok" and not conf
 		match kind:
+			"confirm_primary", "confirm_spec":
+				st(row["blbl"], ("CONFIRM %d" if armed else ("CHOOSE %d" if kind == "confirm_primary" else "SPEC %d")) % int(stt["cost"]), F_RED)
+				skin(b, flat(Color(0.75, 0.3, 0.2, 0.18), F_RED, 1, 3))
 			"ok":
 				st(row["blbl"], ("CONFIRM %d" if armed else "BUY %d") % int(stt["cost"]), F_RED if armed else F_INK)
 				skin(b, flat(Color(0.75, 0.3, 0.2, 0.18), F_RED, 1, 3) if armed else flat(Color("cfe0ad"), Color("355d29"), 1, 3))
@@ -565,7 +615,7 @@ func _refresh_micro(s: RtSim7, c: Dictionary) -> void:
 				st(row["blbl"], "MAX", GOLDC)
 				skin(b, flat(Color(0.93, 0.86, 0.65, 0.55), GOLDC, 1, 3))
 			_:
-				st(row["blbl"], String(stt["why"]), FADE)
+				st(row["blbl"], "LOCKED" if path else String(stt["why"]), FADE)
 				skin(b, flat(Color(0.85, 0.81, 0.72, 0.5), Color(0.55, 0.51, 0.44, 0.7), 1, 3))
 
 
@@ -576,16 +626,29 @@ func _micro_press(i: int) -> void:
 	if c.is_empty() or id == "":
 		return
 	var key: String = "%d:%s" % [int(c["id"]), id]
+	var s: RtSim7 = s7()
+	var kind: String = String(s.micro_state(c, id)["kind"])
 	if micro_armed != key:
 		micro_armed = key
-		paper_log.append({"what": "micro_arm", "plant": int(c["id"]), "id": id})
+		paper_log.append({"what": "micro_arm", "plant": int(c["id"]), "id": id, "kind": kind})
+		if kind.begins_with("confirm"):
+			flash_note(String(s.micro_state(c, id)["why"]).to_upper())  # the exact lock, before the confirm tap
 		refresh()
 		return
 	micro_armed = ""
-	var why: String = s7().buy_micro(int(c["id"]), id)
-	paper_log.append({"what": "micro_buy", "plant": int(c["id"]), "id": id, "why": why})
+	var why: String = ""
+	if is_pilot() and kind.begins_with("confirm"):
+		why = s.buy_micro_confirmed(int(c["id"]), id)
+		paper_log.append({"what": "micro_confirm", "plant": int(c["id"]), "id": id, "kind": kind, "why": why})
+	elif is_pilot() and bulk_n != 1:
+		var res: Dictionary = s.buy_micro_bulk(int(c["id"]), id, bulk_n)
+		paper_log.append({"what": "micro_bulk", "plant": int(c["id"]), "id": id, "n": bulk_n, "bought": res["bought"], "stop": res["stop"]})
+		flash_note(("BOUGHT %d" % int(res["bought"])) + ("  ·  " + String(res["stop"]).to_upper() if String(res["stop"]) != "" else ""))
+	else:
+		why = s.buy_micro(int(c["id"]), id)
+		paper_log.append({"what": "micro_buy", "plant": int(c["id"]), "id": id, "why": why})
 	if why != "":
-		s7().say(why)
+		s.say(why)
 	refresh()
 
 
@@ -735,6 +798,10 @@ func _build_upg_pages() -> void:
 	bw["upg_big"] = big
 	bw["upg_desc"] = tl(upg_page_txt, Rect2(310, 99, 108, 44), 7.5, false, F_INK, HORIZONTAL_ALIGNMENT_LEFT, true)
 	bw["upg_scope"] = tl(upg_page_txt, Rect2(310, 90, 108, 8), 7, true, LEAF)
+	var br: Rect2 = Rect2(383, 225, 36, 10)
+	bw["bulk_hl"] = _hl_panel(upg_page_root, br, flat(Color(1, 0.97, 0.88, 0.6), Color("7c6a4e"), 1, 3))
+	bw["bulk"] = nb(upg_page_root, br, func() -> void: _cycle_bulk())
+	bw["bulk_l"] = tl(upg_page_txt, br, 6.2, true, F_INK, HORIZONTAL_ALIGNMENT_CENTER)
 	_hl_panel(upg_page_root, Rect2(255, 146, 100, 43), flat(Color(1, 0.97, 0.88, 0.35), Color("7c6a4e"), 1, 3))
 	_hl_panel(upg_page_root, Rect2(358, 146, 60, 43), flat(Color(1, 0.97, 0.88, 0.35), Color("7c6a4e"), 1, 3))
 	bw["upg_eff_h"] = tl(upg_page_txt, Rect2(258, 147, 94, 11), 7.5, true, F_INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
@@ -942,6 +1009,29 @@ func upg_scroll_by(d: int) -> void:
 	refresh()
 
 
+## Pilot: confirmations (primary at 13, specialization at 25) and bulk buys; everything else is PaperHud.buy_pick.
+func buy_pick() -> void:
+	var s: RtSim7 = s7()
+	if s == null or upg_pick == "" or not is_pilot():
+		super.buy_pick()
+		return
+	var kind: String = String(s.buy_state(upg_pick)["kind"])
+	if kind.begins_with("confirm"):
+		var why: String = s.buy_upgrade_confirmed(upg_pick)
+		paper_log.append({"what": "buy_confirm", "id": upg_pick, "kind": kind, "why": why})
+		flash_note(why.to_upper() if why != "" else "%s  RANK %d" % [String(s.tile(upg_pick)["label"]).to_upper(), s.rank(upg_pick)])
+	elif kind == "ok" and bulk_n != 1:
+		var res: Dictionary = s.buy_upgrade_bulk(upg_pick, bulk_n)
+		paper_log.append({"what": "buy_bulk", "id": upg_pick, "n": bulk_n, "bought": res["bought"], "stop": res["stop"]})
+		flash_note(("BOUGHT %d" % int(res["bought"])) + ("  ·  " + String(res["stop"]).to_upper() if String(res["stop"]) != "" else ""))
+	else:
+		super.buy_pick()
+		return
+	upg_sig = ""
+	book_sig = ""
+	refresh()
+
+
 func _book_confirm() -> void:
 	if panel == "evolve":
 		if evo_pick >= 0:
@@ -1072,6 +1162,7 @@ func paper_key(event: InputEventKey) -> bool:
 # ======================= refresh =======================
 
 func _paper_refresh(s: RtSim7) -> void:
+	_pilot_merge()
 	var playing: bool = s.phase == "play"  # 77.60: a viewed garden takes commands too
 	var f: Dictionary = s.fl()
 	if game.selected != last_sel:
@@ -1215,7 +1306,7 @@ func _refresh_care(c: Dictionary) -> void:
 	elif s.is_dormant(c):
 		st(w["care_due"], "OWES %d · ASLEEP" % int(c.get("owed", 0)), F_RED)
 	elif float(c["grow"]) < 1.0:
-		st(w["care_due"], "GROWING %d%%" % roundi(float(c["grow"]) * 100.0), F_INK)
+		st(w["care_due"], s.growth_label(c) if s.has_method("growth_label") else "GROWING %d%%" % roundi(float(c["grow"]) * 100.0), F_INK)
 	elif s.charged(c):
 		st(w["care_due"], "DUE %d IN %ds" % [s.upkeep_of(c), ceili(maxf(0.0, s.upkeep_left))], F_INK)
 	else:
@@ -1408,12 +1499,18 @@ func _refresh_upg_book(s: RtSim7) -> void:
 	if upg_pick == "" or not nodes.any(func(n: Dictionary) -> bool: return String(n["id"]) == upg_pick):
 		upg_pick = String(nodes[0]["id"]) if not nodes.is_empty() else ""
 	var states: Array = nodes.map(func(n: Dictionary) -> String: return String(s.buy_state(n["id"])["kind"]))
-	var sig: String = "%s|%s|%d|%d|%s|%s" % [upg_tab, upg_pick, upg_scroll, floori(s.food), str(s.ranks), str(states)]
+	var sig: String = "%s|%s|%d|%d|%s|%s|%d" % [upg_tab, upg_pick, upg_scroll, floori(s.food), str(s.ranks), str(states), bulk_n]
 	if sig == book_sig:
 		return
 	book_sig = sig
 	st(bw["ltitle"], "Albie's Upgrades" if group_of(upg_tab) == 0 else "%s Upgrades" % String(groups[group_of(upg_tab)]["label"]))
 	st(bw["hint"], "Tap a row · tap Buy · Esc closes" if touch_ui else "←→ tab · ↑↓ choose · Enter buys · Esc closes")
+	var pil: bool = is_pilot()
+	for k3: String in ["bulk", "bulk_hl", "bulk_l"]:
+		(bw[k3] as CanvasItem).visible = pil
+	if pil:
+		st(bw["bulk_l"], bulk_label())
+		(bw["hint"] as Label).size.x = 128 * TS
 	var gi: int = group_of(upg_tab)
 	for i in upg_cats.size():
 		var cat: Dictionary = upg_cats[i]
@@ -1453,8 +1550,8 @@ func _refresh_upg_book(s: RtSim7) -> void:
 		var kind: String = s.buy_state(id)["kind"]
 		(row["icon"] as TextureRect).texture = load("res://ui/upgrade_grid/icons/%s.png" % s.icon_id(id))
 		(row["icon"] as TextureRect).modulate = Color(1, 1, 1) if kind in ["ok", "owned", "unaffordable"] else Color(0.6, 0.6, 0.56)
-		st(row["name"], String(n["label"]), F_INK if kind in ["ok", "owned", "unaffordable"] else FADE)
-		(row["mor"] as TextureRect).visible = kind in ["ok", "unaffordable"]
+		st(row["name"], String(n["label"]), F_INK if kind in ["ok", "owned", "unaffordable", "confirm_primary", "confirm_spec"] else FADE)
+		(row["mor"] as TextureRect).visible = kind in ["ok", "unaffordable", "confirm_primary", "confirm_spec"]
 		(row["lock"] as TextureRect).visible = kind in ["locked", "pending", "gone"]
 		match kind:
 			"owned":
@@ -1472,7 +1569,7 @@ func _refresh_upg_book(s: RtSim7) -> void:
 			sb = flat(Color("b3cf87"), Color("355d29"), 2, 3)
 		else:
 			match kind:
-				"ok":
+				"ok", "confirm_primary", "confirm_spec":
 					sb = flat(Color(1, 0.97, 0.88, 0.45), Color("7c6a4e"), 1, 3)
 				"unaffordable":
 					sb = flat(Color(0.95, 0.86, 0.8, 0.5), Color(0.61, 0.23, 0.16, 0.6), 1, 3)
@@ -1533,9 +1630,17 @@ func _refresh_upg_book(s: RtSim7) -> void:
 		pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pips.add_child(pr)
 	var cost: int = s.upgrade_cost(upg_pick)
+	if upg_pick == "hunters_focus" and s.has_method("hit_chance"):
+		var rd: float = float(s.P["dodge"]["prey"]["roach"]["dodge"])
+		var fl2: float = float(s.P["dodge"]["hit_floor"])
+		st(bw["upg_desc"], "%s Hit chance vs roach: %d%% → %d%%." % [String(tile["description"]), roundi(maxf(fl2, 1.0 - rd * (1.0 - s.albi_accuracy(r2))) * 100.0), roundi(maxf(fl2, 1.0 - rd * (1.0 - s.albi_accuracy(mini(r2 + 1, mx2)))) * 100.0)])
 	match kind2:
+		"confirm_primary":
+			_confirm_state(true, "Choose path · %d Morsels" % cost, "Rival stops at rank %d · its ranks stay" % int(s.P["macro"]["support_cap"]), "ok")
+		"confirm_spec":
+			_confirm_state(true, "Specialize · %d Morsels" % cost, "Rank %d specialization" % (r2 + 1), "ok")
 		"ok":
-			_confirm_state(true, "Buy · %d Morsels" % cost, "Rank %d → %d" % [r2, r2 + 1], "ok")
+			_confirm_state(true, "Buy · %d Morsels" % cost if bulk_n == 1 or not is_pilot() else "%s · from %d Morsels" % [bulk_label().capitalize(), cost], "Rank %d → %d" % [r2, r2 + 1], "ok")
 		"unaffordable":
 			_confirm_state(false, "Need %d Morsels" % cost, "You have %d" % floori(s.food), "short")
 		"owned":

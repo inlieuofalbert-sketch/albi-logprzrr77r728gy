@@ -496,6 +496,8 @@ func _shots(f: Dictionary, dt: float) -> void:
 		f["shots"].erase(s)
 		for e: Dictionary in f["enemies"]:
 			if int(e["id"]) == int(s["target"]):
+				if not bool(s.get("hit", true)):
+					break  # rolled at release (pilot): the shot flies past; no second roll on arrival
 				var was: bool = true
 				_hurt(f, e, float(s["dmg"]), "spitter")
 				if was and not f["enemies"].has(e):

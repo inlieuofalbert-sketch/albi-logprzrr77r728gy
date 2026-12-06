@@ -12,7 +12,7 @@ extends RefCounted
 ##   wall ivy (pinned top 8 rows)        draw_ivy()      (below actors, as in v6: ivy z 5 < actors z 10)
 ##   bottom border plate                 draw_foreground() (above actors)
 ##
-## Sunlight: two overhead grates, pools at (85,108)-(162,132) and (323,209)-(403,236). Pedestrian footstep
+## Sunlight: one overhead grate, with its pool at (85,108)-(162,132). Passing overhead
 ## shadows are decorative: they never change any gameplay value (there is none in this build).
 ## Reactions: one "major impact" at a time; ivy, puddles and rubble react after a distance delay
 ## (radius 150 native px, 260 px/s) and return exactly to rest. Water and dry rubble never overlap.
@@ -22,9 +22,23 @@ const IVY: Array = [Vector2(32, 25), Vector2(174, 12), Vector2(302, 17), Vector2
 const POOLS: Array = [Vector2(92, 198), Vector2(344, 112)]  # v6 oval puddles (pending: irregular puddles, 77.19)
 const ROCKS: Array = [Vector2(159, 111), Vector2(171, 116), Vector2(183, 110), Vector2(364, 216), Vector2(378, 222), Vector2(391, 216)]
 const GREEN: Array = [Vector2(198, 174), Vector2(230, 201), Vector2(282, 173), Vector2(321, 236), Vector2(62, 111)]
-const SUN_POOLS: Array = [[85, 108, 162, 132], [323, 209, 403, 236]]
+const SUN_POOL_BOUNDS := Rect2i(85, 108, 78, 25)
+const SHADOW_PASS_SECONDS := 0.24
+# World-space sun rays move east and inward as they descend. UVs are measured
+# against a 0.96 x 0.60 m grate. The overhead silhouette is sampled 0.16 m above it.
+const SUN_RUN_PER_METER_DOWN := Vector2(0.48, 0.15)
+const GRATE_SIZE_METERS := Vector2(0.96, 0.60)
+const OCCLUDER_HEIGHT_ABOVE_GRATE := 0.16
+const OCCLUDER_SHIFT_UV := SUN_RUN_PER_METER_DOWN * OCCLUDER_HEIGHT_ABOVE_GRATE / GRATE_SIZE_METERS
+const GRATE_PIXELS := Vector2i(36, 13)
 const REACT_RADIUS: float = 150.0
 const REACT_SPEED: float = 260.0
+
+var _overhead_silhouette := PackedVector2Array([
+	Vector2(-0.57, 0.15), Vector2(-0.23, 0.04), Vector2(0.32, 0.04),
+	Vector2(0.51, 0.19), Vector2(0.60, 0.54), Vector2(0.39, 0.82),
+	Vector2(-0.26, 0.92), Vector2(-0.54, 0.76), Vector2(-0.62, 0.42),
+])
 
 var clock: float = 0.0
 var hit_time: float = -10.0
@@ -84,8 +98,8 @@ func draw_ivy(ci: CanvasItem) -> void:
 
 func draw_ground(ci: CanvasItem, sunlit: bool) -> void:
 	if sunlit:
-		_draw_sun_grate(ci, 0, Vector2(65, 3), PackedVector2Array([Vector2(85, 108), Vector2(149, 108), Vector2(162, 132), Vector2(92, 132)]))
-		_draw_sun_grate(ci, 1, Vector2(381, 3), PackedVector2Array([Vector2(323, 209), Vector2(385, 209), Vector2(403, 236), Vector2(333, 236)]))
+		_draw_sun_grate(ci, Vector2(65, 3), PackedVector2Array([Vector2(85, 108), Vector2(149, 108), Vector2(162, 132), Vector2(92, 132)]))
+
 	for p: Vector2 in GREEN:
 		ci.draw_line(p, p + Vector2(0, -3), Color("344f38"), 1)
 		ci.draw_rect(Rect2(p + Vector2(-3, -3), Vector2(3, 2)), Color("537745"))
@@ -139,29 +153,36 @@ func draw_albi_contact(ci: CanvasItem) -> void:
 
 
 func is_in_sun_pool(native: Vector2) -> bool:
-	for b: Array in SUN_POOLS:
-		if native.x >= b[0] and native.x <= b[2] and native.y >= b[1] and native.y <= b[3]:
-			return true
-	return false
+	return Rect2(SUN_POOL_BOUNDS).has_point(native)
 
 
-func _shoe_shadow(u: float, v: float, t: float) -> bool:
-	for foot in 2:
-		var cx: float = t * 1.3 - 0.22 - foot * 0.32
-		var cy: float = 0.32 if foot == 0 else 0.69
-		var q: Vector2 = Vector2((u - cx) / 0.19, (v - cy) / 0.12)
-		if q.length_squared() < 1.0:
-			return true
-	return false
+func _overhead_shadow(at: Vector2, center: float) -> bool:
+	var p := at - OCCLUDER_SHIFT_UV - Vector2(center, 0.0)
+	return Geometry2D.is_point_in_polygon(p, _overhead_silhouette)
 
 
-func _draw_sun_grate(ci: CanvasItem, which: int, source: Vector2, patch: PackedVector2Array) -> void:
-	var local: float = fposmod(clock - float(which) * 3.0, 12.0)
-	var crossing: bool = local >= 2.0 and local < 3.6
-	var phase: float = (local - 2.0) / 1.6
-	var cover: float = 0.0
-	if crossing:
-		cover = sin(clampf(phase, 0, 1) * PI) * 0.23
+func _grate_bar(uv: Vector2) -> bool:
+	var slot := Vector2i(uv * Vector2(GRATE_PIXELS))
+	return slot.x % 6 < 2 or slot.y == 6 or slot.y == 7
+
+
+func _blocked_light(center: float) -> float:
+	var open := 0
+	var blocked := 0
+	for row: int in GRATE_PIXELS.y:
+		for column: int in GRATE_PIXELS.x:
+			var uv := (Vector2(column, row) + Vector2(0.5, 0.5)) / Vector2(GRATE_PIXELS)
+			if not _grate_bar(uv):
+				open += 1
+				if _overhead_shadow(uv, center):
+					blocked += 1
+	return float(blocked) / open
+
+func _draw_sun_grate(ci: CanvasItem, source: Vector2, patch: PackedVector2Array) -> void:
+	var local := fposmod(clock, 10.0) - 2.0
+	var crossing := local >= 0.0 and local < SHADOW_PASS_SECONDS
+	var center := lerpf(-0.75, 1.75, local / SHADOW_PASS_SECONDS)
+	var cover := _blocked_light(center) if crossing else 0.0
 	var beam: PackedVector2Array = PackedVector2Array([source + Vector2(3, 12), source + Vector2(33, 12), patch[2], patch[3]])
 	ci.draw_colored_polygon(beam, Color(1.0, 0.88, 0.60, 0.15 * (1.0 - cover)))
 	var ymin: int = int(patch[0].y)
@@ -170,22 +191,22 @@ func _draw_sun_grate(ci: CanvasItem, which: int, source: Vector2, patch: PackedV
 		var v: float = float(y - ymin) / float(ymax - ymin)
 		var left: Vector2 = patch[0].lerp(patch[3], v)
 		var right: Vector2 = patch[1].lerp(patch[2], v)
-		for x in range(int(left.x), int(right.x) + 1):
+		for x in range(ceili(left.x), ceili(right.x)):
 			var u: float = (x - left.x) / (right.x - left.x)
-			var barred: bool = fposmod(u * 6, 1.0) < 0.16 or absf(v - 0.5) < 0.035
-			var shadow: bool = crossing and _shoe_shadow(u, v, phase)
-			var alpha: float = 0.36
-			if barred:
-				alpha = 0.045
+			# Project the same opening samples onto the floor in the same order.
+			var uv := Vector2(u, v)
+			var barred := _grate_bar(uv)
+			var shadow := crossing and _overhead_shadow(uv, center)
+			var alpha := 0.045 if barred else 0.36
 			if shadow:
-				alpha = 0.012
+				alpha = 0.0
 			ci.draw_rect(Rect2(x, y, 1, 1), Color(1.0, 0.87, 0.57, alpha))
 	ci.draw_rect(Rect2(source - Vector2(2, 2), Vector2(40, 18)), Color("263a3b"))
 	ci.draw_rect(Rect2(source, Vector2(36, 13)), Color("bca671"))
 	if crossing:
-		for y in 13:
-			for x in 36:
-				if _shoe_shadow(x / 35.0, y / 12.0, phase):
+		for y in GRATE_PIXELS.y:
+			for x in GRATE_PIXELS.x:
+				if _overhead_shadow((Vector2(x, y) + Vector2(0.5, 0.5)) / Vector2(GRATE_PIXELS), center):
 					ci.draw_rect(Rect2(source + Vector2(x, y), Vector2.ONE), Color("303e3a"))
 	for i in 7:
 		ci.draw_rect(Rect2(source + Vector2(i * 6, 0), Vector2(2, 13)), Color("4a5347"))

@@ -1,0 +1,7 @@
+[  0.00 s | env  0.90] start: B1F in the Feed A/B v2 + v6a scene, one grate on the left
+[  1.12 s | env  2.02] overhead shadow pass starts (0.24 s)
+[  2.48 s | env  3.38] a rat comes in from the open west edge
+[  2.82 s | env  3.72] a second rat from the open east edge
+[  8.95 s | env  9.85] major impact at native (224.0, 167.0): dust, pebbles, puddles and ivy in reach react
+[ 11.10 s | env 12.00] overhead shadow pass starts (0.24 s)
+[ 11.55 s | env 12.45] end: 1 impact(s); kills 1

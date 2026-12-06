@@ -1,0 +1,15 @@
+scene: res://scenes/rt/v6/AnimGame_v6a.tscn
+ok   the update's three B1F textures and the revised EnvB1FV6 are live (one sun pool, 0.24 s pass)
+ok   one beam: the left grate's pool is lit (1212 warm px), the old east pool is not (0)
+ok   the overhead shadow crosses inside a 0.24 s window (15 ticks at 60 fps; visible on 12 of them, none before or after): [5, 5, 5, 2254, 4356, 4364, 4372, 4381, 4386, 4395, 4384, 4376, 4368, 4358, 4352, 6, 6, 6, 6, 6]
+ok   the grate shadow and the floor shadow both travel west -> east (grate +30.3 px, floor +40.2 px across the pass)
+ok   nothing outside the grate, its beam and the lit floor patch changes during the pass (0 px)
+ok   the pass repeats every 10 s (next cycle seen)
+ok   the floor runs off-screen at both the east and west edges (28/28 edge samples are floor)
+ok   impact dust shows at the hit (11 px)
+ok   the pebbles beside the sunlit pool hop on the impact (71 px)
+ok   the puddle ripples (47 px)
+ok   the wall ivy reacts (166 px)
+ok   and everything settles back after 2 s
+
+12 ok, 0 failed

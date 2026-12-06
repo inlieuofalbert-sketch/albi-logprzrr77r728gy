@@ -1,0 +1,37 @@
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+     at: initialize (servers/audio/audio_server.cpp:258)
+ok   I needle: an animated idle loop for all 8 facings, anchored like the attack pack
+   needle: evolution end vs idle frame 0, worst 0.0% pixels differ; attack-pack neutral vs loop frame 0, worst 0.0%
+ok   I needle: evolution's last frame = idle frame 0 in every facing (no jump; worst 0.0%)
+ok   I wide_maw: an animated idle loop for all 8 facings, anchored like the attack pack
+   wide_maw: evolution end vs idle frame 0, worst 0.0% pixels differ; attack-pack neutral vs loop frame 0, worst 0.0%
+ok   I wide_maw: evolution's last frame = idle frame 0 in every facing (no jump; worst 0.0%)
+ok   I needle in play: evolution hands off on idle frame 0 and the idle animates (8 frames seen)
+ok   I wide_maw in play: evolution hands off on idle frame 0 and the idle animates (8 frames seen)
+   needle Move: strikes from origin 2, destination 2, after 1; effects 5
+ok   G needle: both ends strike during the Move at reduced strength (origin 2, destination 2)
+ok   G needle: every strike applies once (5 effects)
+ok   G needle: the destination grows in while the origin is still shown, then the origin withers away
+ok   G needle: same plant after the Move (id, species, lineage, HP carried; origin strike cleared)
+   wide_maw Move: strikes from origin 1, destination 2, after 1; effects 4
+ok   G wide_maw: both ends strike during the Move at reduced strength (origin 1, destination 2)
+ok   G wide_maw: every strike applies once (4 effects)
+ok   G wide_maw: the destination grows in while the origin is still shown, then the origin withers away
+ok   G wide_maw: same plant after the Move (id, species, lineage, HP carried; origin strike cleared)
+ok   C needle: refund 1 paid once, at the transaction (Morsels +1)
+ok   C needle: one receipt, 1.93 s after payment (nutrients reached Albi), visual cleaned up
+   needle compost: composted events 0, receipt floats 1
+ok   C wide_maw: refund 1 paid once, at the transaction (Morsels +1)
+ok   C wide_maw: one receipt, 1.93 s after payment (nutrients reached Albi), visual cleaned up
+   wide_maw compost: composted events 0, receipt floats 1
+ok   A Albi watches the evolution, then reacts to its first confirmed hit (start_evolution, first_hit, end_evolution)
+ok   A Albi follows the Move and nods as it completes (start_evolution, start_graft, end_graft)
+ok   A Albi grins when the compost receipt arrives (start_compost, end_compost)
+   shared fight: Albi bites 5 (bite frames 168), Needle targets [19], Wide Maw targets [20], reaction frames free 142 / while busy 0
+ok   F Albi bites the rat reaching him (5 bites, his existing bite clip shown)
+ok   F the Needle and Wide Maw handle their own rats meanwhile
+ok   F a sprout reaction never takes Albi's body while he bites, feeds or is hit (0 frames)
+24 ok, 0 failed
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+   at: cleanup (core/object/object.cpp:2536)

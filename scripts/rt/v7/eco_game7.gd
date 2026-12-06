@@ -524,6 +524,8 @@ var heal_fx: Array = []  # 77.52 Nature Heal on a plant: {pos, t0}
 func _after_load() -> void:
 	super._after_load()
 	p8 = Plant8DView.new()  # clips restart from the loaded sim state (idle in the saved facing)
+	_compost8_clear()
+	react = {}
 	recoils.clear()
 	_vine_cache.clear()
 	dorm_view.clear()
@@ -547,6 +549,9 @@ func _on_cue_event(ev: Dictionary) -> void:
 			_vine_cache.erase(id)
 		"composted":
 			var cid: int = int(ev["id"])
+			if _compost8_start(cid, ev):
+				return
+			_react_start({"kind": "compost", "id": cid, "t0": sim.t, "receipt_at": sim.t + CRUMBLE_LEN + 0.55 * RETURN_LEN, "side": _side_of(ev["pos"])})
 			compost_fx.append({"id": cid, "pos": ev["pos"], "food": int(ev["food"]), "t0": sim.t, "sprite": _ps_cache.get(cid, {})})
 			cue_log.append({"t": sim.t, "what": "compost", "id": cid, "food": int(ev["food"])})
 		"notice":
@@ -556,6 +561,7 @@ func _on_cue_event(ev: Dictionary) -> void:
 			cue_log.append({"t": sim.t, "what": "entry", "id": int(ev["id"]), "kind": ev["kind"]})
 		"graft_start":
 			cue_log.append({"t": sim.t, "what": "graft", "id": int(ev["id"])})
+			_react_start({"kind": "graft", "id": int(ev["id"]), "t0": sim.t})
 		"plant_healed":
 			heal_fx.append({"pos": ev["pos"], "t0": sim.t})
 			_float(Vector2(ev["pos"]) + Vector2(0, -110), "+%d HP" % roundi(float(ev["hp"])), FRESH)
@@ -668,6 +674,8 @@ func _step_fight(fresh: Array) -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	_compost8_step()
+	_react_step()
 	if idles != null and sim != null and (paused or sim.phase != "play"):
 		idles.busy = idle_busy()
 		idles.step(idle_free(), minf(delta, 0.1), sim.t)
@@ -705,6 +713,8 @@ func _draw_heart(f: Dictionary) -> void:
 			for layer: String in ["rear", "prey", "front"]:
 				_cell(rv_tex(pre + layer + ".png"), vine, ROUTE_ORIGIN, ROUTE_CELL)
 		draw_set_transform(Vector2.ZERO)
+		return
+	if not f["garden"] and _react_draw(f):
 		return
 	if not f["garden"] and digest_pose():
 		var a: Dictionary = digest_amount()
@@ -763,6 +773,8 @@ func _scaled(d: Dictionary, sc: Vector2) -> Dictionary:
 
 
 func _cue_plant_sprite(c: Dictionary, end: Dictionary) -> Dictionary:
+	if not c["graft"].is_empty() and String(end.get("end", "only")) in ["source", "dest"] and Plant8DView.handles(String(c["species"])) and float(c["grow"]) >= 1.0:
+		return _graft8d_sprite(c, end)
 	var s: RtSim7 = s7()
 	var id: int = int(c["id"])
 	if not c["graft"].is_empty() and String(end.get("end", "only")) in ["source", "dest"]:
@@ -932,6 +944,11 @@ func _draw_cues(f: Dictionary) -> void:
 	# graft / move: dirt at the origin while it folds, a soil mound travelling the underground route, dirt at the end
 	for c: Dictionary in f["plants"]:
 		if c["graft"].is_empty():
+			continue
+		if Plant8DView.handles(String(c["species"])) and float(c["grow"]) >= 1.0:
+			var a8: Vector2 = s.native_of(c["pos"])
+			var b8: Vector2 = s.native_of(c["graft"]["to"])
+			_graft8d_ground(floor_route("g%d|%s|%s" % [int(c["id"]), a8.round(), b8.round()], a8, b8), float(c["graft"]["p"]))
 			continue
 		var dur: float = float(s.cfg["graft"]["duration"])
 		var el: float = float(c["graft"]["p"]) * dur
@@ -1183,6 +1200,7 @@ func _p8_events() -> void:
 			p8.log.append({"t": sim.t, "id": int(ev["id"]), "what": "release", "facing": int(ev["facing"]), "pos": ev["pos"]})
 	if fresh.is_empty():
 		return
+	react_on_events(fresh)
 	var by_id: Dictionary = {}
 	for c2: Dictionary in f["plants"]:
 		by_id[int(c2["id"])] = c2
@@ -1307,3 +1325,190 @@ func _draw_ghost(f: Dictionary) -> void:
 	var old: int = _enter_shown()
 	_draw_ghost_main(f)
 	_leave_shown(old)
+
+# ---------------- 77.63 graft handoff, compost receipt and Albi's reactions (Drive packs) ----------------
+const GRAFT_VIS := preload("res://art/evolved_sprout_graft_v1/graft_transfer_visual.gd")
+const COMPOST_VIS := preload("res://art/evolved_sprout_compost_v1/compost_visual.gd")
+const REACT := preload("res://art/albi_sprout_reactions_v1/albi_sprout_reaction_visual.gd")
+## Compost (pack timing): the visual runs COMPOST8_LEN s; the refund was paid by the sim when the event fired, and
+## the receipt (amber flash, "+N", Albi's grin) shows once the nutrients reach Albi.
+const COMPOST8_LEN := 1.90
+const COMPOST8_RECEIPT := 1.92
+const COMPOST8_FLASH := 0.50
+var compost8: Array = []  # {id, node, t0, food, receipt}
+var react: Dictionary = {}  # Albi's current sprout reaction: {kind, id, t0, ...}
+var react_log: Array = []  # tests: {t, what, ...}
+var react_drawn_t: float = -99.0
+
+
+## Needle / Wide Maw during a Move (graft_transfer_visual timing): the destination grows in while the origin is still
+## there, then the origin withers. Each end shows its own clip (both ends can strike under the graft rules).
+func _graft8d_sprite(c: Dictionary, end: Dictionary) -> Dictionary:
+	var p: float = float(c["graft"]["p"])
+	var src: bool = String(end["end"]) == "source"
+	var sp: Dictionary = p8.sprite(c, sim.t, "source" if src else "only")
+	var stretch: Vector2
+	var tint := Color(1, 1, 1)
+	if src:
+		var w: float = smoothstep(GRAFT_VIS.START_WITHER, GRAFT_VIS.FINISH_WITHER, p)
+		stretch = Vector2(1.0 - 0.24 * w, 1.0 - 0.72 * w)
+		tint = Color.WHITE.lerp(Color("a69159"), w)
+		tint.a = 1.0 - smoothstep(0.58, GRAFT_VIS.FINISH_WITHER, p)
+	else:
+		var gr: float = smoothstep(GRAFT_VIS.START_GROW, GRAFT_VIS.FINISH_GROW, p)
+		stretch = Vector2(0.67 + gr * 0.33, 0.35 + gr * 0.65)
+		tint.a = smoothstep(GRAFT_VIS.START_GROW, GRAFT_VIS.START_GROW + 0.13, p)
+	var t2: Texture2D = sp["tex"]
+	var off: Vector2 = ((sp["offset"] as Vector2) * stretch).round()
+	return {"tex": t2, "rect": Rect2(off * S, (t2.get_size() * stretch).round() * S), "mod": tint, "xf": Transform2D(0.0, P(end["pos"])), "p8": sp, "stretch": stretch}
+
+
+## Native-space ground cue of the handoff: the root pulse along the accepted route, then dirt at each end.
+func _graft8d_ground(route: PackedVector2Array, p: float) -> void:
+	if route.size() < 2:
+		return
+	if p > 0.04 and p < 0.63:
+		var curve := Curve2D.new()
+		for q: Vector2 in route:
+			curve.add_point(q)
+		var length: float = curve.get_baked_length()
+		var dist: float = smoothstep(0.04, 0.36, p) * length
+		var strength: float = 1.0 - smoothstep(0.40, 0.63, p)
+		for i in 7:
+			var o: float = dist - i * 3.4
+			if o <= 0.0:
+				continue
+			var pt: Vector2 = curve.sample_baked(o).round()
+			var al: float = strength * (1.0 - float(i) / 8.0)
+			draw_rect(Rect2(pt + Vector2(-2, 0), Vector2(5, 2)), Color(0.12, 0.18, 0.14, al))
+			draw_rect(Rect2(pt, Vector2(2, 1)), Color(0.70, 0.69, 0.35, al))
+	for e2: Array in [[route[-1], (p - GRAFT_VIS.START_GROW) * 3.0, false], [route[0], (p - 0.62) * 4.3, true]]:
+		var age: float = e2[1]
+		if age < 0.0 or age >= 1.0:
+			continue
+		var spread: float = 1.0 - age if bool(e2[2]) else age
+		for i2 in 5:
+			var dv := Vector2.from_angle(float(i2) * TAU / 5.0) * Vector2(3.0 + 8.0 * spread, 2.0 + 4.0 * spread)
+			draw_rect(Rect2((Vector2(e2[0]) + dv).round(), Vector2(2, 1)), Color(0.63, 0.55, 0.33, (1.0 - age) * 0.72))
+
+
+func _side_of(gp: Vector2) -> float:
+	var h: Vector2 = sim.fl()["heart"]
+	return 1.0 if gp.x >= h.x else -1.0
+
+
+## Compost of a Needle / Wide Maw: the pack visual (a Node2D in native floor space) from the plant's last sprite.
+func _compost8_start(cid: int, ev: Dictionary) -> bool:
+	var ps: Dictionary = _ps_cache.get(cid, {})
+	if not ps.has("p8") or legacy_view:
+		return false
+	var spot: Vector2 = s7().native_of(ev["pos"])
+	var node: Node2D = COMPOST_VIS.new()
+	node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	node.position = P(sim.fl()["heart"]) - Vector2(240, 166) * S
+	node.scale = Vector2(S, S)
+	add_child(node)
+	var sp: Dictionary = ps["p8"]
+	node.configure(floor_route("c8%d" % cid, spot, Vector2(240, 170)), sp["tex"], -(sp["offset"] as Vector2))
+	compost8.append({"id": cid, "node": node, "t0": sim.t, "food": int(ev["food"]), "receipt": false})
+	cue_log.append({"t": sim.t, "what": "compost", "id": cid, "food": int(ev["food"]), "kind": "8d"})
+	_react_start({"kind": "compost", "id": cid, "t0": sim.t, "receipt_at": sim.t + COMPOST8_RECEIPT, "side": _side_of(ev["pos"]), "len": COMPOST8_LEN})
+	return true
+
+
+func _compost8_step() -> void:
+	if sim == null:
+		return
+	for cf: Dictionary in compost8.duplicate():
+		var age: float = sim.t - float(cf["t0"])
+		var flash: float = 0.0
+		if age >= COMPOST8_RECEIPT:
+			if not bool(cf["receipt"]):
+				cf["receipt"] = true  # the sim paid at the event; this is the receipt arriving
+				_float(Vector2(sim.fl()["heart"]) + Vector2(0, -230), "+%d" % int(cf["food"]), Color(0.85, 0.75, 0.4))
+				cue_log.append({"t": sim.t, "what": "compost_receipt", "id": int(cf["id"]), "food": int(cf["food"])})
+			flash = 1.0 - smoothstep(COMPOST8_RECEIPT, COMPOST8_RECEIPT + COMPOST8_FLASH, age)
+		(cf["node"] as Node2D).call("present", age / COMPOST8_LEN, flash)
+		if age >= COMPOST8_RECEIPT + COMPOST8_FLASH:
+			(cf["node"] as Node2D).queue_free()
+			compost8.erase(cf)
+
+
+func _compost8_clear() -> void:
+	for cf: Dictionary in compost8:
+		(cf["node"] as Node2D).queue_free()
+	compost8.clear()
+
+
+## Albi's reactions (albi_sprout_reaction_visual.gd): the latest sprout event wins. They only show while his body is
+## free (no bite, feed clip, fight pose or fresh hit); his own combat and feeding always take priority.
+func _react_start(r: Dictionary) -> void:
+	react = r
+	react_log.append({"t": sim.t, "what": "start_" + String(r["kind"]), "id": int(r["id"])})
+
+
+func _react_step() -> void:
+	if react.is_empty() or sim == null:
+		return
+	var age: float = sim.t - float(react["t0"])
+	match String(react["kind"]):
+		"evolution":
+			var hit_t: float = float(react.get("hit_t", -1.0))
+			if (hit_t >= 0.0 and sim.t - hit_t > 1.0) or (hit_t < 0.0 and age > float(react["len"]) + 6.0):
+				_react_end()
+		"graft":
+			var c: Dictionary = sim.plant_by_id(shown_floor(), int(react["id"]))
+			if c.is_empty() or c["graft"].is_empty():
+				_react_end()
+		"compost":
+			if sim.t - float(react["receipt_at"]) > 0.8:
+				_react_end()
+
+
+func _react_end() -> void:
+	react_log.append({"t": sim.t, "what": "end_" + String(react["kind"]), "id": int(react["id"])})
+	react = {}
+
+
+func react_on_events(evs: Array) -> void:
+	for ev: Dictionary in evs:
+		match String(ev["fx"]):
+			"evolved":
+				var sp: String = String(ev.get("species", ""))
+				var sc: Dictionary = s7().strike_cfg(sp)
+				_react_start({"kind": "evolution", "id": int(ev["id"]), "t0": sim.t, "len": float(sc.get("evolve", 0.8)), "side": _side_of(ev["pos"]), "hit_t": -1.0})
+			"strike_hit", "plant_bite":
+				if not react.is_empty() and String(react["kind"]) == "evolution" and int(ev.get("id", -1)) == int(react["id"]) and float(react["hit_t"]) < 0.0:
+					if String(ev["fx"]) == "strike_hit" or not Plant8DView.handles(String(ev.get("species", ""))):
+						react["hit_t"] = sim.t
+						react_log.append({"t": sim.t, "what": "first_hit", "id": int(react["id"])})
+
+
+## Whether a reaction may own Albi's body right now (his own bite / meal / hurt come first).
+func react_ok() -> bool:
+	return not react.is_empty() and idle_free() and sim.t - last_hit_albi > 0.35
+
+
+func _react_draw(f: Dictionary) -> bool:
+	if react.is_empty():
+		return false
+	if not react_ok():
+		if react_log.is_empty() or react_log[-1]["what"] != "yield":
+			react_log.append({"t": sim.t, "what": "yield", "id": int(react["id"]), "biting": (bridge as FeedV5Bridge).biting(), "meal": not s5().meal.is_empty()})
+		return false
+	var base: Texture2D = _atlas(FeedV2View.atlas_paths(String(vw.get("species", "rat")))["feed_body"], 0)
+	var root: Vector2 = P(f["heart"])
+	var age: float = sim.t - float(react["t0"])
+	match String(react["kind"]):
+		"evolution":
+			var hit_t: float = float(react["hit_t"])
+			REACT.draw_evolution(self, base, root, S, float(react["side"]), clampf(age / maxf(0.1, float(react["len"])), 0.0, 1.0), sim.t - hit_t if hit_t >= 0.0 else -1.0, sim.t)
+		"graft":
+			var c: Dictionary = sim.plant_by_id(f, int(react["id"]))
+			var gp: float = float(c["graft"]["p"]) if not c.is_empty() and not c["graft"].is_empty() else 1.0
+			REACT.draw_graft(self, base, root, S, gp, sim.t)
+		"compost":
+			var ra: float = sim.t - float(react["receipt_at"])
+			REACT.draw_compost(self, base, root, S, float(react["side"]), clampf(age / float(react.get("len", CRUMBLE_LEN + RETURN_LEN)), 0.0, 1.0), ra if ra >= 0.0 else -1.0, sim.t)
+	react_drawn_t = sim.t
+	return true

@@ -1134,7 +1134,11 @@ func graft(id: int, to: Vector2) -> String:
 	why = super.graft(id, to)
 	if why == "":
 		c["graft_paid"] = int(round(before - food))
-		_drop_strike(c, "moved")
+		# 77.63: the origin stays during the transfer, so a strike already under way finishes from there
+		if not (c.get("strike", {}) as Dictionary).is_empty():
+			c["strike_src"] = c["strike"]
+			c["strike_src"]["end"] = "source"
+			c["strike"] = {}
 	return why
 
 
@@ -1143,6 +1147,9 @@ func _grafts(f: Dictionary, dt: float) -> void:
 	super._grafts(f, dt)
 	for c: Dictionary in moving:
 		if c["graft"].is_empty():
+			_drop_strike(c, "origin withered", "strike_src")
+			if not (c.get("strike", {}) as Dictionary).is_empty():
+				c["strike"]["end"] = "only"
 			c["graft_paid"] = 0
 			c["moves"] = int(c.get("moves", 0)) + 1
 
@@ -1383,24 +1390,29 @@ func _strike_targets(f: Dictionary, c: Dictionary, at: Vector2) -> Array:
 
 
 func _strike_ready(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power: float) -> void:
-	if float(c.get("evolve_left", 0.0)) > 0.0 or not c["graft"].is_empty() or String(end["end"]) != "only":
-		return  # evolution clip still playing / moving: no attacks (facing stays locked)
-	if not (c.get("strike", {}) as Dictionary).is_empty():
-		c["targets"][i] = int(c["strike"]["target"])
-		return  # one committed strike at a time
+	if float(c.get("evolve_left", 0.0)) > 0.0:
+		return  # evolution clip still playing: no attacks
+	# 77.63: during a Move both ends strike under the existing graft rules (each end's own strength, gated by
+	# min_strength_to_fire in the caller); the origin's strike lives in strike_src, the destination's in strike
+	var key: String = "strike_src" if String(end["end"]) == "source" else "strike"
+	if not (c.get(key, {}) as Dictionary).is_empty():
+		c["targets"][i] = int(c[key]["target"])
+		return  # one committed strike per end at a time
 	var cand: Array = _strike_targets(f, c, end["pos"])
 	if cand.is_empty():
 		return
 	var e: Dictionary = cand[0]
 	c["targets"][i] = e["id"]
-	c["facing"] = facing_to(end["pos"], e["pos"])  # idle turns toward its target between strikes
+	if key == "strike":
+		c["facing"] = facing_to(end["pos"], e["pos"])  # idle turns toward its target between strikes (the destination's, mid-Move)
 	if c["timers"][i] > 0.0:
 		return
 	c["timers"][i] = float(cfg["plants"][c["species"]]["cooldown"])
 	stats["strikes"] = int(stats.get("strikes", 0)) + 1
 	c["strike_no"] = int(c.get("strike_no", 0)) + 1
-	c["strike"] = {"t": 0.0, "target": int(e["id"]), "facing": int(c["facing"]), "power": power, "done": false, "no": int(c["strike_no"]), "fresh": true}
-	events.append({"fx": "strike_start", "id": c["id"], "floor": f["id"], "species": c["species"], "facing": int(c["facing"]), "target": int(e["id"]), "no": int(c["strike_no"])})
+	var fc: int = facing_to(end["pos"], e["pos"])
+	c[key] = {"t": 0.0, "target": int(e["id"]), "facing": fc, "power": power, "done": false, "no": int(c["strike_no"]), "fresh": true, "end": String(end["end"])}
+	events.append({"fx": "strike_start", "id": c["id"], "floor": f["id"], "species": c["species"], "facing": fc, "target": int(e["id"]), "no": int(c["strike_no"]), "end": String(end["end"]), "power": power})
 	_engage(f)
 
 
@@ -1408,29 +1420,39 @@ func _advance_strikes(f: Dictionary, dt: float) -> void:
 	for c: Dictionary in f["plants"].duplicate():
 		if float(c.get("evolve_left", 0.0)) > 0.0:
 			c["evolve_left"] = maxf(0.0, float(c["evolve_left"]) - dt)
-		var st: Dictionary = c.get("strike", {})
-		if st.is_empty() or is_dormant(c):
-			continue
-		var sc: Dictionary = strike_cfg(String(c["species"]))
-		if sc.is_empty():
-			c["strike"] = {}
-			continue
-		if bool(st.get("fresh", false)):
-			st["fresh"] = false  # committed this tick: its clock starts with the next tick, like the clip on screen
-			continue
-		st["t"] = float(st["t"]) + dt
-		if not bool(st["done"]) and float(st["t"]) >= float(sc["release"]) - 0.0001:
-			st["done"] = true  # latched before resolving: the effect can only happen once per strike
-			_resolve_strike(f, c, st)
+		for key: String in ["strike", "strike_src"]:
 			if not f["plants"].has(c):
+				break
+			var st: Dictionary = c.get(key, {})
+			if st.is_empty() or is_dormant(c):
 				continue
-		if float(st["t"]) >= float(sc["length"]) - 0.0001:
-			c["strike"] = {}
+			var sc: Dictionary = strike_cfg(String(c["species"]))
+			if sc.is_empty():
+				c[key] = {}
+				continue
+			if bool(st.get("fresh", false)):
+				st["fresh"] = false  # committed this tick: its clock starts with the next tick, like the clip on screen
+				continue
+			st["t"] = float(st["t"]) + dt
+			if not bool(st["done"]) and float(st["t"]) >= float(sc["release"]) - 0.0001:
+				st["done"] = true  # latched before resolving: the effect can only happen once per strike
+				_resolve_strike(f, c, st)
+				if not f["plants"].has(c):
+					break
+			if float(st["t"]) >= float(sc["length"]) - 0.0001:
+				c[key] = {}
+
+
+## Where a strike's end stands now: the origin (c.pos) for the source end, the destination while moving, else c.pos.
+func strike_pos(c: Dictionary, st: Dictionary) -> Vector2:
+	if String(st.get("end", "only")) == "dest" and not c["graft"].is_empty():
+		return c["graft"]["to"]
+	return c["pos"]
 
 
 func _resolve_strike(f: Dictionary, c: Dictionary, st: Dictionary) -> void:
 	var pc: Dictionary = cfg["plants"][c["species"]]
-	var at: Vector2 = c["pos"]
+	var at: Vector2 = strike_pos(c, st)
 	var cand: Array = _strike_targets(f, c, at)
 	var e: Dictionary = {}
 	for e2: Dictionary in cand:
@@ -1449,25 +1471,40 @@ func _resolve_strike(f: Dictionary, c: Dictionary, st: Dictionary) -> void:
 		var from: Vector2 = at + Vector2(float(mz[0]), float(mz[1]))
 		var d: float = from.distance_to(e["pos"])
 		f["shots"].append({"from": from, "target": e["id"], "dmg": float(pc["damage"]) * power, "eta": d / float(pc["shot_speed"]),
-				"plant": c["id"], "end": "only", "to": e["pos"], "no": int(st["no"])})
-		events.append({"fx": "spit", "pos": from, "to": e["pos"], "end": "only", "power": power, "id": c["id"], "floor": f["id"], "muzzle": true, "facing": int(st["facing"]), "no": int(st["no"])})
+				"plant": c["id"], "end": String(st.get("end", "only")), "to": e["pos"], "no": int(st["no"])})
+		events.append({"fx": "spit", "pos": from, "to": e["pos"], "end": String(st.get("end", "only")), "power": power, "id": c["id"], "floor": f["id"], "muzzle": true, "facing": int(st["facing"]), "no": int(st["no"]), "root": at})
 		return
-	events.append({"fx": "plant_bite", "id": c["id"], "pos": e["pos"], "floor": f["id"], "end": "only", "species": c["species"], "facing": int(st["facing"]), "no": int(st["no"]), "contact": true})
+	events.append({"fx": "plant_bite", "id": c["id"], "pos": e["pos"], "floor": f["id"], "end": String(st.get("end", "only")), "species": c["species"], "facing": int(st["facing"]), "no": int(st["no"]), "contact": true, "power": power, "root": at})
+	events.append({"fx": "strike_hit", "id": c["id"], "floor": f["id"], "no": int(st["no"]), "species": c["species"]})
 	var was: bool = f["enemies"].has(e)
 	_hurt(f, e, float(pc["damage"]) * power, "plant")
 	if was and not f["enemies"].has(e):
 		c["kills"] = int(c["kills"]) + 1
 
 
-func _drop_strike(c: Dictionary, why: String) -> void:
-	if not (c.get("strike", {}) as Dictionary).is_empty():
+func _drop_strike(c: Dictionary, why: String, key: String = "strike") -> void:
+	if not (c.get(key, {}) as Dictionary).is_empty():
 		stats["strikes_dropped"] = int(stats.get("strikes_dropped", 0)) + 1
-		events.append({"fx": "strike_drop", "id": c["id"], "why": why, "no": int(c["strike"]["no"])})
-	c["strike"] = {}
+		events.append({"fx": "strike_drop", "id": c["id"], "why": why, "no": int(c[key]["no"]), "end": String(c[key].get("end", "only"))})
+	c[key] = {}
+
+
+## A committed Needle projectile that lands reports strike_hit (the existing shot logic does the flight and damage).
+func _shots(f: Dictionary, dt: float) -> void:
+	var due: Array = []
+	for sh: Dictionary in f["shots"]:
+		if sh.has("no") and float(sh["eta"]) - dt <= 0.0:
+			for e: Dictionary in f["enemies"]:
+				if int(e["id"]) == int(sh["target"]):
+					due.append(sh)
+	super._shots(f, dt)
+	for sh2: Dictionary in due:
+		events.append({"fx": "strike_hit", "id": sh2["plant"], "floor": f["id"], "no": int(sh2["no"]), "ranged": true})
 
 
 func _become(f: Dictionary, c: Dictionary, species: String) -> void:
 	_drop_strike(c, "evolved")
+	_drop_strike(c, "evolved", "strike_src")
 	var sc: Dictionary = strike_cfg(species)
 	if not sc.is_empty():
 		# evolution facing: toward the current target when there is one, else the default

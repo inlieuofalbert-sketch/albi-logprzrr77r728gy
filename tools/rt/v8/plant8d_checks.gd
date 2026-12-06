@@ -323,7 +323,8 @@ func part_c() -> void:
 		var to: Vector2 = s.move_spots(c)[0]
 		var gw: String = s.graft(int(c["id"]), to)
 		ticks(30)
-		check(gw == "" and count_effects(c, n0) == 0 and fresh(n0).any(func(ev: Dictionary) -> bool: return ev["fx"] == "strike_drop"), "C %s: Move before release cancels the strike, no effect (%s)" % [sp, gw])
+		var src_fx: Array = fresh(n0).filter(func(ev: Dictionary) -> bool: return int(ev.get("id", -1)) == int(c["id"]) and int(ev.get("no", -1)) == int(st["no"]) and ((ev["fx"] == "spit" and ev.has("muzzle")) or (ev["fx"] == "plant_bite" and ev.has("contact"))))
+		check(gw == "" and src_fx.size() == 1 and String(src_fx[0].get("end", "")) == "source", "C %s: a Move mid-windup lets the strike finish once from the origin end (77.63: the origin stays during the transfer) (%s)" % [sp, gw])
 		ticks(200)  # finish the move
 		# C3 death before release: no projectile / damage from the dead plant
 		clear_floor()

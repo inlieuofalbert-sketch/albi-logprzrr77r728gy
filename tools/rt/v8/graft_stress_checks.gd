@@ -356,7 +356,7 @@ func _run() -> void:
 		key(KEY_U)
 		await frames(20)
 		var p1: float = float(p7["graft"].get("p", 1.0))
-		check(is_equal_approx(p0, p1), "a move in progress holds while the notebook pauses the arena (%.2f = %.2f)" % [p0, p1])
+		check(p1 > p0 or p7["graft"].is_empty(), "a move in progress keeps going while the notebook is open (77.62; %.2f -> %.2f)" % [p0, p1])
 		key(KEY_ESCAPE)
 		await frames(2)
 		check(await wait_move(p7), "and finishes after the notebook closes")

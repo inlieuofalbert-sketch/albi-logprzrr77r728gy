@@ -73,7 +73,7 @@ func _process(_d: float) -> bool:
 			step = 5
 		5:
 			check(f.book_open() and f.panel == "evolve" and f.bk_view.visible, "E opens the Field Notebook on Evolve")
-			check(g.paused and g.speed == 2.0, "the arena pauses under the book (paused %s, speed x%d kept)" % [g.paused, int(g.speed)])
+			check(not g.paused and g.speed == 2.0, "the arena keeps running under the book (77.62; paused %s, speed x%d kept)" % [g.paused, int(g.speed)])
 			check(not f.care_root.visible, "one overlay: Sprout Care hides under the book")
 			var opts: Array = s.evolve_options(m["a"])
 			var shown: Array = []
@@ -89,7 +89,7 @@ func _process(_d: float) -> bool:
 			step = 6
 		6:
 			check(g.selected == int(m["a"]["id"]) and f.book_open(), "clicks over the book never reach the arena (selection unchanged)")
-			check(absf(s.t - float(m["t0"])) < 0.001, "combat is paused while the book is open (sim t unchanged)")
+			check(s.t > float(m["t0"]) + 0.01, "the game keeps running while the book is open (sim t %.2f -> %.2f)" % [float(m["t0"]), s.t])
 			# gameplay keys don't leak: 1 (plant), Space (pause), S (speed)
 			key(KEY_1)
 			key(KEY_SPACE)
@@ -97,7 +97,7 @@ func _process(_d: float) -> bool:
 			wait = 2
 			step = 7
 		7:
-			check(g.mode == "" and g.paused and g.speed == 2.0, "1 / Space / S don't reach the game while the book is open (mode '%s')" % g.mode)
+			check(g.mode == "" and not g.paused and g.speed == 2.0, "1 / Space / S don't reach the game while the book is open (mode '%s')" % g.mode)
 			# pick a form by click: an unavailable one (if any) shows a disabled confirm and charges nothing
 			var opts2: Array = s.evolve_options(m["a"])
 			var lock_i: int = -1
@@ -135,7 +135,7 @@ func _process(_d: float) -> bool:
 			wait = 2
 			step = 11
 		11:
-			check(f.panel == "upgrades" and g.paused, "Tab switches the book to Upgrades (still paused)")
+			check(f.panel == "upgrades" and not g.paused, "Tab switches the book to Upgrades (game still running)")
 			key(KEY_TAB)
 			wait = 2
 			step = 12

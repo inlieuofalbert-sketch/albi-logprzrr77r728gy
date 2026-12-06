@@ -57,6 +57,9 @@ var dig_max: float = 0.0
 
 # notebook
 var prev_paused: bool = false
+## 77.62 (Will: "when in menu, game should still be running in background"): the arena keeps running, dimmed, while
+## the notebook is open. Clicks and keys still belong to the book; the player's own pause / speed are left as they were.
+const BOOK_PAUSES: bool = false
 var prev_speed: float = 1.0
 var book_on: bool = false
 var bw: Dictionary = {}  # book widgets
@@ -649,7 +652,8 @@ func open_panel(p: String) -> void:
 	if now and not was:
 		prev_paused = game.paused
 		prev_speed = game.speed
-		game.paused = true
+		if BOOK_PAUSES:
+			game.paused = true
 		book_on = true
 		paper_log.append({"what": "book_open", "tab": p, "prev_paused": prev_paused, "prev_speed": prev_speed})
 	elif was and not now:

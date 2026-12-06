@@ -98,10 +98,10 @@ func _run() -> void:
 	if g.hud is FieldHud:
 		key(KEY_U)
 		await frames(3)
-		var held: bool = g.paused
+		var held: bool = not g.paused and g.speed == 4.0  # 77.62: the game keeps running under the book
 		key(KEY_ESCAPE)
 		await frames(3)
-		check(held and not g.paused and g.speed == 4.0 and label() == "x4", "the notebook pauses and gives x4 back on close")
+		check(held and not g.paused and g.speed == 4.0 and label() == "x4", "the game keeps running at x4 under the notebook and after it closes")
 	await frames(2)
 	print("%d ok, %d failed" % [ok, bad])
 	print("DONE")

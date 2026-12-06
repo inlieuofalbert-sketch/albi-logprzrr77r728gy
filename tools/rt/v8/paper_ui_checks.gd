@@ -131,7 +131,7 @@ func _process(_d: float) -> bool:
 			step = 2
 		2:
 			check(g.selected == int(m["a"]["id"]) and h.card.visible, "clicking a plant selects it and opens its Field Card (selected %d)" % g.selected)
-			check(h.card_name2.text == String(m["a"]["name"]) and h.card_state.text.contains("HP") and h.card_care.text != "", "the card shows its name, growth/HP and upkeep: '%s' / '%s' / '%s'" % [h.card_name2.text, h.card_state.text, h.card_care.text])
+			check(h.card_name2.text == String(m["a"]["name"]) and h.card_hp.text.contains("/") and h.card_care.text != "", "the card shows its name, growth, HP and upkeep: '%s' / '%s' / '%s' / '%s'" % [h.card_name2.text, h.card_state.text, h.card_hp.text, h.card_care.text])
 			shot("2_sprout_selected")
 			# Evolve from the card
 			click_native(h.card_evolve.get_global_rect().get_center())

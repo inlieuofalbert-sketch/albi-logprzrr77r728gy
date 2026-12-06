@@ -305,12 +305,32 @@ func _draw_ghost(f: Dictionary) -> void:
 			var txt2: String = "Move  %d Morsels" % sim.price("graft") if why == "" else why.trim_suffix(".")
 			draw_string_outline(font, pm + Vector2(-200, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_LABEL - 2, 8, Color("29382B"))
 			draw_string(font, pm + Vector2(-200, -52), txt2, HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_LABEL - 2, Color("F2E7CB") if why == "" else Color("e8a08a"))
-			super._draw_ghost(f)
+			_draw_move_ghost(f, c, why)
 			return
 		var txt: String = "MOVE HERE  /  %d MORSELS" % sim.price("graft") if why == "" else why
 		draw_string_outline(font, pm + Vector2(-200, -84), txt, HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_LABEL - 2, 6, Color.BLACK)
 		draw_string(font, pm + Vector2(-200, -84), txt, HORIZONTAL_ALIGNMENT_CENTER, 400, WORLD_LABEL - 2, Color(0.75, 1.0, 0.6) if why == "" else Color(1, 0.6, 0.5))
+		_draw_move_ghost(f, c, why)
+		return
 	super._draw_ghost(f)
+
+
+## 77.55 fix: the Move ghost for any species. The v1 base ghost looked the plant up in its own sprout-era texture table,
+## so moving a Cactus Tank / Needle / Suncabbage / Dew Cup / Mana Wick threw "Invalid access to key 'tank'" every frame
+## (halting the game under the debugger). Draw the plant's own current sprite instead.
+func _draw_move_ghost(f: Dictionary, c: Dictionary, why: String) -> void:
+	if c.is_empty():
+		return
+	var ok: bool = why == ""
+	var col: Color = Color(0.5, 1.0, 0.5, 0.55) if ok else Color(1.0, 0.4, 0.35, 0.55)
+	var pm: Vector2 = P(mouse)
+	draw_dashed_line(P(c["pos"]), pm, GOLD, 2.0, 10.0)
+	_ground_circle(mouse, float(sim.cfg["creep"]["footprint"]), col)
+	var ps: Dictionary = _ps_cache.get(int(c["id"]), {})
+	if ps.has("tex") and ps["tex"] != null and ps.has("rect"):
+		draw_set_transform(pm, 0.0, (ps["xf"] as Transform2D).get_scale() if ps.has("xf") else Vector2.ONE)
+		draw_texture_rect(ps["tex"], ps["rect"], false, Color(1, 1, 1, 0.55))
+		draw_set_transform(Vector2.ZERO)
 
 
 # ---------------- overlays ----------------

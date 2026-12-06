@@ -37,3 +37,15 @@ vine 15, feed_v2 27, v6a 25 all pass. `upgrade_icon_checks` (8) inspects the leg
 
 Screens: `1_idle`, `2_sprout_selected`, `3_evolve_open`, `4_upgrades_open`, `5_upkeep_dormant`, `6_albie_low_health`
 at 960x540 and 1920x1080. Checked on Linux (xvfb, OpenGL 3); not launched on Windows.
+
+## 77.55 fix: moving an evolved plant (branch `paper-ui-v2`)
+Will: "game crashes when i move units". Cause: the Move preview fell through to the v1 base ghost, which looks the plant
+up in its old sprout-era texture table. For a Cactus Tank (any form), Needle, Suncabbage, Dew Cup or Mana Wick that
+lookup failed with "Invalid access to key 'tank'" on every frame while choosing a spot (since eco v1, in every build
+with Move; plain Sprouts were fine, which is why the earlier checks passed). Fix: `eco_game7._draw_move_ghost` draws the
+dashed line, the footprint and the plant's own current sprite for any species (paper and legacy HUD).
+Also: the Field Card shows HP on its own right-aligned slot (long states like "Cactus Tank" no longer cut the HP off)
+and the Move button reads "Esc back" while choosing.
+Checks: `tools/rt/v8/move_species_checks.gd` moves all 9 species through the card button with the ghost hovered:
+9 ok, 0 script errors. paper_ui_checks 35/35, v7 52, cues 48. Windows log for 77.54 (`%APPDATA%\AlbiMustEat_PaperUI\logs\godot.log`)
+was empty when read, so the Windows crash itself is not confirmed to be this error.

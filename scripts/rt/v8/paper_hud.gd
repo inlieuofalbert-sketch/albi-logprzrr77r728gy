@@ -74,6 +74,7 @@ var card: Panel
 var card_portrait: TextureRect
 var card_name2: Label
 var card_state: Label
+var card_hp: Label
 var card_care: Label
 var card_evolve: Button
 var card_move: Button
@@ -389,7 +390,8 @@ func _build_card() -> void:
 	card.visible = false
 	card_portrait = picon(card, "sprout_portrait", Vector2(5, 4), Vector2(17, 17))
 	card_name2 = plabel(card, "", Vector2(26, -2), 135)
-	card_state = plabel(card, "", Vector2(26, 9), 135, MUTED_INK)
+	card_state = plabel(card, "", Vector2(26, 9), 94, MUTED_INK)
+	card_hp = plabel(card, "", Vector2(120, 9), 41, MUTED_INK, HORIZONTAL_ALIGNMENT_RIGHT)
 	card_care = plabel(card, "", Vector2(6, 20), 155, MUTED_INK)
 	card_evolve = pbutton(card, Rect2(5, 35, 156, 16), "E Evolve", "evolve", func() -> void: open_panel("evolve"))
 	# Move / Compost carry text only: Press Start 2P is 8 px a letter, and the key + cost / refund matter more than icons
@@ -1127,8 +1129,11 @@ func _refresh_card(c: Dictionary) -> void:
 		state = "Bulb %d%%" % roundi(float(c["bulb_p"]) * 100.0)
 	else:
 		state = String(s.cfg["plants"][sp]["label"]) if sp != "sprout" else "Grown"
-	card_state.text = "%s · %d/%dHP" % [state, ceili(float(c["hp"])), int(c["max_hp"])]
-	card_state.add_theme_color_override("font_color", DANGER if s.is_dormant(c) or float(c["hp"]) < float(c["max_hp"]) * 0.5 else MUTED_INK)
+	card_state.text = state
+	card_state.add_theme_color_override("font_color", DANGER if s.is_dormant(c) else MUTED_INK)
+	card_hp.text = "%d/%d" % [ceili(float(c["hp"])), int(c["max_hp"])]
+	card_hp.tooltip_text = "HP"
+	card_hp.add_theme_color_override("font_color", DANGER if float(c["hp"]) < float(c["max_hp"]) * 0.5 else MUTED_INK)
 	if s.is_dormant(c):
 		card_care.text = "Owes %d · pay to wake" % int(c.get("owed", 0))
 		card_care.add_theme_color_override("font_color", DANGER)
@@ -1147,7 +1152,7 @@ func _refresh_card(c: Dictionary) -> void:
 	# Move
 	var mwhy: String = _move_why(c)
 	card_move.disabled = mwhy != "" and game.mode != "graft"
-	card_move.text = "Esc cancel" if game.mode == "graft" else "G Move %d" % s.price("graft")
+	card_move.text = "Esc back" if game.mode == "graft" else "G Move %d" % s.price("graft")
 	card_move.tooltip_text = "Graft / Move: the same sprout to a legal spot. Charged once; refunded if the move never completes." + ("" if mwhy == "" else "\n" + mwhy)
 	pskin(card_move, "selected" if game.mode == "graft" else ("normal" if mwhy == "" else "locked"))
 	# Compost

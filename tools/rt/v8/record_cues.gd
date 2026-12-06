@@ -72,7 +72,7 @@ func setup() -> void:
 			var c: Dictionary = sprout(Vector2(-180, 60))
 			c["hp"] = float(c["max_hp"]) * 0.45
 			m["c"] = c
-			frames = 600
+			frames = 300
 		"dormant":
 			m["c"] = sprout(Vector2(180, 60))
 			frames = 420

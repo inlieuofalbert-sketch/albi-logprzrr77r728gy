@@ -1135,6 +1135,19 @@ func compost(id: int) -> String:
 	return ""
 
 
+## 77.51: Needle Cactus is always listed in a grown sprout's Evolve tray; until a Cactus Tank has been grown it shows
+## locked with the reason instead of being hidden.
+func _relevant_branch(c: Dictionary, br: String) -> bool:
+	return true if br == "needle" else super._relevant_branch(c, br)
+
+
+func why_not_branch(c: Dictionary, br: String) -> String:
+	var why: String = super.why_not_branch(c, br)
+	if br == "needle" and why == "Not discovered yet.":
+		return "Grow a Tank first (a Cactus Tank unlocks the Needle)."
+	return why
+
+
 ## 77.50: Compost and Sell are one action (one confirmation, one return). Sell routes to compost.
 func why_not_sell(c: Dictionary) -> String:
 	return why_not_compost(c)

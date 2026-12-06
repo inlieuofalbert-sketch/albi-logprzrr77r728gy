@@ -850,6 +850,11 @@ func _draw_cues(f: Dictionary) -> void:
 					var q3: Vector2 = (n + Vector2(-float(en2["dir"]) * (3.0 + mote * 2.5 + wt * 20.0), 2.0 + mote % 2)).round()
 					draw_rect(Rect2(q3, Vector2.ONE), Color(0.63, 0.58, 0.42, (1.0 - wt / 0.18) * 0.54))
 	draw_set_transform(Vector2.ZERO)
+	# graft / move: the reserved destination stays marked until the sprout unfolds there
+	for c3: Dictionary in f["plants"]:
+		if not c3["graft"].is_empty():
+			var pulse2: float = 0.5 + 0.5 * sin(sim.t * 6.0)
+			_ground_arc(c3["graft"]["to"], 40.0, Color(0.6, 0.95, 0.5, 0.35 + 0.3 * pulse2), 3)
 	# compost: the crumbling sprite itself (screen space, from the plant's last drawn sprite)
 	for fx4: Dictionary in compost_fx:
 		var age3: float = sim.t - float(fx4["t0"])
@@ -887,17 +892,23 @@ func _cue_soil_rise(path: PackedVector2Array, g: float) -> void:
 	var tip: Vector2 = path[-1]
 	var heading: Vector2 = (path[-1] - path[-2]).normalized() if path[-1] != path[-2] else Vector2.RIGHT
 	var side := Vector2(-heading.y, heading.x)
-	# faint settled trail behind the mound
+	# settled trail behind the mound: a dark seam with loose soil specks, so the route reads on the stone floor
 	for i in range(1, path.size()):
-		draw_line(path[i - 1].round(), path[i].round(), Color(0.13, 0.17, 0.13, 0.35 * (1.0 - g * 0.5)), 1.0)
+		draw_line(path[i - 1].round(), path[i].round(), Color(0.1, 0.12, 0.09, 0.55), 1.0)
+		if i % 2 == 0:
+			draw_rect(Rect2((path[i] + Vector2(0, 1)).round(), Vector2.ONE), Color(0.55, 0.47, 0.32, 0.6))
 	var dirt := PackedVector2Array([
-		(tip - heading * 11.0).round(), (tip - heading * 4.0 - side * 4.0).round(),
-		(tip + heading * 2.0 - side * 3.0).round(), (tip + heading * 5.0).round(),
-		(tip + heading * 1.0 + side * 3.0).round(), (tip - heading * 5.0 + side * 3.0).round(),
+		(tip - heading * 12.0).round(), (tip - heading * 4.0 - side * 5.0).round(),
+		(tip + heading * 3.0 - side * 4.0).round(), (tip + heading * 6.0).round(),
+		(tip + heading * 1.0 + side * 4.0).round(), (tip - heading * 6.0 + side * 4.0).round(),
 	])
-	draw_colored_polygon(dirt, Color("203229"))
-	draw_line((tip - heading * 6.0).round(), (tip + heading * 3.0).round(), Color("536044"), 1.0)
-	draw_rect(Rect2((tip - heading * 0.5 - side * 1.4).round(), Vector2(2, 1)), Color("9aa654"))
+	draw_colored_polygon(dirt, Color("4a3d2b"))
+	draw_polyline(dirt + PackedVector2Array([dirt[0]]), Color("2a2219"), 1.0)
+	draw_line((tip - heading * 7.0 - side * 1.0).round(), (tip + heading * 3.0 - side * 1.0).round(), Color("8a7150"), 1.0)
+	# the travelling shoot tip peeks out of the mound
+	var bob: float = 1.0 if fposmod(g * 9.0, 1.0) < 0.5 else 0.0
+	draw_rect(Rect2((tip + heading * 2.0 - Vector2(0, 2.0 + bob)).round(), Vector2(2, 2)), Color("9aa654"))
+	draw_rect(Rect2((tip + heading * 3.0 - Vector2(0, 3.0 + bob)).round(), Vector2(1, 1)), Color("c8d17a"))
 
 
 func _cue_mulch(spot: Vector2, amount: float) -> void:

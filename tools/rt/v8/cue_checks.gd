@@ -545,7 +545,36 @@ func start_sim_only() -> void:
 		for pk2: Dictionary in f2["enemies"]:
 			pk2["path_to"] = pk2["pos"]  # stay parked
 		s2.step(DT)
+	needle_and_move_checks()
 	check(int(s2.stats["deferred_spawns"]) > 0 and f2["enemies"].size() == n_before, "with all %d spots occupied at max Spawn Rate, arrivals defer (%d deferrals, no new mob placed)" % [n_before, int(s2.stats["deferred_spawns"])])
+
+
+func needle_and_move_checks() -> void:
+	# 77.51: Needle is listed (locked with its reason) before any Tank exists; Graft / Move finishes in ~3 s
+	var s := RtSim7.new({}, 3)
+	s.food = 100
+	s.sun = 50
+	var h: Vector2 = s.fl()["heart"]
+	s.plant("sprout", h + Vector2(-180, 60))
+	var c: Dictionary = s.fl()["plants"][-1]
+	c["grow"] = 1.0
+	var opt: Array = s.evolve_options(c).filter(func(o: Dictionary) -> bool: return o["id"] == "needle")
+	check(opt.size() == 1 and String(opt[0]["why"]).begins_with("Grow a Tank first"), "Needle Cactus shows in the Evolve tray before a Tank exists, locked: '%s'" % (opt[0]["why"] if not opt.is_empty() else "missing"))
+	s.evolve_branch(int(c["id"]), "tank")
+	s.food = 100
+	s.plant("sprout", h + Vector2(180, 60))
+	var c2: Dictionary = s.fl()["plants"][-1]
+	c2["grow"] = 1.0
+	s.sun = 50
+	var opt2: Array = s.evolve_options(c2).filter(func(o: Dictionary) -> bool: return o["id"] == "needle")
+	check(opt2.size() == 1 and String(opt2[0]["why"]) == "", "after a Cactus Tank, Needle is available to the next grown sprout")
+	var spots: Array = s.move_spots(c)
+	s.food = 20
+	s.graft(int(c["id"]), spots[spots.size() / 2])
+	var t0: float = s.t
+	while not c["graft"].is_empty() and s.t - t0 < 20.0:
+		s.step(DT)
+	check(c["graft"].is_empty() and absf(s.t - t0 - 3.0) < 3.0 * DT and String(c["species"]) == "tank", "an evolved Tank moves too, and the move finishes in %.2f s (graft.duration 3.0)" % (s.t - t0))
 
 
 func step_sim_only() -> bool:

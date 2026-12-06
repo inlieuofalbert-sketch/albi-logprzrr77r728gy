@@ -231,7 +231,7 @@
  },
  "graft": {
   "cost": 4,
-  "duration": 8.0,
+  "duration": 3.0,
   "overlap_power": 0.6,
   "min_strength_to_fire": 0.25,
   "_note_v7": "Graft / Move: cost x Graft Cost multiplier, charged when the move starts and refunded if it never completes (plant dies or the move is cancelled). Same plant id, growth, HP, branch, lineage.",

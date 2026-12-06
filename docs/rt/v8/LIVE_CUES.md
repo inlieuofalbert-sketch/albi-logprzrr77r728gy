@@ -24,3 +24,14 @@ references. Each cue is re-implemented in `EcoGame_v7` / `RtSim7` and starts fro
 - **Graft / Move duration:** the review's travel beat is about 1.5 s, but the sim's move still takes 8 s (`graft.duration`), so the mound crawls for about 6.6 s. Shortening it is a balance call.
 - **Breath, droop and fold scaling:** these stretch the sprite like the reviews do. The breath is rounded to whole native pixels; the sprout poses aren't.
 - **Peek at the screen edge:** the reveal happens at the legal spawn spot inside the floor, not off-screen (the spots keep the full footprint on the floor).
+
+## 77.51 fix (branch `anim-cues-v2`, build `builds\albi_live_cues_v2_windows\Play_LiveCues2.bat`)
+- **"Graft / Move doesn't work":** the move itself worked (sprout and evolved Tank both moved in tests). But with
+  `graft.duration` 8 s, the sprout folded away and was invisible for about 6.6 s, while only a dark mound
+  (almost invisible on the floor) crawled along. Now: `graft.duration` is 3.0 s (fold 0.55 / travel 1.59 / unfold
+  0.86), the mound is soil-brown with a shoot tip, the route leaves a seam with soil specks, and the reserved
+  destination keeps a pulsing ring until the sprout unfolds there.
+- **"No Needle / Spitter":** Needle Cactus (the old v1 "spitter") is an earned branch that unlocks after any Cactus
+  Tank. It used to be hidden from the Evolve tray until then. Now it is always listed for a grown sprout, locked
+  with "Grow a Tank first". After a Tank, the next grown sprout can take it (6 energy).
+- cue_checks: 44 (+3 for these).

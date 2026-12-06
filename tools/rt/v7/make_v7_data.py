@@ -40,6 +40,8 @@ d['vermin']['detect']={"_note":"77.50: a wandering rat that crosses into Albi's 
  "kinds":["rat"],"pause":0.20,"sniff":0.64,"pivot":0.25}
 d['graft']['_note_v7']="Graft / Move: cost x Graft Cost multiplier, charged when the move starts and refunded if it never completes (plant dies or the move is cancelled). Same plant id, growth, HP, branch, lineage."
 d['graft']['cost_mult_by_rank']=[1.0,0.75,0.5,0.25]
+# 77.51: the move now plays the review's fold / underground ripple / unfold beat (~3 s); 8 s left the sprout invisible for ~6.6 s
+d['graft']['duration']=3.0
 d['compost']={"_note":"Compost returns floor(yield x Morsels this sprout cost: planting price + evolution charges + upkeep paid). Yield < 1 at every rank, so buying and composting always loses Morsels. Bulbs, grafting plants and a plant mid-swallow can't be composted. Sell needs a market/currency that this build doesn't have.","yield_by_rank":[0.4,0.5,0.6,0.7],"min_return":0}
 # --- floors b1-b3 (77.47): the three Three-Floors plates share one footprint, so B2F / B3F use the B1F walkable polygon
 for fid in ['b2f','b3f']:

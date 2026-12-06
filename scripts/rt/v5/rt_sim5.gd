@@ -22,7 +22,7 @@ var navs: Dictionary = {}  # floor id -> AStarGrid2D
 ## Feeding presentation profile (77.41 A/B): "v5" (the 96-frame close-up clip + chew + gulp, default) or "pld"
 ## (Polite Little Diner: 106-tick retimed score with its own cheek bump and gulp). The profile only sets clip
 ## lengths and the art's prey-clear tick; claim, holds, release, the single payout and digestion are shared.
-var feed_variant: String = "v5"
+var feed_variant: String = "v5"  # "v5" | "pld" | "auto" (PLD on the authored routes in rootvine.pld_routes, v5 elsewhere)
 var force_socket: String = ""  # tests: restrict the claim to one socket
 var _retarget: float = 0.0
 var rv_log: Array = []
@@ -30,6 +30,29 @@ var rv_log: Array = []
 
 func _init(balance: Dictionary = {}, seed: int = 1, inherited: Dictionary = {}) -> void:
 	super._init(balance if not balance.is_empty() else _load(DATA_V5), seed, inherited)
+	feed_variant = String(cfg["rootvine"].get("default_feed", "v5"))
+
+
+## The profile a new claim gets: "auto" picks PLD only on its authored routes (rat-left), v5 elsewhere.
+func resolve_variant(kind: String, sock: String) -> String:
+	if feed_variant != "auto":
+		return feed_variant
+	var key: String = "%s_%s" % ["roach" if kind.contains("roach") else "rat", sock]
+	return "pld" if (rv().get("pld_routes", []) as Array).has(key) else "v5"
+
+
+## Albi's body frame in the close-up right now (-1 outside it). Body frames >= mouth_commit_frame have the mouth
+## opening on the prey: past that point a defensive bite can't be drawn, so it is not given the readable hold.
+func close_up_body_frame() -> int:
+	if meal.is_empty() or String(meal["phase"]) != "local":
+		return -1
+	var k: int = int(meal["tick"])
+	return int(PldScore.local(k)["body"]) if String(meal.get("variant", "v5")) == "pld" else k
+
+
+func close_up_pre_commit() -> bool:
+	var b: int = close_up_body_frame()
+	return b >= 0 and b < int(rv().get("mouth_commit_frame", 40))
 
 
 func rv() -> Dictionary:
@@ -199,6 +222,8 @@ func _albi_act(f: Dictionary, dt: float) -> void:
 		_retarget = float(rv()["retarget_every"])
 		_flag_bodies(f)
 	var heart: Vector2 = f["heart"]
+	if not meal.is_empty() and int(meal.get("bite_hold", 0)) > 0:
+		meal["bite_hold"] = int(meal["bite_hold"]) - 1  # the readable defensive bite runs on the sim clock
 	var e: Dictionary = _nearest_enemy(f, heart, float(albi["reach"]))
 	if not e.is_empty():
 		albi["target"] = e["id"]
@@ -206,6 +231,12 @@ func _albi_act(f: Dictionary, dt: float) -> void:
 			albi["timer"] = float(albi["cooldown"])
 			stats["albi_bites"] += 1
 			events.append({"fx": "albi_bite", "pos": e["pos"]})
+			if close_up_pre_commit():
+				# close-up held before the mouth opens: the bite plays in full (24 ticks) and the meal
+				# resumes from this same frame after it, even if the enemy dies first
+				meal["bite_hold"] = int(rv().get("bite_recover_ticks", 24))
+				stats["defensive_bites"] = int(stats.get("defensive_bites", 0)) + 1
+				events.append({"fx": "defensive_bite", "id": meal["id"], "tick": meal["tick"]})
 			_engage(f)
 			var dmg: float = float(albi["damage"])
 			var cc: float = float(_effect_value("serrated_teeth", rank("serrated_teeth"))) / 100.0
@@ -219,6 +250,7 @@ func _albi_act(f: Dictionary, dt: float) -> void:
 				stats["albi_kills"] += 1
 		if not meal.is_empty():
 			stats["meal_hold_ticks"] = int(stats.get("meal_hold_ticks", 0)) + 1
+			meal["held"] = true
 		return  # a bite holds the meal (any phase)
 	albi["target"] = -1
 	if meal.is_empty():
@@ -249,7 +281,8 @@ func _try_claim(f: Dictionary) -> void:
 	for p: Vector2 in path:
 		arr.append([p.x, p.y])
 	meal = {"id": int(pick_b["id"]), "kind": pick_b["kind"], "sock": pick["sock"], "path": arr, "reach": float(pick["reach"]),
-			"phase": "extend", "tick": 0, "ext": 0.0, "drag": 0.0, "grip_t": 0.0, "variant": feed_variant}
+			"phase": "extend", "tick": 0, "ext": 0.0, "drag": 0.0, "grip_t": 0.0, "variant": resolve_variant(String(pick_b["kind"]), String(pick["sock"])),
+			"bite_hold": 0, "held": false}
 	albi["swallowing"] = int(pick_b["id"])
 	albi["swallow_left"] = 1.0
 	var travel := meal_travel()
@@ -268,6 +301,10 @@ func meal_travel() -> RootvineTravel:
 
 
 func _advance_meal(f: Dictionary, dt: float) -> void:
+	if int(meal.get("bite_hold", 0)) > 0:
+		meal["held"] = true
+		return  # finishing the defensive bite; the close-up stays on its held frame
+	meal["held"] = false
 	var body: Dictionary = _body_by_id(f, int(meal["id"]))
 	var paid: bool = stats["paid_ids"].has(int(meal["id"]))
 	if body.is_empty() and not paid:

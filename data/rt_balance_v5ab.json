@@ -1,5 +1,5 @@
 {
- "_note": "Feed A/B build (77.41): v5 rootvine + Polite Little Diner. Same values as rt_balance_v5.json; separate test paths.",
+ "_note": "Feed A/B v2 (77.41 follow-up): PLD is the provisional default on the authored rat-left route (default_feed auto), v5 is the fallback on roach and the other sockets; F7 cycles auto / v5 / pld. Readable defensive bite during a held close-up before the mouth opens. Separate test paths.",
  "world": {
   "w": 1920,
   "h": 1400,
@@ -456,8 +456,8 @@
   "hp": 10,
   "label": "Heartbud"
  },
- "persist_path": "user://rt_v5ab_test/hive.json",
- "save_path": "user://rt_v5ab_test/run_save.txt",
+ "persist_path": "user://rt_v5ab2_test/hive.json",
+ "save_path": "user://rt_v5ab2_test/run_save.txt",
  "traits": {},
  "_changes_v2b": "After the first recorded playthrough: tank_taunt 90->320 (a grown Tank now pulls vermin off Albi/Heartbud unless aggro is upgraded), sprout reach 75->95, Tank reach 85->105/110, B2F settling window 8 s and gentler start, garden floors keep the pressure they were held at. All provisional.",
  "feed": {
@@ -598,6 +598,12 @@
     ],
     "source": "docs/art/reference/feeding_ab/Albi_Polite_Little_Diner_v1.zip"
    }
-  }
+  },
+  "default_feed": "auto",
+  "pld_routes": [
+   "rat_left"
+  ],
+  "mouth_commit_frame": 40,
+  "bite_recover_ticks": 24
  }
 }

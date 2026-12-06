@@ -1,0 +1,37 @@
+ok   default feed is AUTO in the test build
+ok   AUTO: Polite Little Diner on rat-left only, v5 fallback elsewhere ["rat-left:pld", "roach-left:v5", "rat-right:v5", "rat-front:v5", "roach-front:v5"]
+ok   a real rat-left claim under AUTO plays Polite Little Diner
+ok   [auto] a defensive bite lands mid-pull (body frame 34, mouth closed): all 24 bite frames play on Albi while the close-up holds frame 34
+ok   [auto] the attacker died to the first bite, yet the bite still finished before the pull resumed
+ok   [auto] the pull resumes from the held pose (tick 34 -> 35), same feed style (pld), corpse position unchanged
+ok   [auto] one payout, at prey clear (tick 81)
+ok   [auto quick] a defensive bite lands mid-pull (body frame 34, mouth closed): all 24 bite frames play on Albi while the close-up holds frame 34
+ok   [auto quick] the attacker died to the first bite, yet the bite still finished before the pull resumed
+ok   [auto quick] the pull resumes from the held pose (tick 34 -> 35), same feed style (pld), corpse position unchanged
+ok   [auto quick] one payout, at prey clear (tick 81)
+ok   [auto] a tough attacker: 4 readable bites in 3 s, the close-up never moves off frame 34, then resumes from it
+ok   [auto] still exactly one payout
+ok   [auto] release during the hold: claim dropped, corpse stays on the staging grip, zero payout
+ok   [auto] regrab: the same feed style (pld), one payout
+ok   [auto] save / reload during the hold: bite frame 7, held tick 34, feed style pld and corpse position restored
+ok   [auto] after the reload it resumes and pays once at prey clear
+ok   [v5] a defensive bite lands mid-pull (body frame 33, mouth closed): all 24 bite frames play on Albi while the close-up holds frame 33
+ok   [v5] the attacker died to the first bite, yet the bite still finished before the pull resumed
+ok   [v5] the pull resumes from the held pose (tick 33 -> 34), same feed style (v5), corpse position unchanged
+ok   [v5] one payout, at prey clear (tick 55)
+ok   [v5 quick] a defensive bite lands mid-pull (body frame 33, mouth closed): all 24 bite frames play on Albi while the close-up holds frame 33
+ok   [v5 quick] the attacker died to the first bite, yet the bite still finished before the pull resumed
+ok   [v5 quick] the pull resumes from the held pose (tick 33 -> 34), same feed style (v5), corpse position unchanged
+ok   [v5 quick] one payout, at prey clear (tick 55)
+ok   [v5] a tough attacker: 4 readable bites in 3 s, the close-up never moves off frame 33, then resumes from it
+ok   [v5] still exactly one payout
+ok   [v5] release during the hold: claim dropped, corpse stays on the staging grip, zero payout
+ok   [v5] regrab: the same feed style (v5), one payout
+ok   [v5] save / reload during the hold: bite frame 7, held tick 33, feed style v5 and corpse position restored
+ok   [v5] after the reload it resumes and pays once at prey clear
+ok   after the mouth opens (PLD tick 74, body frame 48) a bite still holds the meal but is NOT drawn (no defensive art over an open mouth): open issue
+ok   ...and it finishes with one payout
+ok   roach-left under AUTO uses the v5 fallback; the readable defensive bite and resume work there too
+ok   roach: one payout
+
+35 ok, 0 failed

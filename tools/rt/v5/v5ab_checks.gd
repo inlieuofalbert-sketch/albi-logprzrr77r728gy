@@ -24,7 +24,7 @@ func check(c: bool, w: String) -> void:
 
 func _initialize() -> void:
 	OS.set_environment("RT_SEED", "7")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://rt_v5ab_test/hive.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://rt_v5ab2_test/hive.json"))
 	g = load("res://scenes/rt/v5/RedesignGame_v5ab.tscn").instantiate()
 	root.add_child(g)
 
@@ -46,7 +46,7 @@ func _process(_d: float) -> bool:
 	for v: String in ["v5", "pld"]:
 		t_continuous(v)
 	print("\n%d ok, %d failed" % [ok, bad])
-	var fa := FileAccess.open("res://docs/rt/v5ab/v5ab_checks_result.txt", FileAccess.WRITE)
+	var fa := FileAccess.open("res://docs/rt/v5ab2/v5ab_checks_result.txt", FileAccess.WRITE)
 	if fa:
 		fa.store_string("\n".join(PackedStringArray(lines)) + "\n\n%d ok, %d failed\n" % [ok, bad])
 		fa.close()
@@ -219,8 +219,8 @@ func t_save_mid_grab(v: String) -> void:
 		if not s.meal.is_empty() and s.meal["phase"] == "drag" and float(s.meal["drag"]) > 20.0:
 			break
 	var pos: Vector2 = b["pos"]
-	var path := "user://rt_v5ab_test/check_midgrab_%s.txt" % v
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://rt_v5ab_test"))
+	var path := "user://rt_v5ab2_test/check_midgrab_%s.txt" % v
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://rt_v5ab2_test"))
 	s.save_to(path)
 	s.force_socket = ""
 	var s2: RtSim5 = fresh("v5" if v == "pld" else "pld", 0)  # the other profile is active before the load
@@ -257,7 +257,11 @@ func t_variant_switch() -> void:
 	ev.keycode = KEY_F7
 	ev.pressed = true
 	g._unhandled_input(ev)
-	check(s.feed_variant == "pld" and String(s.meal["variant"]) == "v5", "F7 switches the profile for the next claim; the meal in progress keeps v5")
+	var after1: String = s.feed_variant
+	g._unhandled_input(ev)
+	var after2: String = s.feed_variant
+	g._unhandled_input(ev)
+	check(after1 == "pld" and after2 == "auto" and s.feed_variant == "v5" and String(s.meal["variant"]) == "v5", "F7 cycles v5 -> pld -> auto -> v5 for the next claim; the meal in progress keeps v5")
 	s.force_socket = ""
 
 

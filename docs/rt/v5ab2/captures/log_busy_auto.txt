@@ -1,0 +1,8 @@
+[  0.00 s | auto] start busy: continuous B1F x1, three Sprouts attacking, feed auto
+[  9.00 s | auto] rat corpse west of Albi
+[ 11.58 s | auto] close-up pull at tick 20 (pld): a rat runs into bite reach
+[ 11.75 s | auto] defensive bite, frame 9 over the held pull (tick 20)
+[ 12.65 s | auto] defensive bite, frame 9 over the held pull (tick 20)
+[ 13.55 s | auto] defensive bite, frame 9 over the held pull (tick 20)
+[ 14.28 s | auto] pull resumed from the held pose (tick 50)
+[ 16.30 s | auto] paid 1 time(s); kills 3, plant hits so far visible

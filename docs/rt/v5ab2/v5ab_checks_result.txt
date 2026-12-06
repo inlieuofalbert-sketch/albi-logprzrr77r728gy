@@ -1,0 +1,35 @@
+ok   PLD score matches the pack: wrap 0-28 by tick 17, prey-clear route frame 55 at tick 81, 18-tick mouth action
+ok   PldScore reproduces timing.json frame-for-frame for ticks 0-89
+ok   [v5] rat left, local pickup: one payout (+3) at the art prey-clear tick 55
+ok   [v5] rat left: the prey is drawn into the open mouth, and never after the payout
+ok   [v5] rat left: beats play once (chew 64 + gulp 27 + settle 51 ticks)
+ok   [v5] roach left, local pickup: one payout (+2) at the art prey-clear tick 55
+ok   [v5] roach left: the prey is drawn into the open mouth, and never after the payout
+ok   [v5] roach left: beats play once (chew 64 + gulp 27 + settle 51 ticks)
+ok   [v5] map-wide rat-left pull around the front rubble wall: route clear of it, corpse dragged 283 ticks, paid once
+ok   [v5] after the long pull the corpse still enters the mouth visibly
+ok   [v5] a bite holds the grab mid-drag, then it resumes
+ok   [v5] release mid-drag pays zero and leaves the corpse where the vine dropped it
+ok   [v5] re-grabbed from there: exactly one payout
+ok   [v5] save / reload mid-grab restores the drag, the corpse position and the feed profile
+ok   [v5] after the reload it finishes and pays once at tick 55
+ok   [pld] rat left, local pickup: one payout (+3) at the art prey-clear tick 81
+ok   [pld] rat left: the prey is drawn into the open mouth, and never after the payout
+ok   [pld] rat left: beats play once (cheek bump 7 + gulp 6 ticks, no v5 chew/gulp/settle)
+ok   [pld] roach left, local pickup: one payout (+2) at the art prey-clear tick 81
+ok   [pld] roach left: the prey is drawn into the open mouth, and never after the payout
+ok   [pld] roach left: beats play once (cheek bump 7 + gulp 6 ticks, no v5 chew/gulp/settle)
+ok   [pld] map-wide rat-left pull around the front rubble wall: route clear of it, corpse dragged 283 ticks, paid once
+ok   [pld] after the long pull the corpse still enters the mouth visibly
+ok   [pld] a bite holds the grab mid-drag, then it resumes
+ok   [pld] release mid-drag pays zero and leaves the corpse where the vine dropped it
+ok   [pld] re-grabbed from there: exactly one payout
+ok   [pld] save / reload mid-grab restores the drag, the corpse position and the feed profile
+ok   [pld] after the reload it finishes and pays once at tick 81
+ok   Quick Chew: v5 quick chew 32 ticks; PLD cheek bump 7 -> 4 poses (still once)
+ok   digestion unchanged (2.5 s from the payout) in both profiles
+ok   F7 cycles v5 -> pld -> auto -> v5 for the next claim; the meal in progress keeps v5
+ok   [v5] 2.5 min continuous B1F at normal speed: plants bit 51 times, 18 Albi meals, 19 bodies paid, no double payment (modes ["", "local", "chew", "gulp", "settle"])
+ok   [pld] 2.5 min continuous B1F at normal speed: plants bit 51 times, 18 Albi meals, 18 bodies paid, no double payment (modes ["", "pld_local", "pld_chew", "pld_gulp"])
+
+33 ok, 0 failed

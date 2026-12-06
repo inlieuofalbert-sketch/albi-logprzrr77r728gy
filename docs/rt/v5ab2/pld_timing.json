@@ -1,0 +1,790 @@
+{
+  "art_prey_clear": 81,
+  "atlas_columns": 8,
+  "bite": [
+    72,
+    89
+  ],
+  "body_cell": [
+    80,
+    56
+  ],
+  "body_origin_native": [
+    179,
+    128
+  ],
+  "capture_and_drag": [
+    0,
+    65
+  ],
+  "cheek": [
+    90,
+    96
+  ],
+  "fps": 60,
+  "frames": [
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 0
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 1
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 3
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 4
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 6
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 8
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 9
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 11
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 13
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 14
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 16
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 18
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 19
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 21
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 23
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 24
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 26
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A careful approach",
+      "vine": 28
+    },
+    {
+      "body": 29,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 29
+    },
+    {
+      "body": 29,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 29
+    },
+    {
+      "body": 29,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 29
+    },
+    {
+      "body": 30,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 30
+    },
+    {
+      "body": 30,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 30
+    },
+    {
+      "body": 30,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 30
+    },
+    {
+      "body": 31,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 31
+    },
+    {
+      "body": 31,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 31
+    },
+    {
+      "body": 31,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 31
+    },
+    {
+      "body": 32,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 32
+    },
+    {
+      "body": 32,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 32
+    },
+    {
+      "body": 32,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 32
+    },
+    {
+      "body": 33,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 33
+    },
+    {
+      "body": 33,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 33
+    },
+    {
+      "body": 33,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 33
+    },
+    {
+      "body": 34,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 34
+    },
+    {
+      "body": 34,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 34
+    },
+    {
+      "body": 34,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 34
+    },
+    {
+      "body": 35,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 35
+    },
+    {
+      "body": 35,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 35
+    },
+    {
+      "body": 35,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 35
+    },
+    {
+      "body": 36,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 36
+    },
+    {
+      "body": 36,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 36
+    },
+    {
+      "body": 36,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 36
+    },
+    {
+      "body": 37,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 37
+    },
+    {
+      "body": 37,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 37
+    },
+    {
+      "body": 37,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 37
+    },
+    {
+      "body": 38,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 38
+    },
+    {
+      "body": 38,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 38
+    },
+    {
+      "body": 38,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 38
+    },
+    {
+      "body": 39,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 39
+    },
+    {
+      "body": 39,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 39
+    },
+    {
+      "body": 39,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 39
+    },
+    {
+      "body": 40,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 40
+    },
+    {
+      "body": 40,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 40
+    },
+    {
+      "body": 40,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 40
+    },
+    {
+      "body": 41,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 41
+    },
+    {
+      "body": 41,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 41
+    },
+    {
+      "body": 41,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 41
+    },
+    {
+      "body": 42,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 42
+    },
+    {
+      "body": 42,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 42
+    },
+    {
+      "body": 42,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 42
+    },
+    {
+      "body": 43,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 43
+    },
+    {
+      "body": 43,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 43
+    },
+    {
+      "body": 43,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 43
+    },
+    {
+      "body": 44,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 44
+    },
+    {
+      "body": 44,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 44
+    },
+    {
+      "body": 45,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Slow, limp drag",
+      "vine": 45
+    },
+    {
+      "body": 45,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A moment of anticipation",
+      "vine": 45
+    },
+    {
+      "body": 45,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A moment of anticipation",
+      "vine": 45
+    },
+    {
+      "body": 45,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A moment of anticipation",
+      "vine": 45
+    },
+    {
+      "body": 45,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A moment of anticipation",
+      "vine": 45
+    },
+    {
+      "body": 45,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A moment of anticipation",
+      "vine": 45
+    },
+    {
+      "body": 45,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "A moment of anticipation",
+      "vine": 45
+    },
+    {
+      "body": 46,
+      "kind": "rat_body",
+      "mouth": 46,
+      "title": "Open, hold, snap",
+      "vine": 46
+    },
+    {
+      "body": 47,
+      "kind": "rat_body",
+      "mouth": 47,
+      "title": "Open, hold, snap",
+      "vine": 47
+    },
+    {
+      "body": 48,
+      "kind": "rat_body",
+      "mouth": 48,
+      "title": "Open, hold, snap",
+      "vine": 48
+    },
+    {
+      "body": 49,
+      "kind": "rat_body",
+      "mouth": 49,
+      "title": "Open, hold, snap",
+      "vine": 49
+    },
+    {
+      "body": 50,
+      "kind": "rat_body",
+      "mouth": 50,
+      "title": "Open, hold, snap",
+      "vine": 50
+    },
+    {
+      "body": 51,
+      "kind": "rat_body",
+      "mouth": 51,
+      "title": "Open, hold, snap",
+      "vine": 51
+    },
+    {
+      "body": 52,
+      "kind": "rat_body",
+      "mouth": 52,
+      "title": "Open, hold, snap",
+      "vine": 52
+    },
+    {
+      "body": 53,
+      "kind": "rat_body",
+      "mouth": 53,
+      "title": "Open, hold, snap",
+      "vine": 53
+    },
+    {
+      "body": 54,
+      "kind": "rat_body",
+      "mouth": 54,
+      "title": "Open, hold, snap",
+      "vine": 54
+    },
+    {
+      "body": 55,
+      "kind": "rat_body",
+      "mouth": 55,
+      "title": "Open, hold, snap",
+      "vine": 55
+    },
+    {
+      "body": 56,
+      "kind": "rat_body",
+      "mouth": 56,
+      "title": "Open, hold, snap",
+      "vine": 56
+    },
+    {
+      "body": 57,
+      "kind": "rat_body",
+      "mouth": 57,
+      "title": "Open, hold, snap",
+      "vine": 57
+    },
+    {
+      "body": 58,
+      "kind": "rat_body",
+      "mouth": 58,
+      "title": "Open, hold, snap",
+      "vine": 58
+    },
+    {
+      "body": 59,
+      "kind": "rat_body",
+      "mouth": 59,
+      "title": "Open, hold, snap",
+      "vine": 59
+    },
+    {
+      "body": 60,
+      "kind": "rat_body",
+      "mouth": 60,
+      "title": "Open, hold, snap",
+      "vine": 60
+    },
+    {
+      "body": 61,
+      "kind": "rat_body",
+      "mouth": 61,
+      "title": "Open, hold, snap",
+      "vine": 61
+    },
+    {
+      "body": 62,
+      "kind": "rat_body",
+      "mouth": 62,
+      "title": "Open, hold, snap",
+      "vine": 62
+    },
+    {
+      "body": 63,
+      "kind": "rat_body",
+      "mouth": 63,
+      "title": "Open, hold, snap",
+      "vine": 63
+    },
+    {
+      "body": 12,
+      "kind": "normal_chew",
+      "mouth": -1,
+      "title": "Quick cheek bump",
+      "vine": 64
+    },
+    {
+      "body": 16,
+      "kind": "normal_chew",
+      "mouth": -1,
+      "title": "Quick cheek bump",
+      "vine": 66
+    },
+    {
+      "body": 26,
+      "kind": "normal_chew",
+      "mouth": -1,
+      "title": "Quick cheek bump",
+      "vine": 68
+    },
+    {
+      "body": 39,
+      "kind": "normal_chew",
+      "mouth": -1,
+      "title": "Quick cheek bump",
+      "vine": 70
+    },
+    {
+      "body": 48,
+      "kind": "normal_chew",
+      "mouth": -1,
+      "title": "Quick cheek bump",
+      "vine": 72
+    },
+    {
+      "body": 57,
+      "kind": "normal_chew",
+      "mouth": -1,
+      "title": "Quick cheek bump",
+      "vine": 74
+    },
+    {
+      "body": 62,
+      "kind": "normal_chew",
+      "mouth": -1,
+      "title": "Quick cheek bump",
+      "vine": 76
+    },
+    {
+      "body": 2,
+      "kind": "gulp",
+      "mouth": -1,
+      "title": "Gulp",
+      "vine": 77
+    },
+    {
+      "body": 3,
+      "kind": "gulp",
+      "mouth": -1,
+      "title": "Gulp",
+      "vine": 77
+    },
+    {
+      "body": 4,
+      "kind": "gulp",
+      "mouth": -1,
+      "title": "Gulp",
+      "vine": 77
+    },
+    {
+      "body": 5,
+      "kind": "gulp",
+      "mouth": -1,
+      "title": "Gulp",
+      "vine": 77
+    },
+    {
+      "body": 6,
+      "kind": "gulp",
+      "mouth": -1,
+      "title": "Gulp",
+      "vine": 77
+    },
+    {
+      "body": 8,
+      "kind": "gulp",
+      "mouth": -1,
+      "title": "Gulp",
+      "vine": 77
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Innocent again",
+      "vine": 95
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Innocent again",
+      "vine": 95
+    },
+    {
+      "body": 95,
+      "kind": "rat_body",
+      "mouth": -1,
+      "title": "Innocent again",
+      "vine": 95
+    }
+  ],
+  "gulp": [
+    97,
+    102
+  ],
+  "idle": [
+    103,
+    105
+  ],
+  "presentation": [
+    66,
+    71
+  ],
+  "route_cell": [
+    128,
+    96
+  ],
+  "route_origin_native": [
+    176,
+    122
+  ],
+  "ticks": 106
+}

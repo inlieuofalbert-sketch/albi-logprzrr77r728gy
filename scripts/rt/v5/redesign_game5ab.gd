@@ -17,13 +17,14 @@ func _cfg_v2() -> Dictionary:
 
 
 func new_run(inherited: Dictionary) -> void:
-	var keep: String = OS.get_environment("RT_FEED") if OS.has_environment("RT_FEED") else "v5"
+	var keep: String = OS.get_environment("RT_FEED") if OS.has_environment("RT_FEED") else ""
 	if sim != null and sim is RtSim5:
 		keep = s5().feed_variant
 	super.new_run(inherited)
 	var sd: int = int(OS.get_environment("RT_SEED")) if OS.has_environment("RT_SEED") else int(Time.get_ticks_usec() % 100000)
 	sim = RtSim5.new(_cfg_v2(), sd, _load_hive())
-	s5().feed_variant = keep if keep in ["v5", "pld"] else "v5"
+	if keep in ["v5", "pld", "auto"]:
+		s5().feed_variant = keep  # otherwise the data default (auto: PLD on rat-left, v5 elsewhere)
 	bridge = FeedV5Bridge.new("vine", native)
 	vw = bridge.rt.view()
 	settle_t = -1
@@ -36,7 +37,12 @@ func set_variant(v: String) -> void:
 
 
 static func variant_name(v: String) -> String:
-	return "B  Polite Little Diner" if v == "pld" else "A  v5 feed"
+	match v:
+		"pld":
+			return "B  Polite Little Diner (all routes, review)"
+		"auto":
+			return "AUTO  rat-left B Polite Little Diner, others A v5"
+	return "A  v5 feed (all routes)"
 
 
 func sim_tick() -> void:
@@ -80,8 +86,37 @@ func _body_layer(st: Dictionary) -> Array:
 	return super._body_layer(st)
 
 
+## A defensive bite during a held close-up (before the mouth opens): Albi's body plays the 24-frame defensive
+## bite, the mouth track is hidden, and the roots and prey stay on the held frame. Frame = the sim's bite clock.
+func defensive_frame() -> int:
+	var s: RtSim5 = s5()
+	if s == null or s.meal.is_empty() or String(s.meal["phase"]) != "local" or int(s.meal.get("bite_hold", 0)) <= 0:
+		return -1
+	return clampi(int(s.rv().get("bite_recover_ticks", 24)) - int(s.meal["bite_hold"]), 0, 23)
+
+
+func _heart_sprite(f: Dictionary) -> Dictionary:
+	var df: int = defensive_frame()
+	if df < 0 or legacy_view or f["garden"]:
+		return super._heart_sprite(f)
+	return {"tex": _atlas(RV + "shared/defensive_bite.png", df), "rect": Rect2(P(f["heart"]) + (CELL_ORIGIN - Vector2(240, 166)) * S, BODY_CELL * S),
+			"mod": Color(1, 1, 1), "xf": Transform2D.IDENTITY}
+
+
 func _draw_heart(f: Dictionary) -> void:
 	var st: Dictionary = rv_state()
+	var df: int = defensive_frame()
+	if df >= 0 and not legacy_view and not f["garden"]:
+		var vine: int = int(st.get("vine", st.get("frame", 0)))
+		draw_set_transform(P(f["heart"]) - Vector2(240, 166) * S, 0.0, Vector2(S, S))
+		_cell(rv_tex(RV + "shared/defensive_bite.png"), df, CELL_ORIGIN, BODY_CELL)
+		var pre0: String = RV + "%s/%s/" % [st["sp"], st["sock"]]
+		for layer: String in ["rear", "prey", "front"]:
+			_cell(rv_tex(pre0 + layer + ".png"), vine, ROUTE_ORIGIN, ROUTE_CELL)
+		draw_set_transform(Vector2.ZERO)
+		if log_draw:
+			rv_draw_log.append({"t": sim.t, "mode": "defensive", "frame": df, "vine": vine})
+		return
 	if not String(st["mode"]).begins_with("pld") or legacy_view or f["garden"]:
 		super._draw_heart(f)
 		return
@@ -102,12 +137,15 @@ func _draw() -> void:
 	if sim == null or legacy_view or viewing_garden:
 		return
 	var txt: String = "FEED " + variant_name(s5().feed_variant)
+	if not s5().meal.is_empty():
+		txt += "   /   this meal: %s" % ("B PLD" if String(s5().meal.get("variant", "v5")) == "pld" else "A v5")
 	draw_string_outline(font, Vector2(760, 230), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, WORLD_LABEL, 6, Color.BLACK)
 	draw_string(font, Vector2(760, 230), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, WORLD_LABEL, Color("e5ddae"))
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F7 and sim != null:
-		set_variant("v5" if s5().feed_variant == "pld" else "pld")
+		var order: Array = ["auto", "v5", "pld"]
+		set_variant(order[(order.find(s5().feed_variant) + 1) % order.size()])
 		return
 	super._unhandled_input(event)

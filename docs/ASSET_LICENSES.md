@@ -87,3 +87,9 @@ None in the game. `data/music.json` is the register (decision 102): a track play
 | `assets/hex/v3/title_study_backdrop_v1.png`, `title_study_masks_v1.png`, `upstairs_albie_idle_nomat_v1.png` | `title_study_concept_simple_v3.png` (ChatGPT, approved by Will 12/3) and the approved idle loop | ChatGPT; OpenCV inpaint; Python | 2026-12-03 | Yes | Painted Albie inpainted out; masks derived; root mat masked out of the idle loop | ChatGPT terms (prototype) |
 | `art/albi_*_v1`, `art/albi_mouth_entry_v2` (feeding packages of 2026-12-05; originals in `docs/art/reference/feed_v2/`) | ChatGPT art-production session: PixelLab motion (rat/roach struggle 962aad88, binding vine 7677d150, rat walk 0a155064 and settle 36e1a301, roach walk/struggle) reused and locally assembled (paths, masks, holds, bite retiming) | PixelLab; ChatGPT; Python | 2026-12-05 | Yes | Installed unchanged | PixelLab and ChatGPT terms (prototype, review candidates) |
 | `art/albi_feed_runtime_v2/*` | Derived from the packages above: 24-pose prey libraries, offset tables, corpse mouth-entry frames | Python (Pillow, NumPy) | 2026-12-05 | Derived | Recomposed from supplied pixels, no drawing | Same as the sources |
+
+## Fonts
+| What | Source | Licence |
+|---|---|---|
+| `albi_photo_hud/fonts/RobotoCondensed-Variable.ttf` | Google Fonts (Roboto Condensed) | SIL OFL 1.1 (`RobotoCondensed-OFL.txt`) |
+| `albi_photo_hud/fonts/DejaVuSansCondensed-Bold-arrows.ttf` | Subset of DejaVu Sans Condensed Bold (arrows U+2190–2199, triangles U+25B2–25C5, ✓✕ U+2713–2717), made with fontTools `pyftsubset` on 2026-12-06 as the HUD's fallback for symbols Roboto lacks (the web build has no system fonts) | Bitstream Vera / DejaVu free licence (`DejaVu-LICENSE.txt`) |

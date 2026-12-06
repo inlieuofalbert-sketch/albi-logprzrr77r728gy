@@ -70,6 +70,14 @@ var groups: Array = []  # data/rt_upgrade_groups_v8.json groups
 var lists: Dictionary = {}  # list name -> [upgrade ids]
 var upg_rows: Array = []
 var upg_scroll: int = 0
+## 77.64 touch: the list only jumps to the picked row when the pick itself moved (open, arrows), never after a
+## scroll, so the wheel, a finger drag and the ▲▼ buttons can all page past the pick.
+var upg_snap: bool = true
+var touch_ui: bool = false  # a touchscreen is present (or RT_TOUCH=1): hints say tap, a cancel strip shows
+var drag: Dictionary = {}  # finger / mouse drag on the upgrade list: {start, scroll0, active}
+const UPG_LIST := Rect2(58, 121, 171, 104)  # the four rows, book coords
+const UPG_ROW_H := 26.0
+const DRAG_START := 4.0  # book px (16 screen px at 1080p) before a press becomes a scroll
 var evo_page_root: Control
 var evo_page_txt: Control
 var upg_page_root: Control
@@ -81,6 +89,7 @@ var book_sig: String = ""
 
 func _build_paper() -> void:
 	_load_field()
+	touch_ui = DisplayServer.is_touchscreen_available() or OS.has_environment("RT_TOUCH")
 	var layer: Node = view.get_parent()
 	# HUD text layer above the HUD art (pview was added by PaperHud._build)
 	var ht: Array = _text_layer(layer)
@@ -131,6 +140,11 @@ func _load_field() -> void:
 	lists = gd["lists"]
 	upg_tab = "Hunt"
 	var base: FontFile = load(HUDP + "fonts/RobotoCondensed-Variable.ttf")
+	# 77.64: Roboto has no arrows / triangles; desktop borrowed them from system fonts, the web build has none.
+	# A tiny DejaVu subset (arrows, ▲▼, ✓✕) fills in everywhere.
+	var sym: FontFile = load(HUDP + "fonts/DejaVuSansCondensed-Bold-arrows.ttf")
+	if sym != null and not (sym in base.fallbacks):
+		base.fallbacks = base.fallbacks + [sym]
 	f600 = FontVariation.new()
 	f600.base_font = base
 	f600.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600}
@@ -403,6 +417,8 @@ func _build_hud() -> void:
 	play.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pause_patch.add_child(play)
 	hb["speed"] = nb(proot, Rect2(317, 16, 17, 17), func() -> void: _cycle_speed())
+	hb["cancel"] = nb(proot, Rect2(140, 45, 210, 13), func() -> void: cancel_aim("tap"))
+	(hb["cancel"] as Button).visible = false
 	# floor actions (stability check, descend, garden, water) under the banner
 	for i in 2:
 		var r: Rect2 = Rect2(150 + i * 96, 59, 92, 12)
@@ -570,6 +586,15 @@ func _build_upg_pages() -> void:
 		var pr: Label = tl(upg_page_txt, Rect2(r2.position + Vector2(149, 0), Vector2(18, 25)), 9.5, true, F_INK, HORIZONTAL_ALIGNMENT_RIGHT)
 		upg_rows.append({"btn": b2, "icon": ic, "mor": mor, "lock": lk, "name": nm, "price": pr, "id": ""})
 	bw["upg_more"] = tl(upg_page_txt, Rect2(120, 226, 110, 8), 5.8, false, F_INK_SOFT, HORIZONTAL_ALIGNMENT_RIGHT)
+	# 77.64: ▲ / ▼ page the list for fingers (and anyone without a wheel)
+	for k in 2:
+		var d: int = -1 if k == 0 else 1
+		var rr: Rect2 = Rect2(60 + k * 30, 226, 28, 10)
+		var hl4: Panel = _hl_panel(upg_page_root, rr, flat(Color(1, 0.97, 0.88, 0.55), Color("7c6a4e"), 1, 3))
+		var b4: Button = nb(upg_page_root, rr, func() -> void: upg_scroll_by(d))
+		var l4: Label = tl(upg_page_txt, rr, 7, true, F_INK, HORIZONTAL_ALIGNMENT_CENTER)
+		st(l4, "▲" if d < 0 else "▼")
+		bw["upg_up" if d < 0 else "upg_down"] = {"btn": b4, "hl": hl4, "lbl": l4}
 	# right page
 	var big := TextureRect.new()
 	big.position = Vector2(258, 94)
@@ -634,6 +659,8 @@ func open_panel(p: String) -> void:
 	book_sig = ""
 	if p == "evolve":
 		evo_pick = _default_evo_pick()
+	upg_snap = true
+	drag = {}
 	if p == "upgrades" and (not was or panel != "upgrades"):
 		# by plant: the selected plant's own upgrades come first; with nothing selected, keep the last page
 		var c0: Dictionary = sel_plant()
@@ -751,11 +778,41 @@ func _upg_move(d: int) -> void:
 		return
 	var i: int = clampi(maxi(0, ids.find(upg_pick)) + d, 0, ids.size() - 1)
 	upg_pick = ids[i]
+	upg_snap = true
 	if i < upg_scroll:
 		upg_scroll = i
 	elif i >= upg_scroll + UPG_ROWS:
 		upg_scroll = i - UPG_ROWS + 1
 	book_sig = ""
+	refresh()
+
+
+## 77.64: leave planting / moving without Esc or right-click (the toast strip, or the same dock button again).
+func cancel_aim(why: String) -> void:
+	if game.mode == "":
+		return
+	game.mode = ""
+	paper_log.append({"what": "aim_cancel", "why": why})
+	refresh()
+
+
+func press_move() -> void:
+	if game.mode == "graft":
+		cancel_aim("move again")
+		return
+	super.press_move()
+
+
+## Scrolls the upgrade list by whole rows; the pick stays where it is (it may scroll out of view).
+func upg_scroll_by(d: int) -> void:
+	var n: int = _upg_nodes().size()
+	var to: int = clampi(upg_scroll + d, 0, maxi(0, n - UPG_ROWS))
+	if to == upg_scroll:
+		return
+	upg_scroll = to
+	upg_snap = false
+	book_sig = ""
+	paper_log.append({"what": "upg_scroll", "to": to})
 	refresh()
 
 
@@ -780,16 +837,60 @@ func route_mouse(event: InputEvent) -> bool:
 		if e is InputEventMouseMotion:
 			e.relative = event.relative / 4.0
 		if e is InputEventMouseButton and e.pressed and e.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and panel == "upgrades":
-			var n: int = _upg_nodes().size()
-			upg_scroll = clampi(upg_scroll + (-1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1), 0, maxi(0, n - UPG_ROWS))
-			book_sig = ""
-			refresh()
+			upg_scroll_by(-1 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+			return true
+		if _list_drag(e):
 			return true
 		bk_sv.push_input(e, true)
 		if event is InputEventMouseButton and event.pressed:
 			paper_log.append({"what": "book_click", "pos": pos, "ui": bk_sv.is_input_handled()})
 		return true  # nothing reaches the arena while the book is open
 	return super.route_mouse(event)
+
+
+## 77.64: drag the upgrade rows up / down with a finger (touch arrives as left-button mouse events) or the mouse.
+## A press on a row still goes to the row; once it travels DRAG_START it turns into a scroll, the row's press is
+## released off-row (so it never fires) and the rest of the gesture only scrolls. Returns true when it ate the event.
+func _list_drag(e: InputEvent) -> bool:
+	if panel != "upgrades":
+		drag = {}
+		return false
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			drag = {"start": e.position, "scroll0": upg_scroll, "active": false} if UPG_LIST.has_point(e.position) else {}
+			return false
+		var was: bool = bool(drag.get("active", false))
+		drag = {}
+		return was  # a finished scroll never clicks the row under the finger
+	if e is InputEventMouseMotion and not drag.is_empty() and (e.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		var dy: float = e.position.y - Vector2(drag["start"]).y
+		if not drag["active"]:
+			if absf(dy) < DRAG_START:
+				return false
+			drag["active"] = true
+			# let go of the row the finger started on, away from every button: move off it first (the row only fires
+			# when the release is still "inside"), then release there
+			var away := InputEventMouseMotion.new()
+			away.position = Vector2(-50, -50)
+			away.global_position = away.position
+			away.button_mask = MOUSE_BUTTON_MASK_LEFT
+			bk_sv.push_input(away, true)
+			var off := InputEventMouseButton.new()
+			off.button_index = MOUSE_BUTTON_LEFT
+			off.pressed = false
+			off.position = away.position
+			off.global_position = off.position
+			bk_sv.push_input(off, true)
+			paper_log.append({"what": "upg_drag"})
+		var n: int = _upg_nodes().size()
+		var to: int = clampi(int(drag["scroll0"]) - roundi(dy / UPG_ROW_H), 0, maxi(0, n - UPG_ROWS))
+		if to != upg_scroll:
+			upg_scroll = to
+			upg_snap = false
+			book_sig = ""
+			refresh()
+		return true
+	return false
 
 
 func _over_paper(native_pos: Vector2) -> bool:
@@ -904,14 +1005,16 @@ func _paper_refresh(s: RtSim7) -> void:
 	if Time.get_ticks_msec() < note_until:
 		tt2 = note
 	elif game.mode == "plant":
-		tt2 = "CLICK LIT CREEP TO PLANT · ESC CANCELS"
+		tt2 = "TAP LIT CREEP TO PLANT · TAP HERE TO CANCEL" if touch_ui else "CLICK LIT CREEP TO PLANT · ESC CANCELS"
 	elif game.mode == "graft":
-		tt2 = "CLICK A GREEN SPOT TO MOVE · ESC CANCELS"
+		tt2 = "TAP A GREEN SPOT TO MOVE · TAP HERE TO CANCEL" if touch_ui else "CLICK A GREEN SPOT TO MOVE · ESC CANCELS"
 	elif playing and low:
 		tt2 = "ALBIE IS HURT · H NATURE HEAL"
 	elif playing and owed > 0:
 		tt2 = "UPKEEP UNPAID · SPROUTS ASLEEP"
 	st(w["toast"], tt2.to_upper())
+	# 77.64: while aiming a plant / move the toast strip is a cancel button (fingers have no Esc or right-click)
+	(hb["cancel"] as Button).visible = game.mode in ["plant", "graft"]
 	# --- floor actions
 	var keys: Array = floor_keys.keys()
 	keys.sort()
@@ -980,7 +1083,7 @@ func _refresh_care(c: Dictionary) -> void:
 		st(w["care_due"], "NO UPKEEP YET" if String(c["species"]) != "bulb" else "BULB · NO UPKEEP", F_INK_SOFT)
 	var mwhy: String = _move_why(c)
 	(hb["move"] as Button).disabled = mwhy != "" and game.mode != "graft"
-	st(w["move"], "ESC BACK" if game.mode == "graft" else "G  MOVE %d" % s.price("graft"), F_INK if mwhy == "" or game.mode == "graft" else FADE)
+	st(w["move"], ("CANCEL" if touch_ui else "ESC BACK") if game.mode == "graft" else "G  MOVE %d" % s.price("graft"), F_INK if mwhy == "" or game.mode == "graft" else FADE)
 	var cwhy: String = s.why_not_compost(c)
 	var armed: bool = armed_id == int(c["id"])
 	(hb["compost"] as Button).disabled = cwhy != ""
@@ -1049,7 +1152,7 @@ func _refresh_evo_book(s: RtSim7, c: Dictionary) -> void:
 	(bw["evo_photo"] as Control).visible = has
 	(bw["evo_state"] as Label).visible = has
 	(bw["evo_empty"] as Label).visible = not has or opts.is_empty()
-	st(bw["hint"], "Arrows choose · Enter evolves · Tab Upgrades · Esc closes")
+	st(bw["hint"], "Tap a form · tap Evolve · Esc closes" if touch_ui else "Arrows choose · Enter evolves · Tab Upgrades · Esc closes")
 	if not has:
 		st(bw["ltitle"], "No Sprout selected")
 		st(bw["evo_empty"], "Close the book (Esc), click a Sprout in the arena, then press E to see its forms.")
@@ -1111,7 +1214,7 @@ func _refresh_evo_book(s: RtSim7, c: Dictionary) -> void:
 	var cost: String = _cost_title(String(o2["cost"]))
 	st(bw["evo_cost"], "Cost: %s" % cost)
 	if why2 == "":
-		_confirm_state(true, "Evolve · %s" % cost, "Click or Enter to confirm", "ok")
+		_confirm_state(true, "Evolve · %s" % cost, "Tap to confirm" if touch_ui else "Click or Enter to confirm", "ok")
 	else:
 		_confirm_state(false, "Can't evolve yet", why2.get_slice(" (", 0).trim_suffix("."), "short" if why2.begins_with("Needs") else "locked")
 	var r: Rect2 = (evo_rows[evo_pick]["btn"] as Button).get_rect()
@@ -1171,7 +1274,7 @@ func _refresh_upg_book(s: RtSim7) -> void:
 		return
 	book_sig = sig
 	st(bw["ltitle"], "Albie's Upgrades" if group_of(upg_tab) == 0 else "%s Upgrades" % String(groups[group_of(upg_tab)]["label"]))
-	st(bw["hint"], "←→ tab · ↑↓ choose · Enter buys · Esc closes")
+	st(bw["hint"], "Tap a row · tap Buy · Esc closes" if touch_ui else "←→ tab · ↑↓ choose · Enter buys · Esc closes")
 	var gi: int = group_of(upg_tab)
 	for i in upg_cats.size():
 		var cat: Dictionary = upg_cats[i]
@@ -1193,8 +1296,9 @@ func _refresh_upg_book(s: RtSim7) -> void:
 			(sb2["hl"] as Panel).add_theme_stylebox_override("panel", flat(Color("cfe0ad"), Color("355d29"), 1, 3) if String(subs[j]) == upg_tab else flat(Color(1, 0.97, 0.88, 0.3), Color("9a8a6c"), 1, 3))
 	upg_scroll = clampi(upg_scroll, 0, maxi(0, nodes.size() - UPG_ROWS))
 	var pick_i: int = nodes.map(func(n: Dictionary) -> String: return String(n["id"])).find(upg_pick)
-	if pick_i >= 0 and (pick_i < upg_scroll or pick_i >= upg_scroll + UPG_ROWS):
+	if upg_snap and pick_i >= 0 and (pick_i < upg_scroll or pick_i >= upg_scroll + UPG_ROWS):
 		upg_scroll = clampi(pick_i - UPG_ROWS + 1 if pick_i >= upg_scroll + UPG_ROWS else pick_i, 0, maxi(0, nodes.size() - UPG_ROWS))
+	upg_snap = false
 	for slot in UPG_ROWS:
 		var row: Dictionary = upg_rows[slot]
 		var i: int = upg_scroll + slot
@@ -1238,7 +1342,15 @@ func _refresh_upg_book(s: RtSim7) -> void:
 				_:
 					sb = flat(Color(0.85, 0.81, 0.72, 0.5), Color(0.55, 0.51, 0.44, 0.7), 1, 3)
 		skin(row["btn"], sb)
-	st(bw["upg_more"], "%d–%d of %d · wheel scrolls" % [upg_scroll + 1, mini(nodes.size(), upg_scroll + UPG_ROWS), nodes.size()] if nodes.size() > UPG_ROWS else "")
+	var paged: bool = nodes.size() > UPG_ROWS
+	st(bw["upg_more"], ("%d–%d of %d · %s" % [upg_scroll + 1, mini(nodes.size(), upg_scroll + UPG_ROWS), nodes.size(), "drag to scroll" if touch_ui else "wheel / drag scrolls"]) if paged else "")
+	for nm2: String in ["upg_up", "upg_down"]:
+		var sbtn: Dictionary = bw[nm2]
+		var can: bool = paged and (upg_scroll > 0 if nm2 == "upg_up" else upg_scroll < nodes.size() - UPG_ROWS)
+		for k2: String in ["btn", "hl", "lbl"]:
+			(sbtn[k2] as CanvasItem).visible = paged
+		(sbtn["btn"] as Button).disabled = not can
+		(sbtn["lbl"] as Label).add_theme_color_override("font_color", F_INK if can else FADE)
 	# right page: the picked upgrade
 	if upg_pick == "":
 		st(bw["rtitle"], "Upgrades")

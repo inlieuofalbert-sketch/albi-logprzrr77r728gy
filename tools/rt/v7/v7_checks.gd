@@ -525,7 +525,8 @@ func graft_compost_checks() -> void:
 	bulb_s.food = 50.0
 	bulb_s.evolve_bulb(int(bp[0]["id"]))
 	check(bulb_s.why_not_compost(bp[0]) != "" and int(bp[0]["invested"]) == 4 + 6, "Bulbs can't be composted; an evolution's Morsels count toward what a sprout cost (%d)" % int(bp[0]["invested"]))
-	check(s3.why_not_sell({}).contains("No market"), "Sell is a reported dependency: '%s'" % s3.why_not_sell({}))
+	# 77.50 supersedes the separate Sell: Sell is the same action as Compost (same rules, same single return)
+	check(s3.why_not_sell({}) == s3.why_not_compost({}) and s3.has_method("sell"), "Sell routes to Compost (77.50): same check ('%s'), one action" % s3.why_not_sell({}))
 
 
 # ---------------- 10. saves ----------------

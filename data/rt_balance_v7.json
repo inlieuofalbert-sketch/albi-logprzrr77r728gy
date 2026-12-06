@@ -947,7 +947,29 @@
   "stuck_repick": 0.6,
   "floors": [
    "b1f"
-  ]
+  ],
+  "entry": {
+   "_note": "77.50: a new arrival appears at its legal spawn spot, holds still while it peeks in (the view reveals it from its leading edge), then takes a first step straight inward at speed x mult before the normal wander / attraction rules take over. Rat-like kinds use 'rat', roach-like kinds 'roach'. The spot stays occupied while it peeks, so arrivals still defer when every spot is busy.",
+   "rat": {
+    "peek": 0.31,
+    "step": 0.62,
+    "mult": 0.7
+   },
+   "roach": {
+    "peek": 0.16,
+    "step": 0.42,
+    "mult": 1.6
+   }
+  },
+  "detect": {
+   "_note": "77.50: a wandering rat that crosses into Albi's attraction radius (current Attractor rank) stops for pause + sniff + pivot before it starts hunting. Only the transition into attraction triggers it (not hurt or plant notice), and only kind 'rat'.",
+   "kinds": [
+    "rat"
+   ],
+   "pause": 0.2,
+   "sniff": 0.64,
+   "pivot": 0.25
+  }
  },
  "spawn_rate": {
   "_note": "Spawn Rate track: multiplies the arrival interval (and its floor). Cap on simultaneous enemies unchanged.",

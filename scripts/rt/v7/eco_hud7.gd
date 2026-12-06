@@ -3,7 +3,7 @@ extends RedesignHud5
 ## Eco v1 HUD additions on the v5 dock:
 ##   - top: UPKEEP island (total due next period, seconds until due, dormant debt) and the vine count
 ##   - above the dock, when a sprout is selected: SPROUT CARE (its upkeep or debt; G GRAFT / MOVE with the
-##     price; K COMPOST with the return, pressed twice to confirm; SELL, disabled: no market in this build)
+##     price; K COMPOST / SELL: one action, the real return shown before the second press confirms (77.50))
 
 const RED := Color("c0674f")
 
@@ -29,8 +29,9 @@ func _build() -> void:
 	care_name = _label_abs(care, "SPROUT CARE", GOLD, 7, Vector2(6, 2))
 	care_line = _label_abs(care, "", MUTED, 6, Vector2(6, 11))
 	move_btn = _small_btn(care, Rect2(4, 21, 56, 11), "G MOVE", func() -> void: game._aim_graft())
-	compost_btn = _small_btn(care, Rect2(62, 21, 60, 11), "K COMPOST", func() -> void: press_compost())
-	sell_btn = _small_btn(care, Rect2(124, 21, 32, 11), "SELL", func() -> void: press_sell())
+	compost_btn = _small_btn(care, Rect2(62, 21, 94, 11), "K COMPOST / SELL", func() -> void: press_compost())
+	sell_btn = _small_btn(care, Rect2(124, 21, 32, 11), "SELL", func() -> void: press_compost())
+	sell_btn.visible = false  # 77.50: Compost and Sell are one action
 	for b: Button in [move_btn, compost_btn, sell_btn]:
 		b.add_theme_font_size_override("font_size", fs(6))
 	care.visible = false
@@ -59,7 +60,7 @@ func press_compost() -> void:
 	if compost_armed != int(c["id"]) or s.t - compost_armed_t > 3.0:
 		compost_armed = int(c["id"])
 		compost_armed_t = s.t
-		flash_note("COMPOST %s FOR +%d MORSELS?  PRESS AGAIN" % [String(c["name"]).to_upper(), s.compost_return(c)])
+		flash_note("COMPOST / SELL %s FOR +%d MORSELS?  PRESS AGAIN" % [String(c["name"]).to_upper(), s.compost_return(c)])
 		care_log.append({"what": "arm", "id": c["id"], "ret": s.compost_return(c)})
 		refresh()
 		return
@@ -76,9 +77,7 @@ func press_compost() -> void:
 
 
 func press_sell() -> void:
-	var s: RtSim7 = s7()
-	if s != null:
-		flash_note(s.why_not_sell(selected_plant()).to_upper())
+	press_compost()  # 77.50: one action, one confirmation, one return
 
 
 func route_key(event: InputEventKey) -> bool:
@@ -124,8 +123,7 @@ func refresh() -> void:
 	move_btn.tooltip_text = "Graft / Move: same sprout (growth, branch, HP) to a legal spot. Charged once; refunded if the move never completes." + ("" if mwhy == "" else "\n" + mwhy)
 	var cwhy: String = s.why_not_compost(c)
 	var armed: bool = compost_armed == int(c["id"]) and s.t - compost_armed_t <= 3.0
-	compost_btn.text = ("SURE? +%d" if armed else "K COMPOST +%d") % s.compost_return(c)
+	compost_btn.text = ("SURE?  +%d MORSELS" if armed else "K COMPOST / SELL +%d") % s.compost_return(c)
 	compost_btn.disabled = cwhy != ""
 	compost_btn.tooltip_text = "Compost returns %d%% of what this sprout cost (%d Morsels in): +%d. Frees its slot and its upkeep." % [roundi(s.compost_yield() * 100.0), int(c.get("invested", 0)), s.compost_return(c)] + ("" if cwhy == "" else "\n" + cwhy)
-	sell_btn.disabled = true
-	sell_btn.tooltip_text = s.why_not_sell(c)
+	sell_btn.visible = false

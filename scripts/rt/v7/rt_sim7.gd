@@ -313,7 +313,50 @@ func _spawn2(f: Dictionary, kind: String, side: int) -> Dictionary:
 	e["wander"] = _wanders(f)
 	e["aware"] = not e["wander"]
 	events[-1]["pos"] = at
+	_start_entry(f, e)
 	return e
+
+
+## 77.50 entrance: the arrival peeks in at its legal spot, then takes one first step straight inward
+## (cfg vermin.entry). Movement goes through _legal_move like every other move.
+func entry_kind(kind: String) -> String:
+	if kind.contains("roach") or kind.contains("beetle"):
+		return "roach"
+	return "rat" if kind.contains("rat") else ""
+
+
+func _start_entry(f: Dictionary, e: Dictionary) -> void:
+	var ek: String = entry_kind(String(e["kind"]))
+	var ec: Dictionary = cfg["vermin"].get("entry", {})
+	if ek == "" or not ec.has(ek):
+		return
+	var inward: float = 1.0 if (e["pos"] as Vector2).x < float(Vector2(f["heart"]).x) else -1.0
+	e["entry"] = {"t": 0.0, "kind": ek, "peek": float(ec[ek]["peek"]), "step": float(ec[ek]["step"]), "mult": float(ec[ek]["mult"]), "dir": inward}
+	e["facing"] = inward
+	events.append({"fx": "entry", "id": e["id"], "kind": ek, "pos": e["pos"], "dir": inward})
+
+
+func _entry_step(f: Dictionary, e: Dictionary, dt: float) -> void:
+	var en: Dictionary = e["entry"]
+	en["t"] = float(en["t"]) + dt
+	var t: float = float(en["t"])
+	if t > float(en["peek"]):
+		_legal_move(f, e, Vector2(float(en["dir"]), 0.0) * float(e["speed"]) * float(en["mult"]) * dt)
+	if t >= float(en["peek"]) + float(en["step"]):
+		e.erase("entry")
+		events.append({"fx": "entry_done", "id": e["id"], "pos": e["pos"]})
+
+
+## 77.50 attraction cue: pause + sniff + pivot (cfg vermin.detect) before a wandering rat starts hunting.
+func _start_cue(e: Dictionary) -> void:
+	var dc: Dictionary = cfg["vermin"].get("detect", {})
+	if dc.is_empty() or not String(e["kind"]) in dc["kinds"]:
+		return
+	e["cue"] = {"t": 0.0, "pause": float(dc["pause"]), "sniff": float(dc["sniff"]), "pivot": float(dc["pivot"])}
+
+
+func cue_len(c: Dictionary) -> float:
+	return float(c["pause"]) + float(c["sniff"]) + float(c["pivot"])
 
 
 func _wanders(f: Dictionary) -> bool:
@@ -387,6 +430,9 @@ func _arrivals(f: Dictionary, dt: float, active: bool) -> void:
 # ======================= vermin: wander, notice, move =======================
 
 func _hurt(f: Dictionary, e: Dictionary, dmg: float, by: String) -> void:
+	if dmg > 0.0:
+		e.erase("entry")  # a hurt mob drops its entrance / attraction cue and reacts at once
+		e.erase("cue")
 	if dmg > 0.0 and f["enemies"].has(e) and not bool(e.get("aware", true)):
 		e["aware"] = true
 		e["noticed"] = "hurt"
@@ -432,6 +478,14 @@ func _move_enemies2(f: Dictionary, dt: float, active: bool) -> void:
 			continue
 		if not fits(f, e["pos"], float(e["radius"])):
 			e["pos"] = nearest_legal(f, e["pos"], float(e["radius"]))
+		if e.has("entry"):
+			_entry_step(f, e, dt)
+			continue
+		if e.has("cue"):
+			e["cue"]["t"] = float(e["cue"]["t"]) + dt
+			if float(e["cue"]["t"]) >= cue_len(e["cue"]):
+				e.erase("cue")
+			continue
 		if e.has("path_to"):
 			var d: Vector2 = Vector2(e["path_to"]) - e["pos"]
 			var full: bool = d.length() <= float(e["speed"]) * dt
@@ -444,7 +498,11 @@ func _move_enemies2(f: Dictionary, dt: float, active: bool) -> void:
 			if why != "":
 				e["aware"] = true
 				e["noticed"] = why
-				events.append({"fx": "notice", "id": e["id"], "why": why, "pos": e["pos"]})
+				if why == "lure":
+					_start_cue(e)
+				events.append({"fx": "notice", "id": e["id"], "why": why, "pos": e["pos"], "cue": e.has("cue")})
+				if e.has("cue"):
+					continue
 			else:
 				_wander_step(f, e, dt, vm)
 				continue
@@ -1077,8 +1135,13 @@ func compost(id: int) -> String:
 	return ""
 
 
-func why_not_sell(_c: Dictionary) -> String:
-	return "No market or currency in this build yet."
+## 77.50: Compost and Sell are one action (one confirmation, one return). Sell routes to compost.
+func why_not_sell(c: Dictionary) -> String:
+	return why_not_compost(c)
+
+
+func sell(id: int) -> String:
+	return compost(id)
 
 
 # ======================= floors (77.47) =======================

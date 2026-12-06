@@ -54,6 +54,20 @@ func sim_tick() -> void:
 		for fe: Dictionary in s7().fetches:
 			if String(fe["phase"]) in ["grip", "drag", "wait"]:
 				vermin.end_death(int(fe["id"]))
+	if s7() != null:
+		_track_digest()
+		_track_dormancy()
+
+
+## Cue events are read here (not only in sim_tick) so commands outside the tick (Compost, Graft, release keys)
+## are seen too; each event is handled once (events can survive a frame on other floors).
+func _consume_events() -> void:
+	if sim != null and s7() != null:
+		for ev: Dictionary in sim.events:
+			if not ev.has("_cued"):
+				ev["_cued"] = true
+				_on_cue_event(ev)
+	super._consume_events()
 
 
 # ---------------- extra vines ----------------
@@ -115,6 +129,7 @@ func draw_leafy_vine(points: PackedVector2Array, route: RootvineTravel, state: D
 	if path.size() >= 2:
 		super.draw_vine(path)
 		_draw_leaves(path)
+		_vine_cache[int(state.get("id", -1))] = {"path": path, "hole": hole, "t": sim.t}
 	var forward: Vector2 = (points[-1] - points[-2]).normalized() if points[-1] != points[-2] else Vector2.LEFT
 	if path.size() >= 2 and path[-1] != path[-2]:
 		forward = (path[-1] - path[-2]).normalized()
@@ -255,9 +270,10 @@ func _draw_leaf(anchor: Vector2, spread: Vector2, heading: Vector2, size: float,
 # ---------------- dormant sprouts ----------------
 
 func _plant_sprite(c: Dictionary, end: Dictionary) -> Dictionary:
-	var d: Dictionary = super._plant_sprite(c, end)
-	if s7() != null and s7().is_dormant(c) and d.has("mod"):
-		d["mod"] = Color(d["mod"]) * Color(0.42, 0.5, 0.55, 1.0)
+	if s7() == null or legacy_view or not c.has("graft"):
+		return super._plant_sprite(c, end)
+	var d: Dictionary = _cue_plant_sprite(c, end)
+	_ps_cache[int(c["id"])] = d
 	return d
 
 
@@ -294,6 +310,8 @@ func _draw() -> void:
 	if s == null or legacy_view:
 		return
 	var f: Dictionary = shown_floor()
+	if not viewing_garden:
+		_draw_cues(f)
 	for c: Dictionary in f["plants"]:
 		if s.is_dormant(c):
 			var q: Vector2 = P(c["pos"]) + Vector2(0, -120)
@@ -400,3 +418,528 @@ func _selftest(delta: float) -> void:
 		var r: Dictionary = sim.spawn_at("rat", sim.fl()["heart"] + Vector2(-140, 10))
 		r["aware"] = true
 	super._selftest(delta)
+
+
+# ======================= 77.50 animation cues on live gameplay events =======================
+## Review packs (Drive, Dec 5 2026): Rootvine_Release_Regrab, Digestion_Idle, Sprout_Graft_Move, Sprout_Dormancy,
+## Sprout_Compost, Rat_Attraction_Cue, Rat_Roach_Entry. Their staged timings are reused; every cue starts from a
+## real simulation event or state and never changes it:
+##   release  -> "meal_release" (mouth meal or fetch): the last drawn leafy path recoils into its soil hole
+##   digest   -> meal finished (chew + gulp + settle done) while RtSim digest_left still runs
+##   graft    -> c["graft"] (from / to / p): fold at the origin, ripple along the A* route, unfold at the destination
+##   dormancy -> RtSim7.is_dormant(c), diffed per plant (a loaded dormant sprout starts asleep, no droop)
+##   compost  -> "composted" (the sim already removed the plant and paid): crumble + nutrient pulse to Albi
+##   detect   -> e["cue"] (RtSim7: pause / sniff / pivot hold) ; entrance -> e["entry"] (peek / first step)
+
+const RECOIL_LEN := 0.64
+const DIG_ROOTS := [
+	[Vector2(-2, 1), Vector2(-7, 4), Vector2(-12, 5), Vector2(-17, 8)],
+	[Vector2(2, 2), Vector2(7, 4), Vector2(11, 8), Vector2(16, 9)],
+	[Vector2(0, 3), Vector2(-2, 7), Vector2(1, 11), Vector2(-1, 14)],
+]
+const FOLD_LEN := 0.55
+const UNFOLD_LEN := 0.86
+const DROOP_LEN := 0.73
+const WAKE_CUE_LEN := 0.85
+const ASLEEP_TINT := Color(0.66, 0.74, 0.69)
+const CRUMBLE_LEN := 1.02
+const RETURN_LEN := 1.23
+
+var _vine_cache: Dictionary = {}  # vine (body) id -> {path, hole} as last drawn (native)
+var recoils: Array = []  # {id, path, hole, tip, t0}
+var digest_from: float = 0.0  # digest_left when the post-swallow idle began (0 = not digesting)
+var dorm_view: Dictionary = {}  # plant id -> {state: droop|sleep|wake, t0}
+var _seen_awake: Dictionary = {}
+var _ps_cache: Dictionary = {}  # plant id -> last plant sprite (for the compost crumble)
+var compost_fx: Array = []  # {id, pos, food, t0, sprite}
+var _routes: Dictionary = {}
+var _bounds_cache: Dictionary = {}
+var cue_log: Array = []  # tests / captures: {t, what, id, ...}
+
+
+func _after_load() -> void:
+	super._after_load()
+	recoils.clear()
+	_vine_cache.clear()
+	dorm_view.clear()
+	_seen_awake.clear()
+	compost_fx.clear()
+	digest_from = 0.0
+
+
+func _nat_to_screen(n: Vector2) -> Vector2:
+	return P(sim.fl()["heart"]) - Vector2(240, 166) * S + n * S
+
+
+func _on_cue_event(ev: Dictionary) -> void:
+	match String(ev["fx"]):
+		"meal_release":
+			var id: int = int(ev["id"])
+			if _vine_cache.has(id) and sim.t - float(_vine_cache[id]["t"]) < 0.25:
+				var vc: Dictionary = _vine_cache[id]
+				recoils.append({"id": id, "path": vc["path"], "hole": vc["hole"], "tip": (vc["path"] as PackedVector2Array)[-1], "t0": sim.t})
+				cue_log.append({"t": sim.t, "what": "recoil", "id": id, "len": RootvineTravel.new(vc["path"]).reach_distance()})
+			_vine_cache.erase(id)
+		"composted":
+			var cid: int = int(ev["id"])
+			compost_fx.append({"id": cid, "pos": ev["pos"], "food": int(ev["food"]), "t0": sim.t, "sprite": _ps_cache.get(cid, {})})
+			cue_log.append({"t": sim.t, "what": "compost", "id": cid, "food": int(ev["food"])})
+		"notice":
+			if bool(ev.get("cue", false)):
+				cue_log.append({"t": sim.t, "what": "detect", "id": int(ev["id"])})
+		"entry":
+			cue_log.append({"t": sim.t, "what": "entry", "id": int(ev["id"]), "kind": ev["kind"]})
+		"graft_start":
+			cue_log.append({"t": sim.t, "what": "graft", "id": int(ev["id"])})
+
+
+# ---------------- digestion idle ----------------
+
+func _swallow_done() -> bool:
+	var s: RtSim7 = s7()
+	return s.meal.is_empty() and settle_t < 0 and String(rv_state().get("mode", "")) == ""
+
+
+func _track_digest() -> void:
+	var s: RtSim7 = s7()
+	if _swallow_done() and s.digest_left > 0.0:
+		if digest_from <= 0.0:
+			digest_from = s.digest_left
+			cue_log.append({"t": sim.t, "what": "digest_start", "left": s.digest_left, "rank": s.rank("digestion_speed")})
+	elif digest_from > 0.0:
+		cue_log.append({"t": sim.t, "what": "digest_end", "left": s.digest_left})
+		digest_from = 0.0
+
+
+func digest_pose() -> bool:
+	if s7() == null or legacy_view or viewing_garden or sim.phase != "play":
+		return false
+	return digest_from > 0.0 and s7().digest_left > 0.0 and _swallow_done() and not (bridge as FeedV5Bridge).biting()
+
+
+## Breath / root pulse amount now: {pulse, fade, beats}.
+func digest_amount() -> Dictionary:
+	var left: float = s7().digest_left
+	var progress: float = clampf(1.0 - left / digest_from, 0.0, 1.0)
+	var beats: float = progress * 2.0
+	return {"pulse": pow(sin(PI * fposmod(beats, 1.0)), 2.0), "fade": smoothstep(0.0, 0.19, left), "beats": beats}
+
+
+func albi_neutral() -> bool:
+	return false if digest_pose() else super.albi_neutral()
+
+
+func _heart_sprite(f: Dictionary) -> Dictionary:
+	var hs: Dictionary = super._heart_sprite(f)
+	if f["garden"] or not digest_pose():
+		return hs
+	var a: Dictionary = digest_amount()
+	var r: Rect2 = hs["rect"]
+	var center: Vector2 = P(f["heart"])
+	# whole native pixels: up to ~4 px taller and ~2 px narrower, stretched from the root crown
+	var grow_n := Vector2(-roundf(0.029 * r.size.x / S * a["pulse"] * a["fade"]), roundf(0.065 * r.size.y / S * a["pulse"] * a["fade"]))
+	var size: Vector2 = r.size + grow_n * S
+	var sc: Vector2 = size / r.size
+	var pos: Vector2 = center + (r.position - center) * sc
+	hs["rect"] = Rect2((pos / S).round() * S, size)
+	return hs
+
+
+func _draw_heart(f: Dictionary) -> void:
+	if not f["garden"] and digest_pose():
+		var a: Dictionary = digest_amount()
+		draw_set_transform(P(f["heart"]).round(), 0.0, Vector2(S, S))
+		for i in DIG_ROOTS.size():
+			var wire := PackedVector2Array(DIG_ROOTS[i])
+			draw_polyline(wire, Color(0.14, 0.19, 0.12, a["fade"] * 0.8), 1.0)
+			var rp: float = fposmod(float(a["beats"]) - i * 0.09, 1.0)
+			var light: float = sin(rp * PI) * float(a["fade"])
+			var tr := RootvineTravel.new(wire)
+			var glow: Vector2 = tr.visible_root(rp * tr.reach_distance())[-1].round()
+			draw_rect(Rect2(glow - Vector2.ONE, Vector2(3, 3)), Color(0.53, 0.72, 0.2, light * 0.45))
+			draw_rect(Rect2(glow, Vector2.ONE), Color(0.85, 0.95, 0.4, light))
+		draw_set_transform(Vector2.ZERO)
+	super._draw_heart(f)
+
+
+# ---------------- plants: graft / dormancy ----------------
+
+func _track_dormancy() -> void:
+	var s: RtSim7 = s7()
+	var live: Dictionary = {}
+	for f: Dictionary in s.floors:
+		for c: Dictionary in f["plants"]:
+			var id: int = int(c["id"])
+			live[id] = true
+			var rec: Dictionary = dorm_view.get(id, {})
+			if s.is_dormant(c):
+				if rec.is_empty():
+					# seen awake this session: droop now; otherwise (fresh load) it is already asleep
+					dorm_view[id] = {"state": "droop" if _seen_awake.has(id) else "sleep", "t0": sim.t}
+					cue_log.append({"t": sim.t, "what": dorm_view[id]["state"], "id": id})
+				elif rec["state"] == "wake":
+					dorm_view[id] = {"state": "droop", "t0": sim.t}
+					cue_log.append({"t": sim.t, "what": "droop", "id": id})
+				elif rec["state"] == "droop" and sim.t - float(rec["t0"]) >= DROOP_LEN:
+					dorm_view[id] = {"state": "sleep", "t0": sim.t}
+			else:
+				_seen_awake[id] = true
+				if not rec.is_empty() and rec["state"] in ["droop", "sleep"]:
+					dorm_view[id] = {"state": "wake", "t0": sim.t}
+					cue_log.append({"t": sim.t, "what": "wake", "id": id})
+				elif not rec.is_empty() and rec["state"] == "wake" and sim.t - float(rec["t0"]) >= WAKE_CUE_LEN:
+					dorm_view.erase(id)
+					cue_log.append({"t": sim.t, "what": "active", "id": id})
+	for id: int in dorm_view.keys():
+		if not live.has(id):
+			dorm_view.erase(id)
+
+
+func _scaled(d: Dictionary, sc: Vector2) -> Dictionary:
+	var xf: Transform2D = d["xf"]
+	var base: Vector2 = xf.get_scale()
+	d["xf"] = Transform2D(0.0, base * sc, 0.0, xf.origin)
+	return d
+
+
+func _cue_plant_sprite(c: Dictionary, end: Dictionary) -> Dictionary:
+	var s: RtSim7 = s7()
+	var id: int = int(c["id"])
+	if not c["graft"].is_empty() and String(end.get("end", "only")) in ["source", "dest"]:
+		var only: Dictionary = end.duplicate()
+		only["end"] = "only"
+		var d: Dictionary = super._plant_sprite(c, only)
+		var dur: float = float(s.cfg["graft"]["duration"])
+		var el: float = float(c["graft"]["p"]) * dur
+		var mod: Color = d["mod"]
+		if String(end["end"]) == "source":
+			if el < FOLD_LEN:
+				var tuck: float = smoothstep(0.0, FOLD_LEN, el)
+				mod.a *= 1.0 - pow(tuck, 3.0)
+				d = _scaled(d, Vector2(1.0 - tuck * 0.15, 1.0 - tuck * 0.85))
+			else:
+				mod.a = 0.0
+		else:
+			if el < dur - UNFOLD_LEN:
+				mod.a = 0.0
+			else:
+				var wake: float = smoothstep(dur - UNFOLD_LEN, dur, el)
+				mod.a *= smoothstep(0.0, 0.25, wake)
+				d = _scaled(d, Vector2(0.83 + wake * 0.17, 0.30 + wake * 0.70 + sin(wake * TAU) * 0.08))
+		d["mod"] = mod
+		return d
+	var d2: Dictionary = super._plant_sprite(c, end)
+	var rec: Dictionary = dorm_view.get(id, {})
+	if rec.is_empty() or float(c["grow"]) < 1.0:
+		return d2
+	var age: float = sim.t - float(rec["t0"])
+	var sprout: bool = String(c["species"]) == "sprout"
+	var base_mod: Color = d2["mod"]
+	match String(rec["state"]):
+		"droop":
+			var droop: float = smoothstep(0.0, DROOP_LEN, age)
+			if droop < 0.78 or not sprout:
+				d2["mod"] = base_mod * Color.WHITE.lerp(ASLEEP_TINT, droop)
+				d2 = _scaled(d2, Vector2(1.0 + droop * 0.07, 1.0 - droop * 0.32))
+			else:
+				d2["tex"] = _atlas(SPROUT + "stage4_sleep/atlas.png", posmod(int(age * 5.0), 16))
+				d2["mod"] = base_mod * ASLEEP_TINT
+				d2 = _scaled(d2, Vector2(1.07, lerpf(0.79, 1.0, smoothstep(0.78, 1.0, droop))))
+		"sleep":
+			if sprout:
+				d2["tex"] = _atlas(SPROUT + "stage4_sleep/atlas.png", posmod(int((sim.t + id * 0.37) * 5.0), 16))
+			else:
+				d2 = _scaled(d2, Vector2(1.07, 0.68))
+			d2["mod"] = base_mod * ASLEEP_TINT
+		"wake":
+			var w: float = clampf(age / WAKE_CUE_LEN, 0.0, 1.0)
+			if sprout:
+				d2["tex"] = _atlas(SPROUT + "wake/atlas.png", mini(16, floori(w * 17.0)))
+			d2["mod"] = base_mod * ASLEEP_TINT.lerp(Color.WHITE, smoothstep(0.0, 0.65, w))
+	return d2
+
+
+## Native polyline between two native points along the walkable A* grid (straight line if no route).
+func floor_route(key: String, a: Vector2, b: Vector2) -> PackedVector2Array:
+	if _routes.has(key):
+		return _routes[key]
+	var s: RtSim7 = s7()
+	var out := PackedVector2Array([a])
+	var nav: AStarGrid2D = s.nav_for(s.fl())
+	var gs: float = float(s.rv()["grid"])
+	var ca := Vector2i((a / gs).round())
+	var cb := Vector2i((b / gs).round())
+	if nav.is_in_boundsv(ca) and nav.is_in_boundsv(cb) and not nav.is_point_solid(ca) and not nav.is_point_solid(cb):
+		var pts: PackedVector2Array = nav.get_point_path(ca, cb)
+		for i in range(1, pts.size() - 1):
+			out.append(pts[i])
+	out.append(b)
+	# soften the grid staircase: one pass of corner cutting
+	if out.size() > 3:
+		var sm := PackedVector2Array([out[0]])
+		for i in range(1, out.size() - 1):
+			sm.append(out[i - 1].lerp(out[i], 0.75))
+			sm.append(out[i].lerp(out[i + 1], 0.25))
+		sm.append(out[-1])
+		out = sm
+	_routes[key] = out
+	return out
+
+
+# ---------------- vermin: entrance and attraction cue ----------------
+
+func _cell_bounds(tex: Texture2D, region: Rect2) -> Rect2:
+	var k: String = "%s|%s" % [tex.resource_path if tex.resource_path != "" else str(tex.get_rid()), region]
+	if not _bounds_cache.has(k):
+		var img: Image = tex.get_image()
+		var r: Rect2i = img.get_region(Rect2i(region)).get_used_rect()
+		_bounds_cache[k] = Rect2(r)
+	return _bounds_cache[k]
+
+
+func _enemy_sprite(e: Dictionary) -> Dictionary:
+	var V: Vermin8D = vermin
+	var id: int = int(e["id"])
+	if V == null or legacy_view or not V.handles(String(e["kind"])) or not V.st.has(id) or not (e.has("entry") or e.has("cue")):
+		return super._enemy_sprite(e)
+	var st: Dictionary = V.st[id]
+	var v: Dictionary = V.data[String(e["kind"])]
+	var cell := Vector2(v["cell"][0], v["cell"][1])
+	var pivot := Vector2(v["pivot"][0], v["pivot"][1])
+	if e.has("entry"):
+		var en: Dictionary = e["entry"]
+		var inward: float = float(en["dir"])
+		if float(en["t"]) < float(en["peek"]):
+			st["dir"] = 6 if inward > 0.0 else 2  # E / W
+			st["v"] = Vector2(inward, 0.0)
+			var ftex: Texture2D = FeedV2View.tex(v["facing"])
+			var region := Rect2(Vector2(int(st["dir"]), 0) * cell, cell)
+			var b: Rect2 = _cell_bounds(ftex, region)
+			var frac: float = smoothstep(0.0, float(en["peek"]), float(en["t"]))
+			var w: float = maxf(1.0, ceilf(b.size.x * frac))
+			var x0: float = b.end.x - w if inward > 0.0 else b.position.x
+			var src := Rect2(region.position + Vector2(x0, 0), Vector2(w, cell.y))
+			return {"tex": ftex, "src": src, "rect": Rect2((Vector2(x0, 0) - pivot) * S, Vector2(w, cell.y) * S), "xf": Transform2D(0.0, P(e["pos"]))}
+		var sp: Dictionary = super._enemy_sprite(e)
+		if String(en["kind"]) == "roach":
+			sp["xf"] = Transform2D(0.0, P(e["pos"]) + Vector2(0, S))  # the roach scuttles in 1 px lower
+		return sp
+	# attraction cue: pause, two sniffs, pivot toward Albi through the in-between directions
+	var c: Dictionary = e["cue"]
+	var t: float = float(c["t"])
+	if not c.has("from_dir"):
+		c["from_dir"] = int(st["dir"])
+		c["to_dir"] = Vermin8D.dir_row(P(sim.fl()["heart"]) - P(e["pos"]))
+	var dir: int = int(c["from_dir"])
+	var bob: float = 0.0
+	var t_sniff: float = float(c["pause"])
+	var t_pivot: float = t_sniff + float(c["sniff"])
+	if t >= t_sniff and t < t_pivot:
+		var sn: float = (t - t_sniff) / float(c["sniff"])
+		bob = -1.0 if pow(sin(sn * TAU), 2.0) > 0.5 else 0.0
+	elif t >= t_pivot:
+		var steps: int = posmod(int(c["to_dir"]) - dir + 4, 8) - 4  # shortest way round, -4..3
+		var k: float = clampf((t - t_pivot) / float(c["pivot"]), 0.0, 1.0)
+		dir = posmod(dir + int(round(steps * k)), 8)
+		st["dir"] = dir
+		st["v"] = Vector2.ZERO
+	var ftex2: Texture2D = FeedV2View.tex(v["facing"])
+	return {"tex": ftex2, "src": Rect2(Vector2(dir, 0) * cell, cell), "rect": Rect2(-pivot * S, cell * S), "xf": Transform2D(0.0, P(e["pos"]) + Vector2(0, bob * S))}
+
+
+# ---------------- one-shot overlays (native space) ----------------
+
+func _draw_cues(f: Dictionary) -> void:
+	var s: RtSim7 = s7()
+	draw_set_transform(P(f["heart"]) - Vector2(240, 166) * S, 0.0, Vector2(S, S))
+	# release: the vine lets go where it is and recoils along its own visible leafy path into the soil hole
+	for r: Dictionary in recoils.duplicate():
+		var age: float = sim.t - float(r["t0"])
+		if age >= RECOIL_LEN:
+			recoils.erase(r)
+			continue
+		var m: float = clampf((age - 0.05) / (RECOIL_LEN - 0.05), 0.0, 1.0)
+		var tr := RootvineTravel.new(r["path"])
+		var path: PackedVector2Array = tr.visible_root(tr.reach_distance() * (1.0 - pow(m, 0.76)))
+		_draw_soil_hole(r["hole"])
+		if path.size() >= 2:
+			super.draw_vine(path)
+			_draw_leaves(path)
+		if age < 0.22:
+			for sd: float in [-1.0, 1.0]:
+				var q: Vector2 = (Vector2(r["tip"]) + Vector2(sd * (3.0 + age * 20.0), 2.0 + age * 11.0)).round()
+				draw_rect(Rect2(q, Vector2.ONE), Color(0.72, 0.64, 0.48, 0.65 * (1.0 - age / 0.22)))
+	# graft / move: dirt at the origin while it folds, a soil mound travelling the underground route, dirt at the end
+	for c: Dictionary in f["plants"]:
+		if c["graft"].is_empty():
+			continue
+		var dur: float = float(s.cfg["graft"]["duration"])
+		var el: float = float(c["graft"]["p"]) * dur
+		var a: Vector2 = s.native_of(c["pos"])
+		var b: Vector2 = s.native_of(c["graft"]["to"])
+		if el < FOLD_LEN:
+			_cue_dirt(a, smoothstep(0.0, FOLD_LEN, el), 2.0)
+		elif el < dur - UNFOLD_LEN:
+			var route: PackedVector2Array = floor_route("g%d|%s|%s" % [int(c["id"]), a.round(), b.round()], a, b)
+			var trv := RootvineTravel.new(route)
+			var g: float = smoothstep(FOLD_LEN, dur - UNFOLD_LEN, el)
+			_cue_soil_rise(trv.visible_root(maxf(1.0, g * trv.reach_distance())), g)
+		else:
+			_cue_dirt(b, minf(1.0, (el - (dur - UNFOLD_LEN)) * 2.4), 5.0)
+	# dormancy wake: root flare under the sprout
+	for c2: Dictionary in f["plants"]:
+		var rec: Dictionary = dorm_view.get(int(c2["id"]), {})
+		if not rec.is_empty() and rec["state"] == "wake":
+			var pr: float = clampf((sim.t - float(rec["t0"])) / WAKE_CUE_LEN, 0.0, 1.0)
+			var at: Vector2 = s.native_of(c2["pos"])
+			var al: float = sin(pr * PI) * 0.92
+			for sd2: float in [-1.0, 1.0]:
+				var st0: Vector2 = at + Vector2(sd2 * 13.0, 7.0)
+				var en0: Vector2 = at + Vector2(sd2 * 3.0, 2.0)
+				draw_line(st0, en0, Color(0.28, 0.42, 0.19, al * 0.75), 1.0)
+				draw_rect(Rect2(st0.lerp(en0, smoothstep(0.0, 0.85, pr)).round(), Vector2(2, 1)), Color(0.75, 0.91, 0.42, al))
+	# compost: crumble into mulch, then a nutrient pulse back to Albi (payout already done by the sim)
+	for fx2: Dictionary in compost_fx.duplicate():
+		var age2: float = sim.t - float(fx2["t0"])
+		if age2 >= CRUMBLE_LEN + RETURN_LEN:
+			compost_fx.erase(fx2)
+			continue
+		var spot: Vector2 = s.native_of(fx2["pos"])
+		if age2 < CRUMBLE_LEN:
+			var mix: float = smoothstep(0.0, CRUMBLE_LEN, age2)
+			_cue_mulch(spot, smoothstep(0.24, 0.82, mix))
+			for i in 7:
+				var sc2: float = clampf((mix - i * 0.055) * 1.5, 0.0, 1.0)
+				if sc2 <= 0.0 or sc2 >= 1.0:
+					continue
+				var side: float = -1.0 if i % 2 == 0 else 1.0
+				var col: Color = Color("8e9d57").lerp(Color("5e5138"), sc2)
+				col.a = sin(sc2 * PI) * 0.85
+				draw_rect(Rect2((spot + Vector2(side * (2.0 + i * 0.43) * sc2, -12.0 * (1.0 - sc2) - 4.5 * sin(sc2 * PI))).round(), Vector2(2, 1)), col)
+		else:
+			var tt: float = (age2 - CRUMBLE_LEN) / RETURN_LEN
+			_cue_mulch(spot, 1.0 - smoothstep(0.25, 0.95, tt))
+			var heart_n := Vector2(240, 170)
+			var route2: PackedVector2Array = floor_route("c%d" % int(fx2["id"]), spot, heart_n)
+			var tr2 := RootvineTravel.new(route2)
+			for i2 in 4:
+				var pulse: float = (tt - i2 * 0.09) * 1.4
+				if pulse <= 0.0 or pulse >= 1.0:
+					continue
+				var end: Vector2 = tr2.visible_root(maxf(0.5, pulse * tr2.reach_distance()))[-1].round()
+				var al2: float = sin(pulse * PI)
+				draw_rect(Rect2(end - Vector2.ONE, Vector2(3, 2)), Color(0.4, 0.57, 0.23, al2 * 0.43))
+				draw_rect(Rect2(end, Vector2.ONE), Color(0.78, 0.92, 0.45, al2))
+	# vermin: sniff ticks during the attraction cue, dust on the entrance's first step
+	for e: Dictionary in f["enemies"]:
+		var n: Vector2 = s.native_of(e["pos"])
+		if e.has("cue"):
+			var cc: Dictionary = e["cue"]
+			var sn2: float = (float(cc["t"]) - float(cc["pause"])) / float(cc["sniff"])
+			for k2 in 2:
+				var beat: float = (sn2 - 0.40 * k2) * 2.6
+				if beat > 0.0 and beat < 1.0:
+					var fx3: float = -1.0 if int(cc.get("from_dir", 0)) in [1, 2, 3] else 1.0
+					var q2: Vector2 = (n + Vector2(fx3 * (9.0 + beat * 3.0), -7.0 - beat * 4.0)).round()
+					draw_line(q2, q2 + Vector2(2.0 * fx3, -1.0), Color(0.84, 0.81, 0.58, sin(beat * PI) * 0.85), 1.0)
+		if e.has("entry"):
+			var en2: Dictionary = e["entry"]
+			var wt: float = float(en2["t"]) - float(en2["peek"])
+			if wt >= 0.0 and wt < 0.18:
+				for mote in 3:
+					var q3: Vector2 = (n + Vector2(-float(en2["dir"]) * (3.0 + mote * 2.5 + wt * 20.0), 2.0 + mote % 2)).round()
+					draw_rect(Rect2(q3, Vector2.ONE), Color(0.63, 0.58, 0.42, (1.0 - wt / 0.18) * 0.54))
+	draw_set_transform(Vector2.ZERO)
+	# compost: the crumbling sprite itself (screen space, from the plant's last drawn sprite)
+	for fx4: Dictionary in compost_fx:
+		var age3: float = sim.t - float(fx4["t0"])
+		var sp4: Dictionary = fx4["sprite"]
+		if age3 >= CRUMBLE_LEN or sp4.is_empty():
+			continue
+		var mix2: float = smoothstep(0.0, CRUMBLE_LEN, age3)
+		var xf: Transform2D = sp4["xf"]
+		var sc3: Vector2 = xf.get_scale() * Vector2(1.0 - mix2 * 0.25, 1.0 - mix2 * 0.86)
+		draw_set_transform(xf.origin, 0.0, sc3)
+		var tint: Color = Color(sp4["mod"]) * Color.WHITE.lerp(Color("798349"), mix2)
+		tint.a = 1.0 - smoothstep(0.6, 1.0, mix2)
+		draw_texture_rect(sp4["tex"], sp4["rect"], false, tint)
+	draw_set_transform(Vector2.ZERO)
+	for fx5: Dictionary in compost_fx:
+		var tt2: float = (sim.t - float(fx5["t0"]) - CRUMBLE_LEN) / RETURN_LEN
+		if tt2 > 0.55 and tt2 < 1.0:
+			var q4: Vector2 = P(f["heart"]) + Vector2(0, -230 - 40 * tt2)
+			var txt: String = "+%d" % int(fx5["food"])
+			var col2 := Color(0.75, 1.0, 0.55, 1.0 - smoothstep(0.8, 1.0, tt2))
+			draw_string_outline(font, q4 + Vector2(-60, 0), txt, HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, 6, Color(0, 0, 0, col2.a))
+			draw_string(font, q4 + Vector2(-60, 0), txt, HORIZONTAL_ALIGNMENT_CENTER, 120, WORLD_LABEL, col2)
+
+
+func _cue_dirt(anchor: Vector2, age: float, radius: float) -> void:
+	for i: int in 5:
+		var ang: float = i * TAU / 5.0
+		var spread := Vector2(cos(ang), sin(ang) * 0.53) * (2.0 + age * radius)
+		draw_rect(Rect2((anchor + spread).round(), Vector2.ONE), Color(0.66, 0.61, 0.4, (1.0 - age) * 0.7))
+
+
+func _cue_soil_rise(path: PackedVector2Array, g: float) -> void:
+	if path.size() < 2:
+		return
+	var tip: Vector2 = path[-1]
+	var heading: Vector2 = (path[-1] - path[-2]).normalized() if path[-1] != path[-2] else Vector2.RIGHT
+	var side := Vector2(-heading.y, heading.x)
+	# faint settled trail behind the mound
+	for i in range(1, path.size()):
+		draw_line(path[i - 1].round(), path[i].round(), Color(0.13, 0.17, 0.13, 0.35 * (1.0 - g * 0.5)), 1.0)
+	var dirt := PackedVector2Array([
+		(tip - heading * 11.0).round(), (tip - heading * 4.0 - side * 4.0).round(),
+		(tip + heading * 2.0 - side * 3.0).round(), (tip + heading * 5.0).round(),
+		(tip + heading * 1.0 + side * 3.0).round(), (tip - heading * 5.0 + side * 3.0).round(),
+	])
+	draw_colored_polygon(dirt, Color("203229"))
+	draw_line((tip - heading * 6.0).round(), (tip + heading * 3.0).round(), Color("536044"), 1.0)
+	draw_rect(Rect2((tip - heading * 0.5 - side * 1.4).round(), Vector2(2, 1)), Color("9aa654"))
+
+
+func _cue_mulch(spot: Vector2, amount: float) -> void:
+	for i in 10:
+		var off := Vector2((i * 5) % 13 - 6, (i * 7) % 5 - 2)
+		var col: Color = Color("625039") if i % 3 else Color("8a7150")
+		col.a = amount * (0.7 + i % 3 * 0.12)
+		draw_rect(Rect2(spot + off, Vector2(2 if i % 2 else 1, 1)), col)
+
+
+## 77.50 graft ends: only the visible end draws (sprite + its shadow, caption and HP bar); the old
+## "withering" / "growing" double-stem labels are gone, since the sprout now folds away and unfolds at the target.
+func _draw_plant_end(c: Dictionary, end: Dictionary) -> void:
+	if legacy_view or s7() == null or c["graft"].is_empty() or not String(end.get("end", "")) in ["source", "dest"]:
+		super._draw_plant_end(c, end)
+		return
+	var ps: Dictionary = _plant_sprite(c, end)
+	var a: float = (ps["mod"] as Color).a
+	if a <= 0.0:
+		return
+	var p: Vector2 = P(end["pos"])
+	var sy: float = (ps["xf"] as Transform2D).get_scale().y / maxf(0.001, Transform2D(ps["xf"]).get_scale().x)
+	draw_set_transform(p, 0.0, Vector2(1.0, 0.35 * clampf(sy, 0.2, 1.2)))
+	draw_circle(Vector2.ZERO, 34.0, Color(0, 0, 0, 0.35 * a))
+	draw_set_transform_matrix(ps["xf"])
+	draw_texture_rect(ps["tex"], ps["rect"], false, ps["mod"])
+	draw_set_transform(Vector2.ZERO)
+	if a > 0.6:
+		if selected == int(c["id"]):
+			_ground_arc(end["pos"], 48, GOLD, 3)
+		if float(c["hp"]) < float(c["max_hp"]):
+			var fr: float = float(c["hp"]) / float(c["max_hp"])
+			draw_rect(Rect2(p + Vector2(-24, 14), Vector2(48, 5)), Color(0, 0, 0, 0.7))
+			draw_rect(Rect2(p + Vector2(-24, 14), Vector2(48 * fr, 5)), FRESH if fr > 0.5 else Color(1, 0.4, 0.3))
+
+
+## Supply line endpoint follows the sprout: origin until the ripple arrives, then the destination.
+func _node_native(f: Dictionary, id: int) -> Vector2:
+	if id != 0 and s7() != null and not legacy_view:
+		var c: Dictionary = sim.plant_by_id(f, id)
+		if not c.is_empty() and not c["graft"].is_empty():
+			var dur: float = float(s7().cfg["graft"]["duration"])
+			var el: float = float(c["graft"]["p"]) * dur
+			return native(c["graft"]["to"] if el >= dur - UNFOLD_LEN else c["pos"])
+	return super._node_native(f, id)

@@ -34,8 +34,20 @@ d['digestion']={"_note":"Digestion Speed track: seconds from the confirmed swall
 d['upkeep']={"_note":"Every grown, non-Bulb sprout (any branch) that is awake is charged each period, oldest first; the n-th charged sprout costs base + step*(n-1) Morsels, times the Upkeep Efficiency multiplier, rounded up. A sprout that can't be paid goes dormant (no attacks, no production, dimmed) owing that charge; dormant sprouts owe nothing more and wake, oldest first, as soon as Morsels cover their debt.","period":30.0,"first_due":30.0,"base":1,"step":1,"efficiency_by_rank":[1.0,0.9,0.8,0.7]}
 d['graft']['cost']=4
 d['graft']['_note_v7']="Graft / Move: cost x Graft Cost multiplier, charged when the move starts and refunded if it never completes (plant dies or the move is cancelled). Same plant id, growth, HP, branch, lineage."
-d['graft']['cost_mult_by_rank']=[1.0,0.85,0.7,0.55]
+d['graft']['cost_mult_by_rank']=[1.0,0.75,0.5,0.25]
 d['compost']={"_note":"Compost returns floor(yield x Morsels this sprout cost: planting price + evolution charges + upkeep paid). Yield < 1 at every rank, so buying and composting always loses Morsels. Bulbs, grafting plants and a plant mid-swallow can't be composted. Sell needs a market/currency that this build doesn't have.","yield_by_rank":[0.4,0.5,0.6,0.7],"min_return":0}
+# --- floors b1-b3 (77.47): the three Three-Floors plates share one footprint, so B2F / B3F use the B1F walkable polygon
+for fid in ['b2f','b3f']:
+    d['boundary'][fid]=d['boundary']['b1f']
+    d['boundary']['spawn_spots_'+fid]=d['boundary']['spawn_spots_b1f']
+    rv['nav'][fid]={'floor':[0,0,480,270],'walls':[],'use_boundary':True}
+a3=json.loads(json.dumps(d['arrivals']['b2f']))
+a3['_note']='B3F Deep Sewer (77.47): provisional copy of B2F pacing with more beetles; no entry or unlock rule exists yet (review via Shift+3).'
+a3['first_at']=6.0
+a3['mix']=[['drain_rat',1.0,0.0],['drain_beetle',0.6,0.1],['roach',0.3,0.05]]
+d['arrivals']['b3f']=a3
+d['floor_labels']={'b1f':'B1F Upper Sewer','b2f':'B2F Old Stone Vault','b3f':'B3F Deep Sewer'}
+d['floor_progression']={'_note':'Defined rule: B1F -> B2F by the hands-off stability check + descend (RtSim2). No rule exists for B2F -> B3F; B3F is reachable only through the debug floor selector (Shift+1/2/3), which marks the run debug.','b1f':'b2f','b2f':None}
 json.dump(d,open(R+'data/rt_balance_v7.json','w'),indent=1)
 
 u={"_note":"Eco v1 tracks merged into rt_upgrades_v1.json at runtime (RtSim7). 'extend' replaces ranks/costs/values of existing tiles; 'tracks' are new tiles; 'tabs' are new grid tabs. icon = an existing upgrade icon reused (no new art).",
@@ -49,7 +61,7 @@ u={"_note":"Eco v1 tracks merged into rt_upgrades_v1.json at runtime (RtSim7). '
   "attractor":{"live":True,"max":4,"costs":[4,7,11,16],"values":[300,400,520,660,840],"fmt":"Lure radius %d px","icon":"heart_scent","why":""},
   "spawn_rate":{"live":True,"max":4,"costs":[5,8,12,17],"values":[1.0,0.85,0.72,0.6,0.5],"fmt":"Arrival every %.1f s","icon":"spore_attractor","why":""},
   "upkeep_efficiency":{"live":True,"max":3,"costs":[6,10,15],"values":[1.0,0.9,0.8,0.7],"fmt":"Upkeep x%d%%","icon":"feeder_roots","why":""},
-  "graft_cost":{"live":True,"max":3,"costs":[5,8,12],"values":[1.0,0.85,0.7,0.55],"fmt":"Graft/Move %d Morsels","icon":"deep_graft","why":""},
+  "graft_cost":{"live":True,"max":3,"costs":[5,8,12],"values":[1.0,0.75,0.5,0.25],"fmt":"Graft/Move %d Morsels","icon":"deep_graft","why":""},
   "compost_yield":{"live":True,"max":3,"costs":[5,9,14],"values":[0.4,0.5,0.6,0.7],"fmt":"Compost returns %d%%","icon":"storage_bulb","why":""}
  },
  "tabs":{

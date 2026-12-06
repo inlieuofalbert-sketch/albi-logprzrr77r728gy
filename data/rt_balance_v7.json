@@ -237,9 +237,9 @@
   "_note_v7": "Graft / Move: cost x Graft Cost multiplier, charged when the move starts and refunded if it never completes (plant dies or the move is cancelled). Same plant id, growth, HP, branch, lineage.",
   "cost_mult_by_rank": [
    1.0,
-   0.85,
-   0.7,
-   0.55
+   0.75,
+   0.5,
+   0.25
   ]
  },
  "prey": {
@@ -379,7 +379,38 @@
   },
   "garden_interval_mult": 2.2,
   "garden_max_active_mult": 0.5,
-  "_mix_note": "mix rows: [kind, weight at 0 min, weight added per active minute]"
+  "_mix_note": "mix rows: [kind, weight at 0 min, weight added per active minute]",
+  "b3f": {
+   "first_at": 6.0,
+   "first_kind": "drain_rat",
+   "hold_until_first_meal": 0.0,
+   "interval_start": 6.5,
+   "interval_min": 2.4,
+   "interval_drop_per_min": 0.8,
+   "max_active_start": 2,
+   "max_active_per_min": 1.0,
+   "max_active_cap": 7,
+   "mix": [
+    [
+     "drain_rat",
+     1.0,
+     0.0
+    ],
+    [
+     "drain_beetle",
+     0.6,
+     0.1
+    ],
+    [
+     "roach",
+     0.3,
+     0.05
+    ]
+   ],
+   "pair_chance": 0.4,
+   "pair_gap": 0.6,
+   "_note": "B3F Deep Sewer (77.47): provisional copy of B2F pacing with more beetles; no entry or unlock rule exists yet (review via Shift+3)."
+  }
  },
  "sun": {
   "_note": "Only B1F has overhead sunlight. Lit patches are the v6 grate pools (native-pixel polygons). Albi's cell is outside both.",
@@ -554,12 +585,23 @@
    },
    "b2f": {
     "floor": [
-     32,
-     88,
-     448,
-     256
+     0,
+     0,
+     480,
+     270
     ],
-    "walls": []
+    "walls": [],
+    "use_boundary": true
+   },
+   "b3f": {
+    "floor": [
+     0,
+     0,
+     480,
+     270
+    ],
+    "walls": [],
+    "use_boundary": true
    }
   },
   "handoff_frame": 28,
@@ -700,7 +742,191 @@
    ]
   ],
   "spawn_clearance": 1.15,
-  "retry_deferred": 0.25
+  "retry_deferred": 0.25,
+  "b2f": [
+   [
+    4,
+    104
+   ],
+   [
+    24,
+    92
+   ],
+   [
+    456,
+    92
+   ],
+   [
+    476,
+    104
+   ],
+   [
+    476,
+    250
+   ],
+   [
+    468,
+    256
+   ],
+   [
+    12,
+    256
+   ],
+   [
+    4,
+    250
+   ]
+  ],
+  "spawn_spots_b2f": [
+   [
+    14,
+    112
+   ],
+   [
+    14,
+    134
+   ],
+   [
+    14,
+    156
+   ],
+   [
+    14,
+    178
+   ],
+   [
+    14,
+    200
+   ],
+   [
+    14,
+    222
+   ],
+   [
+    14,
+    244
+   ],
+   [
+    466,
+    112
+   ],
+   [
+    466,
+    134
+   ],
+   [
+    466,
+    156
+   ],
+   [
+    466,
+    178
+   ],
+   [
+    466,
+    200
+   ],
+   [
+    466,
+    222
+   ],
+   [
+    466,
+    244
+   ]
+  ],
+  "b3f": [
+   [
+    4,
+    104
+   ],
+   [
+    24,
+    92
+   ],
+   [
+    456,
+    92
+   ],
+   [
+    476,
+    104
+   ],
+   [
+    476,
+    250
+   ],
+   [
+    468,
+    256
+   ],
+   [
+    12,
+    256
+   ],
+   [
+    4,
+    250
+   ]
+  ],
+  "spawn_spots_b3f": [
+   [
+    14,
+    112
+   ],
+   [
+    14,
+    134
+   ],
+   [
+    14,
+    156
+   ],
+   [
+    14,
+    178
+   ],
+   [
+    14,
+    200
+   ],
+   [
+    14,
+    222
+   ],
+   [
+    14,
+    244
+   ],
+   [
+    466,
+    112
+   ],
+   [
+    466,
+    134
+   ],
+   [
+    466,
+    156
+   ],
+   [
+    466,
+    178
+   ],
+   [
+    466,
+    200
+   ],
+   [
+    466,
+    222
+   ],
+   [
+    466,
+    244
+   ]
+  ]
  },
  "vermin": {
   "_note": "B1F ground mobs spawn wandering. They commit to the normal targeting (Albi / plants, existing aggro scores) once inside Albi's attraction radius (Attractor track), when hurt, or when within plant_notice of a plant end. Distances in ground units.",
@@ -778,5 +1004,15 @@
    0.7
   ],
   "min_return": 0
+ },
+ "floor_labels": {
+  "b1f": "B1F Upper Sewer",
+  "b2f": "B2F Old Stone Vault",
+  "b3f": "B3F Deep Sewer"
+ },
+ "floor_progression": {
+  "_note": "Defined rule: B1F -> B2F by the hands-off stability check + descend (RtSim2). No rule exists for B2F -> B3F; B3F is reachable only through the debug floor selector (Shift+1/2/3), which marks the run debug.",
+  "b1f": "b2f",
+  "b2f": null
  }
 }

@@ -36,7 +36,8 @@ var vw: Dictionary = {}
 var legacy_view: bool = false
 var junction_bg: bool = OS.has_environment("INTEG_JUNCTION")
 var jtex: Dictionary = {}
-var b2: Dictionary = {}
+var b2: Dictionary = {}  # B2F plates (kept for older callers)
+var plates: Dictionary = {}  # floor id -> {00_architecture, 01_floor, 02_foreground} for every floor below B1F
 var walked: Dictionary = {}  # enemy id -> native px walked
 var last_pos: Dictionary = {}
 var acc: float = 0.0
@@ -73,8 +74,11 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel contract: nearest sampling for every sprite
 	env = EnvB1FV6.new()
 	jtex = {"bg": load("res://assets/rt/junction_v1/junction_background_480.png"), "lip": load("res://assets/rt/junction_v1/socket_foreground_480.png")}
-	for n: String in ["00_architecture", "01_floor", "02_foreground"]:
-		b2[n] = load("res://art/env_three_floors_v1/floors/b2/%s.png" % n)
+	for fid: String in ["b2f", "b3f"]:
+		plates[fid] = {}
+		for n: String in ["00_architecture", "01_floor", "02_foreground"]:
+			plates[fid][n] = load("res://art/env_three_floors_v1/floors/%s/%s.png" % [fid.substr(0, 2), n])
+	b2 = plates["b2f"]
 	super._ready()
 
 
@@ -233,8 +237,9 @@ func _draw() -> void:
 		env.draw_albi_contact(self)
 		env.draw_ivy(self)
 	else:
-		draw_texture(b2["00_architecture"], Vector2.ZERO)
-		draw_texture(b2["01_floor"], Vector2.ZERO)
+		var pl: Dictionary = plates.get(String(f["id"]), b2)  # each floor's own three layers; no B1F sun or effects
+		draw_texture(pl["00_architecture"], Vector2.ZERO)
+		draw_texture(pl["01_floor"], Vector2.ZERO)
 		env.draw_albi_contact(self)
 	draw_set_transform(Vector2.ZERO)
 	_draw_creep(f, mode != "")
@@ -270,7 +275,7 @@ func _draw() -> void:
 	elif on_b1:
 		env.draw_foreground(self)
 	else:
-		draw_texture(b2["02_foreground"], Vector2.ZERO)
+		draw_texture((plates.get(String(f["id"]), b2) as Dictionary)["02_foreground"], Vector2.ZERO)
 	draw_set_transform(Vector2.ZERO)
 	if mode != "" and not viewing_garden:
 		_draw_ghost(f)

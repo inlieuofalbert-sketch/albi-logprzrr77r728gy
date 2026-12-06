@@ -1,0 +1,14 @@
+ok   B1F (B1F Upper Sewer): its own architecture / floor / foreground layers (83 / 93 / 100 % of untouched pixels match), with the left ceiling beam (6825 warm px) and sunlit gameplay patch
+ok   B2F (B2F Old Stone Vault): exactly its pack's three layers (100.0 / 99.3 / 100.0 % match), no B1F sunlight, grate or shadow carried over (0 warm px; is_lit false)
+ok   B3F (B3F Deep Sewer): exactly its pack's three layers (100.0 / 99.6 / 100.0 % match), no B1F sunlight, grate or shadow carried over (0 warm px; is_lit false)
+ok   B1F (B1F Upper Sewer): its own architecture / floor / foreground layers (83 / 93 / 100 % of untouched pixels match), with the left ceiling beam (6825 warm px) and sunlit gameplay patch
+ok   B3F (B3F Deep Sewer): exactly its pack's three layers (100.0 / 99.6 / 100.0 % match), no B1F sunlight, grate or shadow carried over (0 warm px; is_lit false)
+ok   B2F (B2F Old Stone Vault): exactly its pack's three layers (100.0 / 99.3 / 100.0 % match), no B1F sunlight, grate or shadow carried over (0 warm px; is_lit false)
+ok   swapping floors back and forth (b1f > b2f > b3f > b1f > b3f > b2f) swaps all three layers every time
+ok   B1F: 120 s at max Spawn Rate, 12 spawns all on legal spawn spots, every mob footprint on legal floor every tick
+ok   B2F: 120 s at max Spawn Rate, 15 spawns all on legal spawn spots, every mob footprint on legal floor every tick
+ok   B3F: 120 s at max Spawn Rate, 16 spawns all on legal spawn spots, every mob footprint on legal floor every tick
+ok   progression: B1F -> B2F is the defined stability-check descent; B2F has no rule to B3F ('This is as deep as the prototype goes.'), so B3F is reachable only through the debug floor selector
+ok   the debug selector opens a playable B3F (30 s run, 3 arrivals so far, run marked debug)
+
+12 ok, 0 failed

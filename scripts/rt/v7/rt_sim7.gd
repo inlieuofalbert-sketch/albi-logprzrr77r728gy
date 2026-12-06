@@ -147,6 +147,9 @@ func effect_text(id: String, at_rank: int = -1) -> String:
 			return "Graft/Move %d Morsels" % graft_price(r)
 		"compost_yield":
 			return "Compost returns %d%%" % roundi(compost_yield(r) * 100.0)
+		"quick_nursery":
+			# the live Sprout -> Bulb evolution time (RtSim4.bulb_time), not the legacy v3 direct-planted Bulb
+			return "Bulb %.1f s" % (float(cfg["bulb_evolve"]["time"]) * sheet(id, r) / 100.0)
 	return super.effect_text(id, at_rank)
 
 
@@ -1073,6 +1076,51 @@ func compost(id: int) -> String:
 
 func why_not_sell(_c: Dictionary) -> String:
 	return "No market or currency in this build yet."
+
+
+# ======================= floors (77.47) =======================
+
+func _new_floor(id: String, label: String) -> Dictionary:
+	var f: Dictionary = super._new_floor(id, String(cfg.get("floor_labels", {}).get(id, label)))
+	if bounds != null:
+		_snap_floor(f)
+	return f
+
+
+## The defined progression: B1F -> B2F (stability check + descend). "" when there is no rule from this floor.
+func next_floor_rule(id: String) -> String:
+	var v: Variant = cfg.get("floor_progression", {}).get(id, null)
+	return "" if v == null else String(v)
+
+
+## Review / debug floor selector (Shift+1/2/3). Not progression: it marks the run as debug, keeps Albi, drops any
+## vine claims, and opens the floor fresh if it doesn't exist yet. Garden floors keep simulating as before.
+func debug_goto_floor(id: String) -> String:
+	if phase != "play":
+		return "Albi is gone."
+	if not cfg["arrivals"].has(id):
+		return "No such floor."
+	if String(fl()["id"]) == id:
+		return ""
+	if not meal.is_empty():
+		release_meal("floor change")
+	release_fetches("floor change")
+	if not meal.is_empty():
+		meal = {}  # past the swallow: the meal was already paid
+		albi["swallowing"] = -1
+	var idx: int = -1
+	for i in floors.size():
+		if String(floors[i]["id"]) == id:
+			idx = i
+	if idx < 0:
+		floors.append(_new_floor(id, id.to_upper()))
+		idx = floors.size() - 1
+	cur = idx
+	seen["debug_floor"] = true
+	stats["debug_floor_jumps"] = int(stats.get("debug_floor_jumps", 0)) + 1
+	events.append({"fx": "debug_floor", "id": id})
+	say("Review: %s (debug floor selector, not progression)." % String(fl()["label"]))
+	return ""
 
 
 # ======================= save / load =======================

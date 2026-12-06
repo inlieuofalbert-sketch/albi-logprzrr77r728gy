@@ -1,0 +1,948 @@
+[
+ {
+  "costs": [
+   4.0,
+   7.0,
+   11.0,
+   16.0,
+   22.0
+  ],
+  "fx": [
+   "Vine reach 60 px",
+   "Vine reach 90 px",
+   "Vine reach 130 px",
+   "Vine reach 180 px",
+   "Vine reach 260 px",
+   "Map-wide vine"
+  ],
+  "icon": "long_vine",
+  "id": "long_vine",
+  "label": "Snatch Range",
+  "live": true,
+  "max": 5.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Hunt",
+  "values": [
+   32.0,
+   48.0,
+   56.0,
+   64.0,
+   72.0,
+   80.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   4.0
+  ],
+  "fx": [
+   "Chew 1.07 s",
+   "Chew 0.53 s"
+  ],
+  "icon": "quick_chew",
+  "id": "quick_chew",
+  "label": "Quick Chew",
+  "live": true,
+  "max": 1.0,
+  "requires": [
+   "long_vine"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hunt",
+  "values": [
+   1.067,
+   0.533
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   8.0,
+   12.0,
+   17.0,
+   23.0
+  ],
+  "fx": [
+   "Drag 32 px/s",
+   "Drag 40 px/s",
+   "Drag 48 px/s",
+   "Drag 56 px/s",
+   "Drag 64 px/s",
+   "Drag 72 px/s"
+  ],
+  "icon": "quick_pull",
+  "id": "quick_pull",
+  "label": "Drag Speed",
+  "live": true,
+  "max": 5.0,
+  "requires": [
+   "long_vine"
+  ],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Hunt",
+  "values": [
+   72.0,
+   90.0,
+   108.0,
+   126.0,
+   144.0,
+   162.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   8.0,
+   12.0
+  ],
+  "fx": [
+   "Bite 1.0 dmg",
+   "Bite 2.0 dmg",
+   "Bite 3.0 dmg",
+   "Bite 4.0 dmg"
+  ],
+  "icon": "sharpen_bite",
+  "id": "sharpen_bite",
+  "label": "Sharpen Bite",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hunt",
+  "values": [
+   3.0,
+   4.0,
+   5.0,
+   6.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   6.0,
+   9.0,
+   13.0
+  ],
+  "fx": [
+   "Bite every 0.90 s",
+   "Bite every 0.81 s",
+   "Bite every 0.72 s",
+   "Bite every 0.63 s"
+  ],
+  "icon": "quick_jaws",
+  "id": "quick_jaws",
+  "label": "Quick Jaws",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "sharpen_bite"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hunt",
+  "values": [
+   1.0,
+   0.9,
+   0.8,
+   0.7
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   6.0,
+   9.0,
+   14.0
+  ],
+  "fx": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "icon": "split_husk",
+  "id": "split_husk",
+  "label": "Split Husk",
+  "live": false,
+  "max": 3.0,
+  "requires": [
+   "sharpen_bite"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hunt",
+  "values": [
+   0.0,
+   1.0,
+   2.0,
+   3.0
+  ],
+  "why": "No armored prey in the game yet."
+ },
+ {
+  "costs": [
+   7.0,
+   11.0,
+   16.0
+  ],
+  "fx": [
+   "Crit 0%",
+   "Crit 8%",
+   "Crit 16%",
+   "Crit 24%"
+  ],
+  "icon": "serrated_teeth",
+  "id": "serrated_teeth",
+  "label": "Serrated Teeth",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "sharpen_bite"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hunt",
+  "values": [
+   0.0,
+   8.0,
+   16.0,
+   24.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   7.0,
+   12.0,
+   18.0
+  ],
+  "fx": [
+   "Crit x1.50",
+   "Crit x1.75",
+   "Crit x2.00",
+   "Crit x2.25"
+  ],
+  "icon": "crushing_bite",
+  "id": "crushing_bite",
+  "label": "Crushing Bite",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "serrated_teeth"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hunt",
+  "values": [
+   1.5,
+   1.75,
+   2.0,
+   2.25
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   8.0,
+   13.0,
+   19.0
+  ],
+  "fx": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "icon": "second_snap",
+  "id": "second_snap",
+  "label": "Second Snap",
+  "live": false,
+  "max": 3.0,
+  "requires": [
+   "quick_jaws"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hunt",
+  "values": [
+   0.0,
+   10.0,
+   20.0,
+   30.0
+  ],
+  "why": "Candidate mechanic, not built yet."
+ },
+ {
+  "costs": [
+   4.0,
+   7.0,
+   11.0
+  ],
+  "fx": [
+   "Blocks 0 per hit",
+   "Blocks 1 per hit",
+   "Blocks 2 per hit",
+   "Blocks 3 per hit"
+  ],
+  "icon": "thicken_rind",
+  "id": "thicken_rind",
+  "label": "Thicken Rind",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hold",
+  "values": [
+   0.0,
+   1.0,
+   2.0,
+   3.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   4.0,
+   8.0,
+   13.0
+  ],
+  "fx": [
+   "Aggro rating 1",
+   "Aggro rating 2",
+   "Aggro rating 3",
+   "Aggro rating 4"
+  ],
+  "icon": "heart_scent",
+  "id": "heart_scent",
+  "label": "Heart Scent",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hold",
+  "values": [
+   1.0,
+   2.0,
+   3.0,
+   4.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   12.0,
+   19.0,
+   28.0
+  ],
+  "fx": [
+   "Regen 0.0 HP/s",
+   "Regen 0.2 HP/s",
+   "Regen 0.3 HP/s",
+   "Regen 0.4 HP/s"
+  ],
+  "icon": "seal_wounds",
+  "id": "seal_wounds",
+  "label": "Seal Wounds",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "thicken_rind"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hold",
+  "values": [
+   0.0,
+   0.2,
+   0.3,
+   0.4
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   9.0,
+   15.0
+  ],
+  "fx": [
+   "Max HP 20",
+   "Max HP 22",
+   "Max HP 24",
+   "Max HP 26"
+  ],
+  "icon": "deep_core",
+  "id": "deep_core",
+  "label": "Deep Core",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "thicken_rind"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hold",
+  "values": [
+   100.0,
+   110.0,
+   120.0,
+   130.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   6.0,
+   10.0,
+   15.0
+  ],
+  "fx": [
+   "Return 0 dmg",
+   "Return 1 dmg",
+   "Return 2 dmg",
+   "Return 3 dmg"
+  ],
+  "icon": "bristle_rind",
+  "id": "bristle_rind",
+  "label": "Bristle Rind",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "thicken_rind"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hold",
+  "values": [
+   0.0,
+   1.0,
+   2.0,
+   3.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   6.0,
+   10.0,
+   15.0
+  ],
+  "fx": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "icon": "flexible_stalk",
+  "id": "flexible_stalk",
+  "label": "Flexible Stalk",
+  "live": false,
+  "max": 3.0,
+  "requires": [
+   "thicken_rind"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hold",
+  "values": [
+   0.6,
+   0.5,
+   0.4,
+   0.3
+  ],
+  "why": "Albi has no hurt recovery to shorten yet."
+ },
+ {
+  "costs": [
+   7.0,
+   11.0,
+   17.0
+  ],
+  "fx": [
+   "First hit -0",
+   "First hit -1",
+   "First hit -2",
+   "First hit -3"
+  ],
+  "icon": "tough_petals",
+  "id": "tough_petals",
+  "label": "Tough Petals",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "heart_scent"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Hold",
+  "values": [
+   0.0,
+   1.0,
+   2.0,
+   3.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   4.0,
+   7.0,
+   11.0
+  ],
+  "fx": [
+   "Seedling 8.0 s",
+   "Seedling 7.0 s",
+   "Seedling 6.0 s",
+   "Seedling 5.0 s"
+  ],
+  "icon": "fast_germination",
+  "id": "fast_germination",
+  "label": "Fast Germination",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Grow",
+  "values": [
+   8.0,
+   7.0,
+   6.0,
+   5.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   4.0,
+   8.0,
+   14.0
+  ],
+  "fx": [
+   "Arrivals 100%",
+   "Arrivals 115%",
+   "Arrivals 130%",
+   "Arrivals 145%"
+  ],
+  "icon": "spore_attractor",
+  "id": "spore_attractor",
+  "label": "Spore Attractor",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Grow",
+  "values": [
+   100.0,
+   115.0,
+   130.0,
+   145.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   8.0,
+   12.0
+  ],
+  "fx": [
+   "Creep 100%",
+   "Creep 110%",
+   "Creep 120%",
+   "Creep 130%"
+  ],
+  "icon": "root_reach",
+  "id": "root_reach",
+  "label": "Root Reach",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Grow",
+  "values": [
+   100.0,
+   110.0,
+   120.0,
+   130.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   8.0,
+   12.0
+  ],
+  "fx": [
+   "Digest yield 100%",
+   "Digest yield 110%",
+   "Digest yield 120%",
+   "Digest yield 130%"
+  ],
+  "icon": "feeder_roots",
+  "id": "feeder_roots",
+  "label": "Feeder Roots",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "root_reach"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Grow",
+  "values": [
+   100.0,
+   110.0,
+   120.0,
+   130.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   6.0,
+   10.0,
+   15.0
+  ],
+  "fx": [
+   "Graft 8.0 s",
+   "Graft 7.2 s",
+   "Graft 6.4 s",
+   "Graft 5.6 s"
+  ],
+  "icon": "deep_graft",
+  "id": "deep_graft",
+  "label": "Deep Graft",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "root_reach"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Grow",
+  "values": [
+   100.0,
+   90.0,
+   80.0,
+   70.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   6.0,
+   10.0,
+   16.0
+  ],
+  "fx": [
+   "Sun 0.25/s each",
+   "Sun 0.28/s each",
+   "Sun 0.30/s each",
+   "Sun 0.33/s each"
+  ],
+  "icon": "sap_channels",
+  "id": "sap_channels",
+  "label": "Sap Channels",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "suncabbage"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Grow",
+  "values": [
+   100.0,
+   110.0,
+   120.0,
+   130.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   7.0,
+   11.0,
+   17.0
+  ],
+  "fx": [
+   "Scoop every 1.50 s",
+   "Scoop every 1.30 s",
+   "Scoop every 1.15 s",
+   "Scoop every 1.03 s"
+  ],
+  "icon": "cupped_leaves",
+  "id": "cupped_leaves",
+  "label": "Cupped Leaves",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "water_gatherer"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Grow",
+  "values": [
+   100.0,
+   115.0,
+   130.0,
+   145.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   7.0,
+   11.0,
+   17.0
+  ],
+  "fx": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "icon": "storage_bulb",
+  "id": "storage_bulb",
+  "label": "Storage Bulb",
+  "live": false,
+  "max": 3.0,
+  "requires": [
+   "root_reach"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Grow",
+  "values": [
+   100.0,
+   125.0,
+   150.0,
+   175.0
+  ],
+  "why": "No storage caps exist yet."
+ },
+ {
+  "costs": [
+   8.0,
+   12.0,
+   18.0
+  ],
+  "fx": [
+   "Bulb 6.0 s",
+   "Bulb 5.4 s",
+   "Bulb 4.8 s",
+   "Bulb 4.2 s"
+  ],
+  "icon": "quick_nursery",
+  "id": "quick_nursery",
+  "label": "Quick Nursery",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "nursery_bulb"
+  ],
+  "src": "data/rt_upgrades_v1.json",
+  "tab": "Grow",
+  "values": [
+   100.0,
+   90.0,
+   80.0,
+   70.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   10.0,
+   18.0
+  ],
+  "fx": [
+   "1 feeding vine",
+   "2 feeding vines",
+   "3 feeding vines"
+  ],
+  "icon": "quick_pull",
+  "id": "vine_capacity",
+  "label": "Vine Capacity",
+  "live": true,
+  "max": 2.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Feed",
+  "values": [
+   1.0,
+   2.0,
+   3.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   8.0,
+   12.0,
+   17.0
+  ],
+  "fx": [
+   "Digest 2.5 s",
+   "Digest 2.0 s",
+   "Digest 1.6 s",
+   "Digest 1.2 s",
+   "Digest 0.9 s"
+  ],
+  "icon": "digestion_cooldown",
+  "id": "digestion_speed",
+  "label": "Digestion Speed",
+  "live": true,
+  "max": 4.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Feed",
+  "values": [
+   2.5,
+   2.0,
+   1.6,
+   1.2,
+   0.9
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   4.0,
+   7.0,
+   11.0,
+   16.0
+  ],
+  "fx": [
+   "Lure radius 75 px",
+   "Lure radius 100 px",
+   "Lure radius 130 px",
+   "Lure radius 165 px",
+   "Lure radius 210 px"
+  ],
+  "icon": "heart_scent",
+  "id": "attractor",
+  "label": "Attractor",
+  "live": true,
+  "max": 4.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Feed",
+  "values": [
+   300.0,
+   400.0,
+   520.0,
+   660.0,
+   840.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   8.0,
+   12.0,
+   17.0
+  ],
+  "fx": [
+   "Arrivals every 7.0 s (min 2.8)",
+   "Arrivals every 6.0 s (min 2.4)",
+   "Arrivals every 5.0 s (min 2.0)",
+   "Arrivals every 4.2 s (min 1.7)",
+   "Arrivals every 3.5 s (min 1.4)"
+  ],
+  "icon": "spore_attractor",
+  "id": "spawn_rate",
+  "label": "Spawn Rate",
+  "live": true,
+  "max": 4.0,
+  "requires": [
+   "attractor"
+  ],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Feed",
+  "values": [
+   1.0,
+   0.85,
+   0.72,
+   0.6,
+   0.5
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   6.0,
+   10.0,
+   15.0
+  ],
+  "fx": [
+   "Upkeep x100%",
+   "Upkeep x90%",
+   "Upkeep x80%",
+   "Upkeep x70%"
+  ],
+  "icon": "feeder_roots",
+  "id": "upkeep_efficiency",
+  "label": "Lean Roots",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Tend",
+  "values": [
+   1.0,
+   0.9,
+   0.8,
+   0.7
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   8.0,
+   12.0
+  ],
+  "fx": [
+   "Graft/Move 4 Morsels",
+   "Graft/Move 3 Morsels",
+   "Graft/Move 2 Morsels",
+   "Graft/Move 1 Morsels"
+  ],
+  "icon": "deep_graft",
+  "id": "graft_cost",
+  "label": "Easy Graft",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Tend",
+  "values": [
+   1.0,
+   0.75,
+   0.5,
+   0.25
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   9.0,
+   14.0
+  ],
+  "fx": [
+   "Compost returns 40%",
+   "Compost returns 50%",
+   "Compost returns 60%",
+   "Compost returns 70%"
+  ],
+  "icon": "storage_bulb",
+  "id": "compost_yield",
+  "label": "Rich Compost",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Tend",
+  "values": [
+   0.4,
+   0.5,
+   0.6,
+   0.7
+  ],
+  "why": ""
+ }
+]

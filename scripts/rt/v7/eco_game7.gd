@@ -165,6 +165,9 @@ func draw_bounds_overlay(f: Dictionary) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and sim != null and sim.phase == "play" and not viewing_garden:
 		var s: RtSim7 = s7()
+		if event.shift_pressed and event.keycode in [KEY_1, KEY_2, KEY_3]:
+			goto_floor(["b1f", "b2f", "b3f"][event.keycode - KEY_1])
+			return
 		match event.keycode:
 			KEY_F3:
 				show_bounds = not show_bounds
@@ -187,6 +190,22 @@ func _unhandled_input(event: InputEvent) -> void:
 				hud.flash_note("TEST  /  %d CLAIM%s RELEASED" % [n, "" if n == 1 else "S"] if n > 0 else "TEST  /  NOTHING CLAIMED")
 				return
 	super._unhandled_input(event)
+
+
+## Debug floor selector (Shift+1/2/3): review any floor; B3F has no progression rule yet.
+func goto_floor(id: String) -> void:
+	var why: String = s7().debug_goto_floor(id)
+	if why != "":
+		hud.flash_note(why.to_upper())
+		return
+	viewing_garden = false
+	selected = -1
+	mode = ""
+	fx.clear()
+	if vermin != null:
+		vermin = Vermin8D.new(anim)
+	hud.flash_note("REVIEW  /  %s  /  DEBUG FLOOR SELECTOR" % String(sim.fl()["label"]).to_upper())
+	_refresh_ui()
 
 
 ## Self-test (-- --rt-selftest): B1F vermin now wander in from the ends, so the smoke test also drops one hunting

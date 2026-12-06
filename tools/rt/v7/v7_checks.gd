@@ -498,7 +498,11 @@ func graft_compost_checks() -> void:
 	var s2 := fresh()
 	quiet(s2)
 	s2.ranks["graft_cost"] = 3
-	check(s2.price("graft") == 2 and fresh().price("graft") == 4, "Easy Graft: Graft / Move 4 -> %d Morsels at rank 3" % s2.price("graft"))
+	var gp: Array = []
+	for r3 in 4:
+		s2.ranks["graft_cost"] = r3
+		gp.append(s2.price("graft"))
+	check(gp == [4, 3, 2, 1], "Easy Graft: Graft / Move %s Morsels at ranks 0-3 (every rank lowers it)" % str(gp))
 	# compost: return, no profit loop, no double payout
 	var s3 := fresh()
 	quiet(s3)

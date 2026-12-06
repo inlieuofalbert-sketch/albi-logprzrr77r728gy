@@ -46,7 +46,7 @@ Test save: `user://rt_v7_test/` inside `%APPDATA%\AlbiMustEat_EcoV1`.
 | Snatch Range (Hunt, was Long Vine) | 0–5 | 60 / 90 / 130 / 180 / 260 px / map-wide | 4, 7, 11, 16, 22 |
 | Drag Speed (Hunt, was Quick Pull) | 0–5 | 32 / 40 / 48 / 56 / 64 / 72 px/s | 5, 8, 12, 17, 23 |
 | Lean Roots (Tend) | 0–3 | upkeep ×100 / 90 / 80 / 70 % | 6, 10, 15 |
-| Easy Graft (Tend) | 0–3 | Graft / Move 4 / 3 / 3 / 2 Morsels | 5, 8, 12 |
+| Easy Graft (Tend) | 0–3 | Graft / Move 4 / 3 / 2 / 1 Morsels | 5, 8, 12 |
 | Rich Compost (Tend) | 0–3 | 40 / 50 / 60 / 70 % | 5, 9, 14 |
 
 Other values:

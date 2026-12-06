@@ -34,7 +34,8 @@ func _ready() -> void:
 	clips["sc_absorb"] = {"path": SC + "absorb.png", "frames": 17, "fps": 12.5, "loop": false}
 	clips["sc_hurt"] = {"path": SC + "hurt.png", "frames": 17, "fps": 40.0, "loop": false}
 	clips["sc_death"] = {"path": SC + "death.png", "frames": 17, "fps": 20.0, "loop": false}
-	floor_tex = {"b1f": load("res://art/env_b1f_v6/floors/b1/01_floor.png"), "b2f": load("res://art/env_three_floors_v1/floors/b2/01_floor.png")}
+	floor_tex = {"b1f": load("res://art/env_b1f_v6/floors/b1/01_floor.png"), "b2f": load("res://art/env_three_floors_v1/floors/b2/01_floor.png"),
+			"b3f": load("res://art/env_three_floors_v1/floors/b3/01_floor.png")}
 	hb_tex = _make_heartbud()
 	super._ready()
 

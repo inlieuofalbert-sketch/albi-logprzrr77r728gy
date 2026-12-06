@@ -339,7 +339,7 @@ func _draw_enemy(e: Dictionary) -> void:
 	var p: Vector2 = P(g)
 	var es: Dictionary = _enemy_sprite(e)
 	draw_set_transform_matrix(es["xf"])
-	draw_texture_rect_region(es["tex"], es["rect"], es["src"])
+	draw_texture_rect_region(es["tex"], es["rect"], es["src"], _enemy_mod(e))  # 77.65: variant tint (white otherwise)
 	draw_set_transform(Vector2.ZERO)
 	if e["trial"]:
 		_ground_arc(g, 30, Color(1, 0.8, 0.3, 0.7), 2)
@@ -361,7 +361,7 @@ func _draw_body(f: Dictionary, b: Dictionary) -> void:
 	var pose: Texture2D = FeedV2View.tex("res://art/albi_feed_runtime_v2/pose_%s.png" % sp)
 	var ph: int = int(FeedV2View.kits()[sp]["corpse_phase"])
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(S, S))
-	draw_texture_rect_region(pose, Rect2((n - GRIP).round(), Vector2(80, 56)), Rect2((ph % 8) * 80, (ph / 8) * 56, 80, 56), Color(1, 1, 1, 1.0 - 0.6 * dp))
+	draw_texture_rect_region(pose, Rect2((n - GRIP).round(), Vector2(80, 56)), Rect2((ph % 8) * 80, (ph / 8) * 56, 80, 56), Color(1, 1, 1, 1.0 - 0.6 * dp) * _body_mod(b))
 	draw_set_transform(Vector2.ZERO)
 	var p: Vector2 = P(b["pos"])
 	if sim.in_creep(f, b["pos"]) and not b["claimed"]:

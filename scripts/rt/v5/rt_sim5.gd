@@ -282,7 +282,7 @@ func _try_claim(f: Dictionary) -> void:
 		arr.append([p.x, p.y])
 	meal = {"id": int(pick_b["id"]), "kind": pick_b["kind"], "sock": pick["sock"], "path": arr, "reach": float(pick["reach"]),
 			"phase": "extend", "tick": 0, "ext": 0.0, "drag": 0.0, "grip_t": 0.0, "variant": resolve_variant(String(pick_b["kind"]), String(pick["sock"])),
-			"bite_hold": 0, "held": false}
+			"bite_hold": 0, "held": false, "look": int(pick_b.get("look", 0))}
 	albi["swallowing"] = int(pick_b["id"])
 	albi["swallow_left"] = 1.0
 	var travel := meal_travel()

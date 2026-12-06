@@ -1107,5 +1107,78 @@
    "length": 0.65,
    "evolve": 1.6
   }
+ },
+ "vermin_variants": {
+  "_note": "77.65 rat / roach variants (provisional, tune after playtest). One appearance per enemy, picked at spawn from a stable seed (seed + run seed + floor + spawn count) and kept for its life, corpse and feeding. Row order = art/vermin_variants_v1/vermin_appearance.gd. Only the listed multiplier changes; cooldown, radius, swallow / digest rewards and arrivals are untouched. weights: share of spawns per row (pack suggestion: half standard, rest split evenly).",
+  "enabled": true,
+  "seed": 7765,
+  "weights": [
+   3,
+   1,
+   1,
+   1
+  ],
+  "species": {
+   "rat": [
+    {
+     "name": "Sewer Brown",
+     "trait": "Standard",
+     "hp_mult": 1.0,
+     "speed_mult": 1.0,
+     "damage_mult": 1.0
+    },
+    {
+     "name": "Rustback",
+     "trait": "Sturdier",
+     "hp_mult": 1.12,
+     "speed_mult": 1.0,
+     "damage_mult": 1.0
+    },
+    {
+     "name": "Slate",
+     "trait": "Faster",
+     "hp_mult": 1.0,
+     "speed_mult": 1.1,
+     "damage_mult": 1.0
+    },
+    {
+     "name": "Dustcoat",
+     "trait": "Stronger",
+     "hp_mult": 1.0,
+     "speed_mult": 1.0,
+     "damage_mult": 1.1
+    }
+   ],
+   "roach": [
+    {
+     "name": "Sewer Red",
+     "trait": "Standard",
+     "hp_mult": 1.0,
+     "speed_mult": 1.0,
+     "damage_mult": 1.0
+    },
+    {
+     "name": "Amber Shell",
+     "trait": "Sturdier",
+     "hp_mult": 1.12,
+     "speed_mult": 1.0,
+     "damage_mult": 1.0
+    },
+    {
+     "name": "Soot Shell",
+     "trait": "Faster",
+     "hp_mult": 1.0,
+     "speed_mult": 1.1,
+     "damage_mult": 1.0
+    },
+    {
+     "name": "Copper Shell",
+     "trait": "Stronger",
+     "hp_mult": 1.0,
+     "speed_mult": 1.0,
+     "damage_mult": 1.1
+    }
+   ]
+  }
  }
 }

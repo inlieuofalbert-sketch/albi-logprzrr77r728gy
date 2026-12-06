@@ -143,16 +143,60 @@ func _draw_heart(f: Dictionary) -> void:
 	_cell(rv_tex(bl[0]), bl[1], CELL_ORIGIN, BODY_CELL)
 	if st["mode"] == "local":
 		var pre: String = RV + "%s/%s/" % [st["sp"], st["sock"]]
+		var pm: Color = look_fx(meal_look())[0]
 		for layer: String in ["rear", "prey", "front"]:
-			_cell(rv_tex(pre + layer + ".png"), int(st["frame"]), ROUTE_ORIGIN, ROUTE_CELL)
+			_cell(rv_tex(pre + layer + ".png"), int(st["frame"]), ROUTE_ORIGIN, ROUTE_CELL, pm if layer == "prey" else Color.WHITE)
 		_cell(rv_tex(RV + "shared/%s_mouth.png" % st["sp"]), int(st["frame"]), CELL_ORIGIN, BODY_CELL)
 	draw_set_transform(Vector2.ZERO)
 	if log_draw:
 		rv_draw_log.append({"t": sim.t, "mode": st["mode"], "frame": st["frame"]})
 
 
-func _cell(tx: Texture2D, frame: int, at: Vector2, size: Vector2) -> void:
-	draw_texture_rect_region(tx, Rect2(at, size), Rect2(Vector2(frame % 8, frame / 8) * size, size))
+func _cell(tx: Texture2D, frame: int, at: Vector2, size: Vector2, mod: Color = Color.WHITE) -> void:
+	draw_texture_rect_region(tx, Rect2(at, size), Rect2(Vector2(frame % 8, frame / 8) * size, size), mod)
+
+
+# ---------------- 77.65 vermin variant looks (presentation only) ----------------
+
+## [tint, stretch] for an enemy / corpse / meal dictionary that carries a variant look; identity otherwise.
+func look_fx(d: Dictionary, facing: Vector2 = Vector2.ZERO) -> Array:
+	if d.is_empty() or not d.has("look") or legacy_view:
+		return [Color.WHITE, Vector2.ONE]
+	var k: String = String(d.get("kind", ""))
+	return [VerminLooks.tint(k, int(d["look"])), VerminLooks.stretch(k, int(d["look"]), facing)]
+
+
+func _enemy_mod(e: Dictionary) -> Color:
+	return super._enemy_mod(e) * (look_fx(e)[0] as Color)
+
+
+func _body_mod(b: Dictionary) -> Color:
+	return look_fx(b)[0]
+
+
+## The meal's look for the close-up route's prey layer ({} when Albi isn't eating).
+func meal_look() -> Dictionary:
+	var s: RtSim5 = s5()
+	if s == null or s.meal.is_empty():
+		return {}
+	return {"kind": s.meal["kind"], "look": int(s.meal.get("look", 0))}
+
+
+## A corpse's ground art (rootvine route sprite); `anchor` = where the corpse lies (native px, as native_of gives), with its look's tint and stretch around it.
+func draw_corpse_ground(tx: Texture2D, at: Vector2, anchor: Vector2, b: Dictionary, alpha: float = 1.0) -> void:
+	var fx: Array = look_fx(b, Vector2.RIGHT)
+	var col: Color = fx[0]
+	col.a *= alpha
+	var sc: Vector2 = fx[1]
+	if sc == Vector2.ONE:
+		draw_texture(tx, at, col)
+		return
+	draw_set_transform_matrix(_native_xf * Transform2D(0.0, sc, 0.0, anchor) * Transform2D(0.0, -anchor))
+	draw_texture(tx, at, col)
+	draw_set_transform_matrix(_native_xf)
+
+
+var _native_xf: Transform2D = Transform2D.IDENTITY  # the native-px transform the current corpse draw is under
 
 
 # ---------------- the long rootvine and the corpse it carries ----------------
@@ -171,12 +215,13 @@ func _draw_body(f: Dictionary, b: Dictionary) -> void:
 	var sp: String = FeedV2Bridge.species_of(String(b["kind"]))
 	if mine and not String(s.meal["phase"]) in ["extend", "grip", "drag"]:
 		return  # the close-up route atlas is drawing this corpse (no duplicate)
-	draw_set_transform(P(f["heart"]) - Vector2(240, 166) * S, 0.0, Vector2(S, S))
+	_native_xf = Transform2D(0.0, Vector2(S, S), 0.0, P(f["heart"]) - Vector2(240, 166) * S)
+	draw_set_transform_matrix(_native_xf)
 	if mine:
 		draw_vine(s.vine_points())
 	var n: Vector2 = s.native_of(b["pos"])
 	var dp: float = float(b["digest_p"])
-	draw_texture(rv_tex(RV + "%s/%s/ground.png" % [sp, sock]), ROUTE_ORIGIN + n.round() - s.stage_native(sock).round(), Color(1, 1, 1, 1.0 - 0.6 * dp))
+	draw_corpse_ground(rv_tex(RV + "%s/%s/ground.png" % [sp, sock]), ROUTE_ORIGIN + n.round() - s.stage_native(sock).round(), n.round(), b, 1.0 - 0.6 * dp)
 	draw_set_transform(Vector2.ZERO)
 	if b["claimed"]:
 		return

@@ -40,6 +40,7 @@ None in the game. `data/music.json` is the register (decision 102): a track play
 | `assets/hex/icon_*.png` (9 icons) | `assets/hex/source/icons_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cut, resized to 96×96 | ChatGPT terms (placeholder until PixelLab) |
 | `assets/hex/fx_*.png` (8 effects) | `assets/hex/source/effects_sheet_chatgpt_v1.png` | ChatGPT | 2026-12-02 | Yes | Cut, magenta removed | ChatGPT terms (placeholder until PixelLab) |
 | `assets/characters/will/*` | Will's own project *The Mage's Journey* (character "Aren") | Will's own asset | n/a | Unknown: Will to confirm how Aren was made | Unchanged | Will's own |
+| `art/vermin_variants_v1/vermin_appearance.gd`, `tools/rt/v5/vermin_variants_review/*` (rat / roach variant pack of 2026-12-06; original zip + preview GIF in `art/vermin_variants_v1/source/`) | ChatGPT art-production session: tint + length / girth profiles over the existing Rat 8D / Roach 8D art; review strips are copies of the existing 8D walk atlases | ChatGPT | 2026-12-06 | Yes | Installed unchanged; the game applies the profiles at draw time (no new pixels) | ChatGPT terms (prototype placeholders) |
 
 ## Concepts and references (not shipped in the game)
 | File | Tool | Date | AI | Notes |

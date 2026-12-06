@@ -535,8 +535,9 @@ func _melee(f: Dictionary, c: Dictionary, i: int, end: Dictionary, power: float)
 	if cand.is_empty():
 		return
 	if pc.get("heavy_first", false):
-		cand.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["max_hp"]) > float(b["max_hp"]))
-		var big: Array = cand.filter(func(e: Dictionary) -> bool: return float(e["max_hp"]) > float(pc["ignore_small_hp"]))
+		# 77.65: species HP, not a variant's (a Sturdier rat is still a small rat to the Jaws' heavy-first pick)
+		cand.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.get("base_max_hp", a["max_hp"])) > float(b.get("base_max_hp", b["max_hp"])))
+		var big: Array = cand.filter(func(e: Dictionary) -> bool: return float(e.get("base_max_hp", e["max_hp"])) > float(pc["ignore_small_hp"]))
 		if not big.is_empty():
 			cand = big
 	else:

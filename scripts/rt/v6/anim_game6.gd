@@ -142,7 +142,13 @@ func _draw_body(f: Dictionary, b: Dictionary) -> void:
 	if ds.is_empty():
 		return
 	var p: Vector2 = P(b["pos"])
-	draw_texture_rect_region(ds["tex"], Rect2(p - (ds["pivot"] as Vector2) * S, (ds["cell"] as Vector2) * S), ds["region"], Color(1, 1, 1, float(ds["alpha"])))
+	# 77.65: the collapse keeps the enemy's look (tint + stretch around the floor pivot, in its last facing)
+	var fx: Array = look_fx(b, VerminLooks.row_vec(int(vermin.deaths[int(b["id"])]["dir"])))
+	var col: Color = fx[0]
+	col.a *= float(ds["alpha"])
+	draw_set_transform(p, 0.0, fx[1])
+	draw_texture_rect_region(ds["tex"], Rect2(-(ds["pivot"] as Vector2) * S, (ds["cell"] as Vector2) * S), ds["region"], col)
+	draw_set_transform(Vector2.ZERO)
 
 
 # ---------------- randomised Sprout attack clips ----------------

@@ -22,10 +22,15 @@ var _busy_socks: Array = []
 var _fetch_look: float = 0.0
 var move_log: Array = []  # tests: {t, id, why} whenever a move was clipped by the boundary
 var bounds: Dictionary = {}  # floor id -> PackedVector2Array (native)
+## 77.65 vermin variants: the run's appearance seed (cfg vermin_variants.seed mixed with the run seed). Each spawn's
+## look comes from hash(seed, floor, that floor's spawn count), so the gameplay RNG streams are untouched and the
+## same run seed rebuilds the same wave of looks.
+var variant_seed: int = 0
 
 
 func _init(balance: Dictionary = {}, seed: int = 1, inherited: Dictionary = {}) -> void:
 	super._init(balance if not balance.is_empty() else _load(DATA_V7), seed, inherited)
+	variant_seed = hash([int(cfg.get("vermin_variants", {}).get("seed", 0)), seed])
 	_merge_tracks()
 	if inherited.has("ranks"):
 		for id: String in inherited["ranks"]:
@@ -372,7 +377,9 @@ func free_spot(f: Dictionary, kind: String, side: int) -> Vector2:
 
 func _spawn2(f: Dictionary, kind: String, side: int) -> Dictionary:
 	if not bounded(f):
-		return super._spawn2(f, kind, side)
+		var e0: Dictionary = super._spawn2(f, kind, side)
+		give_look(f, e0)
+		return e0
 	var at: Vector2 = free_spot(f, kind, side if side in [0, 1] else -1)
 	if at == Vector2.INF:
 		at = free_spot(f, kind, -1)
@@ -380,6 +387,7 @@ func _spawn2(f: Dictionary, kind: String, side: int) -> Dictionary:
 		stats["deferred_spawns"] = int(stats["deferred_spawns"]) + 1
 		return {}
 	var e: Dictionary = super._spawn2(f, kind, side)
+	give_look(f, e)
 	e["pos"] = at
 	e["wander"] = _wanders(f)
 	e["aware"] = not e["wander"]
@@ -434,14 +442,77 @@ func _wanders(f: Dictionary) -> bool:
 	return String(f["id"]) in cfg["vermin"]["floors"]
 
 
-## Tests / capture harness: one prey at an exact spot, pushed onto legal floor if needed.
-func spawn_at(kind: String, pos: Vector2) -> Dictionary:
+## Tests / capture harness: one prey at an exact spot, pushed onto legal floor if needed. Harness prey are the
+## standard look (look 0) unless a look index is asked for, so older checks keep their numbers.
+func spawn_at(kind: String, pos: Vector2, look: int = 0) -> Dictionary:
 	var f: Dictionary = fl()
 	var e: Dictionary = super._spawn2(f, kind, 0)
+	give_look(f, e, look)
 	e["pos"] = nearest_legal(f, pos, float(e["radius"])) if bounded(f) else pos
 	e["wander"] = _wanders(f)
 	e["aware"] = not e["wander"]
 	return e
+
+
+# ---------- 77.65 vermin variants ----------
+
+## The variant rows for a prey kind ([] when it has none: drain rat, drain beetle, ...).
+func look_rows(kind: String) -> Array:
+	var vc: Dictionary = cfg.get("vermin_variants", {})
+	if not bool(vc.get("enabled", false)):
+		return []
+	return vc.get("species", {}).get(kind, [])
+
+
+## Which row the n-th spawn of a floor gets: weighted by vermin_variants.weights, from a hash (no RNG draw).
+func look_index(kind: String, fid: String, n: int) -> int:
+	var rows: Array = look_rows(kind)
+	if rows.is_empty():
+		return 0
+	var ws: Array = cfg["vermin_variants"].get("weights", [])
+	var total: float = 0.0
+	for i in rows.size():
+		total += maxf(0.0, float(ws[i]) if i < ws.size() else 0.0)
+	if total <= 0.0:
+		return 0
+	var u: float = float(posmod(hash([variant_seed, fid, kind, n]), 1000003)) / 1000003.0 * total
+	for i in rows.size():
+		u -= maxf(0.0, float(ws[i]) if i < ws.size() else 0.0)
+		if u < 0.0:
+			return i
+	return 0
+
+
+## Give a fresh enemy its look and apply that row's multipliers once (HP, move speed, bite damage only).
+## force >= 0 picks a row (tests); otherwise the floor's next look. Kinds without rows are left alone.
+func give_look(f: Dictionary, e: Dictionary, force: int = -1) -> void:
+	if e.is_empty() or e.has("look"):
+		return
+	var kind: String = String(e["kind"])
+	var rows: Array = look_rows(kind)
+	if rows.is_empty():
+		return
+	var i: int = force
+	if i < 0:
+		var n: int = int(f.get("look_n", 0))
+		f["look_n"] = n + 1
+		i = look_index(kind, String(f["id"]), n)
+	i = clampi(i, 0, rows.size() - 1)
+	var r: Dictionary = rows[i]
+	e["look"] = i
+	e["base_max_hp"] = float(e["max_hp"])
+	e["max_hp"] = float(e["max_hp"]) * float(r.get("hp_mult", 1.0))
+	e["hp"] = float(e["max_hp"])
+	e["speed"] = float(e["speed"]) * float(r.get("speed_mult", 1.0))
+	e["damage"] = float(e["damage"]) * float(r.get("damage_mult", 1.0))
+
+
+## {name, trait, ...} of an enemy / body / meal's look ({} when it has none).
+func look_row(d: Dictionary) -> Dictionary:
+	var rows: Array = look_rows(String(d.get("kind", "")))
+	if rows.is_empty():
+		return {}
+	return rows[clampi(int(d.get("look", 0)), 0, rows.size() - 1)]
 
 
 func arrival_params(f: Dictionary) -> Dictionary:
@@ -786,7 +857,7 @@ func _promote(f: Dictionary, fe: Dictionary) -> void:
 	var g: Vector2 = stage_native(sock)
 	meal = {"id": int(fe["id"]), "kind": fe["kind"], "sock": sock, "path": [[s.x, s.y], [g.x, g.y]], "reach": float(fe["reach"]),
 			"phase": "local", "tick": 0, "ext": 0.0, "drag": 0.0, "grip_t": 0.0, "variant": resolve_variant(String(fe["kind"]), sock),
-			"bite_hold": 0, "held": false, "fetched": true}
+			"bite_hold": 0, "held": false, "fetched": true, "look": int(fe.get("look", 0))}
 	# a parked corpse was dragged to its staging grip, so it hands off exactly like a dragged one (same frame, no hold)
 	meal["tick"] = int(prof(String(meal["variant"]))["handoff"])
 	albi["swallowing"] = int(fe["id"])
@@ -821,7 +892,7 @@ func _claim_fetch(f: Dictionary) -> void:
 	for p: Vector2 in pick["path"]:
 		arr.append([p.x, p.y])
 	var fe: Dictionary = {"id": int(pick_b["id"]), "kind": pick_b["kind"], "sock": pick["sock"], "path": arr, "reach": float(pick["reach"]),
-			"phase": "extend", "ext": 0.0, "drag": 0.0, "grip_t": 0.0}
+			"phase": "extend", "ext": 0.0, "drag": 0.0, "grip_t": 0.0, "look": int(pick_b.get("look", 0))}
 	if _travel(fe).drag_distance() <= 0.0001:
 		fe["phase"] = "wait"
 	fetches.append(fe)
@@ -877,6 +948,13 @@ func fetch_vine(fe: Dictionary) -> PackedVector2Array:
 		"wait":
 			return tr.during_drag(tr.drag_distance())
 	return PackedVector2Array()
+
+
+func _kill(f: Dictionary, e: Dictionary, by: String) -> Dictionary:
+	var b: Dictionary = super._kill(f, e, by)
+	if e.has("look"):
+		b["look"] = int(e["look"])  # the corpse, the vine's drag and the meal keep the look
+	return b
 
 
 func fetch_of(body_id: int) -> Dictionary:
@@ -1542,6 +1620,7 @@ func save_state() -> Dictionary:
 	st["v"] = 7
 	st["fetches"] = fetches.duplicate(true)
 	st["upkeep_left"] = upkeep_left
+	st["variant_seed"] = variant_seed
 	return st
 
 
@@ -1552,6 +1631,7 @@ func load_state(st: Dictionary) -> void:
 			ranks[id] = 0
 	fetches = (st.get("fetches", []) as Array).duplicate(true)
 	upkeep_left = float(st.get("upkeep_left", cfg["upkeep"]["first_due"]))
+	variant_seed = int(st.get("variant_seed", hash([int(cfg.get("vermin_variants", {}).get("seed", 0)), 1])))
 	for k: String in ["deferred_spawns", "boundary_clips", "upkeep_paid", "upkeep_missed", "composted", "compost_return", "graft_refunds", "fetches", "promoted"]:
 		if not stats.has(k):
 			stats[k] = 0

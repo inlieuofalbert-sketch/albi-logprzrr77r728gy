@@ -1,0 +1,115 @@
+ok   rat variants come from data in the brief's order [["Sewer Brown", "Standard"], ["Rustback", "Sturdier"], ["Slate", "Faster"], ["Dustcoat", "Stronger"]]
+ok   rat row 0 matches the pack's appearance profile (Sewer Brown)
+ok   rat row 1 matches the pack's appearance profile (Rustback)
+ok   rat row 2 matches the pack's appearance profile (Slate)
+ok   rat row 3 matches the pack's appearance profile (Dustcoat)
+ok   roach variants come from data in the brief's order [["Sewer Red", "Standard"], ["Amber Shell", "Sturdier"], ["Soot Shell", "Faster"], ["Copper Shell", "Stronger"]]
+ok   roach row 0 matches the pack's appearance profile (Sewer Red)
+ok   roach row 1 matches the pack's appearance profile (Amber Shell)
+ok   roach row 2 matches the pack's appearance profile (Soot Shell)
+ok   roach row 3 matches the pack's appearance profile (Copper Shell)
+ok   drain rat / drain beetle have no variants (not in the brief)
+ok   rat mix over 6000 spawns: 49.5% / 16.9% / 17.6% / 16.1% (weights [3.0, 1.0, 1.0, 1.0])
+ok   roach mix over 6000 spawns: 50.4% / 16.9% / 15.6% / 17.0% (weights [3.0, 1.0, 1.0, 1.0])
+ok   same run seed -> the same 13 arrivals with the same looks and stats
+ok   another run seed gives another set of looks
+ok   the gameplay RNG stream is untouched: first arrivals' kinds and times match variants off [["rat", 2.52], ["rat", 9.65], ["rat", 27.52], ["rat", 34.9], ["rat", 54.13], ["rat", 59.82]]
+   seed 5 looks: rat:Dustcoat, rat:Dustcoat, rat:Dustcoat, rat:Dustcoat, rat:Dustcoat, rat:Dustcoat, rat:Slate, rat:Sewer Brown, rat:Dustcoat, rat:Sewer Brown, rat:Slate, rat:Rustback, rat:Sewer Brown
+   effective stats (base B1F stats x the row's multiplier):
+     kind   look          trait       max HP    speed   damage cooldown   radius swallow  digest
+ok   rat Sewer Brown: only its listed modifier applies; cooldown, radius, rewards unchanged
+     rat    Sewer Brown   Standard      3.00     62.0     1.00     1.20       24      3       1
+ok   rat Rustback: only its listed modifier applies; cooldown, radius, rewards unchanged
+     rat    Rustback      Sturdier      3.36     62.0     1.00     1.20       24      3       1
+ok   rat Slate: only its listed modifier applies; cooldown, radius, rewards unchanged
+     rat    Slate         Faster        3.00     68.2     1.00     1.20       24      3       1
+ok   rat Dustcoat: only its listed modifier applies; cooldown, radius, rewards unchanged
+     rat    Dustcoat      Stronger      3.00     62.0     1.10     1.20       24      3       1
+ok   roach Sewer Red: only its listed modifier applies; cooldown, radius, rewards unchanged
+     roach  Sewer Red     Standard      3.00     50.0     1.00     1.40       22      2       1
+ok   roach Amber Shell: only its listed modifier applies; cooldown, radius, rewards unchanged
+     roach  Amber Shell   Sturdier      3.36     50.0     1.00     1.40       22      2       1
+ok   roach Soot Shell: only its listed modifier applies; cooldown, radius, rewards unchanged
+     roach  Soot Shell    Faster        3.00     55.0     1.00     1.40       22      2       1
+ok   roach Copper Shell: only its listed modifier applies; cooldown, radius, rewards unchanged
+     roach  Copper Shell  Stronger      3.00     50.0     1.10     1.40       22      2       1
+   hits to kill (HP 3 -> 3.36 for Sturdier); the game subtracts floats and kills at <= 0:
+     Albi bite  dmg 1.00: 3 -> 4  +33% hits (bigger than +12%)
+     sprout     dmg 0.60: 5 -> 6  +20% hits (bigger than +12%)
+     tank       dmg 0.80: 4 -> 5  +25% hits (bigger than +12%)
+     tank_pads  dmg 0.60: 5 -> 6  +20% hits (bigger than +12%)
+     tank_hook  dmg 1.00: 3 -> 4  +33% hits (bigger than +12%)
+     tank_jaws  dmg 2.60: 2 -> 2  same (+12% erased)
+     needle     dmg 0.80: 4 -> 5  +25% hits (bigger than +12%)
+     wide_maw   dmg 1.20: 3 -> 3  same (+12% erased)
+ok   the sim's own damage path agrees: a Rustback takes 4 Albi bites
+   hits to break (enemy damage 1.0 -> 1.1 for Stronger); Albi / plants keep float HP too:
+     Albi       HP   20: 20 -> 19 bites  5% fewer
+     sprout     HP    8:  8 ->  8 bites  same (+10% erased)
+     needle     HP    8:  8 ->  8 bites  same (+10% erased)
+     wide_maw   HP   12: 12 -> 11 bites  8% fewer
+     bulb       HP   12: 12 -> 11 bites  8% fewer
+     tank       HP   22: 22 -> 20 bites  9% fewer
+     tank_jaws  HP   24: 24 -> 22 bites  8% fewer
+     tank_hook  HP   26: 26 -> 24 bites  8% fewer
+     tank_pads  HP   30: 30 -> 28 bites  7% fewer
+ok   Jaws' heavy-first pick uses species HP: a Rustback (3.36 HP) is still a small rat (picked #21, standard #21)
+ok   rat Sewer Brown draws with its tint (1.0, 1.0, 1.0, 1.0) and stretch (1.0, 1.0)
+ok   rat Rustback draws with its tint (1.15, 0.94, 0.81, 1.0) and stretch (1.13, 0.97)
+ok   rat Slate draws with its tint (0.87, 0.97, 1.13, 1.0) and stretch (0.91, 1.1)
+ok   rat Dustcoat draws with its tint (1.22, 1.16, 1.09, 1.0) and stretch (0.97, 0.92)
+ok   roach Sewer Red draws with its tint (1.0, 1.0, 1.0, 1.0) and stretch (1.0, 1.0)
+ok   roach Amber Shell draws with its tint (1.16, 1.3, 1.0, 1.0) and stretch (1.0826, 0.9974)
+ok   roach Soot Shell draws with its tint (0.77, 0.82, 0.94, 1.0) and stretch (0.962075, 1.057925)
+ok   roach Copper Shell draws with its tint (1.23, 0.93, 0.8, 1.0) and stretch (1.05, 1.04)
+ok   rat Rustback on screen: 1070 px change, mean (0.47 0.35 0.32) -> (0.58 0.33 0.26) follows its tint (1.15, 0.94, 0.81, 1.0)
+ok   rat Slate on screen: 1048 px change, mean (0.47 0.35 0.32) -> (0.42 0.34 0.35) follows its tint (0.87, 0.97, 1.13, 1.0)
+ok   rat Dustcoat on screen: 964 px change, mean (0.50 0.36 0.32) -> (0.57 0.40 0.35) follows its tint (1.22, 1.16, 1.09, 1.0)
+ok   roach Amber Shell on screen: 1169 px change, mean (0.38 0.21 0.19) -> (0.45 0.25 0.18) follows its tint (1.16, 1.3, 1.0, 1.0)
+ok   roach Soot Shell on screen: 1135 px change, mean (0.38 0.21 0.19) -> (0.30 0.18 0.18) follows its tint (0.77, 0.82, 0.94, 1.0)
+ok   roach Copper Shell on screen: 1140 px change, mean (0.38 0.21 0.19) -> (0.50 0.19 0.14) follows its tint (1.23, 0.93, 0.8, 1.0)
+      rat killed: collapse clip false
+      corpse moment t=2: meal -, dp 0.004, sock left, fetches 0
+ok   rat Rustback keeps its look on screen at the corpse (139 px; median recolour (1.17 0.98 0.85) vs tint (1.15 0.94 0.81))
+ok   rat Dustcoat keeps its look on screen at the corpse (444 px; median recolour (1.22 1.16 1.09) vs tint (1.22 1.16 1.09))
+ok   rat Rustback keeps its look on screen at the rootvine drag (444 px; median recolour (1.15 0.94 0.81) vs tint (1.15 0.94 0.81))
+ok   rat Dustcoat keeps its look on screen at the rootvine drag (444 px; median recolour (1.22 1.16 1.09) vs tint (1.22 1.16 1.09))
+ok   rat Rustback keeps its look on screen at the mouth (252 px; median recolour (1.15 0.94 0.81) vs tint (1.15 0.94 0.81))
+ok   rat Dustcoat keeps its look on screen at the mouth (252 px; median recolour (1.22 1.16 1.09) vs tint (1.22 1.16 1.09))
+ok   rat: ["corpse", "drag", "mouth"] were all checked on screen
+      roach killed: collapse clip true
+ok   roach Amber Shell keeps its look on screen at the roach collapse (127 px; median recolour (1.16 1.30 1.00) vs tint (1.16 1.30 1.00))
+ok   roach Copper Shell keeps its look on screen at the roach collapse (552 px; median recolour (1.23 0.93 0.80) vs tint (1.23 0.93 0.80))
+      corpse moment t=48: meal -, dp 0.058, sock left, fetches 0
+ok   roach Amber Shell keeps its look on screen at the corpse (432 px; median recolour (1.16 1.30 1.00) vs tint (1.16 1.30 1.00))
+ok   roach Copper Shell keeps its look on screen at the corpse (432 px; median recolour (1.23 0.93 0.80) vs tint (1.23 0.93 0.80))
+ok   roach Amber Shell keeps its look on screen at the rootvine drag (432 px; median recolour (1.16 1.30 1.00) vs tint (1.16 1.30 1.00))
+ok   roach Copper Shell keeps its look on screen at the rootvine drag (432 px; median recolour (1.23 0.93 0.80) vs tint (1.23 0.93 0.80))
+ok   roach Amber Shell keeps its look on screen at the mouth (352 px; median recolour (1.16 1.30 1.00) vs tint (1.16 1.30 1.00))
+ok   roach Copper Shell keeps its look on screen at the mouth (352 px; median recolour (1.23 0.93 0.80) vs tint (1.23 0.93 0.80))
+ok   roach: ["collapse", "corpse", "drag", "mouth"] were all checked on screen
+ok   rat Rustback corpse stays on its spot with the stretch (centre moved 0.7 px)
+ok   rat Slate corpse stays on its spot with the stretch (centre moved 0.3 px)
+ok   rat Dustcoat corpse stays on its spot with the stretch (centre moved 0.3 px)
+ok   roach Amber Shell corpse stays on its spot with the stretch (centre moved 0.4 px)
+ok   roach Soot Shell corpse stays on its spot with the stretch (centre moved 0.3 px)
+ok   roach Copper Shell corpse stays on its spot with the stretch (centre moved 0.4 px)
+   live B1F wave (260 s): 60 arrivals { "roach Soot Shell": 7, "rat Rustback": 4, "rat Sewer Brown": 12, "roach Amber Shell": 7, "rat Slate": 8, "roach Sewer Red": 15, "roach Copper Shell": 4, "rat Dustcoat": 3 }
+ok   the wave brought 60 real arrivals
+ok   all eight looks appeared in the live wave
+ok   no enemy ever changed look during the wave (0 changes)
+ok   every variant was drawn with its own tint every tick (0 mismatches)
+   drawn states per look: { "roach:2": { "stand": true, "walk": true, "hurt": true, "attack": true }, "rat:1": { "stand": true, "walk": true, "hurt": true, "attack": true }, "rat:0": { "stand": true, "walk": true, "hurt": true, "attack": true }, "roach:1": { "stand": true, "walk": true, "attack": true, "hurt": true }, "rat:2": { "stand": true, "walk": true, "hurt": true, "attack": true }, "roach:0": { "stand": true, "walk": true, "hurt": true, "attack": true }, "roach:3": { "stand": true, "walk": true, "hurt": true, "attack": true }, "rat:3": { "stand": true, "walk": true, "attack": true, "hurt": true } }
+ok   variants were drawn in attack / hurt clips with their look (8 looks seen in combat)
+ok   every corpse kept its enemy's look (55 / 55)
+ok   roach collapse clips used the look's tint (28 / 28)
+ok   the rootvine's pickup and drag kept the corpse's look (20 / 20)
+ok   Albi's mouth drew each meal's prey layer in its look (33 / 33)
+ok   captured the wave, a vine drag and a mouthful of a variant ["drag", "mouth", "wave"]
+   measured 1 s walk: Sewer Brown 62.0, Slate 68.2 (x1.100)
+ok   a Slate rat really walks 10% faster (x1.100)
+   bite gaps (s): Sewer Brown 1.2, Slate 1.2, Dustcoat 1.2 (cooldown 1.20)
+ok   all three bite on the same timing, the Faster one included [1.2, 1.2, 1.2]
+ok   save / load keeps each enemy's and corpse's look, its stats and the run's variant seed
+ok   an enemy from an older save (no look) draws as the standard look
+76 ok, 0 failed

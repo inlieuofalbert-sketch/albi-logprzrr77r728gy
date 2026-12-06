@@ -871,6 +871,16 @@ func _frame(kind: String) -> Dictionary:
 	return {"tex": t, "src": Rect2(fw * i, 0, fw, t.get_height())}
 
 
+## The modulate one living prey is drawn with (the kind's tint; 77.65 variants multiply their own on top).
+func _enemy_mod(e: Dictionary) -> Color:
+	return _enemy_tint(e["kind"])
+
+
+## The modulate a corpse's art is multiplied by (white unless a variant look applies).
+func _body_mod(_b: Dictionary) -> Color:
+	return Color.WHITE
+
+
 func _enemy_tint(kind: String) -> Color:
 	match kind:
 		"drain_rat":
@@ -899,7 +909,7 @@ func _draw_enemy(e: Dictionary) -> void:
 	var size: Vector2 = es["rect"].size
 	_shadow(g, 26 * sc)
 	draw_set_transform_matrix(es["xf"])
-	draw_texture_rect_region(es["tex"], es["rect"], es["src"], _enemy_tint(e["kind"]))
+	draw_texture_rect_region(es["tex"], es["rect"], es["src"], _enemy_mod(e))
 	draw_set_transform(Vector2.ZERO)
 	if e["trial"]:
 		_ground_arc(g, 30, Color(1, 0.8, 0.3, 0.7), 2)
@@ -916,7 +926,7 @@ func _draw_body(f: Dictionary, b: Dictionary) -> void:
 	var size: Vector2 = fr["src"].size * sc
 	var g: Vector2 = b["pos"]
 	var p: Vector2 = P(g)
-	var col: Color = Color(0.55, 0.5, 0.5, 0.9).lerp(Color(0.5, 0.55, 0.25, 0.6), dp)
+	var col: Color = Color(0.55, 0.5, 0.5, 0.9).lerp(Color(0.5, 0.55, 0.25, 0.6), dp) * _body_mod(b)
 	draw_set_transform(p, PI, Vector2(1.0, 0.8))
 	draw_texture_rect_region(fr["tex"], Rect2(-size / 2.0, size), fr["src"], col)
 	draw_set_transform(Vector2.ZERO)

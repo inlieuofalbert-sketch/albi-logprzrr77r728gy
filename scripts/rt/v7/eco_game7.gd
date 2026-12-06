@@ -100,10 +100,11 @@ func _draw_body(f: Dictionary, b: Dictionary) -> void:
 		return
 	var sp: String = FeedV2Bridge.species_of(String(b["kind"]))
 	var sock: String = fe["sock"]
-	draw_set_transform(P(f["heart"]) - Vector2(240, 166) * S, 0.0, Vector2(S, S))
+	_native_xf = Transform2D(0.0, Vector2(S, S), 0.0, P(f["heart"]) - Vector2(240, 166) * S)
+	draw_set_transform_matrix(_native_xf)
 	draw_leafy_vine(s.fetch_vine(fe), s._travel(fe), fe)
 	var n: Vector2 = s.native_of(b["pos"])
-	draw_texture(rv_tex(RV + "%s/%s/ground.png" % [sp, sock]), ROUTE_ORIGIN + n.round() - s.stage_native(sock).round())
+	draw_corpse_ground(rv_tex(RV + "%s/%s/ground.png" % [sp, sock]), ROUTE_ORIGIN + n.round() - s.stage_native(sock).round(), n.round(), b)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -710,8 +711,9 @@ func _draw_heart(f: Dictionary) -> void:
 		if st.has("sock") and (st["mode"] == "local" or String(st["mode"]).begins_with("pld")):
 			var vine: int = int(st.get("vine", st.get("frame", 0)))
 			var pre: String = RV + "%s/%s/" % [st["sp"], st["sock"]]
+			var pm: Color = look_fx(meal_look())[0]
 			for layer: String in ["rear", "prey", "front"]:
-				_cell(rv_tex(pre + layer + ".png"), vine, ROUTE_ORIGIN, ROUTE_CELL)
+				_cell(rv_tex(pre + layer + ".png"), vine, ROUTE_ORIGIN, ROUTE_CELL, pm if layer == "prey" else Color.WHITE)
 		draw_set_transform(Vector2.ZERO)
 		return
 	if not f["garden"] and _react_draw(f):
@@ -869,7 +871,23 @@ func _cell_bounds(tex: Texture2D, region: Rect2) -> Rect2:
 	return _bounds_cache[k]
 
 
+## 77.65: every living-prey sprite (walk, stand, attack, hurt, entrance, attraction cue) gets its variant's stretch
+## around the floor pivot, in the direction it faces on screen; the tint is applied in _enemy_mod.
 func _enemy_sprite(e: Dictionary) -> Dictionary:
+	var sp: Dictionary = _enemy_sprite_v7(e)
+	if not e.has("look") or int(e["look"]) == 0 or legacy_view:
+		return sp
+	var facing: Vector2 = Vector2.ZERO
+	if vermin != null and vermin.st.has(int(e["id"])):
+		var vs: Dictionary = vermin.st[int(e["id"])]
+		facing = (vs["v"] as Vector2) if (vs["v"] as Vector2).length() > 0.05 else VerminLooks.row_vec(int(vs["dir"]))
+	var sc: Vector2 = look_fx(e, facing)[1]
+	if sc != Vector2.ONE:
+		sp["xf"] = (sp["xf"] as Transform2D) * Transform2D(0.0, sc, 0.0, Vector2.ZERO)
+	return sp
+
+
+func _enemy_sprite_v7(e: Dictionary) -> Dictionary:
 	var V: Vermin8D = vermin
 	var id: int = int(e["id"])
 	if V == null or legacy_view or not V.handles(String(e["kind"])) or not V.st.has(id) or not (e.has("entry") or e.has("cue")):

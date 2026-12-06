@@ -111,8 +111,9 @@ func _draw_heart(f: Dictionary) -> void:
 		draw_set_transform(P(f["heart"]) - Vector2(240, 166) * S, 0.0, Vector2(S, S))
 		_cell(rv_tex(RV + "shared/defensive_bite.png"), df, CELL_ORIGIN, BODY_CELL)
 		var pre0: String = RV + "%s/%s/" % [st["sp"], st["sock"]]
+		var pm0: Color = look_fx(meal_look())[0]  # 77.65: the prey layer keeps the meal's variant look
 		for layer: String in ["rear", "prey", "front"]:
-			_cell(rv_tex(pre0 + layer + ".png"), vine, ROUTE_ORIGIN, ROUTE_CELL)
+			_cell(rv_tex(pre0 + layer + ".png"), vine, ROUTE_ORIGIN, ROUTE_CELL, pm0 if layer == "prey" else Color.WHITE)
 		draw_set_transform(Vector2.ZERO)
 		if log_draw:
 			rv_draw_log.append({"t": sim.t, "mode": "defensive", "frame": df, "vine": vine})
@@ -123,8 +124,9 @@ func _draw_heart(f: Dictionary) -> void:
 	draw_set_transform(P(f["heart"]) - Vector2(240, 166) * S, 0.0, Vector2(S, S))
 	_cell(rv_tex(String(st["body_path"])), int(st["body_frame"]), CELL_ORIGIN, BODY_CELL)
 	var pre: String = RV + "%s/%s/" % [st["sp"], st["sock"]]
+	var pm: Color = look_fx(meal_look())[0]  # 77.65: the prey layer keeps the meal's variant look
 	for layer: String in ["rear", "prey", "front"]:
-		_cell(rv_tex(pre + layer + ".png"), int(st["vine"]), ROUTE_ORIGIN, ROUTE_CELL)
+		_cell(rv_tex(pre + layer + ".png"), int(st["vine"]), ROUTE_ORIGIN, ROUTE_CELL, pm if layer == "prey" else Color.WHITE)
 	if int(st["mouth"]) >= 0:
 		_cell(rv_tex(RV + "shared/%s_mouth.png" % st["sp"]), int(st["mouth"]), CELL_ORIGIN, BODY_CELL)
 	draw_set_transform(Vector2.ZERO)

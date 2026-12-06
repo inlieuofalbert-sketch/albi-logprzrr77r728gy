@@ -322,7 +322,7 @@ func _used_rect(t2: Texture2D) -> Rect2i:
 
 
 func _draw_sprite_box(c: Control) -> void:
-	var t2: Texture2D = c.get_meta("tex", null)
+	var t2: Texture2D = c.get_meta("tex") if c.has_meta("tex") else null
 	if t2 == null:
 		return
 	var u: Rect2i = _used_rect(t2)
@@ -339,7 +339,8 @@ func _draw_sprite_box(c: Control) -> void:
 
 
 func set_sprite(c: Control, t2: Texture2D, mod: Color = Color.WHITE) -> void:
-	if c.get_meta("tex", null) != t2 or c.get_meta("mod", Color.WHITE) != mod:
+	var cur: Variant = c.get_meta("tex") if c.has_meta("tex") else null
+	if cur != t2 or c.get_meta("mod", Color.WHITE) != mod:
 		c.set_meta("tex", t2)
 		c.set_meta("mod", mod)
 		c.queue_redraw()

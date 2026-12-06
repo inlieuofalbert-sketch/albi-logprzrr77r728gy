@@ -1,0 +1,291 @@
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+     at: initialize (servers/audio/audio_server.cpp:258)
+HUD: FieldHud
+ok   sprout: selected by a floor click
+ok   sprout: G starts Move (mode 'graft')
+   sprout after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   sprout: an illegal spot is refused, nothing charged
+ok   sprout: a legal spot starts the move, charged 4 once
+ok   sprout: the move completes at the clicked spot
+ok   sprout: the Move button starts Move
+ok   sprout: second move by button completes
+ok   tank: selected by a floor click
+ok   tank: G starts Move (mode 'graft')
+   tank after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   tank: an illegal spot is refused, nothing charged
+ok   tank: a legal spot starts the move, charged 4 once
+ok   tank: the move completes at the clicked spot
+ok   tank: the Move button starts Move
+ok   tank: second move by button completes
+ok   tank_pads: selected by a floor click
+ok   tank_pads: G starts Move (mode 'graft')
+   tank_pads after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   tank_pads: an illegal spot is refused, nothing charged
+ok   tank_pads: a legal spot starts the move, charged 4 once
+ok   tank_pads: the move completes at the clicked spot
+ok   tank_pads: the Move button starts Move
+ok   tank_pads: second move by button completes
+ok   tank_hook: selected by a floor click
+ok   tank_hook: G starts Move (mode 'graft')
+   tank_hook after Albi click: graft={  } food 29.0->29.0 mode=graft why=Too close to Albi.
+ok   tank_hook: an illegal spot is refused, nothing charged
+ok   tank_hook: a legal spot starts the move, charged 4 once
+ok   tank_hook: the move completes at the clicked spot
+ok   tank_hook: the Move button starts Move
+ok   tank_hook: second move by button completes
+ok   tank_jaws: selected by a floor click
+ok   tank_jaws: G starts Move (mode 'graft')
+   tank_jaws after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   tank_jaws: an illegal spot is refused, nothing charged
+ok   tank_jaws: a legal spot starts the move, charged 4 once
+ok   tank_jaws: the move completes at the clicked spot
+ok   tank_jaws: the Move button starts Move
+ok   tank_jaws: second move by button completes
+ok   needle: selected by a floor click
+ok   needle: G starts Move (mode 'graft')
+   needle after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   needle: an illegal spot is refused, nothing charged
+ok   needle: a legal spot starts the move, charged 4 once
+ok   needle: the move completes at the clicked spot
+ok   needle: the Move button starts Move
+ok   needle: second move by button completes
+ok   suncabbage: selected by a floor click
+ok   suncabbage: G starts Move (mode 'graft')
+   suncabbage after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   suncabbage: an illegal spot is refused, nothing charged
+ok   suncabbage: a legal spot starts the move, charged 4 once
+ok   suncabbage: the move completes at the clicked spot
+ok   suncabbage: the Move button starts Move
+ok   suncabbage: second move by button completes
+ok   manawick: selected by a floor click
+ok   manawick: G starts Move (mode 'graft')
+   manawick after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   manawick: an illegal spot is refused, nothing charged
+ok   manawick: a legal spot starts the move, charged 4 once
+ok   manawick: the move completes at the clicked spot
+ok   manawick: the Move button starts Move
+ok   manawick: second move by button completes
+ok   dewcup: selected by a floor click
+ok   dewcup: G starts Move (mode 'graft')
+   dewcup after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   dewcup: an illegal spot is refused, nothing charged
+ok   dewcup: a legal spot starts the move, charged 4 once
+ok   dewcup: the move completes at the clicked spot
+ok   dewcup: the Move button starts Move
+ok   dewcup: second move by button completes
+ok   bulb (grow 1.0): G is refused with no charge (mode '')
+ok   sprout (grow 0.4): G is refused with no charge (mode '')
+ok   G then Esc cancels Move, nothing charged
+ok   G on a plant that is already moving is refused
+   B: selected=14 b=14 a moving=true
+   B: mode=graft why= food=191.0
+   B after click: b graft={ "to": (1056.0, 541.9999), "p": 0.06111111111111 } a graft={ "to": (672.0, 541.9999), "p": 0.35555555555556 } mode= sel=14 tb=(1056.0, 542.0) a.pos=(780.0, 710.0)
+ok   two plants can move at once
+ok   both moves complete
+   compost while moving: composted=false food 183.0 -> 183.0 why=Wait for the move to finish.
+ok   Compost on a moving plant either composts it or refuses (no half state)
+ok   a plant killed mid-move is removed and its move refunded once (+4)
+ok   the dead plant's card / selection is cleared
+ok   after F8 / F9 mid-move the plant is still there (moving true)
+ok   the loaded move completes at the same spot
+ok   with 0 Morsels G is refused
+   dormant: dormant=false mode=graft
+ok   Move on a dormant plant doesn't break it (mode was '')
+ok   G does nothing while the notebook is open
+ok   a move in progress holds while the notebook pauses the arena (0.06 = 0.06)
+ok   and finishes after the notebook closes
+   evolve while moving: 'Finish the graft first.' species=sprout
+ok   Evolve during a move doesn't lose the plant ('Finish the graft first.')
+ok   floor switch mid-move survived (Shift+2 / Shift+1; floor b2f)
+ok   1 then G then Esc survived (mode '')
+ok   ten fast clicks on a legal spot charge one move (-4)
+83 ok, 0 failed
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+   at: cleanup (core/object/object.cpp:2536)
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+     at: initialize (servers/audio/audio_server.cpp:258)
+HUD: PaperHud
+ok   sprout: selected by a floor click
+ok   sprout: G starts Move (mode 'graft')
+   sprout after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   sprout: an illegal spot is refused, nothing charged
+ok   sprout: a legal spot starts the move, charged 4 once
+ok   sprout: the move completes at the clicked spot
+ok   sprout: the Move button starts Move
+ok   sprout: second move by button completes
+ok   tank: selected by a floor click
+ok   tank: G starts Move (mode 'graft')
+   tank after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   tank: an illegal spot is refused, nothing charged
+ok   tank: a legal spot starts the move, charged 4 once
+ok   tank: the move completes at the clicked spot
+ok   tank: the Move button starts Move
+ok   tank: second move by button completes
+ok   tank_pads: selected by a floor click
+ok   tank_pads: G starts Move (mode 'graft')
+   tank_pads after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   tank_pads: an illegal spot is refused, nothing charged
+ok   tank_pads: a legal spot starts the move, charged 4 once
+ok   tank_pads: the move completes at the clicked spot
+ok   tank_pads: the Move button starts Move
+ok   tank_pads: second move by button completes
+ok   tank_hook: selected by a floor click
+ok   tank_hook: G starts Move (mode 'graft')
+   tank_hook after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   tank_hook: an illegal spot is refused, nothing charged
+ok   tank_hook: a legal spot starts the move, charged 4 once
+ok   tank_hook: the move completes at the clicked spot
+ok   tank_hook: the Move button starts Move
+ok   tank_hook: second move by button completes
+ok   tank_jaws: selected by a floor click
+ok   tank_jaws: G starts Move (mode 'graft')
+   tank_jaws after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   tank_jaws: an illegal spot is refused, nothing charged
+ok   tank_jaws: a legal spot starts the move, charged 4 once
+ok   tank_jaws: the move completes at the clicked spot
+ok   tank_jaws: the Move button starts Move
+ok   tank_jaws: second move by button completes
+ok   needle: selected by a floor click
+ok   needle: G starts Move (mode 'graft')
+   needle after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   needle: an illegal spot is refused, nothing charged
+ok   needle: a legal spot starts the move, charged 4 once
+ok   needle: the move completes at the clicked spot
+ok   needle: the Move button starts Move
+ok   needle: second move by button completes
+ok   suncabbage: selected by a floor click
+ok   suncabbage: G starts Move (mode 'graft')
+   suncabbage after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   suncabbage: an illegal spot is refused, nothing charged
+ok   suncabbage: a legal spot starts the move, charged 4 once
+ok   suncabbage: the move completes at the clicked spot
+ok   suncabbage: the Move button starts Move
+ok   suncabbage: second move by button completes
+ok   manawick: selected by a floor click
+ok   manawick: G starts Move (mode 'graft')
+   manawick after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   manawick: an illegal spot is refused, nothing charged
+ok   manawick: a legal spot starts the move, charged 4 once
+ok   manawick: the move completes at the clicked spot
+ok   manawick: the Move button starts Move
+ok   manawick: second move by button completes
+ok   dewcup: selected by a floor click
+ok   dewcup: G starts Move (mode 'graft')
+   dewcup after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   dewcup: an illegal spot is refused, nothing charged
+ok   dewcup: a legal spot starts the move, charged 4 once
+ok   dewcup: the move completes at the clicked spot
+ok   dewcup: the Move button starts Move
+ok   dewcup: second move by button completes
+ok   bulb (grow 1.0): G is refused with no charge (mode '')
+ok   sprout (grow 0.4): G is refused with no charge (mode '')
+ok   G then Esc cancels Move, nothing charged
+ok   G on a plant that is already moving is refused
+   B: selected=14 b=14 a moving=true
+   B: mode=graft why= food=191.0
+   B after click: b graft={ "to": (1056.0, 541.9999), "p": 0.04444444444444 } a graft={ "to": (672.0, 541.9999), "p": 0.28333333333333 } mode= sel=14 tb=(1056.0, 542.0) a.pos=(780.0, 710.0)
+ok   two plants can move at once
+ok   both moves complete
+   compost while moving: composted=false food 183.0 -> 183.0 why=Wait for the move to finish.
+ok   Compost on a moving plant either composts it or refuses (no half state)
+ok   a plant killed mid-move is removed and its move refunded once (+4)
+ok   the dead plant's card / selection is cleared
+ok   after F8 / F9 mid-move the plant is still there (moving true)
+ok   the loaded move completes at the same spot
+ok   with 0 Morsels G is refused
+   dormant: dormant=false mode=graft
+ok   Move on a dormant plant doesn't break it (mode was '')
+   evolve while moving: 'Finish the graft first.' species=sprout
+ok   Evolve during a move doesn't lose the plant ('Finish the graft first.')
+ok   floor switch mid-move survived (Shift+2 / Shift+1; floor b2f)
+ok   1 then G then Esc survived (mode '')
+ok   ten fast clicks on a legal spot charge one move (-4)
+80 ok, 0 failed
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+   at: cleanup (core/object/object.cpp:2536)
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:97)
+     at: initialize (servers/audio/audio_server.cpp:258)
+HUD: legacy
+ok   sprout: selected by a floor click
+ok   sprout: G starts Move (mode 'graft')
+   sprout after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   sprout: an illegal spot is refused, nothing charged
+ok   sprout: a legal spot starts the move, charged 4 once
+ok   sprout: the move completes at the clicked spot
+ok   tank: selected by a floor click
+ok   tank: G starts Move (mode 'graft')
+   tank after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   tank: an illegal spot is refused, nothing charged
+ok   tank: a legal spot starts the move, charged 4 once
+ok   tank: the move completes at the clicked spot
+ok   tank_pads: selected by a floor click
+ok   tank_pads: G starts Move (mode 'graft')
+   tank_pads after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   tank_pads: an illegal spot is refused, nothing charged
+ok   tank_pads: a legal spot starts the move, charged 4 once
+ok   tank_pads: the move completes at the clicked spot
+ok   tank_hook: selected by a floor click
+ok   tank_hook: G starts Move (mode 'graft')
+   tank_hook after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   tank_hook: an illegal spot is refused, nothing charged
+ok   tank_hook: a legal spot starts the move, charged 4 once
+ok   tank_hook: the move completes at the clicked spot
+ok   tank_jaws: selected by a floor click
+ok   tank_jaws: G starts Move (mode 'graft')
+   tank_jaws after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   tank_jaws: an illegal spot is refused, nothing charged
+ok   tank_jaws: a legal spot starts the move, charged 4 once
+ok   tank_jaws: the move completes at the clicked spot
+ok   needle: selected by a floor click
+ok   needle: G starts Move (mode 'graft')
+   needle after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   needle: an illegal spot is refused, nothing charged
+ok   needle: a legal spot starts the move, charged 4 once
+ok   needle: the move completes at the clicked spot
+ok   suncabbage: selected by a floor click
+ok   suncabbage: G starts Move (mode 'graft')
+   suncabbage after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   suncabbage: an illegal spot is refused, nothing charged
+ok   suncabbage: a legal spot starts the move, charged 4 once
+ok   suncabbage: the move completes at the clicked spot
+ok   manawick: selected by a floor click
+ok   manawick: G starts Move (mode 'graft')
+   manawick after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   manawick: an illegal spot is refused, nothing charged
+ok   manawick: a legal spot starts the move, charged 4 once
+ok   manawick: the move completes at the clicked spot
+ok   dewcup: selected by a floor click
+ok   dewcup: G starts Move (mode 'graft')
+   dewcup after Albi click: graft={  } food 30.0->30.0 mode=graft why=Too close to Albi.
+ok   dewcup: an illegal spot is refused, nothing charged
+ok   dewcup: a legal spot starts the move, charged 4 once
+ok   dewcup: the move completes at the clicked spot
+ok   bulb (grow 1.0): G is refused with no charge (mode '')
+ok   sprout (grow 0.4): G is refused with no charge (mode '')
+ok   G then Esc cancels Move, nothing charged
+ok   G on a plant that is already moving is refused
+   B: selected=14 b=14 a moving=true
+   B: mode=graft why= food=191.0
+   B after click: b graft={ "to": (1056.0, 541.9999), "p": 0.05555555555556 } a graft={ "to": (672.0, 541.9999), "p": 0.36666666666667 } mode= sel=14 tb=(1056.0, 542.0) a.pos=(780.0, 710.0)
+ok   two plants can move at once
+ok   both moves complete
+   compost while moving: composted=false food 183.0 -> 183.0 why=Wait for the move to finish.
+ok   Compost on a moving plant either composts it or refuses (no half state)
+ok   a plant killed mid-move is removed and its move refunded once (+4)
+ok   the dead plant's card / selection is cleared
+ok   after F8 / F9 mid-move the plant is still there (moving true)
+ok   the loaded move completes at the same spot
+ok   with 0 Morsels G is refused
+   dormant: dormant=false mode=graft
+ok   Move on a dormant plant doesn't break it (mode was '')
+   evolve while moving: 'Finish the graft first.' species=sprout
+ok   Evolve during a move doesn't lose the plant ('Finish the graft first.')
+ok   floor switch mid-move survived (Shift+2 / Shift+1; floor b1f)
+ok   1 then G then Esc survived (mode '')
+ok   ten fast clicks on a legal spot charge one move (-4)
+62 ok, 0 failed
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+   at: cleanup (core/object/object.cpp:2536)

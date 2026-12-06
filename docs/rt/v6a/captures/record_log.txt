@@ -1,0 +1,22 @@
+[  0.00 s] start: quiet B1F, two grown Sprouts, idle variations on
+[  1.40 s] idle variation: cute_idles_v1/flower_wiggle
+[ 10.42 s] idle variation: cute_idles_v1/sleepy_nod
+[ 13.00 s] a rat enters from the west, a roach from the east (4x HP so they reach Albi)
+[ 14.50 s] rat walk_e
+[ 14.50 s] roach walk_w
+[ 19.37 s] idle variation: cute_idles_v1/curious_peek
+[ 20.92 s] rat hurt_e
+[ 21.97 s] roach hurt_w
+[ 23.35 s] harness: nudged the stalled roach 0.5 px into contact
+[ 23.37 s] roach attack_w
+[ 24.38 s] harness: nudged the stalled rat 0.5 px into contact
+[ 24.40 s] rat attack_e
+[ 40.95 s] roach collapses (death_w)
+[ 45.57 s] roach corpse eaten: paid 1 time(s); rat down
+[ 46.42 s] harness: play cute_idles_v2/shy_blush now
+[ 47.02 s] idle variation: cute_idles_v2/shy_blush
+[ 48.37 s] harness: play cute_idles_v2/tiny_sneeze now
+[ 48.97 s] idle variation: cute_idles_v2/tiny_sneeze
+[ 50.27 s] harness: play cute_idles_v2/proud_grin now
+[ 50.87 s] idle variation: cute_idles_v2/proud_grin
+[ 52.22 s] end: idles played { "cute_idles_v1/flower_wiggle": 1, "cute_idles_v1/sleepy_nod": 1, "cute_idles_v1/curious_peek": 1, "cute_idles_v2/shy_blush": 1, "cute_idles_v2/tiny_sneeze": 1, "cute_idles_v2/proud_grin": 1 }; vermin events { "hurt": 28, "attack": 13, "death": 2, "death_cut_by_grip": 1, "corpse": 1 }

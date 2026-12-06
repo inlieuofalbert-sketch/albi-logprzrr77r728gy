@@ -1,0 +1,355 @@
+{
+ "_note": "Presentation timings for anim v6a (idles + 8-direction vermin), copied from the art packs' manifests. Presentation only: the simulation owns movement, hit detection, damage and food.",
+ "idles": [
+  {
+   "id": "cute_idles_v1/curious_peek",
+   "title": "Curious Peek",
+   "atlas": "res://art/albi_idles_v1/albi_cute_idles_atlas.png",
+   "first": 0,
+   "frames": 13,
+   "per_frame": [
+    0.26,
+    0.08,
+    0.08,
+    0.1,
+    0.1,
+    0.1,
+    0.08,
+    0.1,
+    0.1,
+    0.09,
+    0.07,
+    0.08,
+    0.36
+   ]
+  },
+  {
+   "id": "cute_idles_v1/sleepy_nod",
+   "title": "Sleepy Nod",
+   "atlas": "res://art/albi_idles_v1/albi_cute_idles_atlas.png",
+   "first": 16,
+   "frames": 13,
+   "per_frame": [
+    0.34,
+    0.1,
+    0.12,
+    0.16,
+    0.13,
+    0.17,
+    0.18,
+    0.15,
+    0.14,
+    0.12,
+    0.1,
+    0.1,
+    0.42
+   ]
+  },
+  {
+   "id": "cute_idles_v1/flower_wiggle",
+   "title": "Flower Wiggle",
+   "atlas": "res://art/albi_idles_v1/albi_cute_idles_atlas.png",
+   "first": 32,
+   "frames": 13,
+   "per_frame": [
+    0.26,
+    0.07,
+    0.07,
+    0.07,
+    0.07,
+    0.07,
+    0.07,
+    0.08,
+    0.1,
+    0.13,
+    0.13,
+    0.1,
+    0.44
+   ]
+  },
+  {
+   "id": "cute_idles_v2/shy_blush",
+   "title": "Shy Blush",
+   "atlas": "res://art/albi_idles_v2/albi_cute_idles_v2_atlas.png",
+   "first": 0,
+   "frames": 13,
+   "per_frame": [
+    0.28,
+    0.1,
+    0.11,
+    0.12,
+    0.13,
+    0.16,
+    0.17,
+    0.13,
+    0.11,
+    0.1,
+    0.09,
+    0.08,
+    0.36
+   ]
+  },
+  {
+   "id": "cute_idles_v2/tiny_sneeze",
+   "title": "Tiny Sneeze",
+   "atlas": "res://art/albi_idles_v2/albi_cute_idles_v2_atlas.png",
+   "first": 16,
+   "frames": 13,
+   "per_frame": [
+    0.32,
+    0.1,
+    0.1,
+    0.12,
+    0.16,
+    0.13,
+    0.06,
+    0.06,
+    0.07,
+    0.11,
+    0.15,
+    0.1,
+    0.42
+   ]
+  },
+  {
+   "id": "cute_idles_v2/proud_grin",
+   "title": "Proud Grin",
+   "atlas": "res://art/albi_idles_v2/albi_cute_idles_v2_atlas.png",
+   "first": 32,
+   "frames": 13,
+   "per_frame": [
+    0.26,
+    0.1,
+    0.09,
+    0.11,
+    0.12,
+    0.16,
+    0.18,
+    0.15,
+    0.12,
+    0.1,
+    0.09,
+    0.08,
+    0.38
+   ]
+  }
+ ],
+ "vermin": {
+  "rat": {
+   "cell": [
+    64,
+    64
+   ],
+   "pivot": [
+    32,
+    39
+   ],
+   "directions": [
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se"
+   ],
+   "facing": "res://art/rat_8d_v1/rat_8d_facing.png",
+   "actions": {
+    "attack": {
+     "atlas": "res://art/rat_8d_v1/rat_8d_attack.png",
+     "frames": 9,
+     "columns": 9,
+     "loop": false,
+     "per_frame": [
+      0.065,
+      0.06,
+      0.06,
+      0.045,
+      0.05,
+      0.055,
+      0.065,
+      0.075,
+      0.07
+     ],
+     "peak": 4
+    },
+    "dodge": {
+     "atlas": "res://art/rat_8d_v1/rat_8d_dodge.png",
+     "frames": 5,
+     "columns": 9,
+     "loop": false,
+     "per_frame": [
+      0.035,
+      0.045,
+      0.055,
+      0.055,
+      0.07
+     ],
+     "peak": null
+    },
+    "hurt": {
+     "atlas": "res://art/rat_8d_v1/rat_8d_hurt.png",
+     "frames": 5,
+     "columns": 9,
+     "loop": false,
+     "per_frame": [
+      0.04,
+      0.045,
+      0.06,
+      0.07,
+      0.08
+     ],
+     "peak": null
+    },
+    "walk": {
+     "atlas": "res://art/rat_8d_v1/rat_8d_walk.png",
+     "frames": 8,
+     "columns": 9,
+     "loop": true,
+     "per_frame": [
+      0.065,
+      0.065,
+      0.065,
+      0.065,
+      0.065,
+      0.065,
+      0.065,
+      0.065
+     ],
+     "peak": null
+    }
+   }
+  },
+  "roach": {
+   "cell": [
+    64,
+    64
+   ],
+   "pivot": [
+    32,
+    39
+   ],
+   "directions": [
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se"
+   ],
+   "facing": "res://art/roach_8d_v1/roach_8d_facing.png",
+   "actions": {
+    "attack": {
+     "atlas": "res://art/roach_8d_v1/roach_8d_attack.png",
+     "frames": 9,
+     "columns": 9,
+     "loop": false,
+     "per_frame": [
+      0.055,
+      0.045,
+      0.05,
+      0.04,
+      0.045,
+      0.05,
+      0.06,
+      0.065,
+      0.06
+     ],
+     "peak": 4
+    },
+    "death": {
+     "atlas": "res://art/roach_8d_v1/roach_8d_death.png",
+     "frames": 9,
+     "columns": 9,
+     "loop": false,
+     "per_frame": [
+      0.035,
+      0.045,
+      0.055,
+      0.06,
+      0.075,
+      0.075,
+      0.085,
+      0.095,
+      0.16
+     ],
+     "peak": null
+    },
+    "dodge": {
+     "atlas": "res://art/roach_8d_v1/roach_8d_dodge.png",
+     "frames": 5,
+     "columns": 9,
+     "loop": false,
+     "per_frame": [
+      0.035,
+      0.035,
+      0.045,
+      0.05,
+      0.055
+     ],
+     "peak": null
+    },
+    "hurt": {
+     "atlas": "res://art/roach_8d_v1/roach_8d_hurt.png",
+     "frames": 5,
+     "columns": 9,
+     "loop": false,
+     "per_frame": [
+      0.035,
+      0.04,
+      0.06,
+      0.065,
+      0.07
+     ],
+     "peak": null
+    },
+    "walk": {
+     "atlas": "res://art/roach_8d_v1/roach_8d_walk.png",
+     "frames": 8,
+     "columns": 9,
+     "loop": true,
+     "per_frame": [
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.05
+     ],
+     "peak": null
+    }
+   }
+  }
+ },
+ "idle_anchor": [
+  61,
+  38
+ ],
+ "idle_origin": [
+  179,
+  128
+ ],
+ "idle_schedule": {
+  "first_delay": [
+   2.5,
+   5.0
+  ],
+  "delay": [
+   4.0,
+   9.0
+  ],
+  "after_interrupt": [
+   2.0,
+   4.5
+  ],
+  "no_repeat": true
+ },
+ "death_handoff": {
+  "crossfade_ticks": 8
+ }
+}

@@ -1,0 +1,27 @@
+ok   six idles loaded with unique set-prefixed IDs: cute_idles_v1/curious_peek, cute_idles_v1/sleepy_nod, cute_idles_v1/flower_wiggle, cute_idles_v2/shy_blush, cute_idles_v2/tiny_sneeze, cute_idles_v2/proud_grin
+ok   an idle frame draws in exactly Albi's body rect [P: (716.0, 512.0), S: (320.0, 224.0)] (planted anchor unchanged)
+ok   all six loops start and end on the same master pose with the basal leaves (rows 34+) pinned on every frame
+ok   each of the six idles plays every frame once at its manifest timing in the game scene (curious_peek 1.60s, sleepy_nod 2.23s, flower_wiggle 1.67s, shy_blush 1.95s, tiny_sneeze 1.90s, proud_grin 1.95s)
+ok   2 min of quiet B1F: 16 random idle variations, all 6 seen, never the same one twice in a row
+ok   occasional: 4.1-7.4 s of plain idle between variations
+ok   an enemy in reach (Albi attacks) cuts the idle at once
+ok   a grab / meal cuts the idle the tick it starts
+ok   a hit on Albi cuts the idle
+ok   Albi's death cuts the idle (phase dead)
+ok   interruptions are logged as cuts, and the next variation waits 2-4.5 s of neutral time
+ok   screen direction -> atlas row: S, SW, W, NW, N, NE, E, SE = [0, 1, 2, 3, 4, 5, 6, 7]
+ok   a rat walking right uses walk_e (walk e)
+ok   8D cells (64x64) draw at the pack's pivot (32,39) on the enemy's ground point
+ok   a roach walking toward the camera uses the S row
+ok   the roach's bite on Albi (sim timer reset) plays attack_w toward him
+ok   Albi's bite (sim 'hit' event) plays the roach's hurt clip in its facing ({ "hurt": 2, "attack": 1 })
+ok   ...while the simulation's own hit detection still decides the damage (1 hits on Albi)
+ok   the roach's kill plays its directional collapse (death_e) on its corpse
+ok   while it collapses only the collapse draws (no corpse), then the feeding corpse art takes over through a 8-tick crossfade, never blank
+ok   the collapse is over (or cut) before the rootvine grips: the vine never drags a collapsing roach
+ok   the roach is fed and pays exactly once
+ok   rat kill: no death clip exists in the rat pack or the project, so the existing corpse shows at once (unchanged)
+ok   the common Sprout's two attack clips are picked at random per attack { "attack_v1": 6, "attack_v2": 6 }
+ok   same seed, 90 s with plants and arrivals: v6a and Feed A/B v2 produce the identical simulation (kills, food, payouts, hits, Albi HP, every enemy position each second)
+
+25 ok, 0 failed

@@ -1,0 +1,125 @@
+{
+  "actions": {
+    "attack": {
+      "atlas": "roach_8d_attack.png",
+      "columns": 9,
+      "example_peak_frame": 4,
+      "frames": 9,
+      "loop": false,
+      "per_frame_seconds": [
+        0.055,
+        0.045,
+        0.05,
+        0.04,
+        0.045,
+        0.05,
+        0.06,
+        0.065,
+        0.06
+      ],
+      "pixellab_group": "7e3d1188-9337-4f72-9006-3ed82564fd10",
+      "rest_fallbacks": []
+    },
+    "death": {
+      "atlas": "roach_8d_death.png",
+      "columns": 9,
+      "example_peak_frame": null,
+      "frames": 9,
+      "loop": false,
+      "per_frame_seconds": [
+        0.035,
+        0.045,
+        0.055,
+        0.06,
+        0.075,
+        0.075,
+        0.085,
+        0.095,
+        0.16
+      ],
+      "pixellab_group": "1c21505d-4c1f-4628-9c2a-4440b2157bcd",
+      "rest_fallbacks": []
+    },
+    "dodge": {
+      "atlas": "roach_8d_dodge.png",
+      "columns": 9,
+      "example_peak_frame": null,
+      "frames": 5,
+      "loop": false,
+      "per_frame_seconds": [
+        0.035,
+        0.035,
+        0.045,
+        0.05,
+        0.055
+      ],
+      "pixellab_group": "6cce2b97-ddf5-4dc8-9b1d-c3eb0a655a02",
+      "rest_fallbacks": []
+    },
+    "hurt": {
+      "atlas": "roach_8d_hurt.png",
+      "columns": 9,
+      "example_peak_frame": null,
+      "frames": 5,
+      "loop": false,
+      "per_frame_seconds": [
+        0.035,
+        0.04,
+        0.06,
+        0.065,
+        0.07
+      ],
+      "pixellab_group": "ec80a7f8-8780-43ea-969a-e0e92655ae38",
+      "rest_fallbacks": []
+    },
+    "walk": {
+      "atlas": "roach_8d_walk.png",
+      "columns": 9,
+      "example_peak_frame": null,
+      "frames": 8,
+      "loop": true,
+      "per_frame_seconds": [
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05,
+        0.05
+      ],
+      "pixellab_group": "df7b4677-4636-46fb-ae1a-f73e50cb2ebe",
+      "rest_fallbacks": []
+    }
+  },
+  "cell": [
+    64,
+    64
+  ],
+  "character": "dd7f1653-725b-40e6-9fc0-654506045514",
+  "combat_events": "presentation only",
+  "corpse": {
+    "path": "roach_corpse_ground.png",
+    "pivot": [
+      28.5,
+      38
+    ],
+    "status": "Existing staged left-socket corpse pose, independent of the new directional combat collapse."
+  },
+  "directions": [
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se"
+  ],
+  "facing_atlas": "roach_8d_facing.png",
+  "filter": "nearest",
+  "pivot": [
+    32,
+    39
+  ]
+}

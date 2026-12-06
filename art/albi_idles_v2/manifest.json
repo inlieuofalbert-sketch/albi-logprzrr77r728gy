@@ -1,0 +1,103 @@
+{
+  "anchor_local": [
+    61,
+    38
+  ],
+  "animations": [
+    {
+      "different_poses": 12,
+      "duration_seconds": 1.94,
+      "first_atlas_cell": 0,
+      "frames": 13,
+      "generation_units": 1,
+      "name": "shy_blush",
+      "per_frame_seconds": [
+        0.28,
+        0.1,
+        0.11,
+        0.12,
+        0.13,
+        0.16,
+        0.17,
+        0.13,
+        0.11,
+        0.1,
+        0.09,
+        0.08,
+        0.36
+      ],
+      "pixellab_asset": "80d10685-d392-5a84-ba03-a6bb443e93dc",
+      "pixellab_job": "8228e304-8bfc-4945-98b1-a0f19fbb780a",
+      "title": "Shy Blush"
+    },
+    {
+      "different_poses": 12,
+      "duration_seconds": 1.9,
+      "first_atlas_cell": 16,
+      "frames": 13,
+      "generation_units": 1,
+      "name": "tiny_sneeze",
+      "per_frame_seconds": [
+        0.32,
+        0.1,
+        0.1,
+        0.12,
+        0.16,
+        0.13,
+        0.06,
+        0.06,
+        0.07,
+        0.11,
+        0.15,
+        0.1,
+        0.42
+      ],
+      "pixellab_asset": "32cbb130-7f7b-5299-a312-16dcbbb87c60",
+      "pixellab_job": "3fc1650e-d485-4b55-88ed-494fa4ce0311",
+      "title": "Tiny Sneeze"
+    },
+    {
+      "different_poses": 12,
+      "duration_seconds": 1.94,
+      "first_atlas_cell": 32,
+      "frames": 13,
+      "generation_units": 1,
+      "name": "proud_grin",
+      "per_frame_seconds": [
+        0.26,
+        0.1,
+        0.09,
+        0.11,
+        0.12,
+        0.16,
+        0.18,
+        0.15,
+        0.12,
+        0.1,
+        0.09,
+        0.08,
+        0.38
+      ],
+      "pixellab_asset": "56bbbebd-2ab0-515a-bf2c-804fda2f214e",
+      "pixellab_job": "4005986a-b291-443b-8fc8-457c25af597b",
+      "title": "Proud Grin"
+    }
+  ],
+  "camera_degrees": 50,
+  "cell": [
+    80,
+    56
+  ],
+  "cleanup": "Pinned basal leaves, retained the 43-color palette, matched the neutral pose at both ends, and removed the generated sneeze spray.",
+  "columns": 8,
+  "filter": "nearest",
+  "pin_rows_from_y": 34,
+  "world_contact": [
+    240,
+    166
+  ],
+  "world_origin": [
+    179,
+    128
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "anchor_local": [
+    61,
+    38
+  ],
+  "animations": [
+    {
+      "different_poses": 12,
+      "duration_seconds": 1.6,
+      "first_atlas_cell": 0,
+      "frames": 13,
+      "generation_units": 1,
+      "name": "curious_peek",
+      "per_frame_seconds": [
+        0.26,
+        0.08,
+        0.08,
+        0.1,
+        0.1,
+        0.1,
+        0.08,
+        0.1,
+        0.1,
+        0.09,
+        0.07,
+        0.08,
+        0.36
+      ],
+      "pixellab_asset": "717e93f3-54be-51a7-96a0-012943543927",
+      "pixellab_job": "9bcbb066-4cf6-4cf1-9561-e96cbdea29bf",
+      "title": "Curious Peek"
+    },
+    {
+      "different_poses": 12,
+      "duration_seconds": 2.23,
+      "first_atlas_cell": 16,
+      "frames": 13,
+      "generation_units": 1,
+      "name": "sleepy_nod",
+      "per_frame_seconds": [
+        0.34,
+        0.1,
+        0.12,
+        0.16,
+        0.13,
+        0.17,
+        0.18,
+        0.15,
+        0.14,
+        0.12,
+        0.1,
+        0.1,
+        0.42
+      ],
+      "pixellab_asset": "2d43042a-4e59-5648-9282-80136be3ad70",
+      "pixellab_job": "ba95bbce-be38-437b-9227-f978730eb949",
+      "title": "Sleepy Nod"
+    },
+    {
+      "different_poses": 12,
+      "duration_seconds": 1.66,
+      "first_atlas_cell": 32,
+      "frames": 13,
+      "generation_units": 1,
+      "name": "flower_wiggle",
+      "per_frame_seconds": [
+        0.26,
+        0.07,
+        0.07,
+        0.07,
+        0.07,
+        0.07,
+        0.07,
+        0.08,
+        0.1,
+        0.13,
+        0.13,
+        0.1,
+        0.44
+      ],
+      "pixellab_asset": "6047de11-244c-5697-8859-cd9af2898a94",
+      "pixellab_job": "f1172782-a432-4462-811b-6a1fd93fd8fe",
+      "title": "Flower Wiggle"
+    }
+  ],
+  "camera_degrees": 50,
+  "cell": [
+    80,
+    56
+  ],
+  "columns": 8,
+  "filter": "nearest",
+  "pin_rows_from_y": 34,
+  "world_contact": [
+    240,
+    166
+  ],
+  "world_origin": [
+    179,
+    128
+  ]
+}

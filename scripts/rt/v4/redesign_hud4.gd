@@ -32,6 +32,11 @@ var focus_id: String = ""
 var flash_id: String = ""
 var flash_until: int = 0
 const DOCK_ORDER: Array = ["heal", "plant", "evolve", "upgrades"]
+## Plant art lives in 80 x 56 cells with the plant at the pivot (61,38), so drawn whole it sits low and right in a
+## small frame. Portraits show a fixed window around the plant body instead (stable while it animates), at 1:1.
+const PORTRAIT_CROP := Rect2(48, 13, 28, 27)  # every plant body: x 48-76, y 13-40 (attack/death reach a little wider)
+const CARD_CROP := Rect2(42, 13, 40, 27)  # wide enough for Suncabbage (x 45-79)
+var _crops: Dictionary = {}
 
 
 func _build() -> void:
@@ -62,12 +67,12 @@ func _build() -> void:
 	var frame := _panel_in(dock, Rect2(181, 2, 30, 27))
 	sel_icon = TextureRect.new()
 	sel_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	sel_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sel_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	sel_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sel_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(sel_icon)
-	sel_icon.position = Vector2(-5, -1)
-	sel_icon.size = Vector2(40, 28)
+	sel_icon.position = Vector2.ZERO
+	sel_icon.size = Vector2(30, 27)
 	sel_name = _label_abs(dock, "NO PLANT", CREAM, 7, Vector2(214, 3))
 	sel_state = _label_abs(dock, "CLICK A PLANT", MUTED, 6, Vector2(214, 15))
 	_sep(dock, 283)
@@ -82,11 +87,12 @@ func _build() -> void:
 	var src_frame := _panel_in(tray, Rect2(5, 15, 34, 34))
 	tray_src = TextureRect.new()
 	tray_src.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tray_src.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	tray_src.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	tray_src.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	src_frame.add_child(tray_src)
-	tray_src.position = Vector2(-3, 3)
-	tray_src.size = Vector2(40, 28)
+	tray_src.position = Vector2.ZERO
+	tray_src.size = Vector2(34, 34)
 	tray_box = GridContainer.new()
 	tray_box.columns = 4
 	tray_box.position = Vector2(42, 15)
@@ -241,7 +247,7 @@ func refresh() -> void:
 		sel_state.text = "CLICK A PLANT" if f["plants"].size() > 0 else "1  PLANT A SPROUT"
 	else:
 		var ps: Dictionary = game._plant_sprite(c, sim.plant_ends(c)[0])
-		sel_icon.texture = ps["tex"]
+		sel_icon.texture = crop(ps["tex"], PORTRAIT_CROP)
 		sel_icon.modulate = ps["mod"]
 		sel_name.text = game.plant_state_name(c)
 		sel_state.text = game.plant_state_text(c)
@@ -309,7 +315,7 @@ func _refresh_tray(sim: RtSim4, c: Dictionary, playing: bool) -> void:
 		return
 	tray_title.text = "EVOLVE %s" % String(sim.cfg["plants"][c["species"]]["label"]).to_upper()
 	var ps: Dictionary = game._plant_sprite(c, sim.plant_ends(c)[0])
-	tray_src.texture = ps["tex"]
+	tray_src.texture = crop(ps["tex"], PORTRAIT_CROP)
 	if opts.is_empty():
 		tray_note.text = "Still a sleeping seedling." if float(c["grow"]) < 1.0 else ("Growing into a Bulb: it holds its slot until it matures." if sim.is_growing_bulb(c) else ("Mature Bulb: +%d capacity, no attack." % int(sim.cfg["capacity"]["bulb_bonus"]) if c["species"] == "bulb" else "No further evolution here yet."))
 		return
@@ -337,11 +343,12 @@ func _refresh_tray(sim: RtSim4, c: Dictionary, playing: bool) -> void:
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		pic.texture = game.form_preview(String(o["id"]))
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		pic.texture = crop(game.form_preview(String(o["id"])), CARD_CROP)
 		pic.modulate = game.form_tint(String(o["id"])) * (Color(1, 1, 1) if ok else Color(0.6, 0.65, 0.65))
 		b.add_child(pic)
-		pic.position = Vector2(0, 12)
-		pic.size = Vector2(40, 28)
+		pic.position = Vector2(0, 11)
+		pic.size = Vector2(40, 27)
 		var cost := _label_abs(b, String(o["cost"]), GOLD if ok else MUTED, 5, Vector2(2, 38))
 		cost.size = Vector2(36, 0)
 		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -406,3 +413,20 @@ func focus_next_dock(dir: int) -> void:
 	var n: int = DOCK_ORDER.size()
 	var j: int = (i + dir + n) % n if i >= 0 else (1 if dir > 0 else n - 1)  # first Tab lands on PLANT
 	(dock_btns[DOCK_ORDER[j]]["btn"] as Button).grab_focus()
+
+
+
+## The window r of an 80 x 56 plant cell as its own texture (atlas frames keep their atlas). Other sizes pass through.
+func crop(tex: Texture2D, r: Rect2) -> Texture2D:
+	if tex == null:
+		return null
+	var cell: Rect2 = (tex as AtlasTexture).region if tex is AtlasTexture else Rect2(Vector2.ZERO, tex.get_size())
+	if cell.size != Vector2(80, 56):
+		return tex
+	var key: String = "%d|%s|%s" % [tex.get_instance_id(), str(cell.position), str(r)]
+	if not _crops.has(key):
+		var a := AtlasTexture.new()
+		a.atlas = (tex as AtlasTexture).atlas if tex is AtlasTexture else tex
+		a.region = Rect2(cell.position + r.position, r.size)
+		_crops[key] = a
+	return _crops[key]

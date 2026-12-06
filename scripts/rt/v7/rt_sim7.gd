@@ -50,6 +50,8 @@ func _merge_tracks() -> void:
 		t0["description"] = x["description"]
 	for id: String in upg7["tracks"]:
 		upg[id] = (upg7["tracks"][id] as Dictionary).duplicate(true)
+	for req: String in upg7.get("unlocks", {}):
+		upg["_unlocks"][req] = upg7["unlocks"][req]
 	for tab: String in upg7["tabs"]:
 		grid[tab] = (upg7["tabs"][tab] as Array).duplicate(true)
 		for n: Dictionary in grid[tab]:
@@ -126,10 +128,60 @@ func _apply_upgrades(on_buy: bool, bought: String = "") -> void:
 	if cfg0.is_empty() or not cfg.has("digestion"):
 		return
 	cfg["feed"]["digest_time"] = digest_time()
+	_apply_plant_tracks(on_buy)
+
+
+## 77.57 Upgrades by plant: every track with "applies" sets cfg.plants[species][stat] from the untouched base (cfg0),
+## adding or multiplying its rank value. New plants and evolutions read cfg, so they get it at once. A purchase that
+## raises HP also raises max HP and HP of the living plants of that species (not on load: saves keep their own HP).
+func _apply_plant_tracks(on_buy: bool) -> void:
+	var vals: Dictionary = {}
+	for id: String in upg.keys():
+		if not (upg[id] is Dictionary) or not (upg[id] as Dictionary).has("applies"):
+			continue
+		var v: float = sheet(id, rank(id))
+		for ap: Dictionary in upg[id]["applies"]:
+			var stat: String = ap["stat"]
+			for sp: String in ap["species"]:
+				var key: String = sp + "|" + stat
+				if not vals.has(key):
+					vals[key] = float(cfg0["plants"][sp].get(stat, 0.0))
+				vals[key] = float(vals[key]) * v if String(ap["op"]) == "mul" else float(vals[key]) + v
+	for key: String in vals:
+		var sp2: String = key.get_slice("|", 0)
+		var stat2: String = key.get_slice("|", 1)
+		var old: float = float(cfg["plants"][sp2].get(stat2, 0.0))
+		var nv: float = float(vals[key])
+		cfg["plants"][sp2][stat2] = nv
+		if on_buy and stat2 == "hp" and not is_equal_approx(nv, old):
+			for f: Dictionary in floors:
+				for c: Dictionary in f["plants"]:
+					if String(c["species"]) == sp2:
+						c["max_hp"] = float(c["max_hp"]) + (nv - old)
+						c["hp"] = minf(float(c["max_hp"]), float(c["hp"]) + maxf(0.0, nv - old))
+
+
+## The value a plant track gives at a rank, as the catalog shows it ("base": the stat itself, "bonus": the added
+## amount, "pct": the multiplier as %).
+func plant_track_value(id: String, r: int) -> float:
+	var u: Dictionary = upg[id]
+	var v: float = sheet(id, r)
+	var ap: Dictionary = u["applies"][0]
+	match String(u.get("show", "base")):
+		"bonus":
+			return v
+		"pct":
+			return v * 100.0
+	var base: float = float(cfg0["plants"][ap["species"][0]].get(ap["stat"], 0.0))
+	return base * v if String(ap["op"]) == "mul" else base + v
 
 
 func effect_text(id: String, at_rank: int = -1) -> String:
 	var r: int = rank(id) if at_rank < 0 else at_rank
+	if upg.has(id) and (upg[id] as Dictionary).has("applies"):
+		var fmt: String = upg[id]["fmt"]
+		var val: float = plant_track_value(id, r)
+		return fmt % (roundi(val) if fmt.contains("%d") else val)
 	match id:
 		"vine_capacity":
 			var n: int = mini(int(cfg["vines"]["hard_cap"]), int(sheet(id, r)))
@@ -163,7 +215,26 @@ func buy_state(id: String) -> Dictionary:
 func unlocked(req: String) -> bool:
 	if upg.has(req) and upg7.get("tracks", {}).has(req):
 		return rank(req) > 0
+	if req.begins_with("has_"):
+		return has_grown(req.trim_prefix("has_"))
 	return super.unlocked(req)
+
+
+## 77.57: has this kind of plant ever been grown here? (remembered in `seen`, so a lost Tank keeps its upgrades open)
+func has_grown(kind: String) -> bool:
+	var key: String = "grown_" + kind
+	if bool(seen.get(key, false)):
+		return true
+	var match_sp: Array = {"tank": ["tank", "tank_pads", "tank_hook", "tank_jaws"], "grower": ["suncabbage", "dewcup", "manawick"]}.get(kind, [kind])
+	if kind == "tank" and bool(seen.get("tank", false)):
+		seen[key] = true
+		return true
+	for f: Dictionary in floors:
+		for c: Dictionary in f["plants"]:
+			if String(c["species"]) in match_sp and float(c["grow"]) >= 1.0:
+				seen[key] = true
+				return true
+	return false
 
 
 # ======================= walkable boundary =======================

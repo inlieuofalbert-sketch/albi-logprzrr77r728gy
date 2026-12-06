@@ -21,8 +21,11 @@ ok   choosing a form doesn't evolve (a separate confirm is needed)
 ok   Evolve confirm: one evolution, charged 6 once
 ok   the book closes after evolving; running + x2 restored (paused false, x2)
 ok   the dock's Upgrades button opens the same book on Upgrades
-ok   Upgrades shows Hunt / Hold / Grow / Feed / Tend
-ok   Right arrow moves to the next category (Hold)
+ok   Upgrades are by plant: Albie / Sprout / Tank / Needle / Bulb / Growers / Garden
+ok   with a Bulb selected, U opens on the Bulb's own upgrades (Bulb)
+ok   every catalog upgrade (44) sits in exactly one plant page (missing [])
+ok   the Albie chip shows his Hunt / Hold / Feed pages
+ok   Right arrow moves to the next page (Hold)
 ok   Down arrow inspects the next upgrade (long_vine -> quick_chew)
 ok   locked (quick_chew): Buy reads 'Locked', reason 'Needs Snatch Range'
 ok   clicking / Enter on a locked Buy charges nothing
@@ -32,6 +35,12 @@ ok   one confirmed Buy = one rank, charged 4 once
 ok   Enter buys once (rank 2, -7)
 ok   max rank: 'Max rank', disabled, nothing spent
 ok   Esc closes the book and restores the player's pause (on) and speed (x1)
+ok   with a Sprout selected, U opens on the Sprout's upgrades
+ok   Hardy Stems shows the live stat: 'Sprout HP' / '8 → 10'
+ok   Buy Hardy Stems: charged 3 once; the living Sprout's max HP 8 -> 10; new Sprouts get 10
+ok   Tank upgrades stay locked until a Cactus Tank has grown ('Grow a Cactus Tank first')
+ok   after a Tank has grown, Tank upgrades unlock ('Buy · 5 Morsels')
+ok   Spine Coat reaches every Tank form (Thornjaw 2.6 -> 2.9)
 ok   the dock's Evolve button opens the book on Evolve
 ok   the Esc tab closes the book; running restored
 ok   E with no Sprout selected: the book explains 'Close the book (Esc), click a Sprout in the arena, then press E to see its forms.'
@@ -40,4 +49,4 @@ ok   no clipping with every plant / upgrade name, MORSELS 9999, HP 120/120, 99 s
 ok   HUD and notebook art on 480 x 270 native viewports, nearest filtering, shown x4 (x2 at 960 x 540)
 ok   every native HUD / notebook control sits on whole pixels
 ok   live labels use the bundled Roboto Condensed
-42 ok, 0 failed
+51 ok, 0 failed

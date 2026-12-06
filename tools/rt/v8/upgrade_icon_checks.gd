@@ -53,7 +53,7 @@ func _process(_d: float) -> bool:
 		s.food = 7
 		g.toggle_upgrades(true)
 		tabs = gp._tab_names()
-		check(tabs == ["Hunt", "Hold", "Grow", "Feed", "Tend"], "five upgrade tabs: %s" % str(tabs))
+		check(tabs.slice(0, 5) == ["Hunt", "Hold", "Grow", "Feed", "Tend"] and tabs.slice(5) == ["Plants"], "the five upgrade tabs (+ 77.57 Plants): %s" % str(tabs))
 		gp.open_tab(tabs[0])
 		wait = 0
 		return false
@@ -92,6 +92,13 @@ func _finish(s: RtSim7) -> void:
 	var regions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://ui/upgrade_grid/atlas_regions.json"))
 	var missing: Array = []
 	var wrong: Array = []
+	# 77.57 plant tracks reuse existing icons as stand-ins (no new art yet): check they resolve, then leave them out
+	var plant_ok := true
+	for id0: String in seen.keys():
+		if bool(s.upg[id0].get("plant_track", false)):
+			plant_ok = plant_ok and String(seen[id0]) == "res://ui/upgrade_grid/icons/%s.png" % s.icon_id(id0)
+			seen.erase(id0)
+	check(plant_ok, "the 77.57 plant tracks show their (stand-in) icons")
 	for id: String in seen:
 		if not man.has(id):
 			missing.append(id)

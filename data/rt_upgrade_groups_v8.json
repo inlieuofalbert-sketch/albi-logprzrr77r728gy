@@ -1,0 +1,149 @@
+{
+	"_note": "77.57 Upgrades by plant (Field Notebook). Each list is one page of the notebook's Upgrades tab; groups are the plant chips. Every sim upgrade id appears in exactly one list.",
+	"groups": [
+		{
+			"id": "albie",
+			"label": "Albie",
+			"blurb": "Albie himself",
+			"species": [],
+			"lists": [
+				"Hunt",
+				"Hold",
+				"Feed"
+			]
+		},
+		{
+			"id": "sprout",
+			"label": "Sprout",
+			"blurb": "Every common Sprout",
+			"species": [
+				"sprout"
+			],
+			"lists": [
+				"Sprout"
+			]
+		},
+		{
+			"id": "tank",
+			"label": "Tank",
+			"blurb": "All Cactus Tank forms",
+			"species": [
+				"tank",
+				"tank_pads",
+				"tank_hook",
+				"tank_jaws"
+			],
+			"lists": [
+				"Tank"
+			]
+		},
+		{
+			"id": "needle",
+			"label": "Needle",
+			"blurb": "Needle Cactus",
+			"species": [
+				"needle"
+			],
+			"lists": [
+				"Needle"
+			]
+		},
+		{
+			"id": "bulb",
+			"label": "Bulb",
+			"blurb": "Nursery Bulbs",
+			"species": [
+				"bulb"
+			],
+			"lists": [
+				"Bulb"
+			]
+		},
+		{
+			"id": "growers",
+			"label": "Growers",
+			"blurb": "Suncabbage, Dew Cup, Mana Wick",
+			"species": [
+				"suncabbage",
+				"dewcup",
+				"manawick"
+			],
+			"lists": [
+				"Growers"
+			]
+		},
+		{
+			"id": "garden",
+			"label": "Garden",
+			"blurb": "The whole garden: planting, moving, upkeep",
+			"species": [],
+			"lists": [
+				"Garden"
+			]
+		}
+	],
+	"lists": {
+		"Hunt": [
+			"long_vine",
+			"quick_chew",
+			"quick_pull",
+			"sharpen_bite",
+			"quick_jaws",
+			"split_husk",
+			"serrated_teeth",
+			"crushing_bite",
+			"second_snap"
+		],
+		"Hold": [
+			"thicken_rind",
+			"heart_scent",
+			"seal_wounds",
+			"deep_core",
+			"bristle_rind",
+			"flexible_stalk",
+			"tough_petals"
+		],
+		"Feed": [
+			"vine_capacity",
+			"digestion_speed",
+			"attractor",
+			"spawn_rate",
+			"spore_attractor",
+			"feeder_roots"
+		],
+		"Sprout": [
+			"sprout_thorns",
+			"sprout_hardy",
+			"sprout_reach",
+			"fast_germination"
+		],
+		"Tank": [
+			"tank_bulk",
+			"tank_spines",
+			"tank_guard"
+		],
+		"Needle": [
+			"needle_range",
+			"needle_barbs",
+			"needle_rate"
+		],
+		"Bulb": [
+			"quick_nursery",
+			"bulb_skin"
+		],
+		"Growers": [
+			"sap_channels",
+			"cupped_leaves",
+			"wick_draw",
+			"grower_hardy"
+		],
+		"Garden": [
+			"root_reach",
+			"deep_graft",
+			"storage_bulb",
+			"upkeep_efficiency",
+			"graft_cost",
+			"compost_yield"
+		]
+	}
+}

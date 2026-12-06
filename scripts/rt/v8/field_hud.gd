@@ -61,7 +61,10 @@ var prev_speed: float = 1.0
 var book_on: bool = false
 var bw: Dictionary = {}  # book widgets
 var evo_rows: Array = []
-var upg_cats: Array = []
+var upg_cats: Array = []  # plant group chips
+var upg_subs: Array = []  # sub-pages of the selected group (Albie: Hunt / Hold / Feed)
+var groups: Array = []  # data/rt_upgrade_groups_v8.json groups
+var lists: Dictionary = {}  # list name -> [upgrade ids]
 var upg_rows: Array = []
 var upg_scroll: int = 0
 var evo_page_root: Control
@@ -120,6 +123,10 @@ func _load_field() -> void:
 	for k2: String in data["label_slots"]:
 		var r2: Array = data["label_slots"][k2]["native_rect"]
 		L[k2] = Rect2(r2[0], r2[1], r2[2], r2[3])
+	var gd: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rt_upgrade_groups_v8.json"))
+	groups = gd["groups"]
+	lists = gd["lists"]
+	upg_tab = "Hunt"
 	var base: FontFile = load(HUDP + "fonts/RobotoCondensed-Variable.ttf")
 	f600 = FontVariation.new()
 	f600.base_font = base
@@ -517,38 +524,46 @@ func _build_evo_pages() -> void:
 func _build_upg_pages() -> void:
 	upg_page_root = _page(bk)
 	upg_page_txt = _page(btxt)
-	var names: Array = ["Hunt", "Hold", "Grow", "Feed", "Tend"]
-	for i in 5:
-		var r: Rect2 = Rect2(58 + i * 34, 92, 33, 15)
+	# plant group chips (77.57: upgrades by plant) and the selected group's sub-pages / blurb
+	for i in groups.size():
+		var r: Rect2 = Rect2(58 + i * 24, 92, 23, 13)
 		var hl: Panel = _hl_panel(upg_page_root, r, flat(Color(1, 0.97, 0.88, 0.45), Color("7c6a4e"), 1, 3))
-		var nm2: String = names[i]
-		var b: Button = nb(upg_page_root, r, func() -> void: _upg_tab_book(nm2))
-		var l: Label = tl(upg_page_txt, r, 7.5, true, F_INK, HORIZONTAL_ALIGNMENT_CENTER)
-		st(l, nm2)
-		upg_cats.append({"btn": b, "hl": hl, "lbl": l, "name": nm2})
+		var gi: int = i
+		var b: Button = nb(upg_page_root, r, func() -> void: _upg_group(gi))
+		var l: Label = tl(upg_page_txt, r.grow_individual(0, 0, 0, 0), 6.5, true, F_INK, HORIZONTAL_ALIGNMENT_CENTER)
+		st(l, String(groups[i]["label"]))
+		upg_cats.append({"btn": b, "hl": hl, "lbl": l, "name": String(groups[i]["id"])})
+	for j in 3:
+		var r3: Rect2 = Rect2(58 + j * 57, 107, 56, 12)
+		var hl3: Panel = _hl_panel(upg_page_root, r3, flat(Color(1, 0.97, 0.88, 0.45), Color("7c6a4e"), 1, 3))
+		var jj: int = j
+		var b3: Button = nb(upg_page_root, r3, func() -> void: _upg_sub(jj))
+		var l3: Label = tl(upg_page_txt, r3, 7, true, F_INK, HORIZONTAL_ALIGNMENT_CENTER)
+		upg_subs.append({"btn": b3, "hl": hl3, "lbl": l3, "list": ""})
+	bw["upg_blurb"] = tl(upg_page_txt, Rect2(58, 107, 171, 12), 7, true, F_INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
 	for i in UPG_ROWS:
-		var r2: Rect2 = Rect2(58, 110 + i * 29, 171, 27)
+		var r2: Rect2 = Rect2(58, 121 + i * 26, 171, 25)
 		var b2: Button = nb(upg_page_root, r2, func() -> void: _upg_row_click(i))
 		var ic := TextureRect.new()
-		ic.position = r2.position + Vector2(2, 2)
+		ic.position = r2.position + Vector2(2, 1)
 		ic.size = Vector2(24, 24)
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		upg_page_root.add_child(ic)
 		var mor := TextureRect.new()
 		mor.texture = t("morsels")
-		mor.position = r2.position + Vector2(134, 6)
+		mor.position = r2.position + Vector2(134, 5)
 		mor.size = Vector2(16, 16)
 		mor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		upg_page_root.add_child(mor)
 		var lk := TextureRect.new()
 		lk.texture = t("lock")
-		lk.position = r2.position + Vector2(134, 6)
+		lk.position = r2.position + Vector2(134, 5)
 		lk.size = Vector2(16, 16)
 		lk.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		upg_page_root.add_child(lk)
-		var nm: Label = tl(upg_page_txt, Rect2(r2.position + Vector2(29, 0), Vector2(103, 27)), 9, true)
-		var pr: Label = tl(upg_page_txt, Rect2(r2.position + Vector2(149, 0), Vector2(18, 27)), 9.5, true, F_INK, HORIZONTAL_ALIGNMENT_RIGHT)
+		var nm: Label = tl(upg_page_txt, Rect2(r2.position + Vector2(29, 0), Vector2(103, 25)), 9, true)
+		var pr: Label = tl(upg_page_txt, Rect2(r2.position + Vector2(149, 0), Vector2(18, 25)), 9.5, true, F_INK, HORIZONTAL_ALIGNMENT_RIGHT)
 		upg_rows.append({"btn": b2, "icon": ic, "mor": mor, "lock": lk, "name": nm, "price": pr, "id": ""})
 	bw["upg_more"] = tl(upg_page_txt, Rect2(120, 226, 110, 8), 5.8, false, F_INK_SOFT, HORIZONTAL_ALIGNMENT_RIGHT)
 	# right page
@@ -615,11 +630,20 @@ func open_panel(p: String) -> void:
 	book_sig = ""
 	if p == "evolve":
 		evo_pick = _default_evo_pick()
-	if p == "upgrades" and upg_pick == "":
-		upg_tab = upg_tab if upg_tab != "" else "Hunt"
-		var nodes: Array = _upg_nodes()
-		upg_pick = String(nodes[0]["id"]) if not nodes.is_empty() else ""
-		upg_scroll = 0
+	if p == "upgrades" and (not was or panel != "upgrades"):
+		# by plant: the selected plant's own upgrades come first; with nothing selected, keep the last page
+		var c0: Dictionary = sel_plant()
+		if not c0.is_empty():
+			var gi: int = group_for_species(String(c0["species"]))
+			if gi != group_of(upg_tab):
+				upg_tab = String(groups[gi]["lists"][0])
+				upg_pick = ""
+		if upg_tab == "" or not lists.has(upg_tab):
+			upg_tab = "Hunt"
+		if upg_pick == "" or not (upg_pick in (lists[upg_tab] as Array)):
+			var nodes: Array = _upg_nodes()
+			upg_pick = String(nodes[0]["id"]) if not nodes.is_empty() else ""
+			upg_scroll = 0
 	var now: bool = book_open()
 	if now and not was:
 		prev_paused = game.paused
@@ -650,6 +674,53 @@ func _evo_select(i: int) -> void:
 		book_sig = ""
 		paper_log.append({"what": "evo_pick", "i": i})
 		refresh()
+
+
+# ---------- upgrades by plant (77.57) ----------
+
+## The notebook's upgrade pages: one list per page, from data/rt_upgrade_groups_v8.json, built from the live catalog.
+func _upg_nodes() -> Array:
+	var s: RtSim7 = s7()
+	if s == null:
+		return []
+	var out: Array = []
+	for id: String in lists.get(upg_tab, []):
+		var t2: Dictionary = s.tile(id)
+		if not t2.is_empty():
+			out.append(t2)
+	return out
+
+
+func all_lists() -> Array:
+	var out: Array = []
+	for g: Dictionary in groups:
+		out.append_array(g["lists"])
+	return out
+
+
+func group_of(list_name: String) -> int:
+	for i in groups.size():
+		if list_name in (groups[i]["lists"] as Array):
+			return i
+	return 0
+
+
+## The group that owns a plant species ("tank_hook" -> Tank, "dewcup" -> Growers); Albie when none.
+func group_for_species(sp: String) -> int:
+	for i in groups.size():
+		if sp in (groups[i]["species"] as Array):
+			return i
+	return 0
+
+
+func _upg_group(i: int) -> void:
+	_upg_tab_book(String(groups[i]["lists"][0]))
+
+
+func _upg_sub(j: int) -> void:
+	var nm: String = String(upg_subs[j]["list"])
+	if nm != "":
+		_upg_tab_book(nm)
 
 
 func _upg_tab_book(name: String) -> void:
@@ -742,8 +813,8 @@ func paper_key(event: InputEventKey) -> bool:
 			var d: int = -1 if k in [KEY_LEFT, KEY_UP] else 1
 			if panel == "upgrades":
 				if k in [KEY_LEFT, KEY_RIGHT]:
-					var names: Array = ["Hunt", "Hold", "Grow", "Feed", "Tend"]
-					_upg_tab_book(names[posmod(names.find(upg_tab) + d, 5)])
+					var names: Array = all_lists()
+					_upg_tab_book(names[posmod(names.find(upg_tab) + d, names.size())])
 				else:
 					_upg_move(d)
 			else:
@@ -1094,11 +1165,27 @@ func _refresh_upg_book(s: RtSim7) -> void:
 	if sig == book_sig:
 		return
 	book_sig = sig
-	st(bw["ltitle"], "Albie's Upgrades")
+	st(bw["ltitle"], "Albie's Upgrades" if group_of(upg_tab) == 0 else "%s Upgrades" % String(groups[group_of(upg_tab)]["label"]))
 	st(bw["hint"], "←→ tab · ↑↓ choose · Enter buys · Esc closes")
-	for cat: Dictionary in upg_cats:
-		var sel: bool = cat["name"] == upg_tab
+	var gi: int = group_of(upg_tab)
+	for i in upg_cats.size():
+		var cat: Dictionary = upg_cats[i]
+		var sel: bool = i == gi
 		(cat["hl"] as Panel).add_theme_stylebox_override("panel", flat(Color("b3cf87"), Color("355d29"), 2, 3) if sel else flat(Color(1, 0.97, 0.88, 0.45), Color("7c6a4e"), 1, 3))
+	var subs: Array = groups[gi]["lists"]
+	var multi: bool = subs.size() > 1
+	(bw["upg_blurb"] as Label).visible = not multi
+	st(bw["upg_blurb"], String(groups[gi]["blurb"]))
+	for j in upg_subs.size():
+		var sb2: Dictionary = upg_subs[j]
+		var on2: bool = multi and j < subs.size()
+		(sb2["btn"] as Button).visible = on2
+		(sb2["hl"] as Panel).visible = on2
+		(sb2["lbl"] as Label).visible = on2
+		sb2["list"] = String(subs[j]) if on2 else ""
+		if on2:
+			st(sb2["lbl"], String(subs[j]))
+			(sb2["hl"] as Panel).add_theme_stylebox_override("panel", flat(Color("cfe0ad"), Color("355d29"), 1, 3) if String(subs[j]) == upg_tab else flat(Color(1, 0.97, 0.88, 0.3), Color("9a8a6c"), 1, 3))
 	upg_scroll = clampi(upg_scroll, 0, maxi(0, nodes.size() - UPG_ROWS))
 	var pick_i: int = nodes.map(func(n: Dictionary) -> String: return String(n["id"])).find(upg_pick)
 	if pick_i >= 0 and (pick_i < upg_scroll or pick_i >= upg_scroll + UPG_ROWS):

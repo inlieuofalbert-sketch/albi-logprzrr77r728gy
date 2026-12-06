@@ -93,3 +93,4 @@ u={"_note":"Eco v1 tracks merged into rt_upgrades_v1.json at runtime (RtSim7). '
 }
 json.dump(u,open(R+'data/rt_upgrades_v7.json','w'),indent=1)
 print('ok')
+# 77.57: then run tools/rt/v8/add_plant_tracks.py (plant tracks + notebook plant groups)

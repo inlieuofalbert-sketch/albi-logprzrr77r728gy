@@ -598,10 +598,10 @@
    15.0
   ],
   "fx": [
-   "Graft 8.0 s",
-   "Graft 7.2 s",
-   "Graft 6.4 s",
-   "Graft 5.6 s"
+   "Graft 3.0 s",
+   "Graft 2.7 s",
+   "Graft 2.4 s",
+   "Graft 2.1 s"
   ],
   "icon": "deep_graft",
   "id": "deep_graft",
@@ -751,7 +751,7 @@
    "2 feeding vines",
    "3 feeding vines"
   ],
-  "icon": "quick_pull",
+  "icon": "vine_capacity",
   "id": "vine_capacity",
   "label": "Vine Capacity",
   "live": true,
@@ -780,7 +780,7 @@
    "Digest 1.2 s",
    "Digest 0.9 s"
   ],
-  "icon": "digestion_cooldown",
+  "icon": "digestion_speed",
   "id": "digestion_speed",
   "label": "Digestion Speed",
   "live": true,
@@ -811,7 +811,7 @@
    "Lure radius 165 px",
    "Lure radius 210 px"
   ],
-  "icon": "heart_scent",
+  "icon": "attractor",
   "id": "attractor",
   "label": "Attractor",
   "live": true,
@@ -842,7 +842,7 @@
    "Arrivals every 4.2 s (min 1.7)",
    "Arrivals every 3.5 s (min 1.4)"
   ],
-  "icon": "spore_attractor",
+  "icon": "spawn_rate",
   "id": "spawn_rate",
   "label": "Spawn Rate",
   "live": true,
@@ -873,7 +873,7 @@
    "Upkeep x80%",
    "Upkeep x70%"
   ],
-  "icon": "feeder_roots",
+  "icon": "upkeep_efficiency",
   "id": "upkeep_efficiency",
   "label": "Lean Roots",
   "live": true,
@@ -901,7 +901,7 @@
    "Graft/Move 2 Morsels",
    "Graft/Move 1 Morsels"
   ],
-  "icon": "deep_graft",
+  "icon": "graft_cost",
   "id": "graft_cost",
   "label": "Easy Graft",
   "live": true,
@@ -929,7 +929,7 @@
    "Compost returns 60%",
    "Compost returns 70%"
   ],
-  "icon": "storage_bulb",
+  "icon": "compost_yield",
   "id": "compost_yield",
   "label": "Rich Compost",
   "live": true,
@@ -942,6 +942,354 @@
    0.5,
    0.6,
    0.7
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   4.0,
+   7.0,
+   11.0
+  ],
+  "fx": [
+   "Sprout damage 0.6",
+   "Sprout damage 0.8",
+   "Sprout damage 1.0",
+   "Sprout damage 1.2"
+  ],
+  "icon": "sharpen_bite",
+  "id": "sprout_thorns",
+  "label": "Sharp Thorns",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   0.0,
+   0.2,
+   0.4,
+   0.6
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   3.0,
+   6.0,
+   9.0
+  ],
+  "fx": [
+   "Sprout HP 8",
+   "Sprout HP 10",
+   "Sprout HP 12",
+   "Sprout HP 14"
+  ],
+  "icon": "thicken_rind",
+  "id": "sprout_hardy",
+  "label": "Hardy Stems",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   0.0,
+   2.0,
+   4.0,
+   6.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   4.0,
+   7.0,
+   11.0
+  ],
+  "fx": [
+   "Sprout reach 95",
+   "Sprout reach 105",
+   "Sprout reach 115",
+   "Sprout reach 125"
+  ],
+  "icon": "long_vine",
+  "id": "sprout_reach",
+  "label": "Long Arms",
+  "live": true,
+  "max": 3.0,
+  "requires": [],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   0.0,
+   10.0,
+   20.0,
+   30.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   8.0,
+   12.0
+  ],
+  "fx": [
+   "Tank HP +0",
+   "Tank HP +4",
+   "Tank HP +8",
+   "Tank HP +12"
+  ],
+  "icon": "deep_core",
+  "id": "tank_bulk",
+  "label": "Thick Pads",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "has_tank"
+  ],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   0.0,
+   4.0,
+   8.0,
+   12.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   8.0,
+   12.0
+  ],
+  "fx": [
+   "Tank damage +0.0",
+   "Tank damage +0.3",
+   "Tank damage +0.6",
+   "Tank damage +0.9"
+  ],
+  "icon": "bristle_rind",
+  "id": "tank_spines",
+  "label": "Spine Coat",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "has_tank"
+  ],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   0.0,
+   0.3,
+   0.6,
+   0.9
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   6.0,
+   9.0,
+   13.0
+  ],
+  "fx": [
+   "Tank cooldown 100%",
+   "Tank cooldown 90%",
+   "Tank cooldown 80%",
+   "Tank cooldown 70%"
+  ],
+  "icon": "flexible_stalk",
+  "id": "tank_guard",
+  "label": "Steady Guard",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "has_tank"
+  ],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   1.0,
+   0.9,
+   0.8,
+   0.7
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   8.0,
+   12.0
+  ],
+  "fx": [
+   "Needle range 300",
+   "Needle range 340",
+   "Needle range 380",
+   "Needle range 420"
+  ],
+  "icon": "quick_pull",
+  "id": "needle_range",
+  "label": "Long Shot",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "has_needle"
+  ],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   0.0,
+   40.0,
+   80.0,
+   120.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   5.0,
+   8.0,
+   12.0
+  ],
+  "fx": [
+   "Needle damage 0.8",
+   "Needle damage 1.1",
+   "Needle damage 1.4",
+   "Needle damage 1.7"
+  ],
+  "icon": "serrated_teeth",
+  "id": "needle_barbs",
+  "label": "Barbed Needles",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "has_needle"
+  ],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   0.0,
+   0.3,
+   0.6,
+   0.9
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   6.0,
+   9.0,
+   13.0
+  ],
+  "fx": [
+   "Needle cooldown 1.10 s",
+   "Needle cooldown 0.99 s",
+   "Needle cooldown 0.88 s",
+   "Needle cooldown 0.77 s"
+  ],
+  "icon": "quick_jaws",
+  "id": "needle_rate",
+  "label": "Rapid Fire",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "has_needle"
+  ],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   1.0,
+   0.9,
+   0.8,
+   0.7
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   3.0,
+   6.0
+  ],
+  "fx": [
+   "Bulb HP 12",
+   "Bulb HP 16",
+   "Bulb HP 20"
+  ],
+  "icon": "nursery_bulb",
+  "id": "bulb_skin",
+  "label": "Thick Skin",
+  "live": true,
+  "max": 2.0,
+  "requires": [
+   "nursery_bulb"
+  ],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   0.0,
+   4.0,
+   8.0
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   4.0,
+   7.0,
+   11.0
+  ],
+  "fx": [
+   "Mana Wick 0.20 /s",
+   "Mana Wick 0.25 /s",
+   "Mana Wick 0.30 /s",
+   "Mana Wick 0.35 /s"
+  ],
+  "icon": "dungeon_collector",
+  "id": "wick_draw",
+  "label": "Deep Wick",
+  "live": true,
+  "max": 3.0,
+  "requires": [
+   "has_manawick"
+  ],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   0.0,
+   0.05,
+   0.1,
+   0.15
+  ],
+  "why": ""
+ },
+ {
+  "costs": [
+   3.0,
+   6.0
+  ],
+  "fx": [
+   "Grower HP +0",
+   "Grower HP +3",
+   "Grower HP +6"
+  ],
+  "icon": "suncabbage",
+  "id": "grower_hardy",
+  "label": "Sturdy Leaves",
+  "live": true,
+  "max": 2.0,
+  "requires": [
+   "has_grower"
+  ],
+  "src": "data/rt_upgrades_v7.json",
+  "tab": "Plants",
+  "values": [
+   0.0,
+   3.0,
+   6.0
   ],
   "why": ""
  }

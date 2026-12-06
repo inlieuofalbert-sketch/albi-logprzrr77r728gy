@@ -172,6 +172,361 @@
    "fmt": "Compost returns %d%%",
    "icon": "compost_yield",
    "why": ""
+  },
+  "sprout_thorns": {
+   "live": true,
+   "max": 3,
+   "costs": [
+    4,
+    7,
+    11
+   ],
+   "values": [
+    0,
+    0.2,
+    0.4,
+    0.6
+   ],
+   "fmt": "Sprout damage %.1f",
+   "icon": "sharpen_bite",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "sprout"
+     ],
+     "stat": "damage",
+     "op": "add"
+    }
+   ],
+   "show": "base",
+   "plant_track": true
+  },
+  "sprout_hardy": {
+   "live": true,
+   "max": 3,
+   "costs": [
+    3,
+    6,
+    9
+   ],
+   "values": [
+    0,
+    2,
+    4,
+    6
+   ],
+   "fmt": "Sprout HP %d",
+   "icon": "thicken_rind",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "sprout"
+     ],
+     "stat": "hp",
+     "op": "add"
+    }
+   ],
+   "show": "base",
+   "plant_track": true
+  },
+  "sprout_reach": {
+   "live": true,
+   "max": 3,
+   "costs": [
+    4,
+    7,
+    11
+   ],
+   "values": [
+    0,
+    10,
+    20,
+    30
+   ],
+   "fmt": "Sprout reach %d",
+   "icon": "long_vine",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "sprout"
+     ],
+     "stat": "reach",
+     "op": "add"
+    }
+   ],
+   "show": "base",
+   "plant_track": true
+  },
+  "tank_bulk": {
+   "live": true,
+   "max": 3,
+   "costs": [
+    5,
+    8,
+    12
+   ],
+   "values": [
+    0,
+    4,
+    8,
+    12
+   ],
+   "fmt": "Tank HP +%d",
+   "icon": "deep_core",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "tank",
+      "tank_pads",
+      "tank_hook",
+      "tank_jaws"
+     ],
+     "stat": "hp",
+     "op": "add"
+    }
+   ],
+   "show": "bonus",
+   "plant_track": true
+  },
+  "tank_spines": {
+   "live": true,
+   "max": 3,
+   "costs": [
+    5,
+    8,
+    12
+   ],
+   "values": [
+    0,
+    0.3,
+    0.6,
+    0.9
+   ],
+   "fmt": "Tank damage +%.1f",
+   "icon": "bristle_rind",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "tank",
+      "tank_pads",
+      "tank_hook",
+      "tank_jaws"
+     ],
+     "stat": "damage",
+     "op": "add"
+    }
+   ],
+   "show": "bonus",
+   "plant_track": true
+  },
+  "tank_guard": {
+   "live": true,
+   "max": 3,
+   "costs": [
+    6,
+    9,
+    13
+   ],
+   "values": [
+    1.0,
+    0.9,
+    0.8,
+    0.7
+   ],
+   "fmt": "Tank cooldown %d%%",
+   "icon": "flexible_stalk",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "tank",
+      "tank_pads",
+      "tank_hook",
+      "tank_jaws"
+     ],
+     "stat": "cooldown",
+     "op": "mul"
+    }
+   ],
+   "show": "pct",
+   "plant_track": true
+  },
+  "needle_range": {
+   "live": true,
+   "max": 3,
+   "costs": [
+    5,
+    8,
+    12
+   ],
+   "values": [
+    0,
+    40,
+    80,
+    120
+   ],
+   "fmt": "Needle range %d",
+   "icon": "quick_pull",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "needle"
+     ],
+     "stat": "range",
+     "op": "add"
+    }
+   ],
+   "show": "base",
+   "plant_track": true
+  },
+  "needle_barbs": {
+   "live": true,
+   "max": 3,
+   "costs": [
+    5,
+    8,
+    12
+   ],
+   "values": [
+    0,
+    0.3,
+    0.6,
+    0.9
+   ],
+   "fmt": "Needle damage %.1f",
+   "icon": "serrated_teeth",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "needle"
+     ],
+     "stat": "damage",
+     "op": "add"
+    }
+   ],
+   "show": "base",
+   "plant_track": true
+  },
+  "needle_rate": {
+   "live": true,
+   "max": 3,
+   "costs": [
+    6,
+    9,
+    13
+   ],
+   "values": [
+    1.0,
+    0.9,
+    0.8,
+    0.7
+   ],
+   "fmt": "Needle cooldown %.2f s",
+   "icon": "quick_jaws",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "needle"
+     ],
+     "stat": "cooldown",
+     "op": "mul"
+    }
+   ],
+   "show": "base",
+   "plant_track": true
+  },
+  "bulb_skin": {
+   "live": true,
+   "max": 2,
+   "costs": [
+    3,
+    6
+   ],
+   "values": [
+    0,
+    4,
+    8
+   ],
+   "fmt": "Bulb HP %d",
+   "icon": "nursery_bulb",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "bulb"
+     ],
+     "stat": "hp",
+     "op": "add"
+    }
+   ],
+   "show": "base",
+   "plant_track": true
+  },
+  "wick_draw": {
+   "live": true,
+   "max": 3,
+   "costs": [
+    4,
+    7,
+    11
+   ],
+   "values": [
+    0,
+    0.05,
+    0.1,
+    0.15
+   ],
+   "fmt": "Mana Wick %.2f /s",
+   "icon": "dungeon_collector",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "manawick"
+     ],
+     "stat": "mana_rate",
+     "op": "add"
+    }
+   ],
+   "show": "base",
+   "plant_track": true
+  },
+  "grower_hardy": {
+   "live": true,
+   "max": 2,
+   "costs": [
+    3,
+    6
+   ],
+   "values": [
+    0,
+    3,
+    6
+   ],
+   "fmt": "Grower HP +%d",
+   "icon": "suncabbage",
+   "why": "",
+   "applies": [
+    {
+     "species": [
+      "suncabbage",
+      "dewcup",
+      "manawick"
+     ],
+     "stat": "hp",
+     "op": "add"
+    }
+   ],
+   "show": "bonus",
+   "plant_track": true
   }
  },
  "tabs": {
@@ -222,6 +577,105 @@
     "description": "Compost returns more of what a sprout cost.",
     "requires": []
    }
+  ],
+  "Plants": [
+   {
+    "id": "sprout_thorns",
+    "label": "Sharp Thorns",
+    "description": "Every Sprout hits harder.",
+    "requires": []
+   },
+   {
+    "id": "sprout_hardy",
+    "label": "Hardy Stems",
+    "description": "Every Sprout has more HP (grown and new).",
+    "requires": []
+   },
+   {
+    "id": "sprout_reach",
+    "label": "Long Arms",
+    "description": "Sprouts strike vermin from a little farther away.",
+    "requires": []
+   },
+   {
+    "id": "tank_bulk",
+    "label": "Thick Pads",
+    "description": "Every Cactus Tank form has more HP.",
+    "requires": [
+     "has_tank"
+    ]
+   },
+   {
+    "id": "tank_spines",
+    "label": "Spine Coat",
+    "description": "Every Cactus Tank form hits harder.",
+    "requires": [
+     "has_tank"
+    ]
+   },
+   {
+    "id": "tank_guard",
+    "label": "Steady Guard",
+    "description": "Cactus Tanks strike more often.",
+    "requires": [
+     "has_tank"
+    ]
+   },
+   {
+    "id": "needle_range",
+    "label": "Long Shot",
+    "description": "Needle Cactus shoots from farther away.",
+    "requires": [
+     "has_needle"
+    ]
+   },
+   {
+    "id": "needle_barbs",
+    "label": "Barbed Needles",
+    "description": "Each needle does more damage.",
+    "requires": [
+     "has_needle"
+    ]
+   },
+   {
+    "id": "needle_rate",
+    "label": "Rapid Fire",
+    "description": "Needle Cactus shoots more often.",
+    "requires": [
+     "has_needle"
+    ]
+   },
+   {
+    "id": "bulb_skin",
+    "label": "Thick Skin",
+    "description": "Nursery Bulbs have more HP.",
+    "requires": [
+     "nursery_bulb"
+    ]
+   },
+   {
+    "id": "wick_draw",
+    "label": "Deep Wick",
+    "description": "Mana Wicks draw dungeon energy faster.",
+    "requires": [
+     "has_manawick"
+    ]
+   },
+   {
+    "id": "grower_hardy",
+    "label": "Sturdy Leaves",
+    "description": "Suncabbage, Dew Cup and Mana Wick have more HP.",
+    "requires": [
+     "has_grower"
+    ]
+   }
   ]
- }
+ },
+ "unlocks": {
+  "has_tank": "Grow a Cactus Tank first.",
+  "has_needle": "Grow a Needle Cactus first.",
+  "has_manawick": "Grow a Mana Wick first.",
+  "has_grower": "Grow a Suncabbage, Dew Cup or Mana Wick first."
+ },
+ "_note_77_57": "77.57 plant tracks (tab 'Plants'): 'applies' changes cfg.plants[species][stat] from the base (add or mul by the rank value); HP changes also update living plants of that species on purchase. Values are first-pass proposals (sheet 'Upgrade catalog', rows tagged 77.57)."
 }

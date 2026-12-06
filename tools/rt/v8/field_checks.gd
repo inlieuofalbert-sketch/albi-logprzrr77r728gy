@@ -168,19 +168,30 @@ func _process(_d: float) -> bool:
 		15:
 			check(f.book_open() and f.panel == "upgrades", "the dock's Upgrades button opens the same book on Upgrades")
 			var cats: Array = f.upg_cats.map(func(c: Dictionary) -> String: return String(c["name"]))
-			check(cats == ["Hunt", "Hold", "Grow", "Feed", "Tend"], "Upgrades shows Hunt / Hold / Grow / Feed / Tend")
+			check(cats == ["albie", "sprout", "tank", "needle", "bulb", "growers", "garden"], "Upgrades are by plant: Albie / Sprout / Tank / Needle / Bulb / Growers / Garden")
+			check(f.upg_tab == "Bulb" and f.bw["ltitle"].text == "Bulb Upgrades", "with a Bulb selected, U opens on the Bulb's own upgrades (%s)" % f.upg_tab)
+			var seen_ids: Array = []
+			for ln: String in f.all_lists():
+				seen_ids.append_array(f.lists[ln])
+			var dup: bool = false
+			for id0: String in seen_ids:
+				if seen_ids.count(id0) > 1:
+					dup = true
+			var missing: Array = s.tile_ids().filter(func(id1: String) -> bool: return not (id1 in seen_ids))
+			check(missing.is_empty() and not dup and seen_ids.size() == s.tile_ids().size(), "every catalog upgrade (%d) sits in exactly one plant page (missing %s)" % [s.tile_ids().size(), str(missing)])
 			s.food = 24
-			f.book_sig = ""
+			bclick(f.upg_cats[0]["btn"])
 			wait = 2
 			step = 16
 		16:
+			check(f.upg_tab == "Hunt" and (f.upg_subs[0]["btn"] as Button).visible and f.upg_subs.map(func(x: Dictionary) -> String: return String(x["list"])) == ["Hunt", "Hold", "Feed"], "the Albie chip shows his Hunt / Hold / Feed pages")
 			shot("3_upgrades")
 			# Right / Left change category; Down moves the pick
 			key(KEY_RIGHT)
 			wait = 2
 			step = 17
 		17:
-			check(f.upg_tab == "Hold", "Right arrow moves to the next category (%s)" % f.upg_tab)
+			check(f.upg_tab == "Hold", "Right arrow moves to the next page (%s)" % f.upg_tab)
 			key(KEY_LEFT)
 			m["p0"] = ""
 			wait = 2
@@ -273,12 +284,80 @@ func _process(_d: float) -> bool:
 			wait = 2
 			step = 27
 		27:
-			check(not f.book_open() and g.paused and g.speed == 1.0, "Esc closes the book and restores the player's pause (on) and speed (x1)")
+			if not m.has("after_plants"):
+				check(not f.book_open() and g.paused and g.speed == 1.0, "Esc closes the book and restores the player's pause (on) and speed (x1)")
+				step = 270
+				wait = 1
+				return false
 			# the Esc tab and the dock Evolve button
 			g.paused = false
 			bclick(f.hb["evolve"])
 			wait = 2
 			step = 28
+		270:
+			# plant upgrades: select Sprout B, U opens on Sprout, buy Hardy Stems once -> B gains HP
+			click_ground(Vector2(m["b"]["pos"]) + Vector2(0, -10))
+			wait = 3
+			step = 271
+		271:
+			key(KEY_U)
+			wait = 3
+			step = 272
+		272:
+			check(g.selected == int(m["b"]["id"]) and f.upg_tab == "Sprout" and f.bw["ltitle"].text == "Sprout Upgrades", "with a Sprout selected, U opens on the Sprout's upgrades")
+			s.food = 30
+			f.upg_pick = "sprout_hardy"
+			f.book_sig = ""
+			f.refresh()
+			m["hp_b"] = float(m["b"]["max_hp"])
+			m["f8"] = s.food
+			m["c8"] = s.upgrade_cost("sprout_hardy")
+			wait = 2
+			step = 273
+		273:
+			check(f.bw["upg_eff_h"].text == "Sprout HP" and f.bw["upg_eff"].text == "8 → 10", "Hardy Stems shows the live stat: '%s' / '%s'" % [f.bw["upg_eff_h"].text, f.bw["upg_eff"].text])
+			bclick(f.bw["confirm"])
+			wait = 2
+			step = 274
+		274:
+			check(s.rank("sprout_hardy") == 1 and absf(float(m["f8"]) - s.food - float(m["c8"])) < 0.01 and is_equal_approx(float(m["b"]["max_hp"]), float(m["hp_b"]) + 2.0) and is_equal_approx(float(s.cfg["plants"]["sprout"]["hp"]), 10.0),
+					"Buy Hardy Stems: charged %d once; the living Sprout's max HP %d -> %d; new Sprouts get 10" % [int(m["c8"]), int(m["hp_b"]), int(m["b"]["max_hp"])])
+			shot("4_plant_upgrades")
+			# Tank page: locked until a Tank has grown, with the reason
+			bclick(f.upg_cats[2]["btn"])
+			wait = 2
+			step = 275
+		275:
+			check(f.upg_tab == "Tank" and f.bw["confirm_l"].text == "Locked" and f.bw["confirm_sub"].text == "Grow a Cactus Tank first" and (f.bw["confirm"] as Button).disabled,
+					"Tank upgrades stay locked until a Cactus Tank has grown ('%s')" % f.bw["confirm_sub"].text)
+			# grow a Tank: the page unlocks, and a purchase reaches every Tank form's damage
+			m["b"]["species"] = "tank"
+			m["b"]["grow"] = 1.0
+			s.food = 40
+			f.book_sig = ""
+			f.upg_pick = "tank_spines"
+			f.refresh()
+			wait = 2
+			step = 276
+		276:
+			check(not (f.bw["confirm"] as Button).disabled, "after a Tank has grown, Tank upgrades unlock ('%s')" % f.bw["confirm_l"].text)
+			m["d0"] = float(s.cfg["plants"]["tank_jaws"]["damage"])
+			key(KEY_ENTER)
+			wait = 2
+			step = 277
+		277:
+			check(s.rank("tank_spines") == 1 and is_equal_approx(float(s.cfg["plants"]["tank_jaws"]["damage"]), float(m["d0"]) + 0.3) and is_equal_approx(float(s.cfg["plants"]["tank"]["damage"]), 0.8 + 0.3),
+					"Spine Coat reaches every Tank form (Thornjaw %.1f -> %.1f)" % [float(m["d0"]), float(s.cfg["plants"]["tank_jaws"]["damage"])])
+			m["b"]["species"] = "sprout"
+			key(KEY_ESCAPE)
+			wait = 2
+			step = 278
+		278:
+			g.paused = false
+			step = 27
+			m["after_plants"] = true
+			wait = 1
+			return false
 		28:
 			check(f.book_open() and f.panel == "evolve", "the dock's Evolve button opens the book on Evolve")
 			bclick(f.bw["esc"])

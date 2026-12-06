@@ -22,7 +22,9 @@ var crossfade: int = 8
 
 
 func _init(anim: Dictionary) -> void:
-	data = anim["vermin"]
+	data = (anim["vermin"] as Dictionary).duplicate()
+	for alias: String in anim.get("vermin_aliases", {}):  # 77.49: drain_rat / drain_beetle reuse the 8D packs at 1:1
+		data[alias] = data[String(anim["vermin_aliases"][alias])]
 	crossfade = int(anim["death_handoff"]["crossfade_ticks"])
 
 

@@ -20,8 +20,12 @@ var last_hit_albi: float = -99.0
 var attack_picks: Dictionary = {}  # clip -> count (randomised Sprout attacks)
 
 
+func anim_path() -> String:
+	return ANIM_DATA
+
+
 func _ready() -> void:
-	anim = JSON.parse_string(FileAccess.get_file_as_string(ANIM_DATA))
+	anim = JSON.parse_string(FileAccess.get_file_as_string(anim_path()))
 	super._ready()
 
 
@@ -32,7 +36,7 @@ func _cfg_v2() -> Dictionary:
 func new_run(inherited: Dictionary) -> void:
 	super.new_run(inherited)
 	if anim.is_empty():
-		anim = JSON.parse_string(FileAccess.get_file_as_string(ANIM_DATA))
+		anim = JSON.parse_string(FileAccess.get_file_as_string(anim_path()))
 	var sd: int = int(OS.get_environment("RT_SEED")) if OS.has_environment("RT_SEED") else int(Time.get_ticks_usec() % 100000)
 	idles = AlbiIdles.new(anim, sd * 7 + 3)
 	vermin = Vermin8D.new(anim)

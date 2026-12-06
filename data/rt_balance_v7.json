@@ -332,11 +332,6 @@
      "roach",
      0.1,
      0.12
-    ],
-    [
-     "big_rat",
-     0.0,
-     0.04
     ]
    ],
    "pair_chance": 0.0
@@ -380,6 +375,7 @@
   "garden_interval_mult": 2.2,
   "garden_max_active_mult": 0.5,
   "_mix_note": "mix rows: [kind, weight at 0 min, weight added per active minute]",
+  "_note_v7": "77.49: big_rat removed from every mix (its old stand-in sprite ran backwards and was scaled off the pixel grid).",
   "b3f": {
    "first_at": 6.0,
    "first_kind": "drain_rat",

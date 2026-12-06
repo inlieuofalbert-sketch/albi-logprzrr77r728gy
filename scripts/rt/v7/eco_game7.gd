@@ -14,6 +14,11 @@ var _spots_cache: Array = []
 var _spots_sig: String = ""
 
 
+
+## 77.49: normalized Rat 8D (same body size in all 8 directions) + drain_rat / drain_beetle on the 8D packs.
+func anim_path() -> String:
+	return "res://data/anim_v7.json"
+
 func _build_ui() -> void:
 	ui = CanvasLayer.new()
 	add_child(ui)

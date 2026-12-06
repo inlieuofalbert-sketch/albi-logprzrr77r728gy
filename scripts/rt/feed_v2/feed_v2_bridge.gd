@@ -26,7 +26,7 @@ func _init(style: String = "vine", native_of: Callable = Callable()) -> void:
 
 
 static func species_of(kind: String) -> String:
-	return "roach" if kind.contains("roach") else "rat"
+	return "roach" if kind.contains("roach") or kind.contains("beetle") else "rat"
 
 
 func hidden_body() -> int:

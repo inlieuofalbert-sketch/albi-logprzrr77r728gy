@@ -1152,6 +1152,14 @@ func load_state(st: Dictionary) -> void:
 		for e: Dictionary in f["enemies"]:
 			if not e.has("aware"):
 				e["aware"] = true  # mobs from older saves were already hunting
+			if String(e["kind"]) == "big_rat":  # 77.49: the big rat is gone; old saves get a plain rat
+				e["kind"] = "rat"
+				e["hp"] = minf(float(e["hp"]), float(cfg["prey"]["rat"]["hp"]))
+				if e.has("radius"):
+					e["radius"] = float(cfg["prey"]["rat"]["radius"])
+		for b: Dictionary in f["bodies"]:
+			if String(b.get("kind", "")) == "big_rat":
+				b["kind"] = "rat"
 		for c: Dictionary in f["plants"]:
 			if not c.has("invested"):
 				c["invested"] = int(cfg["plants"].get(String(c["species"]), {}).get("cost", 0))

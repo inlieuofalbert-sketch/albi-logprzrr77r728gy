@@ -45,6 +45,11 @@ a3=json.loads(json.dumps(d['arrivals']['b2f']))
 a3['_note']='B3F Deep Sewer (77.47): provisional copy of B2F pacing with more beetles; no entry or unlock rule exists yet (review via Shift+3).'
 a3['first_at']=6.0
 a3['mix']=[['drain_rat',1.0,0.0],['drain_beetle',0.6,0.1],['roach',0.3,0.05]]
+# 77.49: the big rat (old scaled stand-in sprite, no 8D art) is removed from every arrival mix
+for fid in d['arrivals']:
+    if isinstance(d['arrivals'][fid], dict) and 'mix' in d['arrivals'][fid]:
+        d['arrivals'][fid]['mix']=[m for m in d['arrivals'][fid]['mix'] if m[0]!='big_rat']
+d['arrivals']['_note_v7']='77.49: big_rat removed from every mix (its old stand-in sprite ran backwards and was scaled off the pixel grid).'
 d['arrivals']['b3f']=a3
 d['floor_labels']={'b1f':'B1F Upper Sewer','b2f':'B2F Old Stone Vault','b3f':'B3F Deep Sewer'}
 d['floor_progression']={'_note':'Defined rule: B1F -> B2F by the hands-off stability check + descend (RtSim2). No rule exists for B2F -> B3F; B3F is reachable only through the debug floor selector (Shift+1/2/3), which marks the run debug.','b1f':'b2f','b2f':None}

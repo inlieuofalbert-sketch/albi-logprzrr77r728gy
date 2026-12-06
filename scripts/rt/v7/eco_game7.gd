@@ -140,7 +140,7 @@ var log_vines: bool = false
 func draw_vine(points: PackedVector2Array) -> void:
 	var s: RtSim7 = s7()
 	if s == null or s.meal.is_empty():
-		super.draw_vine(points)
+		PixelVine.stem(self, points, VINE_DARK, VINE_MID, VINE_HI)
 		return
 	draw_leafy_vine(points, s.meal_travel(), s.meal)
 
@@ -158,8 +158,8 @@ func draw_leafy_vine(points: PackedVector2Array, route: RootvineTravel, state: D
 	if path.is_empty() and phase == "extend":
 		return  # still underground
 	if path.size() >= 2:
-		super.draw_vine(path)
 		_draw_leaves(path)
+		PixelVine.stem(self, path, VINE_DARK, VINE_MID, VINE_HI)
 		_vine_cache[int(state.get("id", -1))] = {"path": path, "hole": hole, "t": sim.t}
 	var forward: Vector2 = (points[-1] - points[-2]).normalized() if points[-1] != points[-2] else Vector2.LEFT
 	if path.size() >= 2 and path[-1] != path[-2]:
@@ -185,8 +185,7 @@ func draw_leafy_vine(points: PackedVector2Array, route: RootvineTravel, state: D
 			(tip + across * side * side_reach + forward * extension).round(),
 			(tip + across * side * (side_reach - pinch) + forward * (extension + 1.6)).round(),
 		])
-		draw_polyline(hook, VINE_DARK, 2.0)
-		draw_polyline(hook, VINE_HI if side < 0.0 else VINE_MID, 1.0)
+		PixelVine.thin(self, hook, VINE_DARK, VINE_HI if side < 0.0 else VINE_MID)
 	if phase == "drag":
 		for i: int in range(3):
 			var age: float = fposmod(float(state.get("drag", 0.0)) + i * 2.3, 7.0) / 7.0
@@ -293,9 +292,7 @@ func _draw_leaf(anchor: Vector2, spread: Vector2, heading: Vector2, size: float,
 	var tip: Vector2 = (base + spread * (6.4 * size) + heading * (2.3 * size)).round()
 	var e1: Vector2 = (base + spread * (3.0 * size) - heading * (2.2 * size)).round()
 	var e2: Vector2 = (base + spread * (3.4 * size) + heading * (3.0 * size)).round()
-	draw_colored_polygon(PackedVector2Array([base, e1, tip, e2]), LEAF_LIGHT if index % 3 == 0 else LEAF_DARK)
-	draw_polyline(PackedVector2Array([base, e1, tip, e2, base]), LEAF_EDGE, 1.0)
-	draw_line(base, base.lerp(tip, 0.74).round(), LEAF_VEIN, 1.0)
+	PixelVine.leaf(self, PackedVector2Array([base, e1, tip, e2]), LEAF_LIGHT if index % 3 == 0 else LEAF_DARK, LEAF_EDGE, LEAF_VEIN)
 
 
 # ---------------- dormant sprouts ----------------
@@ -963,8 +960,8 @@ func _draw_cues(f: Dictionary) -> void:
 		var path: PackedVector2Array = tr.visible_root(tr.reach_distance() * (1.0 - pow(m, 0.76)))
 		_draw_soil_hole(r["hole"])
 		if path.size() >= 2:
-			super.draw_vine(path)
 			_draw_leaves(path)
+			PixelVine.stem(self, path, VINE_DARK, VINE_MID, VINE_HI)
 		if age < 0.22:
 			for sd: float in [-1.0, 1.0]:
 				var q: Vector2 = (Vector2(r["tip"]) + Vector2(sd * (3.0 + age * 20.0), 2.0 + age * 11.0)).round()

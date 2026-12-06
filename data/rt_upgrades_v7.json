@@ -1,5 +1,5 @@
 {
- "_note": "Eco v1 tracks merged into rt_upgrades_v1.json at runtime (RtSim7). 'extend' replaces ranks/costs/values of existing tiles; 'tracks' are new tiles; 'tabs' are new grid tabs. icon = an existing upgrade icon reused (no new art).",
+ "_note": "Eco v1 tracks merged into rt_upgrades_v1.json at runtime (RtSim7). 'extend' replaces ranks/costs/values of existing tiles; 'tracks' are new tiles; 'tabs' are new grid tabs. icon selects the custom PNG / atlas ID (77.53: the seven eco tracks have their own icons; Digestion Speed's upgrade icon is separate from the HUD's digestion_cooldown status icon).",
  "extend": {
   "long_vine": {
    "max": 5,
@@ -56,7 +56,7 @@
     3
    ],
    "fmt": "%d feeding vine(s)",
-   "icon": "quick_pull",
+   "icon": "vine_capacity",
    "why": ""
   },
   "digestion_speed": {
@@ -76,7 +76,7 @@
     0.9
    ],
    "fmt": "Digest %.1f s",
-   "icon": "digestion_cooldown",
+   "icon": "digestion_speed",
    "why": ""
   },
   "attractor": {
@@ -96,7 +96,7 @@
     840
    ],
    "fmt": "Lure radius %d px",
-   "icon": "heart_scent",
+   "icon": "attractor",
    "why": ""
   },
   "spawn_rate": {
@@ -116,7 +116,7 @@
     0.5
    ],
    "fmt": "Arrival every %.1f s",
-   "icon": "spore_attractor",
+   "icon": "spawn_rate",
    "why": ""
   },
   "upkeep_efficiency": {
@@ -134,7 +134,7 @@
     0.7
    ],
    "fmt": "Upkeep x%d%%",
-   "icon": "feeder_roots",
+   "icon": "upkeep_efficiency",
    "why": ""
   },
   "graft_cost": {
@@ -152,7 +152,7 @@
     0.25
    ],
    "fmt": "Graft/Move %d Morsels",
-   "icon": "deep_graft",
+   "icon": "graft_cost",
    "why": ""
   },
   "compost_yield": {
@@ -170,7 +170,7 @@
     0.7
    ],
    "fmt": "Compost returns %d%%",
-   "icon": "storage_bulb",
+   "icon": "compost_yield",
    "why": ""
   }
  },

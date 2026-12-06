@@ -1,0 +1,322 @@
+{
+  "long_vine": {
+    "label": "Snatch Range",
+    "png": "ui/upgrade_grid/icons/long_vine.png",
+    "atlas_rect": [
+      24,
+      48,
+      24,
+      24
+    ]
+  },
+  "quick_chew": {
+    "label": "Quick Chew",
+    "png": "ui/upgrade_grid/icons/quick_chew.png",
+    "atlas_rect": [
+      24,
+      72,
+      24,
+      24
+    ]
+  },
+  "quick_pull": {
+    "label": "Drag Speed",
+    "png": "ui/upgrade_grid/icons/quick_pull.png",
+    "atlas_rect": [
+      96,
+      72,
+      24,
+      24
+    ]
+  },
+  "sharpen_bite": {
+    "label": "Sharpen Bite",
+    "png": "ui/upgrade_grid/icons/sharpen_bite.png",
+    "atlas_rect": [
+      144,
+      96,
+      24,
+      24
+    ]
+  },
+  "quick_jaws": {
+    "label": "Quick Jaws",
+    "png": "ui/upgrade_grid/icons/quick_jaws.png",
+    "atlas_rect": [
+      48,
+      72,
+      24,
+      24
+    ]
+  },
+  "split_husk": {
+    "label": "Split Husk",
+    "png": "ui/upgrade_grid/icons/split_husk.png",
+    "atlas_rect": [
+      168,
+      96,
+      24,
+      24
+    ]
+  },
+  "serrated_teeth": {
+    "label": "Serrated Teeth",
+    "png": "ui/upgrade_grid/icons/serrated_teeth.png",
+    "atlas_rect": [
+      120,
+      96,
+      24,
+      24
+    ]
+  },
+  "crushing_bite": {
+    "label": "Crushing Bite",
+    "png": "ui/upgrade_grid/icons/crushing_bite.png",
+    "atlas_rect": [
+      48,
+      0,
+      24,
+      24
+    ]
+  },
+  "second_snap": {
+    "label": "Second Snap",
+    "png": "ui/upgrade_grid/icons/second_snap.png",
+    "atlas_rect": [
+      72,
+      96,
+      24,
+      24
+    ]
+  },
+  "thicken_rind": {
+    "label": "Thicken Rind",
+    "png": "ui/upgrade_grid/icons/thicken_rind.png",
+    "atlas_rect": [
+      72,
+      120,
+      24,
+      24
+    ]
+  },
+  "heart_scent": {
+    "label": "Heart Scent",
+    "png": "ui/upgrade_grid/icons/heart_scent.png",
+    "atlas_rect": [
+      96,
+      24,
+      24,
+      24
+    ]
+  },
+  "seal_wounds": {
+    "label": "Seal Wounds",
+    "png": "ui/upgrade_grid/icons/seal_wounds.png",
+    "atlas_rect": [
+      48,
+      96,
+      24,
+      24
+    ]
+  },
+  "deep_core": {
+    "label": "Deep Core",
+    "png": "ui/upgrade_grid/icons/deep_core.png",
+    "atlas_rect": [
+      96,
+      0,
+      24,
+      24
+    ]
+  },
+  "bristle_rind": {
+    "label": "Bristle Rind",
+    "png": "ui/upgrade_grid/icons/bristle_rind.png",
+    "atlas_rect": [
+      24,
+      0,
+      24,
+      24
+    ]
+  },
+  "flexible_stalk": {
+    "label": "Flexible Stalk",
+    "png": "ui/upgrade_grid/icons/flexible_stalk.png",
+    "atlas_rect": [
+      48,
+      24,
+      24,
+      24
+    ]
+  },
+  "tough_petals": {
+    "label": "Tough Petals",
+    "png": "ui/upgrade_grid/icons/tough_petals.png",
+    "atlas_rect": [
+      96,
+      120,
+      24,
+      24
+    ]
+  },
+  "fast_germination": {
+    "label": "Fast Germination",
+    "png": "ui/upgrade_grid/icons/fast_germination.png",
+    "atlas_rect": [
+      0,
+      24,
+      24,
+      24
+    ]
+  },
+  "spore_attractor": {
+    "label": "Spore Attractor",
+    "png": "ui/upgrade_grid/icons/spore_attractor.png",
+    "atlas_rect": [
+      0,
+      120,
+      24,
+      24
+    ]
+  },
+  "root_reach": {
+    "label": "Root Reach",
+    "png": "ui/upgrade_grid/icons/root_reach.png",
+    "atlas_rect": [
+      168,
+      72,
+      24,
+      24
+    ]
+  },
+  "feeder_roots": {
+    "label": "Feeder Roots",
+    "png": "ui/upgrade_grid/icons/feeder_roots.png",
+    "atlas_rect": [
+      24,
+      24,
+      24,
+      24
+    ]
+  },
+  "deep_graft": {
+    "label": "Deep Graft",
+    "png": "ui/upgrade_grid/icons/deep_graft.png",
+    "atlas_rect": [
+      120,
+      0,
+      24,
+      24
+    ]
+  },
+  "sap_channels": {
+    "label": "Sap Channels",
+    "png": "ui/upgrade_grid/icons/sap_channels.png",
+    "atlas_rect": [
+      0,
+      96,
+      24,
+      24
+    ]
+  },
+  "cupped_leaves": {
+    "label": "Cupped Leaves",
+    "png": "ui/upgrade_grid/icons/cupped_leaves.png",
+    "atlas_rect": [
+      72,
+      0,
+      24,
+      24
+    ]
+  },
+  "storage_bulb": {
+    "label": "Storage Bulb",
+    "png": "ui/upgrade_grid/icons/storage_bulb.png",
+    "atlas_rect": [
+      24,
+      120,
+      24,
+      24
+    ]
+  },
+  "quick_nursery": {
+    "label": "Quick Nursery",
+    "png": "ui/upgrade_grid/icons/quick_nursery.png",
+    "atlas_rect": [
+      72,
+      72,
+      24,
+      24
+    ]
+  },
+  "vine_capacity": {
+    "label": "Vine Capacity",
+    "png": "ui/upgrade_grid/icons/vine_capacity.png",
+    "atlas_rect": [
+      168,
+      120,
+      24,
+      24
+    ]
+  },
+  "digestion_speed": {
+    "label": "Digestion Speed",
+    "png": "ui/upgrade_grid/icons/digestion_speed.png",
+    "atlas_rect": [
+      0,
+      144,
+      24,
+      24
+    ]
+  },
+  "attractor": {
+    "label": "Attractor",
+    "png": "ui/upgrade_grid/icons/attractor.png",
+    "atlas_rect": [
+      24,
+      144,
+      24,
+      24
+    ]
+  },
+  "spawn_rate": {
+    "label": "Spawn Rate",
+    "png": "ui/upgrade_grid/icons/spawn_rate.png",
+    "atlas_rect": [
+      48,
+      144,
+      24,
+      24
+    ]
+  },
+  "upkeep_efficiency": {
+    "label": "Lean Roots",
+    "png": "ui/upgrade_grid/icons/upkeep_efficiency.png",
+    "atlas_rect": [
+      72,
+      144,
+      24,
+      24
+    ]
+  },
+  "graft_cost": {
+    "label": "Easy Graft",
+    "png": "ui/upgrade_grid/icons/graft_cost.png",
+    "atlas_rect": [
+      96,
+      144,
+      24,
+      24
+    ]
+  },
+  "compost_yield": {
+    "label": "Rich Compost",
+    "png": "ui/upgrade_grid/icons/compost_yield.png",
+    "atlas_rect": [
+      120,
+      144,
+      24,
+      24
+    ]
+  }
+}

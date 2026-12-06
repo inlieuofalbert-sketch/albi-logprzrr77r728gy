@@ -63,19 +63,19 @@ d['floor_labels']={'b1f':'B1F Upper Sewer','b2f':'B2F Old Stone Vault','b3f':'B3
 d['floor_progression']={'_note':'Defined rule: B1F -> B2F by the hands-off stability check + descend (RtSim2). No rule exists for B2F -> B3F; B3F is reachable only through the debug floor selector (Shift+1/2/3), which marks the run debug.','b1f':'b2f','b2f':None}
 json.dump(d,open(R+'data/rt_balance_v7.json','w'),indent=1)
 
-u={"_note":"Eco v1 tracks merged into rt_upgrades_v1.json at runtime (RtSim7). 'extend' replaces ranks/costs/values of existing tiles; 'tracks' are new tiles; 'tabs' are new grid tabs. icon = an existing upgrade icon reused (no new art).",
+u={"_note":"Eco v1 tracks merged into rt_upgrades_v1.json at runtime (RtSim7). 'extend' replaces ranks/costs/values of existing tiles; 'tracks' are new tiles; 'tabs' are new grid tabs. icon selects the custom PNG / atlas ID (77.53: the seven eco tracks have their own icons; Digestion Speed's upgrade icon is separate from the HUD's digestion_cooldown status icon).",
  "extend":{
   "long_vine":{"max":5,"costs":[4,7,11,16,22],"values":[32,48,56,64,72,80],"label":"Snatch Range","description":"Corpse-grab range along the vine's route. The last rank reaches any corpse on the floor."},
   "quick_pull":{"max":5,"costs":[5,8,12,17,23],"values":[72,90,108,126,144,162],"label":"Drag Speed","description":"How fast the rootvine drags a corpse back."}
  },
  "tracks":{
-  "vine_capacity":{"live":True,"max":2,"costs":[10,18],"values":[1,2,3],"fmt":"%d feeding vine(s)","icon":"quick_pull","why":""},
-  "digestion_speed":{"live":True,"max":4,"costs":[5,8,12,17],"values":[2.5,2.0,1.6,1.2,0.9],"fmt":"Digest %.1f s","icon":"digestion_cooldown","why":""},
-  "attractor":{"live":True,"max":4,"costs":[4,7,11,16],"values":[300,400,520,660,840],"fmt":"Lure radius %d px","icon":"heart_scent","why":""},
-  "spawn_rate":{"live":True,"max":4,"costs":[5,8,12,17],"values":[1.0,0.85,0.72,0.6,0.5],"fmt":"Arrival every %.1f s","icon":"spore_attractor","why":""},
-  "upkeep_efficiency":{"live":True,"max":3,"costs":[6,10,15],"values":[1.0,0.9,0.8,0.7],"fmt":"Upkeep x%d%%","icon":"feeder_roots","why":""},
-  "graft_cost":{"live":True,"max":3,"costs":[5,8,12],"values":[1.0,0.75,0.5,0.25],"fmt":"Graft/Move %d Morsels","icon":"deep_graft","why":""},
-  "compost_yield":{"live":True,"max":3,"costs":[5,9,14],"values":[0.4,0.5,0.6,0.7],"fmt":"Compost returns %d%%","icon":"storage_bulb","why":""}
+  "vine_capacity":{"live":True,"max":2,"costs":[10,18],"values":[1,2,3],"fmt":"%d feeding vine(s)","icon":"vine_capacity","why":""},
+  "digestion_speed":{"live":True,"max":4,"costs":[5,8,12,17],"values":[2.5,2.0,1.6,1.2,0.9],"fmt":"Digest %.1f s","icon":"digestion_speed","why":""},
+  "attractor":{"live":True,"max":4,"costs":[4,7,11,16],"values":[300,400,520,660,840],"fmt":"Lure radius %d px","icon":"attractor","why":""},
+  "spawn_rate":{"live":True,"max":4,"costs":[5,8,12,17],"values":[1.0,0.85,0.72,0.6,0.5],"fmt":"Arrival every %.1f s","icon":"spawn_rate","why":""},
+  "upkeep_efficiency":{"live":True,"max":3,"costs":[6,10,15],"values":[1.0,0.9,0.8,0.7],"fmt":"Upkeep x%d%%","icon":"upkeep_efficiency","why":""},
+  "graft_cost":{"live":True,"max":3,"costs":[5,8,12],"values":[1.0,0.75,0.5,0.25],"fmt":"Graft/Move %d Morsels","icon":"graft_cost","why":""},
+  "compost_yield":{"live":True,"max":3,"costs":[5,9,14],"values":[0.4,0.5,0.6,0.7],"fmt":"Compost returns %d%%","icon":"compost_yield","why":""}
  },
  "tabs":{
   "Feed":[

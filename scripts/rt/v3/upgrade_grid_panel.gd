@@ -118,18 +118,7 @@ func _build() -> void:
 	close.size = Vector2(14, 12)
 	close.tooltip_text = "Close (U)"
 	close.pressed.connect(func() -> void: game.toggle_upgrades(false))
-	for i in TABS.size():
-		var name: String = TABS[i]
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.text = ""
-		add_child(b)
-		b.position = Vector2(6 + i * 69, 17)
-		b.size = Vector2(66, 15)
-		b.pressed.connect(func() -> void: open_tab(name))
-		_tex(b, icon(name.to_lower() + "_tab"), Rect2(4, 1.5, 12, 12))
-		_lbl(b, name.to_upper(), CREAM, 8, Vector2(20, 1))
-		tab_btns[name] = b
+	_build_tabs(TABS)
 	for k in 9:
 		var t := Button.new()
 		t.focus_mode = Control.FOCUS_NONE
@@ -165,6 +154,43 @@ func _build() -> void:
 	buy_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 	buy_btn.pressed.connect(buy_selected)
 	open_tab("Hunt")
+
+
+## Tab buttons for the sim's grid (Hunt / Hold / Grow; eco v1 adds Feed and Tend). Three tabs keep the original
+## 66 px layout; more tabs share the same 207 px row.
+func _build_tabs(names: Array) -> void:
+	for b: Button in tab_btns.values():
+		b.queue_free()
+	tab_btns.clear()
+	var w: float = 66.0 if names.size() <= 3 else floorf((207.0 - 2.0 * (names.size() - 1)) / names.size())
+	for i in names.size():
+		var name: String = names[i]
+		var b := Button.new()
+		b.focus_mode = Control.FOCUS_NONE
+		b.text = ""
+		add_child(b)
+		b.position = Vector2(6 + i * (w + (3.0 if names.size() <= 3 else 2.0)), 17)
+		b.size = Vector2(w, 15)
+		b.pressed.connect(func() -> void: open_tab(name))
+		var ti: Texture2D = icon(name.to_lower() + "_tab")
+		if names.size() <= 3:
+			_tex(b, ti, Rect2(4, 1.5, 12, 12))
+			_lbl(b, name.to_upper(), CREAM, 8, Vector2(20, 1))
+		else:
+			_lbl(b, name.to_upper(), CREAM, 7, Vector2(5, 2))
+		tab_btns[name] = b
+
+
+func _tab_names() -> Array:
+	var s: RtSim3 = sim3()
+	return s.grid.keys() if s != null else TABS
+
+
+func _icon_for(id: String) -> Texture2D:
+	var s: RtSim3 = sim3()
+	if s != null and s.has_method("icon_id"):
+		return icon(s.icon_id(id))
+	return icon(id)
 
 
 func sim3() -> RtSim3:
@@ -216,7 +242,9 @@ func refresh() -> void:
 	if sig == _sig:
 		return
 	_sig = sig
-	for name: String in TABS:
+	if _tab_names() != tab_btns.keys():
+		_build_tabs(_tab_names())
+	for name: String in tab_btns.keys():
 		var b: Button = tab_btns[name]
 		_skin_button(b, "tab_active" if name == tab else "tab_inactive")
 	var nodes: Array = s.grid[tab]
@@ -237,7 +265,7 @@ func refresh() -> void:
 		if id == selected:
 			skin = "selected"
 		_skin_button(b2, skin)
-		(tt["icon"] as TextureRect).texture = icon(id)
+		(tt["icon"] as TextureRect).texture = _icon_for(id)
 		(tt["icon"] as TextureRect).modulate = Color(1, 1, 1) if kind in ["ok", "owned", "unaffordable"] else Color(0.55, 0.6, 0.6)
 		(tt["name"] as Label).text = String(n["label"]).to_upper()
 		var r: int = s.rank(id)
@@ -267,7 +295,7 @@ func refresh() -> void:
 	var sel: Dictionary = s.tile(selected)
 	var st2: Dictionary = s.buy_state(selected)
 	var u: Dictionary = s.upg[selected]
-	card_icon.texture = icon(selected)
+	card_icon.texture = _icon_for(selected)
 	card_name.text = String(sel["label"]).to_upper()
 	var r2: int = s.rank(selected)
 	card_rank.text = "RANK %d/%d" % [r2, int(u["max"])] + ("  /  NOT IN GAME YET" if not bool(u["live"]) else "")

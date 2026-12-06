@@ -1,0 +1,1107 @@
+class_name RtSim7
+extends RtSim5
+## B1F eco v1 (catalog 77.46, branch b1f-eco-v1): RtSim5 (rootvine + Feed A/B v2 profiles) plus
+##  - one authoritative walkable floor per floor (boundary.<floor>, native px). Every ground-mob position change
+##    on a bounded floor goes through _legal_move (swept, sub-stepped, slides along edges); spawns use listed
+##    spawn spots where the whole footprint fits and nobody stands, and wait when all are busy.
+##  - B1F vermin spawn wandering; they commit to the normal targeting once inside Albi's attraction radius
+##    (Attractor), when hurt, or near a plant. Spawn Rate scales the arrival interval.
+##  - feeding vines 1 -> 3 (hard cap, one per socket). Extra vines fetch corpses and park them at their socket
+##    while the mouth is busy; the mouth eats one at a time and pays only at the profile's prey-clear tick.
+##  - Snatch Range (Long Vine, 6 ranks to map-wide), Drag Speed (Quick Pull, 6 ranks), Digestion Speed.
+##  - sprout upkeep (dormancy until paid), Graft / Move cost track + refund, Compost (Sell needs a market).
+## The two stand-in rubble walls of the rootvine prototype are gone (rootvine.nav.b1f uses the boundary).
+
+const DATA_V7: String = "res://data/rt_balance_v7.json"
+const UPG_V7: String = "res://data/rt_upgrades_v7.json"
+
+var fetches: Array = []  # extra vines: {id, kind, sock, path, reach, phase extend|grip|drag|wait, ext, drag, grip_t}
+var upkeep_left: float = 0.0
+var upg7: Dictionary = {}
+var _busy_socks: Array = []
+var _fetch_look: float = 0.0
+var move_log: Array = []  # tests: {t, id, why} whenever a move was clipped by the boundary
+var bounds: Dictionary = {}  # floor id -> PackedVector2Array (native)
+
+
+func _init(balance: Dictionary = {}, seed: int = 1, inherited: Dictionary = {}) -> void:
+	super._init(balance if not balance.is_empty() else _load(DATA_V7), seed, inherited)
+	_merge_tracks()
+	if inherited.has("ranks"):
+		for id: String in inherited["ranks"]:
+			if ranks.has(id):
+				ranks[id] = int(inherited["ranks"][id])
+	_apply_upgrades(false)
+	upkeep_left = float(cfg["upkeep"]["first_due"])
+	for k: String in ["deferred_spawns", "boundary_clips", "upkeep_paid", "upkeep_missed", "composted", "compost_return", "graft_refunds", "fetches", "promoted"]:
+		stats[k] = 0
+	for f: Dictionary in floors:
+		_snap_floor(f)
+
+
+func _merge_tracks() -> void:
+	upg7 = _load(UPG_V7)
+	for id: String in upg7["extend"]:
+		var x: Dictionary = upg7["extend"][id]
+		for k: String in ["max", "costs", "values"]:
+			upg[id][k] = x[k]
+		var t0: Dictionary = tile(id)
+		t0["label"] = x["label"]
+		t0["description"] = x["description"]
+	for id: String in upg7["tracks"]:
+		upg[id] = (upg7["tracks"][id] as Dictionary).duplicate(true)
+	for tab: String in upg7["tabs"]:
+		grid[tab] = (upg7["tabs"][tab] as Array).duplicate(true)
+		for n: Dictionary in grid[tab]:
+			if not ranks.has(n["id"]):
+				ranks[n["id"]] = 0
+
+
+func tile_ids() -> Array:
+	var out: Array = []
+	for tab: String in grid.keys():
+		for n: Dictionary in grid[tab]:
+			out.append(n["id"])
+	return out
+
+
+func tile(id: String) -> Dictionary:
+	for tab: String in grid.keys():
+		for n: Dictionary in grid[tab]:
+			if n["id"] == id:
+				return n
+	return {}
+
+
+func tabs() -> Array:
+	return grid.keys()
+
+
+func icon_id(id: String) -> String:
+	return String(upg.get(id, {}).get("icon", id))
+
+
+# ======================= values from ranks =======================
+
+func _v(id: String) -> float:
+	return sheet(id, rank(id)) if upg.has(id) else 0.0
+
+
+func vine_capacity() -> int:
+	return mini(int(cfg["vines"]["hard_cap"]), int(_v("vine_capacity")) if upg.has("vine_capacity") else 1)
+
+
+func attraction_radius(r: int = -1) -> float:
+	var a: Array = cfg["vermin"]["attraction_by_rank"]
+	return float(a[clampi(rank("attractor") if r < 0 else r, 0, a.size() - 1)])
+
+
+func spawn_mult(r: int = -1) -> float:
+	var a: Array = cfg["spawn_rate"]["interval_mult_by_rank"]
+	return float(a[clampi(rank("spawn_rate") if r < 0 else r, 0, a.size() - 1)])
+
+
+func digest_time(r: int = -1) -> float:
+	var a: Array = cfg["digestion"]["time_by_rank"]
+	return float(a[clampi(rank("digestion_speed") if r < 0 else r, 0, a.size() - 1)])
+
+
+func upkeep_mult(r: int = -1) -> float:
+	var a: Array = cfg["upkeep"]["efficiency_by_rank"]
+	return float(a[clampi(rank("upkeep_efficiency") if r < 0 else r, 0, a.size() - 1)])
+
+
+func graft_mult(r: int = -1) -> float:
+	var a: Array = cfg["graft"]["cost_mult_by_rank"]
+	return float(a[clampi(rank("graft_cost") if r < 0 else r, 0, a.size() - 1)])
+
+
+func compost_yield(r: int = -1) -> float:
+	var a: Array = cfg["compost"]["yield_by_rank"]
+	return float(a[clampi(rank("compost_yield") if r < 0 else r, 0, a.size() - 1)])
+
+
+func _apply_upgrades(on_buy: bool, bought: String = "") -> void:
+	super._apply_upgrades(on_buy, bought)
+	if cfg0.is_empty() or not cfg.has("digestion"):
+		return
+	cfg["feed"]["digest_time"] = digest_time()
+
+
+func effect_text(id: String, at_rank: int = -1) -> String:
+	var r: int = rank(id) if at_rank < 0 else at_rank
+	match id:
+		"vine_capacity":
+			var n: int = mini(int(cfg["vines"]["hard_cap"]), int(sheet(id, r)))
+			return "%d feeding vine%s" % [n, "" if n == 1 else "s"]
+		"digestion_speed":
+			return "Digest %.1f s" % digest_time(r)
+		"attractor":
+			return "Lure radius %d px" % roundi(attraction_radius(r) / 4.0)
+		"spawn_rate":
+			var a: Dictionary = cfg["arrivals"][fl()["id"]] if cfg["arrivals"].has(fl()["id"]) else cfg["arrivals"]["b1f"]
+			return "Arrivals every %.1f s (min %.1f)" % [float(a["interval_start"]) * spawn_mult(r), float(a["interval_min"]) * spawn_mult(r)]
+		"upkeep_efficiency":
+			return "Upkeep x%d%%" % roundi(upkeep_mult(r) * 100.0)
+		"graft_cost":
+			return "Graft/Move %d Morsels" % graft_price(r)
+		"compost_yield":
+			return "Compost returns %d%%" % roundi(compost_yield(r) * 100.0)
+	return super.effect_text(id, at_rank)
+
+
+func buy_state(id: String) -> Dictionary:
+	var st: Dictionary = super.buy_state(id)
+	if id == "vine_capacity" and st["kind"] == "ok" and int(sheet(id, rank(id) + 1)) > int(cfg["vines"]["hard_cap"]):
+		return {"kind": "owned", "why": "Three feeding vines is the hard cap."}
+	return st
+
+
+func unlocked(req: String) -> bool:
+	if upg.has(req) and upg7.get("tracks", {}).has(req):
+		return rank(req) > 0
+	return super.unlocked(req)
+
+
+# ======================= walkable boundary =======================
+
+func boundary(f: Dictionary) -> PackedVector2Array:
+	var id: String = f["id"]
+	if bounds.has(id):
+		return bounds[id]
+	var pts := PackedVector2Array()
+	if cfg["boundary"].has(id):
+		for q: Array in cfg["boundary"][id]:
+			pts.append(Vector2(q[0], q[1]))
+	bounds[id] = pts
+	return pts
+
+
+func bounded(f: Dictionary) -> bool:
+	return boundary(f).size() >= 3
+
+
+## Footprint radii in native px for a ground radius.
+func footprint(radius: float) -> Vector2:
+	var rx: float = radius * float(cfg["boundary"]["footprint_scale"]) / 4.0
+	return Vector2(rx, rx * 0.766)
+
+
+func fits(f: Dictionary, g: Vector2, radius: float) -> bool:
+	var poly: PackedVector2Array = boundary(f)
+	if poly.size() < 3:
+		return true
+	var c: Vector2 = native_of(g)
+	if not Geometry2D.is_point_in_polygon(c, poly):
+		return false
+	var fp: Vector2 = footprint(radius)
+	for k in 12:
+		var a: float = k * TAU / 12.0
+		if not Geometry2D.is_point_in_polygon(c + Vector2(cos(a) * fp.x, sin(a) * fp.y), poly):
+			return false
+	return true
+
+
+## Swept move: sub-steps of at most substep_px native px; each sub-step must keep the whole footprint legal,
+## else it slides along one axis, else it stops. Returns the distance actually moved (ground units).
+func _legal_move(f: Dictionary, e: Dictionary, delta: Vector2) -> float:
+	if delta == Vector2.ZERO:
+		return 0.0
+	var start: Vector2 = e["pos"]
+	if not bounded(f):
+		e["pos"] = start + delta
+		return delta.length()
+	var r: float = float(e["radius"])
+	var nd: Vector2 = Vector2(delta.x / 4.0, delta.y * 0.766 / 4.0)
+	var n: int = maxi(1, ceili(nd.length() / float(cfg["boundary"]["substep_px"])))
+	var stepv: Vector2 = delta / float(n)
+	var p: Vector2 = start
+	var clipped: bool = false
+	for i in n:
+		if fits(f, p + stepv, r):
+			p += stepv
+		elif fits(f, p + Vector2(stepv.x, 0), r):
+			p += Vector2(stepv.x, 0)
+			clipped = true
+		elif fits(f, p + Vector2(0, stepv.y), r):
+			p += Vector2(0, stepv.y)
+			clipped = true
+		else:
+			clipped = true
+			break
+	e["pos"] = p
+	if clipped:
+		stats["boundary_clips"] = int(stats["boundary_clips"]) + 1
+	return p.distance_to(start)
+
+
+## Nearest legal point for a footprint (old saves, test drops): spiral search in native px.
+func nearest_legal(f: Dictionary, g: Vector2, radius: float) -> Vector2:
+	if fits(f, g, radius):
+		return g
+	var c: Vector2 = native_of(g)
+	for ring in range(1, 160):
+		for k in 24:
+			var a: float = k * TAU / 24.0
+			var q: Vector2 = native_to_ground(c + Vector2(cos(a), sin(a)) * ring)
+			if fits(f, q, radius):
+				return q
+	return f["heart"]
+
+
+func _snap_floor(f: Dictionary) -> void:
+	if not bounded(f):
+		return
+	for e: Dictionary in f["enemies"]:
+		if not fits(f, e["pos"], float(e["radius"])):
+			e["pos"] = nearest_legal(f, e["pos"], float(e["radius"]))
+	for b: Dictionary in f["bodies"]:
+		if not b["claimed"] and not Geometry2D.is_point_in_polygon(native_of(b["pos"]), boundary(f)):
+			b["pos"] = nearest_legal(f, b["pos"], float(cfg["prey"][b["kind"]]["radius"]))
+
+
+func spawn_spots(f: Dictionary) -> Array:
+	var out: Array = []
+	for q: Array in cfg["boundary"].get("spawn_spots_" + String(f["id"]), []):
+		out.append(native_to_ground(Vector2(q[0], q[1])))
+	return out
+
+
+## A free legal spot for this kind ({} -> Vector2.INF when every spot is taken).
+func free_spot(f: Dictionary, kind: String, side: int) -> Vector2:
+	var r: float = float(cfg["prey"][kind]["radius"])
+	var clear: float = float(cfg["boundary"]["spawn_clearance"])
+	var cands: Array = []
+	for g: Vector2 in spawn_spots(f):
+		if side == 0 and g.x > float(f["heart"].x):
+			continue
+		if side == 1 and g.x < float(f["heart"].x):
+			continue
+		if not fits(f, g, r):
+			continue
+		var busy: bool = false
+		for e: Dictionary in f["enemies"]:
+			if g.distance_to(e["pos"]) < (r + float(e["radius"])) * clear:
+				busy = true
+				break
+		if not busy:
+			for c: Dictionary in f["plants"]:
+				if g.distance_to(c["pos"]) < r + float(cfg["creep"]["footprint"]):
+					busy = true
+					break
+		if not busy:
+			cands.append(g)
+	if cands.is_empty():
+		return Vector2.INF
+	return cands[spawn_rng.randi() % cands.size()]
+
+
+func _spawn2(f: Dictionary, kind: String, side: int) -> Dictionary:
+	if not bounded(f):
+		return super._spawn2(f, kind, side)
+	var at: Vector2 = free_spot(f, kind, side if side in [0, 1] else -1)
+	if at == Vector2.INF:
+		at = free_spot(f, kind, -1)
+	if at == Vector2.INF:
+		stats["deferred_spawns"] = int(stats["deferred_spawns"]) + 1
+		return {}
+	var e: Dictionary = super._spawn2(f, kind, side)
+	e["pos"] = at
+	e["wander"] = _wanders(f)
+	e["aware"] = not e["wander"]
+	events[-1]["pos"] = at
+	return e
+
+
+func _wanders(f: Dictionary) -> bool:
+	return String(f["id"]) in cfg["vermin"]["floors"]
+
+
+## Tests / capture harness: one prey at an exact spot, pushed onto legal floor if needed.
+func spawn_at(kind: String, pos: Vector2) -> Dictionary:
+	var f: Dictionary = fl()
+	var e: Dictionary = super._spawn2(f, kind, 0)
+	e["pos"] = nearest_legal(f, pos, float(e["radius"])) if bounded(f) else pos
+	e["wander"] = _wanders(f)
+	e["aware"] = not e["wander"]
+	return e
+
+
+func arrival_params(f: Dictionary) -> Dictionary:
+	var p: Dictionary = super.arrival_params(f)
+	p["interval"] = float(p["interval"]) * spawn_mult()
+	return p
+
+
+## RtSim2 arrivals with deferral: an arrival that finds no free legal spot waits retry_deferred and tries again
+## (the interval is not consumed). Same pacing otherwise.
+func _arrivals(f: Dictionary, dt: float, active: bool) -> void:
+	if not bounded(f):
+		super._arrivals(f, dt, active)
+		return
+	var a: Dictionary = cfg["arrivals"][f["id"]]
+	var p: Dictionary = arrival_params(f)
+	var retry: float = float(cfg["boundary"]["retry_deferred"])
+	if float(f["pair_pending"]) >= 0.0:
+		f["pair_pending"] = float(f["pair_pending"]) - dt
+		if f["pair_pending"] < 0.0:
+			if f["enemies"].size() < int(p["cap"]) and _spawn2(f, _pick_kind(f), int(f.get("pair_side", -1))).is_empty():
+				f["pair_pending"] = retry
+				return
+			f["pair_pending"] = -1.0
+	if not f["first_done"]:
+		f["next_arrival"] = float(f["next_arrival"]) - dt
+		if f["next_arrival"] <= 0.0:
+			if _spawn2(f, String(a["first_kind"]), -1).is_empty():
+				f["next_arrival"] = retry
+				return
+			f["first_done"] = true
+			f["next_arrival"] = float(a["hold_until_first_meal"]) if float(a["hold_until_first_meal"]) > 0.0 else float(p["interval"])
+			f["hold_first"] = float(a["hold_until_first_meal"]) > 0.0
+		return
+	if f.get("hold_first", false):
+		f["next_arrival"] = float(f["next_arrival"]) - dt
+		if int(seen["meals"]) >= 1 or f["next_arrival"] <= 0.0:
+			f["hold_first"] = false
+			f["next_arrival"] = float(p["interval"]) * 0.6
+		return
+	f["next_arrival"] = float(f["next_arrival"]) - dt
+	if f["next_arrival"] > 0.0:
+		return
+	if f["enemies"].size() >= int(p["cap"]):
+		f["next_arrival"] = 0.25
+		return
+	var side: int = spawn_rng.randi() % 2
+	if _spawn2(f, _pick_kind(f), side).is_empty():
+		f["next_arrival"] = retry
+		return
+	f["next_arrival"] = float(p["interval"]) * spawn_rng.randf_range(0.8, 1.2)
+	if spawn_rng.randf() < float(a["pair_chance"]):
+		f["pair_pending"] = float(a.get("pair_gap", 0.6))
+		f["pair_side"] = 1 - side
+
+
+# ======================= vermin: wander, notice, move =======================
+
+func _hurt(f: Dictionary, e: Dictionary, dmg: float, by: String) -> void:
+	if dmg > 0.0 and f["enemies"].has(e) and not bool(e.get("aware", true)):
+		e["aware"] = true
+		e["noticed"] = "hurt"
+		events.append({"fx": "notice", "id": e["id"], "why": "hurt", "pos": e["pos"]})
+	super._hurt(f, e, dmg, by)
+
+
+func _notice(f: Dictionary, e: Dictionary) -> String:
+	var h: Dictionary = local_heart(f)
+	if not h.is_empty() and (e["pos"] as Vector2).distance_to(h["pos"]) <= attraction_radius():
+		return "lure"
+	var pn: float = float(cfg["vermin"]["plant_notice"])
+	for c: Dictionary in f["plants"]:
+		for end: Dictionary in plant_ends(c):
+			if (e["pos"] as Vector2).distance_to(end["pos"]) <= pn:
+				return "plant"
+	return ""
+
+
+func _wander_target(f: Dictionary, e: Dictionary) -> Vector2:
+	var ws: Array = cfg["vermin"]["wander_step"]
+	for k in 10:
+		var a: float = spawn_rng.randf() * TAU
+		var d: float = spawn_rng.randf_range(float(ws[0]), float(ws[1]))
+		var g: Vector2 = (e["pos"] as Vector2) + Vector2(cos(a), sin(a)) * d
+		g += (Vector2(f["heart"]) - g) * float(vm_drift())  # sewer drift: wandering slowly trends toward the middle
+		if fits(f, g, float(e["radius"])):
+			return g
+	return e["pos"]
+
+
+func vm_drift() -> float:
+	return float(cfg["vermin"].get("drift_to_heart", 0.0))
+
+
+func _move_enemies2(f: Dictionary, dt: float, active: bool) -> void:
+	if not bounded(f):
+		super._move_enemies2(f, dt, active)
+		return
+	var vm: Dictionary = cfg["vermin"]
+	for e: Dictionary in f["enemies"].duplicate():
+		if not f["enemies"].has(e):
+			continue
+		if not fits(f, e["pos"], float(e["radius"])):
+			e["pos"] = nearest_legal(f, e["pos"], float(e["radius"]))
+		if e.has("path_to"):
+			var d: Vector2 = Vector2(e["path_to"]) - e["pos"]
+			var full: bool = d.length() <= float(e["speed"]) * dt
+			_legal_move(f, e, d if full else d.normalized() * float(e["speed"]) * dt)
+			if full or (e["pos"] as Vector2).distance_to(e["path_to"]) < 0.5:
+				e.erase("path_to")
+			continue
+		if not bool(e.get("aware", true)):
+			var why: String = _notice(f, e)
+			if why != "":
+				e["aware"] = true
+				e["noticed"] = why
+				events.append({"fx": "notice", "id": e["id"], "why": why, "pos": e["pos"]})
+			else:
+				_wander_step(f, e, dt, vm)
+				continue
+		_engaged_step(f, e, dt)
+
+
+func _wander_step(f: Dictionary, e: Dictionary, dt: float, vm: Dictionary) -> void:
+	if float(e.get("pause", 0.0)) > 0.0:
+		e["pause"] = float(e["pause"]) - dt
+		return
+	if not e.has("wto"):
+		e["wto"] = _wander_target(f, e)
+		e["stuck"] = 0.0
+	var to: Vector2 = Vector2(e["wto"]) - e["pos"]
+	var spd: float = float(e["speed"]) * float(vm["wander_speed_mult"])
+	if to.length() <= spd * dt:
+		_legal_move(f, e, to)
+		e.erase("wto")
+		var pz: Array = vm["wander_pause"]
+		e["pause"] = spawn_rng.randf_range(float(pz[0]), float(pz[1]))
+		return
+	var want: float = spd * dt
+	var moved: float = _legal_move(f, e, to.normalized() * want)
+	if absf(to.x) > 1.0:
+		e["facing"] = signf(to.x)
+	e["stuck"] = float(e.get("stuck", 0.0)) + (dt if moved < want * 0.3 else -dt)
+	e["stuck"] = maxf(0.0, float(e["stuck"]))
+	if float(e["stuck"]) >= float(vm["stuck_repick"]):
+		e.erase("wto")
+
+
+## RtSim2's engaged movement and attack, with every position change through _legal_move. Contact uses the same
+## tolerance as the attack check, so a mob that arrives at its stop distance bites (fixes the v6a stall).
+func _engaged_step(f: Dictionary, e: Dictionary, dt: float) -> void:
+	var tg: Dictionary = _resolve_target(f, e["tgt"])
+	e["retarget"] = float(e["retarget"]) - dt
+	var stop: float = float(tg.get("radius", 0.0)) + float(e["radius"]) * 0.6
+	var in_contact: bool = not tg.is_empty() and e["pos"].distance_to(tg["pos"]) <= stop + 0.5
+	if tg.is_empty() or (not in_contact and float(e["retarget"]) <= 0.0) or e.get("bit", false):
+		e["bit"] = false
+		var nt: Dictionary = _choose_target(f, e)
+		e["retarget"] = float(cfg["aggro"]["retarget_every"])
+		if not nt.is_empty() and (tg.is_empty() or nt["kind"] != tg["kind"] or nt.get("id", -1) != tg.get("id", -1)):
+			if nt["kind"] == "plant":
+				events.append({"fx": "threat", "floor": f["id"], "id": nt["id"], "pos": nt["pos"], "enemy": e["id"]})
+			elif tg.get("kind", "") == "plant":
+				events.append({"fx": "threat_back", "floor": f["id"], "enemy": e["id"], "pos": nt["pos"]})
+		tg = nt
+		e["tgt"] = nt
+	if tg.is_empty():
+		return
+	var to: Vector2 = tg["pos"] - e["pos"]
+	stop = float(tg["radius"]) + float(e["radius"]) * 0.6
+	var spd: float = float(e["speed"]) * (float(cfg["plants"]["tank_hook"]["pin_slow"]) if float(e["pinned"]) > 0.0 else 1.0)
+	e["pinned"] = maxf(0.0, float(e["pinned"]) - dt)
+	var reach: bool = to.length() <= stop + 0.5
+	if not reach:
+		var stepv: Vector2 = to.normalized() * spd * dt
+		if stepv.length() > to.length() - stop:
+			stepv = to.normalized() * maxf(0.0, to.length() - stop)
+		var moved: float = _legal_move(f, e, stepv)
+		if absf(to.x) > 1.0:
+			e["facing"] = signf(to.x)
+		e["timer"] = minf(float(e["timer"]), 0.3)
+		# blocked by the boundary short of contact (target pressed against an edge): treat as contact once close
+		if not (moved < stepv.length() * 0.2 and (e["pos"] as Vector2).distance_to(tg["pos"]) <= stop + 24.0):
+			return
+	if not e["reached"] and tg["kind"] == "heart":
+		e["reached"] = true
+		stats["reached_albi"] += 1
+	e["timer"] = float(e["timer"]) - dt
+	if e["timer"] > 0.0:
+		return
+	e["timer"] = float(e["cooldown"])
+	e["bit"] = true
+	_engage(f)
+	match String(tg["kind"]):
+		"heart":
+			albi["hp"] = float(albi["hp"]) - _albi_damage_from(f, e)
+			stats["albi_hits_taken"] += 1
+			events.append({"fx": "hit_albi", "pos": e["pos"]})
+		"heartbud":
+			var hb: Dictionary = f["heartbud"]
+			hb["hp"] = maxf(0.0, float(hb["hp"]) - _heartbud_damage_from(f, e))
+			events.append({"fx": "hit_heartbud", "floor": f["id"], "pos": f["heart"], "hp": hb["hp"]})
+			if float(hb["hp"]) <= 0.0:
+				_heartbud_lost(f)
+		"plant":
+			var c: Dictionary = plant_by_id(f, int(tg["id"]))
+			if not c.is_empty():
+				c["hp"] = float(c["hp"]) - float(e["damage"])
+				events.append({"fx": "hit_plant", "pos": tg["pos"], "id": c["id"], "floor": f["id"]})
+				if c["hp"] <= 0.0:
+					_plant_dies(f, c)
+
+
+# ======================= rootvine navigation over the boundary =======================
+
+func nav_for(f: Dictionary) -> AStarGrid2D:
+	var id: String = f["id"]
+	if navs.has(id):
+		return navs[id]
+	var nd: Dictionary = rv()["nav"].get(id, rv()["nav"]["b1f"])
+	if not bool(nd.get("use_boundary", false)) or not bounded(f):
+		return super.nav_for(f)
+	var gs: int = int(rv()["grid"])
+	var a := AStarGrid2D.new()
+	a.region = Rect2i(0, 0, 480 / gs + 1, 270 / gs + 1)
+	a.cell_size = Vector2(gs, gs)
+	a.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	a.update()
+	var poly: PackedVector2Array = boundary(f)
+	for x in range(a.region.size.x):
+		for y in range(a.region.size.y):
+			if not Geometry2D.is_point_in_polygon(Vector2(x * gs, y * gs), poly):
+				a.set_point_solid(Vector2i(x, y))
+	navs[id] = a
+	return a
+
+
+## Route target for a corpse: its own grid point, or the nearest open one when it lies on a solid cell
+## (a corpse at the very edge of the legal floor).
+func route_to(f: Dictionary, corpse_n: Vector2, sock: String) -> PackedVector2Array:
+	var p: PackedVector2Array = super.route_to(f, corpse_n, sock)
+	if not p.is_empty() or not bounded(f):
+		return p
+	var a: AStarGrid2D = nav_for(f)
+	var gs: float = float(rv()["grid"])
+	var c := Vector2i((corpse_n / gs).round())
+	for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+		var q: Vector2i = c + d
+		if a.is_in_boundsv(q) and not a.is_point_solid(q):
+			var p2: PackedVector2Array = super.route_to(f, Vector2(q) * gs, sock)
+			if not p2.is_empty():
+				p2.append(corpse_n)
+				return p2
+	return p
+
+
+func walls(f: Dictionary) -> Array:
+	return []
+
+
+# ======================= feeding vines =======================
+
+func vines_busy() -> int:
+	return (0 if meal.is_empty() else 1) + fetches.size()
+
+
+func best_route(f: Dictionary, b: Dictionary) -> Dictionary:
+	if _busy_socks.is_empty() or force_socket != "":
+		return super.best_route(f, b)
+	var keep: String = force_socket
+	var best: Dictionary = {}
+	for sock: String in SOCKETS:
+		if sock in _busy_socks:
+			continue
+		force_socket = sock
+		var r: Dictionary = super.best_route(f, b)
+		if not r.is_empty() and (best.is_empty() or float(r["reach"]) < float(best["reach"])):
+			best = r
+	force_socket = keep
+	if not best.is_empty():
+		b["rv"] = "ok"
+		b["rv_sock"] = best["sock"]
+		b["rv_reach"] = best["reach"]
+	return best
+
+
+func _socks_in_use() -> Array:
+	var out: Array = []
+	if not meal.is_empty():
+		out.append(String(meal["sock"]))
+	for fe: Dictionary in fetches:
+		out.append(String(fe["sock"]))
+	return out
+
+
+func _albi_act(f: Dictionary, dt: float) -> void:
+	_busy_socks = _socks_in_use()
+	super._albi_act(f, dt)
+	_busy_socks = []
+	if int(albi["target"]) >= 0:
+		return  # a bite holds every vine
+	_advance_fetches(f, dt)
+	_fetch_look -= dt
+	if _fetch_look > 0.0:
+		return
+	_fetch_look = float(rv()["retarget_every"])
+	# the first vine belongs to the mouth (RtSim5's claim); extra vines fetch while the mouth is busy
+	var mouth_busy: bool = not meal.is_empty() or digest_left > 0.0
+	if mouth_busy and fetches.size() < vine_capacity() - 1:
+		_claim_fetch(f)
+
+
+func _try_claim(f: Dictionary) -> void:
+	for fe: Dictionary in fetches:
+		if String(fe["phase"]) == "wait":
+			_promote(f, fe)
+			return
+	_busy_socks = _socks_in_use()
+	super._try_claim(f)
+	_busy_socks = []
+
+
+func _promote(f: Dictionary, fe: Dictionary) -> void:
+	fetches.erase(fe)
+	var sock: String = fe["sock"]
+	var s: Vector2 = socket_native(sock)
+	var g: Vector2 = stage_native(sock)
+	meal = {"id": int(fe["id"]), "kind": fe["kind"], "sock": sock, "path": [[s.x, s.y], [g.x, g.y]], "reach": float(fe["reach"]),
+			"phase": "local", "tick": 0, "ext": 0.0, "drag": 0.0, "grip_t": 0.0, "variant": resolve_variant(String(fe["kind"]), sock),
+			"bite_hold": 0, "held": false, "fetched": true}
+	albi["swallowing"] = int(fe["id"])
+	albi["swallow_left"] = 1.0
+	stats["promoted"] = int(stats["promoted"]) + 1
+	rv_log.append({"t": t, "what": "promote", "id": meal["id"], "sock": sock})
+	events.append({"fx": "swallow_start", "pos": _body_by_id(f, int(fe["id"])).get("pos", Vector2.ZERO), "who": "albi"})
+
+
+func _claim_fetch(f: Dictionary) -> void:
+	_busy_socks = _socks_in_use()
+	if _busy_socks.size() >= SOCKETS.size():
+		_busy_socks = []
+		return
+	var pick: Dictionary = {}
+	var pick_b: Dictionary = {}
+	for b: Dictionary in f["bodies"]:
+		if b["claimed"]:
+			continue
+		var r: Dictionary = best_route(f, b)
+		if r.is_empty():
+			continue
+		if pick.is_empty() or float(r["reach"]) < float(pick["reach"]):
+			pick = r
+			pick_b = b
+	_busy_socks = []
+	if pick.is_empty():
+		return
+	pick_b["claimed"] = true
+	var arr: Array = []
+	for p: Vector2 in pick["path"]:
+		arr.append([p.x, p.y])
+	var fe: Dictionary = {"id": int(pick_b["id"]), "kind": pick_b["kind"], "sock": pick["sock"], "path": arr, "reach": float(pick["reach"]),
+			"phase": "extend", "ext": 0.0, "drag": 0.0, "grip_t": 0.0}
+	if _travel(fe).drag_distance() <= 0.0001:
+		fe["phase"] = "wait"
+	fetches.append(fe)
+	stats["fetches"] = int(stats["fetches"]) + 1
+	rv_log.append({"t": t, "what": "fetch", "id": fe["id"], "sock": fe["sock"], "reach": fe["reach"]})
+	events.append({"fx": "fetch_start", "id": fe["id"], "sock": fe["sock"], "pos": pick_b["pos"]})
+
+
+func _travel(fe: Dictionary) -> RootvineTravel:
+	var pts := PackedVector2Array()
+	for a: Array in fe["path"]:
+		pts.append(Vector2(a[0], a[1]))
+	return RootvineTravel.new(pts)
+
+
+func _advance_fetches(f: Dictionary, dt: float) -> void:
+	var c: Dictionary = rv()
+	for fe: Dictionary in fetches.duplicate():
+		var body: Dictionary = _body_by_id(f, int(fe["id"]))
+		if body.is_empty():
+			fetches.erase(fe)
+			rv_log.append({"t": t, "what": "fetch_cancel", "id": fe["id"]})
+			continue
+		var tr: RootvineTravel = _travel(fe)
+		match String(fe["phase"]):
+			"extend":
+				fe["ext"] = minf(float(fe["ext"]) + float(c["grow_speed"]) * dt, tr.reach_distance())
+				if float(fe["ext"]) >= tr.reach_distance() - 0.0001:
+					fe["phase"] = "grip"
+			"grip":
+				fe["grip_t"] = float(fe["grip_t"]) + dt
+				if float(fe["grip_t"]) >= float(c["grip_time"]):
+					fe["phase"] = "drag"
+			"drag":
+				fe["drag"] = minf(float(fe["drag"]) + drag_speed() * dt, tr.drag_distance())
+				var pts: PackedVector2Array = tr.during_drag(float(fe["drag"]))
+				body["pos"] = native_to_ground(pts[-1])
+				if float(fe["drag"]) >= tr.drag_distance() - 0.0001:
+					body["pos"] = native_to_ground(stage_native(String(fe["sock"])))
+					fe["phase"] = "wait"
+					rv_log.append({"t": t, "what": "parked", "id": fe["id"], "sock": fe["sock"]})
+
+
+func fetch_vine(fe: Dictionary) -> PackedVector2Array:
+	var tr: RootvineTravel = _travel(fe)
+	match String(fe["phase"]):
+		"extend":
+			return tr.visible_root(float(fe["ext"]))
+		"grip":
+			return tr.visible_root(tr.reach_distance())
+		"drag":
+			return tr.during_drag(float(fe["drag"]))
+		"wait":
+			return tr.during_drag(tr.drag_distance())
+	return PackedVector2Array()
+
+
+func fetch_of(body_id: int) -> Dictionary:
+	for fe: Dictionary in fetches:
+		if int(fe["id"]) == body_id:
+			return fe
+	return {}
+
+
+func release_fetches(why: String) -> int:
+	var n: int = 0
+	for fe: Dictionary in fetches:
+		var b: Dictionary = _body_by_id(fl(), int(fe["id"]))
+		if not b.is_empty():
+			b["claimed"] = false
+		rv_log.append({"t": t, "what": "fetch_release", "id": fe["id"], "why": why})
+		events.append({"fx": "meal_release", "id": fe["id"], "why": why})
+		n += 1
+	fetches.clear()
+	return n
+
+
+func descend() -> String:
+	if can_descend() == "":
+		release_fetches("descend")
+	return super.descend()
+
+
+# ======================= sprouts: upkeep, dormancy =======================
+
+func charged(c: Dictionary) -> bool:
+	return String(c["species"]) != "bulb" and float(c["grow"]) >= 1.0
+
+
+func is_dormant(c: Dictionary) -> bool:
+	return bool(c.get("dormant", false))
+
+
+## Awake charged sprouts on every floor, oldest first, with this period's charge.
+func upkeep_list() -> Array:
+	var all: Array = []
+	for f: Dictionary in floors:
+		for c: Dictionary in f["plants"]:
+			if charged(c) and not is_dormant(c):
+				all.append(c)
+	all.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+	var u: Dictionary = cfg["upkeep"]
+	var out: Array = []
+	for i in all.size():
+		out.append({"plant": all[i], "cost": ceili((float(u["base"]) + float(u["step"]) * i) * upkeep_mult() - 0.0001)})
+	return out
+
+
+func upkeep_of(c: Dictionary) -> int:
+	if is_dormant(c):
+		return int(c.get("owed", 0))
+	for row: Dictionary in upkeep_list():
+		if row["plant"] == c:
+			return int(row["cost"])
+	return 0
+
+
+func upkeep_total() -> int:
+	var n: int = 0
+	for row: Dictionary in upkeep_list():
+		n += int(row["cost"])
+	return n
+
+
+func owed_total() -> int:
+	var n: int = 0
+	for f: Dictionary in floors:
+		for c: Dictionary in f["plants"]:
+			if is_dormant(c):
+				n += int(c.get("owed", 0))
+	return n
+
+
+func _upkeep(dt: float) -> void:
+	_wake_paid()
+	upkeep_left -= dt
+	if upkeep_left > 0.0:
+		return
+	upkeep_left += float(cfg["upkeep"]["period"])
+	var paid: int = 0
+	var missed: int = 0
+	for row: Dictionary in upkeep_list():
+		var c: Dictionary = row["plant"]
+		var cost: int = int(row["cost"])
+		if food >= cost:
+			food -= cost
+			stats["food_spent"] = float(stats["food_spent"]) + cost
+			c["upkeep_paid"] = int(c.get("upkeep_paid", 0)) + cost
+			c["invested"] = int(c.get("invested", 0)) + cost
+			paid += cost
+		else:
+			c["dormant"] = true
+			c["owed"] = cost
+			missed += 1
+			events.append({"fx": "dormant", "id": c["id"], "pos": c["pos"], "owed": cost})
+	stats["upkeep_paid"] = int(stats["upkeep_paid"]) + paid
+	stats["upkeep_missed"] = int(stats["upkeep_missed"]) + missed
+	events.append({"fx": "upkeep", "paid": paid, "missed": missed})
+	if missed > 0:
+		say("Upkeep due: %d Morsels paid, %d sprout%s went dormant. Feed Albi, compost or wait to wake them." % [paid, missed, "" if missed == 1 else "s"])
+
+
+func _wake_paid() -> void:
+	var sleepers: Array = []
+	for f: Dictionary in floors:
+		for c: Dictionary in f["plants"]:
+			if is_dormant(c):
+				sleepers.append(c)
+	sleepers.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+	for c: Dictionary in sleepers:
+		var owed: int = int(c.get("owed", 0))
+		if food < owed:
+			return
+		food -= owed
+		stats["food_spent"] = float(stats["food_spent"]) + owed
+		c["upkeep_paid"] = int(c.get("upkeep_paid", 0)) + owed
+		c["invested"] = int(c.get("invested", 0)) + owed
+		stats["upkeep_paid"] = int(stats["upkeep_paid"]) + owed
+		c["dormant"] = false
+		c["owed"] = 0
+		events.append({"fx": "awake", "id": c["id"], "pos": c["pos"]})
+		say("%s wakes: its upkeep is paid." % c["name"])
+
+
+func step(dt: float) -> void:
+	if phase == "play":
+		_upkeep(dt)
+	super.step(dt)
+
+
+## Dormant plants sit out: no attacks, swallows, production or transfers. (Enemies can still hurt them.)
+func _plants_act2(f: Dictionary, dt: float) -> void:
+	var all: Array = f["plants"]
+	var awake: Array = all.filter(func(c: Dictionary) -> bool: return not is_dormant(c))
+	if awake.size() == all.size():
+		super._plants_act2(f, dt)
+		return
+	f["plants"] = awake
+	super._plants_act2(f, dt)
+	var after: Array = f["plants"]
+	var merged: Array = []
+	for c: Dictionary in all:
+		if is_dormant(c) or after.has(c):
+			merged.append(c)
+	for c2: Dictionary in after:
+		if not merged.has(c2):
+			merged.append(c2)
+	f["plants"] = merged
+
+
+func _resources(f: Dictionary, dt: float) -> void:
+	var all: Array = f["plants"]
+	var awake: Array = all.filter(func(c: Dictionary) -> bool: return not is_dormant(c))
+	if awake.size() == all.size():
+		super._resources(f, dt)
+		return
+	f["plants"] = awake
+	super._resources(f, dt)
+	f["plants"] = all
+
+
+# ======================= what each sprout cost (for compost) =======================
+
+func plant(species: String, p: Vector2, source: String = "buy") -> String:
+	var f: Dictionary = fl()
+	if bounded(f) and not fits(f, p, float(cfg["creep"]["footprint"])):
+		return "Off the sewer floor."
+	var before: float = food
+	var n0: int = f["plants"].size()
+	var why: String = super.plant(species, p, source)
+	if why == "" and f["plants"].size() > n0:
+		var c: Dictionary = f["plants"][-1]
+		c["invested"] = int(round(before - food))
+		c["upkeep_paid"] = 0
+	return why
+
+
+var _spend_depth: int = 0
+
+
+func _track_spend(id: int, before: float) -> void:
+	if _spend_depth > 0:
+		return
+	var c: Dictionary = plant_by_id(fl(), id)
+	if not c.is_empty() and food < before:
+		c["invested"] = int(c.get("invested", 0)) + int(round(before - food))
+
+
+func evolve_bulb(id: int) -> String:
+	var b: float = food
+	_spend_depth += 1
+	var r: String = super.evolve_bulb(id)
+	_spend_depth -= 1
+	_track_spend(id, b)
+	return r
+
+
+func evolve_option(id: int, opt: Dictionary) -> String:
+	var b: float = food
+	_spend_depth += 1
+	var r: String = super.evolve_option(id, opt)
+	_spend_depth -= 1
+	_track_spend(id, b)
+	return r
+
+
+# ======================= Graft / Move =======================
+
+func graft_price(r: int = -1) -> int:
+	return maxi(1, int(round(float(cfg0["graft"]["cost"] if not cfg0.is_empty() else cfg["graft"]["cost"]) * graft_mult(r))))
+
+
+func price(what: String) -> int:
+	if what == "graft":
+		return graft_price()
+	return super.price(what)
+
+
+func why_not_move(c: Dictionary, to: Vector2) -> String:
+	if c.is_empty():
+		return "No such plant."
+	if String(c["species"]) == "bulb":
+		return "Bulbs don't graft."
+	if not c["graft"].is_empty():
+		return "Already moving."
+	if float(c["grow"]) < 1.0:
+		return "Let it finish growing first."
+	var f: Dictionary = fl()
+	if bounded(f) and not fits(f, to, float(cfg["creep"]["footprint"])):
+		return "Off the sewer floor."
+	var why: String = why_not_spot(f, to, int(c["id"]))
+	if why != "":
+		return why
+	if food < price("graft"):
+		return "Needs %d Morsels." % price("graft")
+	return ""
+
+
+func graft(id: int, to: Vector2) -> String:
+	var c: Dictionary = plant_by_id(fl(), id)
+	var why: String = why_not_move(c, to)
+	if why != "":
+		return why
+	var before: float = food
+	why = super.graft(id, to)
+	if why == "":
+		c["graft_paid"] = int(round(before - food))
+	return why
+
+
+func _grafts(f: Dictionary, dt: float) -> void:
+	var moving: Array = f["plants"].filter(func(c: Dictionary) -> bool: return not c["graft"].is_empty())
+	super._grafts(f, dt)
+	for c: Dictionary in moving:
+		if c["graft"].is_empty():
+			c["graft_paid"] = 0
+			c["moves"] = int(c.get("moves", 0)) + 1
+
+
+func _plant_dies(f: Dictionary, c: Dictionary) -> void:
+	if not c["graft"].is_empty() and int(c.get("graft_paid", 0)) > 0:
+		food += int(c["graft_paid"])
+		stats["graft_refunds"] = int(stats["graft_refunds"]) + 1
+		events.append({"fx": "graft_refund", "id": c["id"], "food": int(c["graft_paid"])})
+		c["graft_paid"] = 0
+	super._plant_dies(f, c)
+
+
+## Legal Graft / Move destinations on a coarse grid (ground units), for the preview.
+func move_spots(c: Dictionary, step_g: float = 48.0) -> Array:
+	var out: Array = []
+	if c.is_empty():
+		return out
+	var f: Dictionary = fl()
+	var w: Dictionary = cfg["world"]
+	var y: float = float(w["wall_y"])
+	while y < float(w["h"]):
+		var x: float = 0.0
+		while x < float(w["w"]):
+			var g := Vector2(x, y)
+			if (not bounded(f) or fits(f, g, float(cfg["creep"]["footprint"]))) and why_not_spot(f, g, int(c["id"])) == "":
+				out.append(g)
+			x += step_g
+		y += step_g * 0.75
+	return out
+
+
+# ======================= Compost / Sell =======================
+
+func compost_return(c: Dictionary) -> int:
+	return maxi(int(cfg["compost"]["min_return"]), floori(compost_yield() * float(c.get("invested", 0)) + 0.0001))
+
+
+func why_not_compost(c: Dictionary) -> String:
+	if phase != "play":
+		return "Albi is gone."
+	if c.is_empty():
+		return "No such plant."
+	if String(c["species"]) == "bulb":
+		return "Bulbs can't be composted."
+	if not c["graft"].is_empty():
+		return "Wait for the move to finish."
+	if int(c.get("swallowing", -1)) >= 0:
+		return "It's swallowing."
+	return ""
+
+
+func compost(id: int) -> String:
+	var f: Dictionary = fl()
+	var c: Dictionary = plant_by_id(f, id)
+	var why: String = why_not_compost(c)
+	if why != "":
+		return why
+	var got: int = compost_return(c)
+	_command(f)
+	f["plants"].erase(c)
+	food += got
+	stats["composted"] = int(stats["composted"]) + 1
+	stats["compost_return"] = int(stats["compost_return"]) + got
+	events.append({"fx": "composted", "id": id, "pos": c["pos"], "food": got, "floor": f["id"]})
+	say("%s goes back into the soil: +%d Morsels. Its slot and upkeep are freed." % [c["name"], got])
+	return ""
+
+
+func why_not_sell(_c: Dictionary) -> String:
+	return "No market or currency in this build yet."
+
+
+# ======================= save / load =======================
+
+func save_state() -> Dictionary:
+	var st: Dictionary = super.save_state()
+	st["v"] = 7
+	st["fetches"] = fetches.duplicate(true)
+	st["upkeep_left"] = upkeep_left
+	return st
+
+
+func load_state(st: Dictionary) -> void:
+	super.load_state(st)
+	for id: String in tile_ids():
+		if not ranks.has(id):
+			ranks[id] = 0
+	fetches = (st.get("fetches", []) as Array).duplicate(true)
+	upkeep_left = float(st.get("upkeep_left", cfg["upkeep"]["first_due"]))
+	for k: String in ["deferred_spawns", "boundary_clips", "upkeep_paid", "upkeep_missed", "composted", "compost_return", "graft_refunds", "fetches", "promoted"]:
+		if not stats.has(k):
+			stats[k] = 0
+	navs.clear()
+	for f: Dictionary in floors:
+		_snap_floor(f)
+		for e: Dictionary in f["enemies"]:
+			if not e.has("aware"):
+				e["aware"] = true  # mobs from older saves were already hunting
+		for c: Dictionary in f["plants"]:
+			if not c.has("invested"):
+				c["invested"] = int(cfg["plants"].get(String(c["species"]), {}).get("cost", 0))
+	_apply_upgrades(false)

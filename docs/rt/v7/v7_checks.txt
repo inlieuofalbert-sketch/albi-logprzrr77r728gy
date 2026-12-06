@@ -1,0 +1,63 @@
+ok   B1F uses the hidden-grate pack's three textures byte-for-byte (00_architecture, 01_floor, 02_foreground)
+ok   the pack's EnvB1FV6 is live: one ceiling beam (grate above the frame), one puddle on the right, 6 ivy + 5 wall sprouts
+ok   the two freestanding blocks are gone: no wall data, and all 43 rootvine grid points they covered are open floor
+ok   a rat can stand where the east block was (native 350,190)
+ok   one walkable B1F polygon: wall, front lip, both ends past x 4 / 476 and the angled top corners are outside
+ok   all 14 spawn spots (7 per open end) fit a rat, roach and big rat footprint
+ok   max Spawn Rate stress (240 s, cap lifted, mobs kept wandering): 92 spawns, every mob footprint legal on every tick (0 illegal)
+ok   all 14 spawn spots occupied: the arrival waits (12 retries in 3 s, nothing spawned off the floor or on a mob); one spot frees -> it spawns there
+ok   10 fast mobs (2400 u/s) driven at every edge, both angled top corners and both bottom corners: never leave the floor, swept path included (0 crossings)
+ok   a new B1F rat spawns on a west spawn spot and wanders (moved 223, not hunting)
+ok   base attraction radius 300: a wanderer 40 past it ignores Albi; 5 inside it, it turns and hunts
+ok   Attractor rank 4 (radius 840): a rat 600 away notices Albi
+ok   local combat reaction kept: a hurt wanderer hunts at once
+ok   Spawn Rate: rank 0 -> 67 arrivals in 300 s, rank 4 -> 136 (interval x0.5)
+ok   a fresh run starts with one feeding vine
+ok   Vine Capacity: 1 -> 2 -> 3, then refused (Maxed (rank 2).)
+ok   with 3 vines: up to 3 vines busy at once on distinct sockets; 3 fetches parked and 3 were promoted to the mouth
+ok   every one of the 4 corpses paid exactly once (+12 Morsels = their swallow values), none twice, none lost
+ok   with one vine nothing is fetched in parallel: the mouth claims one corpse at a time, as before (3 paid in 60 s, 1 rotted while waiting)
+ok   Digestion Speed: swallow -> ready for the next meal [2.52, 1.62, 0.9] s at ranks 0 / 2 / 4 (2.5 / 1.6 / 0.9)
+ok   digestion is separate from chewing: Digestion Speed doesn't change the chew (64 ticks)
+ok   Snatch Range: Vine reach 60 px > Vine reach 90 px > Vine reach 130 px > Vine reach 180 px > Vine reach 260 px > Map-wide vine
+ok   map-wide Snatch Range reaches and eats corpses at both far ends, the corners and both former block spots (rank 0 calls the far west one 'far')
+ok   long-range retrievals show the root reaching out, gripping and dragging the corpse back along its route: (10.0, 180.0) 229 px 7.2s, (470.0, 180.0) 221 px 7.0s, (350.0, 190.0) 107 px 3.4s, (203.0, 227.0) 79 px 2.5s, (12.0, 112.0) 245 px 7.8s, (468.0, 246.0) 284 px 9.0s
+ok   Drag Speed: [32, 40, 48, 56, 64, 72] px/s over ranks 0-5
+ok   release mid-retrieval: 3 vines busy, all claims dropped, the corpses stay on the floor unclaimed
+ok   a bite holds every vine: fetch progress frozen while Albi fights ([106.25, 72.9166666666667])
+ok   after release and the fight, all three corpses are regrabbed and each pays exactly once
+ok   a fetched corpse that disappears cancels its vine without a payout
+ok   upkeep per awake grown sprout, oldest first: [1, 2, 3, 4, 5] = 15 Morsels every 30 s (5 sprouts cost 5x one)
+ok   an overextended colony (7 Morsels for 15 due): the three oldest are paid (1+2+3), the other two go dormant owing 9
+ok   a dormant sprout doesn't attack (a rat next to it took 0.0 damage)
+ok   recovery by feeding: Morsels from meals (+4) wake the oldest dormant sprout (owed 4) at once; 4 of 5 awake
+ok   recovery by salvage: composting a dormant sprout returns +3 and frees its slot and debt (owed now 0)
+ok   recovery by reducing upkeep: Lean Roots rank 3 (x70%) takes the awake bill from 10 to 9
+ok   with enough Morsels every dormant sprout wakes and the debt is cleared
+ok   Graft / Move of a damaged sprout: 188 legal destinations previewed; charged 4 once; same id, HP 4.0, growth and mutation at the new spot
+ok   a move that never completes (the sprout dies mid-move) refunds its 4 Morsels
+ok   Graft / Move refuses a spot off the sewer floor (Off the sewer floor.)
+ok   Easy Graft: Graft / Move 4 -> 2 Morsels at rank 3
+ok   Compost: buy 4 -> compost +1 at rank 0, buy 4 -> +2 at rank 3 (always a loss: no buy-compost loop); a second compost of the same sprout is refused
+ok   Bulbs can't be composted; an evolution's Morsels count toward what a sprout cost (10)
+ok   Sell is a reported dependency: 'No market or currency in this build yet.'
+ok   save / reload mid-fetch with a dormant sprout keeps the vines, the dormancy and the ranks
+ok   the reloaded run plays on identically (same Morsels 100, same paid bodies)
+ok   an Anim v6a / Feed A/B v2 save loads: off-floor mobs are moved onto legal floor, new tracks start at rank 0, old sprouts get a compost basis
+ok   the loaded v6a run keeps playing (60 s, 5 kills)
+ok   every new or extended track shows current > next value, price and max rank:
+      Vine Capacity: 1 feeding vine > 2 feeding vines, 10 Morsels, max 2
+      Digestion Speed: Digest 2.5 s > Digest 2.0 s, 5 Morsels, max 4
+      Attractor: Lure radius 75 px > Lure radius 100 px, 4 Morsels, max 4
+      Spawn Rate: Arrivals every 7.0 s (min 2.8) > Arrivals every 6.0 s (min 2.4), 5 Morsels, max 4
+      Snatch Range: Vine reach 60 px > Vine reach 90 px, 4 Morsels, max 5
+      Drag Speed: Drag 32 px/s > Drag 40 px/s, 5 Morsels, max 5
+      Lean Roots: Upkeep x100% > Upkeep x90%, 6 Morsels, max 3
+      Easy Graft: Graft/Move 4 Morsels > Graft/Move 3 Morsels, 5 Morsels, max 3
+      Rich Compost: Compost returns 40% > Compost returns 50%, 5 Morsels, max 3
+ok   25 other tracks keep the 77.35 sheet's max rank 3 (design data, not debug); only the V test key used to cap Long Vine at 3 and now cycles all 6 ranks
+ok   fresh run: 1 vine at start, the three-vine cap bought at 118 s (48s vines 2, 118s vines 3)
+ok   the same run over-plants 5 sprouts: up to 3 went dormant on unpaid upkeep and 1 wake-ups followed as meals paid in (1 meals while some slept)
+ok   15 minutes with 3 vines: 24 meals, 13 fetched-and-parked corpses promoted to the mouth, no corpse paid twice
+
+52 ok, 0 failed

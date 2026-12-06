@@ -9,31 +9,37 @@ extends RefCounted
 ##   floor plates + crack patch          draw_floor()    (below everything)
 ##   sunlight pools (B1F only), crack greens, optional surface roots, puddles, rubble, impact dust
 ##                                       draw_ground()   (below actors and bodies)
-##   wall ivy (pinned top 8 rows)        draw_ivy()      (below actors, as in v6: ivy z 5 < actors z 10)
+##   wall foliage (pinned roots)        draw_ivy()      (below actors, as in v6: ivy z 5 < actors z 10)
 ##   bottom border plate                 draw_foreground() (above actors)
 ##
-## Sunlight: one overhead grate, with its pool at (85,108)-(162,132). Passing overhead
+## Sunlight: one ceiling beam filtered by a grate above the visible ceiling, with its pool at (85,108)-(162,132). Passing overhead
 ## shadows are decorative: they never change any gameplay value (there is none in this build).
 ## Reactions: one "major impact" at a time; ivy, puddles and rubble react after a distance delay
-## (radius 150 native px, 260 px/s) and return exactly to rest. Water and dry rubble never overlap.
+## (radius 150 native px, 260 px/s) and settle back into their idle motion. Water and dry rubble never overlap.
 
 const ART: String = "res://art/env_b1f_v6/"
-const IVY: Array = [Vector2(32, 25), Vector2(174, 12), Vector2(302, 17), Vector2(408, 23)]
-const POOLS: Array = [Vector2(92, 198), Vector2(344, 112)]  # v6 oval puddles (pending: irregular puddles, 77.19)
+const IVY: Array = [Vector2(32, 25), Vector2(174, 12), Vector2(230, 19), Vector2(302, 17), Vector2(408, 23), Vector2(453, 16)]
+const WALL_SPROUTS: Array = [Vector2(95, 61), Vector2(201, 68), Vector2(268, 66), Vector2(366, 59), Vector2(445, 70)]
+const PUDDLE := Vector2(344, 112)
 const ROCKS: Array = [Vector2(159, 111), Vector2(171, 116), Vector2(183, 110), Vector2(364, 216), Vector2(378, 222), Vector2(391, 216)]
 const GREEN: Array = [Vector2(198, 174), Vector2(230, 201), Vector2(282, 173), Vector2(321, 236), Vector2(62, 111)]
 const SUN_POOL_BOUNDS := Rect2i(85, 108, 78, 25)
 const SHADOW_PASS_SECONDS := 0.24
 # World-space sun rays move east and inward as they descend. UVs are measured
-# against a 0.96 x 0.60 m grate. The overhead silhouette is sampled 0.16 m above it.
+# against a 0.96 x 0.60 m opening. The overhead silhouette is sampled 0.16 m above it.
 const SUN_RUN_PER_METER_DOWN := Vector2(0.48, 0.15)
-const GRATE_SIZE_METERS := Vector2(0.96, 0.60)
-const OCCLUDER_HEIGHT_ABOVE_GRATE := 0.16
-const OCCLUDER_SHIFT_UV := SUN_RUN_PER_METER_DOWN * OCCLUDER_HEIGHT_ABOVE_GRATE / GRATE_SIZE_METERS
-const GRATE_PIXELS := Vector2i(36, 13)
+const OPENING_SIZE_METERS := Vector2(0.96, 0.60)
+const OCCLUDER_HEIGHT_ABOVE_OPENING := 0.16
+const OCCLUDER_SHIFT_UV := SUN_RUN_PER_METER_DOWN * OCCLUDER_HEIGHT_ABOVE_OPENING / OPENING_SIZE_METERS
 const REACT_RADIUS: float = 150.0
 const REACT_SPEED: float = 260.0
 
+var _water_edge := PackedVector2Array([
+	Vector2(-29, 1), Vector2(-23, -3), Vector2(-13, -5), Vector2(-8, -8),
+	Vector2(8, -8), Vector2(16, -6), Vector2(25, -5), Vector2(27, -2),
+	Vector2(33, 1), Vector2(28, 5), Vector2(15, 6), Vector2(7, 9),
+	Vector2(-8, 8), Vector2(-16, 6), Vector2(-26, 6),
+])
 var _overhead_silhouette := PackedVector2Array([
 	Vector2(-0.57, 0.15), Vector2(-0.23, 0.04), Vector2(0.32, 0.04),
 	Vector2(0.51, 0.19), Vector2(0.60, 0.54), Vector2(0.39, 0.82),
@@ -87,18 +93,32 @@ func draw_foreground(ci: CanvasItem) -> void:
 
 
 func draw_ivy(ci: CanvasItem) -> void:
-	var mod: Color = Color(0.65, 0.76, 0.67)
 	for i in IVY.size():
-		var a: float = age_at(IVY[i] + Vector2(12, 24))
-		var fr: Texture2D = ivy_frames[mini(16, int(a / 0.05))] if a >= 0.0 and a < 0.85 else ivy_frames[0]
-		# leaves (rows 8..47) react; the top 8 attachment rows always come from the resting frame
-		ci.draw_texture_rect_region(fr, Rect2(IVY[i] + Vector2(0, 8), Vector2(24, 40)), Rect2((i % 2) * 24, 8, 24, 40), mod)
-		ci.draw_texture_rect_region(ivy_frames[0], Rect2(IVY[i], Vector2(24, 8)), Rect2((i % 2) * 24, 0, 24, 8), mod)
-
+		var anchor: Vector2 = IVY[i]
+		var age := age_at(anchor + Vector2(12, 24))
+		var active := age >= 0.0 and age < 0.85
+		var frame: Texture2D = ivy_frames[mini(16, int(age / 0.05))] if active else ivy_frames[0]
+		var source_x := (i % 2) * 24
+		var tint := Color(0.75, 0.83, 0.68) if i % 2 == 0 else Color(0.60, 0.73, 0.62)
+		ci.draw_texture_rect_region(ivy_frames[0], Rect2(anchor, Vector2(24, 8)), Rect2(source_x, 0, 24, 8), tint)
+		# Upper roots stay pinned. Movement grows toward the loose ends.
+		for row in range(8, 48, 8):
+			var flex := float(row - 4) / 44.0
+			var sway := roundf(sin(clock * 1.30 + i * 0.94 - flex * 0.65) * flex * 1.7)
+			var dest := anchor + Vector2(sway, row)
+			ci.draw_texture_rect_region(frame, Rect2(dest, Vector2(24, 8)), Rect2(source_x, row, 24, 8), tint)
+	for i in WALL_SPROUTS.size():
+		var root_point: Vector2 = WALL_SPROUTS[i]
+		var lean := roundf(sin(clock * 1.18 + i * 1.61))
+		var tip := root_point + Vector2(lean, -9 - i % 3)
+		ci.draw_line(root_point, tip, Color("405a3e"), 1.0)
+		ci.draw_rect(Rect2(tip + Vector2(-2, -1), Vector2(3, 2)), Color("627b50"))
+		ci.draw_rect(Rect2(tip + Vector2(1, 2), Vector2(4, 2)), Color("4c7047"))
+		ci.draw_rect(Rect2(tip + Vector2(-4, 4), Vector2(4, 2)), Color("385d41"))
 
 func draw_ground(ci: CanvasItem, sunlit: bool) -> void:
 	if sunlit:
-		_draw_sun_grate(ci, Vector2(65, 3), PackedVector2Array([Vector2(85, 108), Vector2(149, 108), Vector2(162, 132), Vector2(92, 132)]))
+		_draw_ceiling_beam(ci, Vector2(70, -8), PackedVector2Array([Vector2(85, 108), Vector2(149, 108), Vector2(162, 132), Vector2(92, 132)]))
 
 	for p: Vector2 in GREEN:
 		ci.draw_line(p, p + Vector2(0, -3), Color("344f38"), 1)
@@ -113,20 +133,7 @@ func draw_ground(ci: CanvasItem, sunlit: bool) -> void:
 			ci.draw_polyline(path, Color("ad9753"), 1, false)
 		for p2: Vector2 in [Vector2(207, 173), Vector2(273, 169)]:
 			ci.draw_rect(Rect2(p2 + Vector2(-2, -4), Vector2(4, 2)), Color("57794b"))
-	for pool: Vector2 in POOLS:
-		for y in range(-7, 8):
-			var width: int = int(22 * sqrt(maxf(0, 1 - pow(y / 8.0, 2))))
-			ci.draw_rect(Rect2(pool + Vector2(-width, y), Vector2(width * 2 + 1, 1)), Color("153843"))
-		ci.draw_line(pool + Vector2(-13, -5), pool + Vector2(8, -5), Color("3c6369"), 1)
-		var a: float = age_at(pool)
-		if a >= 0 and a < 0.9:
-			for k in 2:
-				var r: float = a * 26 - k * 7
-				if r > 0 and r < 21:
-					for j in 48:
-						var q: Vector2 = Vector2(cos(j * TAU / 48) * r, sin(j * TAU / 48) * r * 0.32).round()
-						if pow(q.x / 22, 2) + pow(q.y / 8, 2) <= 1:
-							ci.draw_rect(Rect2(pool + q, Vector2.ONE), Color(0.43, 0.65, 0.67, (1 - a / 0.9) * 0.8))
+	_draw_puddle(ci)
 	for i in ROCKS.size():
 		var a2: float = age_at(ROCKS[i])
 		var lift: float = 0.0
@@ -161,59 +168,70 @@ func _overhead_shadow(at: Vector2, center: float) -> bool:
 	return Geometry2D.is_point_in_polygon(p, _overhead_silhouette)
 
 
-func _grate_bar(uv: Vector2) -> bool:
-	var slot := Vector2i(uv * Vector2(GRATE_PIXELS))
-	return slot.x % 6 < 2 or slot.y == 6 or slot.y == 7
+func _draw_puddle(ci: CanvasItem) -> void:
+	var rim := PackedVector2Array()
+	var surface := PackedVector2Array()
+	for point: Vector2 in _water_edge:
+		rim.append(PUDDLE + point)
+		surface.append(PUDDLE + point * 0.90)
+	ci.draw_colored_polygon(rim, Color("132e36"))
+	ci.draw_colored_polygon(surface, Color("234c56"))
+	ci.draw_line(PUDDLE + Vector2(-16, -3), PUDDLE + Vector2(6, -3), Color("426b73"), 1.0)
+	ci.draw_line(PUDDLE + Vector2(11, 3), PUDDLE + Vector2(21, 3), Color("2d5862"), 1.0)
+	var age := age_at(PUDDLE)
+	if age < 0.0 or age >= 0.9:
+		return
+	for ring in 2:
+		var radius := age * 32.0 - ring * 8.0
+		if radius <= 0.0:
+			continue
+		for sample in 52:
+			var unit := Vector2.from_angle(sample * TAU / 52.0)
+			var point := (unit * Vector2(radius, radius * 0.30)).round()
+			if Geometry2D.is_point_in_polygon(point / 0.90, _water_edge):
+				ci.draw_rect(Rect2(PUDDLE + point, Vector2.ONE), Color(0.50, 0.75, 0.77, (1.0 - age / 0.9) * 0.72))
 
 
-func _blocked_light(center: float) -> float:
-	var open := 0
-	var blocked := 0
-	for row: int in GRATE_PIXELS.y:
-		for column: int in GRATE_PIXELS.x:
-			var uv := (Vector2(column, row) + Vector2(0.5, 0.5)) / Vector2(GRATE_PIXELS)
-			if not _grate_bar(uv):
-				open += 1
-				if _overhead_shadow(uv, center):
-					blocked += 1
-	return float(blocked) / open
-
-func _draw_sun_grate(ci: CanvasItem, source: Vector2, patch: PackedVector2Array) -> void:
+func _draw_ceiling_beam(ci: CanvasItem, source: Vector2, patch: PackedVector2Array) -> void:
 	var local := fposmod(clock, 10.0) - 2.0
 	var crossing := local >= 0.0 and local < SHADOW_PASS_SECONDS
 	var center := lerpf(-0.75, 1.75, local / SHADOW_PASS_SECONDS)
-	var cover := _blocked_light(center) if crossing else 0.0
-	var beam: PackedVector2Array = PackedVector2Array([source + Vector2(3, 12), source + Vector2(33, 12), patch[2], patch[3]])
-	ci.draw_colored_polygon(beam, Color(1.0, 0.88, 0.60, 0.15 * (1.0 - cover)))
-	var ymin: int = int(patch[0].y)
-	var ymax: int = int(patch[3].y)
-	for y in range(ymin, ymax + 1):
-		var v: float = float(y - ymin) / float(ymax - ymin)
-		var left: Vector2 = patch[0].lerp(patch[3], v)
-		var right: Vector2 = patch[1].lerp(patch[2], v)
-		for x in range(ceili(left.x), ceili(right.x)):
-			var u: float = (x - left.x) / (right.x - left.x)
-			# Project the same opening samples onto the floor in the same order.
-			var uv := Vector2(u, v)
-			var barred := _grate_bar(uv)
-			var shadow := crossing and _overhead_shadow(uv, center)
-			var alpha := 0.045 if barred else 0.36
-			if shadow:
-				alpha = 0.0
-			ci.draw_rect(Rect2(x, y, 1, 1), Color(1.0, 0.87, 0.57, alpha))
-	ci.draw_rect(Rect2(source - Vector2(2, 2), Vector2(40, 18)), Color("263a3b"))
-	ci.draw_rect(Rect2(source, Vector2(36, 13)), Color("bca671"))
+	var cover := 0.0
 	if crossing:
-		for y in GRATE_PIXELS.y:
-			for x in GRATE_PIXELS.x:
-				if _overhead_shadow((Vector2(x, y) + Vector2(0.5, 0.5)) / Vector2(GRATE_PIXELS), center):
-					ci.draw_rect(Rect2(source + Vector2(x, y), Vector2.ONE), Color("303e3a"))
+		for sample in 15:
+			if _overhead_shadow(Vector2((sample + 0.5) / 15.0, 0.45), center):
+				cover += 1.0 / 15.0
+	var strength := 1.0 - cover * 0.62
+	# Render a feathered shaft from above the frame, with no visible fixture.
+	var near_left := source + Vector2(-14, 0)
+	var near_right := source + Vector2(18, 0)
+	for band in 5:
+		var inset := float(band) * 0.062
+		var shaft := PackedVector2Array([
+			near_left.lerp(near_right, inset), near_right.lerp(near_left, inset),
+			patch[2].lerp(patch[3], inset), patch[3].lerp(patch[2], inset),
+		])
+		ci.draw_colored_polygon(shaft, Color(1.0, 0.86, 0.55, 0.028 * strength))
+	var top := int(patch[0].y)
+	var bottom := int(patch[3].y)
+	for y in range(top, bottom + 1):
+		var v := (y - top + 0.5) / (bottom - top + 1.0)
+		var left := patch[0].lerp(patch[3], v).x
+		var right := patch[1].lerp(patch[2], v).x
+		for x in range(ceili(left), ceili(right)):
+			var u := (x - left) / (right - left)
+			if crossing and _overhead_shadow(Vector2(u, v), center):
+				continue
+			var edge := minf(minf(u, 1.0 - u) * 7.0, minf(v, 1.0 - v) * 5.0)
+			# The unseen grate blocks direct light in the slats and crossbar.
+			var slat := absf(fposmod(u * 6.0 + 0.5, 1.0) - 0.5)
+			var bar_clear := smoothstep(0.075, 0.155, slat)
+			var cross_clear := smoothstep(0.025, 0.065, absf(v - 0.52))
+			var transmission := lerpf(0.10, 1.0, minf(bar_clear, cross_clear))
+			var alpha := 0.32 * smoothstep(0.0, 1.0, edge) * transmission
+			ci.draw_rect(Rect2(x, y, 1, 1), Color(1.0, 0.88, 0.57, alpha))
 	for i in 7:
-		ci.draw_rect(Rect2(source + Vector2(i * 6, 0), Vector2(2, 13)), Color("4a5347"))
-	ci.draw_rect(Rect2(source + Vector2(0, 6), Vector2(36, 2)), Color("606653"))
-	ci.draw_line(source + Vector2(-2, -2), source + Vector2(38, -2), Color("94906a"), 1)
-	for i in 5:
-		var vv: float = fposmod(i * 0.19 + clock * 0.025, 1.0)
-		var a: Vector2 = source + Vector2(9 + i * 4, 13)
-		var b: Vector2 = patch[0].lerp(patch[1], 0.2 + i * 0.14)
-		ci.draw_rect(Rect2(a.lerp(b, vv).floor(), Vector2.ONE), Color(1.0, 0.89, 0.64, 0.30 * (1 - cover)))
+		var t := fposmod(i * 0.161 + clock * (0.035 + 0.004 * i), 1.0)
+		var u := fposmod((i + 1) * 0.37, 0.76) + 0.12
+		var p := near_left.lerp(near_right, u).lerp(patch[3].lerp(patch[2], u), t)
+		ci.draw_rect(Rect2(p.floor(), Vector2.ONE), Color(1.0, 0.90, 0.66, 0.36 * strength))

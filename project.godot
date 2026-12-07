@@ -13,6 +13,10 @@ config_version=5
 config/name="Magical Gardener"
 run/main_scene="res://scenes/main/Main.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
+boot_splash/bg_color=Color(0.02, 0.03, 0.04, 1)
+boot_splash/image="res://assets/ui/loading/albi_loading_screen_v1.png"
+boot_splash/stretch_mode=1
+boot_splash/use_filter=true
 
 [autoload]
 

@@ -74,10 +74,12 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # pixel contract: nearest sampling for every sprite
 	env = EnvB1FV6.new()
 	jtex = {"bg": load("res://assets/rt/junction_v1/junction_background_480.png"), "lip": load("res://assets/rt/junction_v1/socket_foreground_480.png")}
-	for fid: String in ["b2f", "b3f"]:
+	# 77.69: B4F has no art pack yet and reuses B3F's layers (stand-in)
+	for fid: String in ["b2f", "b3f", "b4f"]:
 		plates[fid] = {}
+		var folder: String = "b3" if fid == "b4f" else fid.substr(0, 2)
 		for n: String in ["00_architecture", "01_floor", "02_foreground"]:
-			plates[fid][n] = load("res://art/env_three_floors_v1/floors/%s/%s.png" % [fid.substr(0, 2), n])
+			plates[fid][n] = load("res://art/env_three_floors_v1/floors/%s/%s.png" % [folder, n])
 	b2 = plates["b2f"]
 	super._ready()
 

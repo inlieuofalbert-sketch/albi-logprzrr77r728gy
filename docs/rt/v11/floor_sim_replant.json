@@ -1,0 +1,8110 @@
+[
+ {
+  "arrivals": {
+   "drain_beetle": 40,
+   "drain_rat": 88,
+   "rat": 28,
+   "roach": 34
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 36,
+   "rat": 1
+  },
+  "dmg_plant": {
+   "drain_beetle": 146,
+   "drain_rat": 10,
+   "roach": 102
+  },
+  "dodges": 56,
+  "floor": "b2f",
+  "gross": 382.0,
+  "heals": 9,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 118.5
+   },
+   {
+    "species": "needle",
+    "t": 230.1
+   },
+   {
+    "species": "sprout",
+    "t": 251.6
+   },
+   {
+    "species": "sprout",
+    "t": 262.3
+   },
+   {
+    "species": "sprout",
+    "t": 286.8
+   },
+   {
+    "species": "sprout",
+    "t": 329.4
+   },
+   {
+    "species": "sprout",
+    "t": 332.1
+   },
+   {
+    "species": "sprout",
+    "t": 341.0
+   },
+   {
+    "species": "sprout",
+    "t": 349.1
+   },
+   {
+    "species": "sprout",
+    "t": 377.1
+   },
+   {
+    "species": "sprout",
+    "t": 400.9
+   },
+   {
+    "species": "sprout",
+    "t": 410.4
+   },
+   {
+    "species": "sprout",
+    "t": 423.0
+   },
+   {
+    "species": "sprout",
+    "t": 430.1
+   },
+   {
+    "species": "sprout",
+    "t": 433.7
+   },
+   {
+    "species": "sprout",
+    "t": 449.0
+   },
+   {
+    "species": "sprout",
+    "t": 464.6
+   },
+   {
+    "species": "sprout",
+    "t": 498.9
+   },
+   {
+    "species": "sprout",
+    "t": 511.8
+   },
+   {
+    "species": "sprout",
+    "t": 531.9
+   },
+   {
+    "species": "sprout",
+    "t": 544.2
+   },
+   {
+    "species": "sprout",
+    "t": 552.2
+   },
+   {
+    "species": "sprout",
+    "t": 557.8
+   },
+   {
+    "species": "sprout",
+    "t": 565.2
+   },
+   {
+    "species": "sprout",
+    "t": 585.3
+   },
+   {
+    "species": "sprout",
+    "t": 586.6
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 18.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 52.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 3,
+    "gross": 92.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 5,
+    "gross": 131.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 20.0,
+    "alive": 6,
+    "gross": 173.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 7,
+    "gross": 213.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 7,
+    "gross": 259.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 6,
+    "gross": 298.0,
+    "min": 8,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 6,
+    "gross": 338.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 7,
+    "gross": 382.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 26,
+  "replants": 26,
+  "rolls": 729,
+  "seed": 11,
+  "spent": 272.0,
+  "tries": 7
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 43,
+   "drain_rat": 83,
+   "rat": 22,
+   "roach": 36
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 22,
+   "rat": 2
+  },
+  "dmg_plant": {
+   "drain_beetle": 187,
+   "drain_rat": 12,
+   "roach": 99
+  },
+  "dodges": 53,
+  "floor": "b2f",
+  "gross": 373.0,
+  "heals": 5,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 79.3
+   },
+   {
+    "species": "needle",
+    "t": 178.1
+   },
+   {
+    "species": "sprout",
+    "t": 192.0
+   },
+   {
+    "species": "sprout",
+    "t": 195.7
+   },
+   {
+    "species": "sprout",
+    "t": 231.6
+   },
+   {
+    "species": "sprout",
+    "t": 255.4
+   },
+   {
+    "species": "sprout",
+    "t": 261.4
+   },
+   {
+    "species": "sprout",
+    "t": 274.3
+   },
+   {
+    "species": "sprout",
+    "t": 277.6
+   },
+   {
+    "species": "sprout",
+    "t": 316.3
+   },
+   {
+    "species": "sprout",
+    "t": 318.0
+   },
+   {
+    "species": "sprout",
+    "t": 321.8
+   },
+   {
+    "species": "sprout",
+    "t": 326.1
+   },
+   {
+    "species": "sprout",
+    "t": 354.5
+   },
+   {
+    "species": "sprout",
+    "t": 370.9
+   },
+   {
+    "species": "sprout",
+    "t": 374.9
+   },
+   {
+    "species": "sprout",
+    "t": 386.5
+   },
+   {
+    "species": "sprout",
+    "t": 399.0
+   },
+   {
+    "species": "sprout",
+    "t": 401.6
+   },
+   {
+    "species": "sprout",
+    "t": 411.3
+   },
+   {
+    "species": "sprout",
+    "t": 441.0
+   },
+   {
+    "species": "sprout",
+    "t": 446.6
+   },
+   {
+    "species": "sprout",
+    "t": 468.0
+   },
+   {
+    "species": "sprout",
+    "t": 476.6
+   },
+   {
+    "species": "sprout",
+    "t": 489.5
+   },
+   {
+    "species": "sprout",
+    "t": 500.0
+   },
+   {
+    "species": "sprout",
+    "t": 508.9
+   },
+   {
+    "species": "sprout",
+    "t": 523.7
+   },
+   {
+    "species": "sprout",
+    "t": 533.8
+   },
+   {
+    "species": "sprout",
+    "t": 548.7
+   },
+   {
+    "species": "sprout",
+    "t": 553.2
+   },
+   {
+    "species": "sprout",
+    "t": 568.9
+   },
+   {
+    "species": "sprout",
+    "t": 599.1
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 19.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 57.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 3,
+    "gross": 96.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 20.0,
+    "alive": 4,
+    "gross": 127.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 6,
+    "gross": 160.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 204.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 6,
+    "gross": 245.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 6,
+    "gross": 288.0,
+    "min": 8,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 7,
+    "gross": 332.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 7,
+    "gross": 373.0,
+    "min": 10,
+    "plants": 2
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 33,
+  "replants": 32,
+  "rolls": 716,
+  "seed": 22,
+  "spent": 287.0,
+  "tries": 7
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 62,
+   "drain_rat": 55,
+   "rat": 22,
+   "roach": 33
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 19,
+   "rat": 4
+  },
+  "dmg_plant": {
+   "drain_beetle": 267,
+   "drain_rat": 10,
+   "rat": 2,
+   "roach": 121
+  },
+  "dodges": 61,
+  "floor": "b2f",
+  "gross": 344.0,
+  "heals": 5,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 95.0
+   },
+   {
+    "species": "needle",
+    "t": 179.3
+   },
+   {
+    "species": "sprout",
+    "t": 200.0
+   },
+   {
+    "species": "sprout",
+    "t": 210.1
+   },
+   {
+    "species": "sprout",
+    "t": 219.7
+   },
+   {
+    "species": "sprout",
+    "t": 237.0
+   },
+   {
+    "species": "sprout",
+    "t": 264.0
+   },
+   {
+    "species": "sprout",
+    "t": 269.8
+   },
+   {
+    "species": "sprout",
+    "t": 281.2
+   },
+   {
+    "species": "sprout",
+    "t": 302.5
+   },
+   {
+    "species": "sprout",
+    "t": 307.9
+   },
+   {
+    "species": "sprout",
+    "t": 312.1
+   },
+   {
+    "species": "sprout",
+    "t": 313.2
+   },
+   {
+    "species": "sprout",
+    "t": 323.7
+   },
+   {
+    "species": "sprout",
+    "t": 329.0
+   },
+   {
+    "species": "sprout",
+    "t": 350.9
+   },
+   {
+    "species": "sprout",
+    "t": 358.5
+   },
+   {
+    "species": "sprout",
+    "t": 363.9
+   },
+   {
+    "species": "sprout",
+    "t": 366.8
+   },
+   {
+    "species": "sprout",
+    "t": 394.9
+   },
+   {
+    "species": "sprout",
+    "t": 397.1
+   },
+   {
+    "species": "sprout",
+    "t": 401.5
+   },
+   {
+    "species": "sprout",
+    "t": 412.1
+   },
+   {
+    "species": "sprout",
+    "t": 415.0
+   },
+   {
+    "species": "sprout",
+    "t": 429.1
+   },
+   {
+    "species": "sprout",
+    "t": 431.2
+   },
+   {
+    "species": "sprout",
+    "t": 438.1
+   },
+   {
+    "species": "sprout",
+    "t": 447.5
+   },
+   {
+    "species": "sprout",
+    "t": 451.9
+   },
+   {
+    "species": "sprout",
+    "t": 475.4
+   },
+   {
+    "species": "sprout",
+    "t": 480.9
+   },
+   {
+    "species": "sprout",
+    "t": 489.6
+   },
+   {
+    "species": "sprout",
+    "t": 497.7
+   },
+   {
+    "species": "sprout",
+    "t": 511.9
+   },
+   {
+    "species": "sprout",
+    "t": 519.4
+   },
+   {
+    "species": "sprout",
+    "t": 524.5
+   },
+   {
+    "species": "sprout",
+    "t": 525.7
+   },
+   {
+    "species": "sprout",
+    "t": 543.7
+   },
+   {
+    "species": "sprout",
+    "t": 550.7
+   },
+   {
+    "species": "sprout",
+    "t": 556.2
+   },
+   {
+    "species": "sprout",
+    "t": 558.4
+   },
+   {
+    "species": "sprout",
+    "t": 564.8
+   },
+   {
+    "species": "sprout",
+    "t": 571.9
+   },
+   {
+    "species": "sprout",
+    "t": 593.3
+   },
+   {
+    "species": "sprout",
+    "t": 594.9
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 16.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 46.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 83.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 4,
+    "gross": 116.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 6,
+    "gross": 156.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 7,
+    "gross": 194.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 6,
+    "gross": 233.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 6,
+    "gross": 269.0,
+    "min": 8,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 7,
+    "gross": 309.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 7,
+    "gross": 344.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 45,
+  "replants": 45,
+  "rolls": 703,
+  "seed": 33,
+  "spent": 367.0,
+  "tries": 7
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 60,
+   "drain_rat": 73,
+   "rat": 22,
+   "roach": 25
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 21,
+   "rat": 1
+  },
+  "dmg_plant": {
+   "drain_beetle": 297,
+   "drain_rat": 9,
+   "rat": 2,
+   "roach": 62
+  },
+  "dodges": 71,
+  "floor": "b2f",
+  "gross": 384.0,
+  "heals": 4,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 114.2
+   },
+   {
+    "species": "needle",
+    "t": 263.5
+   },
+   {
+    "species": "needle",
+    "t": 264.3
+   },
+   {
+    "species": "sprout",
+    "t": 270.2
+   },
+   {
+    "species": "sprout",
+    "t": 270.6
+   },
+   {
+    "species": "sprout",
+    "t": 279.5
+   },
+   {
+    "species": "sprout",
+    "t": 291.9
+   },
+   {
+    "species": "sprout",
+    "t": 306.2
+   },
+   {
+    "species": "sprout",
+    "t": 311.8
+   },
+   {
+    "species": "sprout",
+    "t": 320.1
+   },
+   {
+    "species": "sprout",
+    "t": 330.1
+   },
+   {
+    "species": "sprout",
+    "t": 337.1
+   },
+   {
+    "species": "sprout",
+    "t": 340.0
+   },
+   {
+    "species": "sprout",
+    "t": 348.2
+   },
+   {
+    "species": "sprout",
+    "t": 357.5
+   },
+   {
+    "species": "sprout",
+    "t": 365.5
+   },
+   {
+    "species": "sprout",
+    "t": 369.1
+   },
+   {
+    "species": "sprout",
+    "t": 385.8
+   },
+   {
+    "species": "sprout",
+    "t": 393.0
+   },
+   {
+    "species": "sprout",
+    "t": 399.4
+   },
+   {
+    "species": "sprout",
+    "t": 399.8
+   },
+   {
+    "species": "sprout",
+    "t": 407.2
+   },
+   {
+    "species": "sprout",
+    "t": 416.5
+   },
+   {
+    "species": "sprout",
+    "t": 419.2
+   },
+   {
+    "species": "sprout",
+    "t": 432.7
+   },
+   {
+    "species": "sprout",
+    "t": 434.1
+   },
+   {
+    "species": "sprout",
+    "t": 441.0
+   },
+   {
+    "species": "sprout",
+    "t": 454.0
+   },
+   {
+    "species": "sprout",
+    "t": 461.3
+   },
+   {
+    "species": "sprout",
+    "t": 479.3
+   },
+   {
+    "species": "sprout",
+    "t": 488.9
+   },
+   {
+    "species": "sprout",
+    "t": 519.9
+   },
+   {
+    "species": "sprout",
+    "t": 522.0
+   },
+   {
+    "species": "sprout",
+    "t": 531.4
+   },
+   {
+    "species": "sprout",
+    "t": 534.4
+   },
+   {
+    "species": "sprout",
+    "t": 549.5
+   },
+   {
+    "species": "sprout",
+    "t": 563.5
+   },
+   {
+    "species": "sprout",
+    "t": 575.9
+   },
+   {
+    "species": "sprout",
+    "t": 576.4
+   },
+   {
+    "species": "sprout",
+    "t": 582.1
+   },
+   {
+    "species": "sprout",
+    "t": 582.4
+   },
+   {
+    "species": "sprout",
+    "t": 586.0
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 21.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 56.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 96.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 5,
+    "gross": 141.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 6,
+    "gross": 181.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 7,
+    "gross": 225.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 7,
+    "gross": 267.0,
+    "min": 7,
+    "plants": 2
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 7,
+    "gross": 302.0,
+    "min": 8,
+    "plants": 2
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 6,
+    "gross": 341.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 7,
+    "gross": 384.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 42,
+  "replants": 42,
+  "rolls": 819,
+  "seed": 11,
+  "spent": 347.0,
+  "tries": 7
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 49,
+   "drain_rat": 80,
+   "rat": 24,
+   "roach": 32
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 20
+  },
+  "dmg_plant": {
+   "drain_beetle": 236,
+   "drain_rat": 12,
+   "roach": 84
+  },
+  "dodges": 92,
+  "floor": "b2f",
+  "gross": 389.0,
+  "heals": 4,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 97.2
+   },
+   {
+    "species": "needle",
+    "t": 302.7
+   },
+   {
+    "species": "needle",
+    "t": 303.1
+   },
+   {
+    "species": "sprout",
+    "t": 309.5
+   },
+   {
+    "species": "sprout",
+    "t": 329.1
+   },
+   {
+    "species": "sprout",
+    "t": 333.1
+   },
+   {
+    "species": "sprout",
+    "t": 345.4
+   },
+   {
+    "species": "sprout",
+    "t": 353.0
+   },
+   {
+    "species": "sprout",
+    "t": 363.9
+   },
+   {
+    "species": "sprout",
+    "t": 378.4
+   },
+   {
+    "species": "sprout",
+    "t": 382.8
+   },
+   {
+    "species": "sprout",
+    "t": 386.7
+   },
+   {
+    "species": "sprout",
+    "t": 398.4
+   },
+   {
+    "species": "sprout",
+    "t": 404.3
+   },
+   {
+    "species": "sprout",
+    "t": 411.8
+   },
+   {
+    "species": "sprout",
+    "t": 429.2
+   },
+   {
+    "species": "sprout",
+    "t": 438.9
+   },
+   {
+    "species": "sprout",
+    "t": 444.2
+   },
+   {
+    "species": "sprout",
+    "t": 455.6
+   },
+   {
+    "species": "sprout",
+    "t": 458.7
+   },
+   {
+    "species": "sprout",
+    "t": 465.4
+   },
+   {
+    "species": "sprout",
+    "t": 468.8
+   },
+   {
+    "species": "sprout",
+    "t": 483.3
+   },
+   {
+    "species": "sprout",
+    "t": 490.7
+   },
+   {
+    "species": "sprout",
+    "t": 494.7
+   },
+   {
+    "species": "sprout",
+    "t": 501.9
+   },
+   {
+    "species": "sprout",
+    "t": 512.4
+   },
+   {
+    "species": "sprout",
+    "t": 518.5
+   },
+   {
+    "species": "sprout",
+    "t": 521.2
+   },
+   {
+    "species": "sprout",
+    "t": 541.1
+   },
+   {
+    "species": "sprout",
+    "t": 547.9
+   },
+   {
+    "species": "sprout",
+    "t": 553.6
+   },
+   {
+    "species": "sprout",
+    "t": 574.7
+   },
+   {
+    "species": "sprout",
+    "t": 584.4
+   },
+   {
+    "species": "sprout",
+    "t": 588.3
+   },
+   {
+    "species": "sprout",
+    "t": 596.9
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 57.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 98.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 3,
+    "gross": 141.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 6,
+    "gross": 184.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 7,
+    "gross": 226.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 7,
+    "gross": 267.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 7,
+    "gross": 312.0,
+    "min": 8,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 6,
+    "gross": 349.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 7,
+    "gross": 389.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": 280.200000000007,
+  "plants_lost": 36,
+  "replants": 36,
+  "rolls": 869,
+  "seed": 22,
+  "spent": 328.0,
+  "tries": 1
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 61,
+   "drain_rat": 66,
+   "rat": 23,
+   "roach": 26
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 25
+  },
+  "dmg_plant": {
+   "drain_beetle": 276,
+   "drain_rat": 10,
+   "rat": 2,
+   "roach": 75
+  },
+  "dodges": 90,
+  "floor": "b2f",
+  "gross": 362.0,
+  "heals": 5,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 93.7
+   },
+   {
+    "species": "needle",
+    "t": 286.2
+   },
+   {
+    "species": "needle",
+    "t": 291.4
+   },
+   {
+    "species": "sprout",
+    "t": 293.6
+   },
+   {
+    "species": "sprout",
+    "t": 301.3
+   },
+   {
+    "species": "sprout",
+    "t": 313.0
+   },
+   {
+    "species": "sprout",
+    "t": 316.6
+   },
+   {
+    "species": "sprout",
+    "t": 323.6
+   },
+   {
+    "species": "sprout",
+    "t": 345.3
+   },
+   {
+    "species": "sprout",
+    "t": 348.7
+   },
+   {
+    "species": "sprout",
+    "t": 351.6
+   },
+   {
+    "species": "sprout",
+    "t": 374.9
+   },
+   {
+    "species": "sprout",
+    "t": 375.9
+   },
+   {
+    "species": "sprout",
+    "t": 383.8
+   },
+   {
+    "species": "sprout",
+    "t": 385.2
+   },
+   {
+    "species": "sprout",
+    "t": 403.4
+   },
+   {
+    "species": "sprout",
+    "t": 411.2
+   },
+   {
+    "species": "sprout",
+    "t": 414.0
+   },
+   {
+    "species": "sprout",
+    "t": 421.6
+   },
+   {
+    "species": "sprout",
+    "t": 428.6
+   },
+   {
+    "species": "sprout",
+    "t": 435.2
+   },
+   {
+    "species": "sprout",
+    "t": 438.5
+   },
+   {
+    "species": "sprout",
+    "t": 449.5
+   },
+   {
+    "species": "sprout",
+    "t": 462.8
+   },
+   {
+    "species": "sprout",
+    "t": 463.1
+   },
+   {
+    "species": "sprout",
+    "t": 484.8
+   },
+   {
+    "species": "sprout",
+    "t": 491.0
+   },
+   {
+    "species": "sprout",
+    "t": 492.1
+   },
+   {
+    "species": "sprout",
+    "t": 505.4
+   },
+   {
+    "species": "sprout",
+    "t": 505.8
+   },
+   {
+    "species": "sprout",
+    "t": 521.7
+   },
+   {
+    "species": "sprout",
+    "t": 529.6
+   },
+   {
+    "species": "sprout",
+    "t": 540.3
+   },
+   {
+    "species": "sprout",
+    "t": 548.1
+   },
+   {
+    "species": "sprout",
+    "t": 552.2
+   },
+   {
+    "species": "sprout",
+    "t": 561.1
+   },
+   {
+    "species": "sprout",
+    "t": 566.4
+   },
+   {
+    "species": "sprout",
+    "t": 576.8
+   },
+   {
+    "species": "sprout",
+    "t": 589.0
+   },
+   {
+    "species": "sprout",
+    "t": 592.8
+   },
+   {
+    "species": "sprout",
+    "t": 598.4
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 16.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 47.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 89.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 5,
+    "gross": 132.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 5,
+    "gross": 175.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 6,
+    "gross": 210.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 7,
+    "gross": 250.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 7,
+    "gross": 290.0,
+    "min": 8,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 7,
+    "gross": 324.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 7,
+    "gross": 362.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": 280.700000000008,
+  "plants_lost": 41,
+  "replants": 41,
+  "rolls": 813,
+  "seed": 33,
+  "spent": 347.0,
+  "tries": 1
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 51,
+   "drain_rat": 81,
+   "rat": 26,
+   "roach": 24
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 46,
+   "rat": 4
+  },
+  "dmg_plant": {
+   "drain_beetle": 252,
+   "drain_rat": 7,
+   "rat": 2,
+   "roach": 88
+  },
+  "dodges": 80,
+  "floor": "b2f",
+  "gross": 364.0,
+  "heals": 14,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 112.7
+   },
+   {
+    "species": "sprout",
+    "t": 164.2
+   },
+   {
+    "species": "wide_maw",
+    "t": 217.2
+   },
+   {
+    "species": "sprout",
+    "t": 235.8
+   },
+   {
+    "species": "sprout",
+    "t": 248.0
+   },
+   {
+    "species": "sprout",
+    "t": 282.6
+   },
+   {
+    "species": "sprout",
+    "t": 286.1
+   },
+   {
+    "species": "sprout",
+    "t": 300.0
+   },
+   {
+    "species": "sprout",
+    "t": 331.8
+   },
+   {
+    "species": "sprout",
+    "t": 335.0
+   },
+   {
+    "species": "sprout",
+    "t": 376.1
+   },
+   {
+    "species": "sprout",
+    "t": 381.5
+   },
+   {
+    "species": "sprout",
+    "t": 388.5
+   },
+   {
+    "species": "sprout",
+    "t": 389.4
+   },
+   {
+    "species": "sprout",
+    "t": 408.4
+   },
+   {
+    "species": "sprout",
+    "t": 429.5
+   },
+   {
+    "species": "sprout",
+    "t": 431.2
+   },
+   {
+    "species": "sprout",
+    "t": 435.2
+   },
+   {
+    "species": "sprout",
+    "t": 437.6
+   },
+   {
+    "species": "sprout",
+    "t": 457.3
+   },
+   {
+    "species": "sprout",
+    "t": 466.5
+   },
+   {
+    "species": "sprout",
+    "t": 490.3
+   },
+   {
+    "species": "sprout",
+    "t": 501.2
+   },
+   {
+    "species": "sprout",
+    "t": 510.2
+   },
+   {
+    "species": "sprout",
+    "t": 511.6
+   },
+   {
+    "species": "sprout",
+    "t": 525.2
+   },
+   {
+    "species": "sprout",
+    "t": 529.0
+   },
+   {
+    "species": "sprout",
+    "t": 533.7
+   },
+   {
+    "species": "sprout",
+    "t": 537.8
+   },
+   {
+    "species": "sprout",
+    "t": 559.7
+   },
+   {
+    "species": "sprout",
+    "t": 574.5
+   },
+   {
+    "species": "sprout",
+    "t": 577.4
+   },
+   {
+    "species": "sprout",
+    "t": 584.4
+   },
+   {
+    "species": "sprout",
+    "t": 593.8
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 1,
+    "gross": 21.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 56.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 94.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 4,
+    "gross": 130.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 7,
+    "gross": 168.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 206.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 7,
+    "gross": 251.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 6,
+    "gross": 286.0,
+    "min": 8,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 7,
+    "gross": 327.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 7,
+    "gross": 364.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 34,
+  "replants": 34,
+  "rolls": 739,
+  "seed": 11,
+  "spent": 316.0,
+  "tries": 7
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 50,
+   "drain_rat": 72,
+   "rat": 18,
+   "roach": 35
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 29,
+   "rat": 3
+  },
+  "dmg_plant": {
+   "drain_beetle": 268,
+   "drain_rat": 9,
+   "roach": 124
+  },
+  "dodges": 74,
+  "floor": "b2f",
+  "gross": 364.0,
+  "heals": 8,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 109.1
+   },
+   {
+    "species": "sprout",
+    "t": 176.2
+   },
+   {
+    "species": "sprout",
+    "t": 182.4
+   },
+   {
+    "species": "wide_maw",
+    "t": 184.1
+   },
+   {
+    "species": "sprout",
+    "t": 194.5
+   },
+   {
+    "species": "sprout",
+    "t": 208.8
+   },
+   {
+    "species": "sprout",
+    "t": 231.5
+   },
+   {
+    "species": "sprout",
+    "t": 250.4
+   },
+   {
+    "species": "sprout",
+    "t": 259.3
+   },
+   {
+    "species": "sprout",
+    "t": 267.2
+   },
+   {
+    "species": "sprout",
+    "t": 275.5
+   },
+   {
+    "species": "sprout",
+    "t": 292.0
+   },
+   {
+    "species": "sprout",
+    "t": 295.9
+   },
+   {
+    "species": "sprout",
+    "t": 313.0
+   },
+   {
+    "species": "sprout",
+    "t": 319.0
+   },
+   {
+    "species": "sprout",
+    "t": 335.7
+   },
+   {
+    "species": "sprout",
+    "t": 347.3
+   },
+   {
+    "species": "sprout",
+    "t": 354.9
+   },
+   {
+    "species": "sprout",
+    "t": 363.2
+   },
+   {
+    "species": "sprout",
+    "t": 375.4
+   },
+   {
+    "species": "sprout",
+    "t": 388.7
+   },
+   {
+    "species": "sprout",
+    "t": 399.2
+   },
+   {
+    "species": "sprout",
+    "t": 404.4
+   },
+   {
+    "species": "sprout",
+    "t": 410.4
+   },
+   {
+    "species": "sprout",
+    "t": 418.4
+   },
+   {
+    "species": "sprout",
+    "t": 426.7
+   },
+   {
+    "species": "sprout",
+    "t": 434.2
+   },
+   {
+    "species": "sprout",
+    "t": 439.7
+   },
+   {
+    "species": "sprout",
+    "t": 454.3
+   },
+   {
+    "species": "sprout",
+    "t": 455.0
+   },
+   {
+    "species": "sprout",
+    "t": 467.0
+   },
+   {
+    "species": "sprout",
+    "t": 468.5
+   },
+   {
+    "species": "sprout",
+    "t": 488.0
+   },
+   {
+    "species": "sprout",
+    "t": 500.6
+   },
+   {
+    "species": "sprout",
+    "t": 517.3
+   },
+   {
+    "species": "sprout",
+    "t": 524.9
+   },
+   {
+    "species": "sprout",
+    "t": 530.4
+   },
+   {
+    "species": "sprout",
+    "t": 542.4
+   },
+   {
+    "species": "sprout",
+    "t": 545.9
+   },
+   {
+    "species": "sprout",
+    "t": 574.9
+   },
+   {
+    "species": "sprout",
+    "t": 589.3
+   },
+   {
+    "species": "sprout",
+    "t": 592.9
+   },
+   {
+    "species": "sprout",
+    "t": 598.9
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 61.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 4,
+    "gross": 98.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 5,
+    "gross": 135.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 6,
+    "gross": 168.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 7,
+    "gross": 208.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 6,
+    "gross": 250.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 6,
+    "gross": 285.0,
+    "min": 8,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 7,
+    "gross": 326.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 7,
+    "gross": 364.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 43,
+  "replants": 43,
+  "rolls": 669,
+  "seed": 22,
+  "spent": 360.0,
+  "tries": 7
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 57,
+   "drain_rat": 58,
+   "rat": 24,
+   "roach": 34
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 21,
+   "rat": 1
+  },
+  "dmg_plant": {
+   "drain_beetle": 275,
+   "drain_rat": 9,
+   "rat": 2,
+   "roach": 99
+  },
+  "dodges": 75,
+  "floor": "b2f",
+  "gross": 346.0,
+  "heals": 4,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 96.0
+   },
+   {
+    "species": "sprout",
+    "t": 117.5
+   },
+   {
+    "species": "sprout",
+    "t": 127.0
+   },
+   {
+    "species": "wide_maw",
+    "t": 162.6
+   },
+   {
+    "species": "sprout",
+    "t": 166.5
+   },
+   {
+    "species": "sprout",
+    "t": 187.1
+   },
+   {
+    "species": "sprout",
+    "t": 191.6
+   },
+   {
+    "species": "sprout",
+    "t": 193.6
+   },
+   {
+    "species": "sprout",
+    "t": 211.3
+   },
+   {
+    "species": "sprout",
+    "t": 219.5
+   },
+   {
+    "species": "sprout",
+    "t": 238.0
+   },
+   {
+    "species": "sprout",
+    "t": 265.5
+   },
+   {
+    "species": "sprout",
+    "t": 275.8
+   },
+   {
+    "species": "sprout",
+    "t": 287.0
+   },
+   {
+    "species": "sprout",
+    "t": 326.3
+   },
+   {
+    "species": "sprout",
+    "t": 335.2
+   },
+   {
+    "species": "sprout",
+    "t": 345.8
+   },
+   {
+    "species": "sprout",
+    "t": 352.1
+   },
+   {
+    "species": "sprout",
+    "t": 365.3
+   },
+   {
+    "species": "sprout",
+    "t": 370.4
+   },
+   {
+    "species": "sprout",
+    "t": 383.8
+   },
+   {
+    "species": "sprout",
+    "t": 386.5
+   },
+   {
+    "species": "sprout",
+    "t": 401.7
+   },
+   {
+    "species": "sprout",
+    "t": 402.1
+   },
+   {
+    "species": "sprout",
+    "t": 403.2
+   },
+   {
+    "species": "sprout",
+    "t": 416.6
+   },
+   {
+    "species": "sprout",
+    "t": 428.2
+   },
+   {
+    "species": "sprout",
+    "t": 433.9
+   },
+   {
+    "species": "sprout",
+    "t": 439.7
+   },
+   {
+    "species": "sprout",
+    "t": 462.7
+   },
+   {
+    "species": "sprout",
+    "t": 470.8
+   },
+   {
+    "species": "sprout",
+    "t": 487.3
+   },
+   {
+    "species": "sprout",
+    "t": 490.2
+   },
+   {
+    "species": "sprout",
+    "t": 509.2
+   },
+   {
+    "species": "sprout",
+    "t": 517.8
+   },
+   {
+    "species": "sprout",
+    "t": 532.2
+   },
+   {
+    "species": "sprout",
+    "t": 535.5
+   },
+   {
+    "species": "sprout",
+    "t": 538.5
+   },
+   {
+    "species": "sprout",
+    "t": 548.6
+   },
+   {
+    "species": "sprout",
+    "t": 559.2
+   },
+   {
+    "species": "sprout",
+    "t": 581.5
+   },
+   {
+    "species": "sprout",
+    "t": 584.0
+   },
+   {
+    "species": "sprout",
+    "t": 589.4
+   },
+   {
+    "species": "sprout",
+    "t": 598.3
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 16.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 47.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 83.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 4,
+    "gross": 116.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 6,
+    "gross": 155.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 19.0,
+    "alive": 6,
+    "gross": 188.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 7,
+    "gross": 233.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 7,
+    "gross": 273.0,
+    "min": 8,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 315.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 7,
+    "gross": 346.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 44,
+  "replants": 44,
+  "rolls": 675,
+  "seed": 33,
+  "spent": 362.0,
+  "tries": 7
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 31,
+   "drain_rat": 37,
+   "root_roach": 36,
+   "soot_rat": 31
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 17,
+   "root_roach": 5,
+   "soot_rat": 8
+  },
+  "dmg_plant": {
+   "drain_beetle": 134,
+   "drain_rat": 8,
+   "root_roach": 82,
+   "soot_rat": 81
+  },
+  "dodges": 74,
+  "floor": "b3f",
+  "gross": 349.0,
+  "heals": 7,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 59.0
+   },
+   {
+    "species": "needle",
+    "t": 109.0
+   },
+   {
+    "species": "sprout",
+    "t": 141.1
+   },
+   {
+    "species": "sprout",
+    "t": 170.6
+   },
+   {
+    "species": "sprout",
+    "t": 190.0
+   },
+   {
+    "species": "sprout",
+    "t": 195.1
+   },
+   {
+    "species": "sprout",
+    "t": 199.6
+   },
+   {
+    "species": "sprout",
+    "t": 209.2
+   },
+   {
+    "species": "sprout",
+    "t": 219.7
+   },
+   {
+    "species": "sprout",
+    "t": 233.8
+   },
+   {
+    "species": "sprout",
+    "t": 240.7
+   },
+   {
+    "species": "sprout",
+    "t": 259.1
+   },
+   {
+    "species": "sprout",
+    "t": 261.4
+   },
+   {
+    "species": "sprout",
+    "t": 264.2
+   },
+   {
+    "species": "sprout",
+    "t": 279.5
+   },
+   {
+    "species": "sprout",
+    "t": 291.0
+   },
+   {
+    "species": "sprout",
+    "t": 300.0
+   },
+   {
+    "species": "sprout",
+    "t": 314.9
+   },
+   {
+    "species": "sprout",
+    "t": 318.4
+   },
+   {
+    "species": "sprout",
+    "t": 323.8
+   },
+   {
+    "species": "sprout",
+    "t": 324.8
+   },
+   {
+    "species": "sprout",
+    "t": 341.2
+   },
+   {
+    "species": "sprout",
+    "t": 347.0
+   },
+   {
+    "species": "sprout",
+    "t": 355.2
+   },
+   {
+    "species": "sprout",
+    "t": 373.4
+   },
+   {
+    "species": "sprout",
+    "t": 379.9
+   },
+   {
+    "species": "sprout",
+    "t": 391.7
+   },
+   {
+    "species": "sprout",
+    "t": 395.9
+   },
+   {
+    "species": "sprout",
+    "t": 401.1
+   },
+   {
+    "species": "sprout",
+    "t": 413.8
+   },
+   {
+    "species": "sprout",
+    "t": 420.3
+   },
+   {
+    "species": "sprout",
+    "t": 422.8
+   },
+   {
+    "species": "sprout",
+    "t": 430.3
+   },
+   {
+    "species": "sprout",
+    "t": 434.9
+   },
+   {
+    "species": "sprout",
+    "t": 442.7
+   },
+   {
+    "species": "sprout",
+    "t": 444.1
+   },
+   {
+    "species": "sprout",
+    "t": 456.2
+   },
+   {
+    "species": "sprout",
+    "t": 464.5
+   },
+   {
+    "species": "sprout",
+    "t": 474.5
+   },
+   {
+    "species": "sprout",
+    "t": 475.5
+   },
+   {
+    "species": "sprout",
+    "t": 488.5
+   },
+   {
+    "species": "sprout",
+    "t": 490.4
+   },
+   {
+    "species": "sprout",
+    "t": 493.7
+   },
+   {
+    "species": "sprout",
+    "t": 500.4
+   },
+   {
+    "species": "sprout",
+    "t": 508.5
+   },
+   {
+    "species": "sprout",
+    "t": 516.6
+   },
+   {
+    "species": "sprout",
+    "t": 525.6
+   },
+   {
+    "species": "sprout",
+    "t": 528.4
+   },
+   {
+    "species": "sprout",
+    "t": 548.1
+   },
+   {
+    "species": "sprout",
+    "t": 558.3
+   },
+   {
+    "species": "sprout",
+    "t": 570.9
+   },
+   {
+    "species": "sprout",
+    "t": 586.6
+   },
+   {
+    "species": "sprout",
+    "t": 594.5
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 27.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 58.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 2,
+    "gross": 87.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 3,
+    "gross": 131.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 4,
+    "gross": 165.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 199.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 241.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 276.0,
+    "min": 8,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 312.0,
+    "min": 9,
+    "plants": 2
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 349.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 53,
+  "replants": 53,
+  "rolls": 595,
+  "seed": 11,
+  "spent": 391.0,
+  "tries": 7
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 26,
+   "drain_rat": 41,
+   "root_roach": 33,
+   "soot_rat": 38
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 13,
+   "soot_rat": 8
+  },
+  "dmg_plant": {
+   "drain_beetle": 118,
+   "drain_rat": 11,
+   "root_roach": 74,
+   "soot_rat": 108
+  },
+  "dodges": 48,
+  "floor": "b3f",
+  "gross": 366.0,
+  "heals": 4,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 70.3
+   },
+   {
+    "species": "needle",
+    "t": 115.3
+   },
+   {
+    "species": "sprout",
+    "t": 123.5
+   },
+   {
+    "species": "sprout",
+    "t": 151.0
+   },
+   {
+    "species": "sprout",
+    "t": 159.1
+   },
+   {
+    "species": "sprout",
+    "t": 180.3
+   },
+   {
+    "species": "sprout",
+    "t": 180.4
+   },
+   {
+    "species": "sprout",
+    "t": 185.2
+   },
+   {
+    "species": "sprout",
+    "t": 207.1
+   },
+   {
+    "species": "sprout",
+    "t": 210.5
+   },
+   {
+    "species": "sprout",
+    "t": 212.9
+   },
+   {
+    "species": "sprout",
+    "t": 227.6
+   },
+   {
+    "species": "sprout",
+    "t": 230.8
+   },
+   {
+    "species": "sprout",
+    "t": 242.0
+   },
+   {
+    "species": "sprout",
+    "t": 243.9
+   },
+   {
+    "species": "sprout",
+    "t": 267.0
+   },
+   {
+    "species": "sprout",
+    "t": 270.5
+   },
+   {
+    "species": "sprout",
+    "t": 275.5
+   },
+   {
+    "species": "sprout",
+    "t": 282.6
+   },
+   {
+    "species": "sprout",
+    "t": 295.2
+   },
+   {
+    "species": "sprout",
+    "t": 303.4
+   },
+   {
+    "species": "sprout",
+    "t": 311.7
+   },
+   {
+    "species": "sprout",
+    "t": 318.9
+   },
+   {
+    "species": "sprout",
+    "t": 323.7
+   },
+   {
+    "species": "sprout",
+    "t": 333.5
+   },
+   {
+    "species": "sprout",
+    "t": 334.6
+   },
+   {
+    "species": "sprout",
+    "t": 336.1
+   },
+   {
+    "species": "sprout",
+    "t": 344.6
+   },
+   {
+    "species": "sprout",
+    "t": 345.3
+   },
+   {
+    "species": "sprout",
+    "t": 363.8
+   },
+   {
+    "species": "sprout",
+    "t": 364.4
+   },
+   {
+    "species": "sprout",
+    "t": 373.1
+   },
+   {
+    "species": "sprout",
+    "t": 381.8
+   },
+   {
+    "species": "sprout",
+    "t": 384.1
+   },
+   {
+    "species": "sprout",
+    "t": 395.5
+   },
+   {
+    "species": "sprout",
+    "t": 403.3
+   },
+   {
+    "species": "sprout",
+    "t": 412.6
+   },
+   {
+    "species": "sprout",
+    "t": 421.3
+   },
+   {
+    "species": "sprout",
+    "t": 427.3
+   },
+   {
+    "species": "sprout",
+    "t": 442.9
+   },
+   {
+    "species": "sprout",
+    "t": 450.8
+   },
+   {
+    "species": "sprout",
+    "t": 464.2
+   },
+   {
+    "species": "sprout",
+    "t": 474.0
+   },
+   {
+    "species": "sprout",
+    "t": 488.8
+   },
+   {
+    "species": "sprout",
+    "t": 495.7
+   },
+   {
+    "species": "sprout",
+    "t": 506.4
+   },
+   {
+    "species": "sprout",
+    "t": 507.7
+   },
+   {
+    "species": "sprout",
+    "t": 513.5
+   },
+   {
+    "species": "sprout",
+    "t": 539.5
+   },
+   {
+    "species": "sprout",
+    "t": 542.7
+   },
+   {
+    "species": "sprout",
+    "t": 552.9
+   },
+   {
+    "species": "sprout",
+    "t": 563.0
+   },
+   {
+    "species": "sprout",
+    "t": 569.2
+   },
+   {
+    "species": "sprout",
+    "t": 580.8
+   },
+   {
+    "species": "sprout",
+    "t": 581.9
+   },
+   {
+    "species": "sprout",
+    "t": 589.1
+   },
+   {
+    "species": "sprout",
+    "t": 591.2
+   },
+   {
+    "species": "sprout",
+    "t": 596.5
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 2,
+    "gross": 61.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 4,
+    "gross": 100.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 4,
+    "gross": 140.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 3,
+    "gross": 177.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 213.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 249.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 284.0,
+    "min": 8,
+    "plants": 2
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 325.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 3,
+    "gross": 366.0,
+    "min": 10,
+    "plants": 1
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 58,
+  "replants": 56,
+  "rolls": 546,
+  "seed": 22,
+  "spent": 405.0,
+  "tries": 6
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 30,
+   "drain_rat": 31,
+   "root_roach": 33,
+   "soot_rat": 41
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_beetle": 2,
+   "drain_rat": 11,
+   "root_roach": 2,
+   "soot_rat": 8
+  },
+  "dmg_plant": {
+   "drain_beetle": 167,
+   "drain_rat": 5,
+   "root_roach": 63,
+   "soot_rat": 109
+  },
+  "dodges": 54,
+  "floor": "b3f",
+  "gross": 356.0,
+  "heals": 5,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 28.4
+   },
+   {
+    "species": "sprout",
+    "t": 66.0
+   },
+   {
+    "species": "sprout",
+    "t": 89.2
+   },
+   {
+    "species": "needle",
+    "t": 90.5
+   },
+   {
+    "species": "sprout",
+    "t": 103.9
+   },
+   {
+    "species": "sprout",
+    "t": 111.8
+   },
+   {
+    "species": "sprout",
+    "t": 116.6
+   },
+   {
+    "species": "sprout",
+    "t": 127.4
+   },
+   {
+    "species": "sprout",
+    "t": 131.5
+   },
+   {
+    "species": "sprout",
+    "t": 148.4
+   },
+   {
+    "species": "sprout",
+    "t": 151.7
+   },
+   {
+    "species": "sprout",
+    "t": 164.1
+   },
+   {
+    "species": "sprout",
+    "t": 177.9
+   },
+   {
+    "species": "sprout",
+    "t": 193.1
+   },
+   {
+    "species": "sprout",
+    "t": 204.4
+   },
+   {
+    "species": "sprout",
+    "t": 219.8
+   },
+   {
+    "species": "sprout",
+    "t": 222.2
+   },
+   {
+    "species": "sprout",
+    "t": 235.3
+   },
+   {
+    "species": "sprout",
+    "t": 251.0
+   },
+   {
+    "species": "sprout",
+    "t": 269.4
+   },
+   {
+    "species": "sprout",
+    "t": 271.7
+   },
+   {
+    "species": "sprout",
+    "t": 278.6
+   },
+   {
+    "species": "sprout",
+    "t": 289.6
+   },
+   {
+    "species": "sprout",
+    "t": 296.3
+   },
+   {
+    "species": "sprout",
+    "t": 297.4
+   },
+   {
+    "species": "sprout",
+    "t": 326.9
+   },
+   {
+    "species": "sprout",
+    "t": 328.0
+   },
+   {
+    "species": "sprout",
+    "t": 334.1
+   },
+   {
+    "species": "sprout",
+    "t": 337.0
+   },
+   {
+    "species": "sprout",
+    "t": 337.1
+   },
+   {
+    "species": "sprout",
+    "t": 347.0
+   },
+   {
+    "species": "sprout",
+    "t": 357.1
+   },
+   {
+    "species": "sprout",
+    "t": 364.6
+   },
+   {
+    "species": "sprout",
+    "t": 365.1
+   },
+   {
+    "species": "sprout",
+    "t": 372.6
+   },
+   {
+    "species": "sprout",
+    "t": 375.3
+   },
+   {
+    "species": "sprout",
+    "t": 383.3
+   },
+   {
+    "species": "sprout",
+    "t": 390.9
+   },
+   {
+    "species": "sprout",
+    "t": 399.6
+   },
+   {
+    "species": "sprout",
+    "t": 403.4
+   },
+   {
+    "species": "sprout",
+    "t": 411.2
+   },
+   {
+    "species": "sprout",
+    "t": 422.2
+   },
+   {
+    "species": "sprout",
+    "t": 428.5
+   },
+   {
+    "species": "sprout",
+    "t": 433.9
+   },
+   {
+    "species": "sprout",
+    "t": 440.9
+   },
+   {
+    "species": "sprout",
+    "t": 446.6
+   },
+   {
+    "species": "sprout",
+    "t": 459.0
+   },
+   {
+    "species": "sprout",
+    "t": 469.9
+   },
+   {
+    "species": "sprout",
+    "t": 483.6
+   },
+   {
+    "species": "sprout",
+    "t": 502.4
+   },
+   {
+    "species": "sprout",
+    "t": 502.6
+   },
+   {
+    "species": "sprout",
+    "t": 512.0
+   },
+   {
+    "species": "sprout",
+    "t": 519.5
+   },
+   {
+    "species": "sprout",
+    "t": 531.0
+   },
+   {
+    "species": "sprout",
+    "t": 531.5
+   },
+   {
+    "species": "sprout",
+    "t": 539.3
+   },
+   {
+    "species": "sprout",
+    "t": 577.3
+   },
+   {
+    "species": "sprout",
+    "t": 578.2
+   },
+   {
+    "species": "sprout",
+    "t": 588.4
+   },
+   {
+    "species": "sprout",
+    "t": 589.6
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 25.0,
+    "alive": 3,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 2,
+    "gross": 60.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 3,
+    "gross": 93.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 3,
+    "gross": 130.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 2,
+    "gross": 171.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 212.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 247.0,
+    "min": 7,
+    "plants": 2
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 278.0,
+    "min": 8,
+    "plants": 2
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 319.0,
+    "min": 9,
+    "plants": 2
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 356.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 60,
+  "replants": 60,
+  "rolls": 560,
+  "seed": 33,
+  "spent": 398.0,
+  "tries": 5
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 29,
+   "drain_rat": 41,
+   "root_roach": 33,
+   "soot_rat": 37
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 13,
+   "root_roach": 3,
+   "soot_rat": 6
+  },
+  "dmg_plant": {
+   "drain_beetle": 125,
+   "drain_rat": 9,
+   "root_roach": 75,
+   "soot_rat": 92
+  },
+  "dodges": 110,
+  "floor": "b3f",
+  "gross": 357.0,
+  "heals": 4,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 74.1
+   },
+   {
+    "species": "sprout",
+    "t": 89.8
+   },
+   {
+    "species": "needle",
+    "t": 151.4
+   },
+   {
+    "species": "sprout",
+    "t": 163.3
+   },
+   {
+    "species": "needle",
+    "t": 173.9
+   },
+   {
+    "species": "sprout",
+    "t": 177.6
+   },
+   {
+    "species": "sprout",
+    "t": 194.3
+   },
+   {
+    "species": "sprout",
+    "t": 199.5
+   },
+   {
+    "species": "sprout",
+    "t": 204.8
+   },
+   {
+    "species": "sprout",
+    "t": 217.3
+   },
+   {
+    "species": "sprout",
+    "t": 224.7
+   },
+   {
+    "species": "sprout",
+    "t": 237.0
+   },
+   {
+    "species": "sprout",
+    "t": 241.5
+   },
+   {
+    "species": "sprout",
+    "t": 256.8
+   },
+   {
+    "species": "sprout",
+    "t": 270.7
+   },
+   {
+    "species": "sprout",
+    "t": 291.0
+   },
+   {
+    "species": "sprout",
+    "t": 297.9
+   },
+   {
+    "species": "sprout",
+    "t": 310.2
+   },
+   {
+    "species": "sprout",
+    "t": 313.1
+   },
+   {
+    "species": "sprout",
+    "t": 320.0
+   },
+   {
+    "species": "sprout",
+    "t": 331.0
+   },
+   {
+    "species": "sprout",
+    "t": 333.9
+   },
+   {
+    "species": "sprout",
+    "t": 345.2
+   },
+   {
+    "species": "sprout",
+    "t": 347.0
+   },
+   {
+    "species": "sprout",
+    "t": 351.8
+   },
+   {
+    "species": "sprout",
+    "t": 356.7
+   },
+   {
+    "species": "sprout",
+    "t": 358.5
+   },
+   {
+    "species": "sprout",
+    "t": 374.8
+   },
+   {
+    "species": "sprout",
+    "t": 378.9
+   },
+   {
+    "species": "sprout",
+    "t": 381.4
+   },
+   {
+    "species": "sprout",
+    "t": 395.8
+   },
+   {
+    "species": "sprout",
+    "t": 399.8
+   },
+   {
+    "species": "sprout",
+    "t": 401.4
+   },
+   {
+    "species": "sprout",
+    "t": 406.3
+   },
+   {
+    "species": "sprout",
+    "t": 411.9
+   },
+   {
+    "species": "sprout",
+    "t": 415.3
+   },
+   {
+    "species": "sprout",
+    "t": 418.5
+   },
+   {
+    "species": "sprout",
+    "t": 430.4
+   },
+   {
+    "species": "sprout",
+    "t": 431.6
+   },
+   {
+    "species": "sprout",
+    "t": 442.7
+   },
+   {
+    "species": "sprout",
+    "t": 461.0
+   },
+   {
+    "species": "sprout",
+    "t": 461.7
+   },
+   {
+    "species": "sprout",
+    "t": 464.0
+   },
+   {
+    "species": "sprout",
+    "t": 476.9
+   },
+   {
+    "species": "sprout",
+    "t": 488.8
+   },
+   {
+    "species": "sprout",
+    "t": 493.9
+   },
+   {
+    "species": "sprout",
+    "t": 495.7
+   },
+   {
+    "species": "sprout",
+    "t": 504.4
+   },
+   {
+    "species": "sprout",
+    "t": 523.3
+   },
+   {
+    "species": "sprout",
+    "t": 559.6
+   },
+   {
+    "species": "sprout",
+    "t": 570.1
+   },
+   {
+    "species": "sprout",
+    "t": 576.7
+   },
+   {
+    "species": "sprout",
+    "t": 582.9
+   },
+   {
+    "species": "sprout",
+    "t": 590.8
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 27.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 65.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 2,
+    "gross": 103.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 3,
+    "gross": 137.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 4,
+    "gross": 178.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 20.0,
+    "alive": 5,
+    "gross": 213.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 246.0,
+    "min": 7,
+    "plants": 2
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 287.0,
+    "min": 8,
+    "plants": 1
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 317.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 357.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 54,
+  "replants": 54,
+  "rolls": 648,
+  "seed": 11,
+  "spent": 398.0,
+  "tries": 5
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 36,
+   "drain_rat": 36,
+   "root_roach": 33,
+   "soot_rat": 29
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 9,
+   "soot_rat": 12
+  },
+  "dmg_plant": {
+   "drain_beetle": 175,
+   "drain_rat": 11,
+   "root_roach": 77,
+   "soot_rat": 65
+  },
+  "dodges": 89,
+  "floor": "b3f",
+  "gross": 346.0,
+  "heals": 4,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 72.9
+   },
+   {
+    "species": "needle",
+    "t": 117.7
+   },
+   {
+    "species": "sprout",
+    "t": 136.2
+   },
+   {
+    "species": "sprout",
+    "t": 153.5
+   },
+   {
+    "species": "needle",
+    "t": 171.2
+   },
+   {
+    "species": "sprout",
+    "t": 171.8
+   },
+   {
+    "species": "sprout",
+    "t": 181.5
+   },
+   {
+    "species": "sprout",
+    "t": 203.5
+   },
+   {
+    "species": "sprout",
+    "t": 205.7
+   },
+   {
+    "species": "sprout",
+    "t": 224.2
+   },
+   {
+    "species": "sprout",
+    "t": 232.5
+   },
+   {
+    "species": "sprout",
+    "t": 237.4
+   },
+   {
+    "species": "sprout",
+    "t": 246.6
+   },
+   {
+    "species": "sprout",
+    "t": 251.0
+   },
+   {
+    "species": "sprout",
+    "t": 254.7
+   },
+   {
+    "species": "sprout",
+    "t": 273.9
+   },
+   {
+    "species": "sprout",
+    "t": 275.6
+   },
+   {
+    "species": "sprout",
+    "t": 294.6
+   },
+   {
+    "species": "sprout",
+    "t": 301.7
+   },
+   {
+    "species": "sprout",
+    "t": 305.8
+   },
+   {
+    "species": "sprout",
+    "t": 318.9
+   },
+   {
+    "species": "sprout",
+    "t": 329.9
+   },
+   {
+    "species": "sprout",
+    "t": 340.0
+   },
+   {
+    "species": "sprout",
+    "t": 345.9
+   },
+   {
+    "species": "sprout",
+    "t": 348.6
+   },
+   {
+    "species": "sprout",
+    "t": 365.5
+   },
+   {
+    "species": "sprout",
+    "t": 370.2
+   },
+   {
+    "species": "sprout",
+    "t": 376.0
+   },
+   {
+    "species": "sprout",
+    "t": 382.2
+   },
+   {
+    "species": "sprout",
+    "t": 395.5
+   },
+   {
+    "species": "sprout",
+    "t": 400.6
+   },
+   {
+    "species": "sprout",
+    "t": 410.1
+   },
+   {
+    "species": "sprout",
+    "t": 414.3
+   },
+   {
+    "species": "sprout",
+    "t": 418.5
+   },
+   {
+    "species": "sprout",
+    "t": 426.5
+   },
+   {
+    "species": "sprout",
+    "t": 431.8
+   },
+   {
+    "species": "sprout",
+    "t": 438.5
+   },
+   {
+    "species": "sprout",
+    "t": 441.0
+   },
+   {
+    "species": "sprout",
+    "t": 444.9
+   },
+   {
+    "species": "sprout",
+    "t": 448.4
+   },
+   {
+    "species": "sprout",
+    "t": 451.5
+   },
+   {
+    "species": "sprout",
+    "t": 454.2
+   },
+   {
+    "species": "sprout",
+    "t": 465.6
+   },
+   {
+    "species": "sprout",
+    "t": 481.7
+   },
+   {
+    "species": "sprout",
+    "t": 485.1
+   },
+   {
+    "species": "sprout",
+    "t": 499.2
+   },
+   {
+    "species": "sprout",
+    "t": 500.3
+   },
+   {
+    "species": "sprout",
+    "t": 518.6
+   },
+   {
+    "species": "sprout",
+    "t": 532.6
+   },
+   {
+    "species": "sprout",
+    "t": 547.4
+   },
+   {
+    "species": "sprout",
+    "t": 548.4
+   },
+   {
+    "species": "sprout",
+    "t": 552.5
+   },
+   {
+    "species": "sprout",
+    "t": 558.8
+   },
+   {
+    "species": "sprout",
+    "t": 587.3
+   },
+   {
+    "species": "sprout",
+    "t": 593.9
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 65.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 106.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 3,
+    "gross": 144.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 3,
+    "gross": 178.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 5,
+    "gross": 212.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 246.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 282.0,
+    "min": 8,
+    "plants": 2
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 316.0,
+    "min": 9,
+    "plants": 2
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 346.0,
+    "min": 10,
+    "plants": 2
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 55,
+  "replants": 54,
+  "rolls": 628,
+  "seed": 22,
+  "spent": 389.0,
+  "tries": 7
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 30,
+   "drain_rat": 32,
+   "root_roach": 35,
+   "soot_rat": 38
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_beetle": 2,
+   "drain_rat": 12,
+   "root_roach": 7,
+   "soot_rat": 12
+  },
+  "dmg_plant": {
+   "drain_beetle": 100,
+   "drain_rat": 4,
+   "root_roach": 80,
+   "soot_rat": 112
+  },
+  "dodges": 105,
+  "floor": "b3f",
+  "gross": 346.0,
+  "heals": 8,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 40.4
+   },
+   {
+    "species": "sprout",
+    "t": 63.2
+   },
+   {
+    "species": "needle",
+    "t": 99.1
+   },
+   {
+    "species": "sprout",
+    "t": 107.7
+   },
+   {
+    "species": "sprout",
+    "t": 112.6
+   },
+   {
+    "species": "sprout",
+    "t": 123.7
+   },
+   {
+    "species": "sprout",
+    "t": 129.1
+   },
+   {
+    "species": "sprout",
+    "t": 149.2
+   },
+   {
+    "species": "sprout",
+    "t": 152.9
+   },
+   {
+    "species": "needle",
+    "t": 184.8
+   },
+   {
+    "species": "sprout",
+    "t": 187.2
+   },
+   {
+    "species": "sprout",
+    "t": 195.6
+   },
+   {
+    "species": "sprout",
+    "t": 222.3
+   },
+   {
+    "species": "sprout",
+    "t": 225.3
+   },
+   {
+    "species": "sprout",
+    "t": 240.0
+   },
+   {
+    "species": "sprout",
+    "t": 244.3
+   },
+   {
+    "species": "sprout",
+    "t": 246.3
+   },
+   {
+    "species": "sprout",
+    "t": 266.6
+   },
+   {
+    "species": "sprout",
+    "t": 268.9
+   },
+   {
+    "species": "sprout",
+    "t": 278.1
+   },
+   {
+    "species": "sprout",
+    "t": 288.3
+   },
+   {
+    "species": "sprout",
+    "t": 301.4
+   },
+   {
+    "species": "sprout",
+    "t": 322.0
+   },
+   {
+    "species": "sprout",
+    "t": 325.8
+   },
+   {
+    "species": "sprout",
+    "t": 334.8
+   },
+   {
+    "species": "sprout",
+    "t": 335.8
+   },
+   {
+    "species": "sprout",
+    "t": 338.5
+   },
+   {
+    "species": "sprout",
+    "t": 361.9
+   },
+   {
+    "species": "sprout",
+    "t": 368.6
+   },
+   {
+    "species": "sprout",
+    "t": 369.6
+   },
+   {
+    "species": "sprout",
+    "t": 372.4
+   },
+   {
+    "species": "sprout",
+    "t": 381.9
+   },
+   {
+    "species": "sprout",
+    "t": 384.7
+   },
+   {
+    "species": "sprout",
+    "t": 401.3
+   },
+   {
+    "species": "sprout",
+    "t": 402.8
+   },
+   {
+    "species": "sprout",
+    "t": 403.8
+   },
+   {
+    "species": "sprout",
+    "t": 408.7
+   },
+   {
+    "species": "sprout",
+    "t": 437.4
+   },
+   {
+    "species": "sprout",
+    "t": 441.6
+   },
+   {
+    "species": "sprout",
+    "t": 455.4
+   },
+   {
+    "species": "sprout",
+    "t": 458.0
+   },
+   {
+    "species": "sprout",
+    "t": 470.7
+   },
+   {
+    "species": "sprout",
+    "t": 476.5
+   },
+   {
+    "species": "sprout",
+    "t": 478.7
+   },
+   {
+    "species": "sprout",
+    "t": 491.1
+   },
+   {
+    "species": "sprout",
+    "t": 505.0
+   },
+   {
+    "species": "sprout",
+    "t": 512.4
+   },
+   {
+    "species": "sprout",
+    "t": 532.5
+   },
+   {
+    "species": "sprout",
+    "t": 533.1
+   },
+   {
+    "species": "sprout",
+    "t": 541.0
+   },
+   {
+    "species": "sprout",
+    "t": 553.9
+   },
+   {
+    "species": "sprout",
+    "t": 577.8
+   },
+   {
+    "species": "sprout",
+    "t": 580.6
+   },
+   {
+    "species": "sprout",
+    "t": 590.2
+   },
+   {
+    "species": "sprout",
+    "t": 593.2
+   },
+   {
+    "species": "sprout",
+    "t": 597.4
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 27.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 64.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 4,
+    "gross": 95.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 4,
+    "gross": 137.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 4,
+    "gross": 169.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 20.0,
+    "alive": 5,
+    "gross": 209.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 240.0,
+    "min": 7,
+    "plants": 1
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 270.0,
+    "min": 8,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 3,
+    "gross": 310.0,
+    "min": 9,
+    "plants": 2
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 346.0,
+    "min": 10,
+    "plants": 1
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 56,
+  "replants": 54,
+  "rolls": 634,
+  "seed": 33,
+  "spent": 386.0,
+  "tries": 5
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 30,
+   "drain_rat": 38,
+   "root_roach": 33,
+   "soot_rat": 38
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_beetle": 1,
+   "drain_rat": 16,
+   "root_roach": 7,
+   "soot_rat": 16
+  },
+  "dmg_plant": {
+   "drain_beetle": 121,
+   "drain_rat": 6,
+   "root_roach": 73,
+   "soot_rat": 102
+  },
+  "dodges": 90,
+  "floor": "b3f",
+  "gross": 355.0,
+  "heals": 10,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 103.3
+   },
+   {
+    "species": "sprout",
+    "t": 113.5
+   },
+   {
+    "species": "sprout",
+    "t": 118.6
+   },
+   {
+    "species": "wide_maw",
+    "t": 138.0
+   },
+   {
+    "species": "sprout",
+    "t": 146.2
+   },
+   {
+    "species": "sprout",
+    "t": 158.0
+   },
+   {
+    "species": "sprout",
+    "t": 179.9
+   },
+   {
+    "species": "sprout",
+    "t": 181.5
+   },
+   {
+    "species": "sprout",
+    "t": 189.7
+   },
+   {
+    "species": "sprout",
+    "t": 199.6
+   },
+   {
+    "species": "sprout",
+    "t": 201.1
+   },
+   {
+    "species": "sprout",
+    "t": 206.4
+   },
+   {
+    "species": "sprout",
+    "t": 217.6
+   },
+   {
+    "species": "sprout",
+    "t": 229.0
+   },
+   {
+    "species": "sprout",
+    "t": 243.1
+   },
+   {
+    "species": "sprout",
+    "t": 248.9
+   },
+   {
+    "species": "sprout",
+    "t": 250.8
+   },
+   {
+    "species": "sprout",
+    "t": 268.2
+   },
+   {
+    "species": "sprout",
+    "t": 281.0
+   },
+   {
+    "species": "sprout",
+    "t": 282.3
+   },
+   {
+    "species": "sprout",
+    "t": 294.9
+   },
+   {
+    "species": "sprout",
+    "t": 304.0
+   },
+   {
+    "species": "sprout",
+    "t": 309.2
+   },
+   {
+    "species": "sprout",
+    "t": 316.2
+   },
+   {
+    "species": "sprout",
+    "t": 318.9
+   },
+   {
+    "species": "sprout",
+    "t": 330.8
+   },
+   {
+    "species": "sprout",
+    "t": 332.2
+   },
+   {
+    "species": "sprout",
+    "t": 339.4
+   },
+   {
+    "species": "sprout",
+    "t": 346.5
+   },
+   {
+    "species": "sprout",
+    "t": 352.4
+   },
+   {
+    "species": "sprout",
+    "t": 358.4
+   },
+   {
+    "species": "sprout",
+    "t": 362.9
+   },
+   {
+    "species": "sprout",
+    "t": 367.3
+   },
+   {
+    "species": "sprout",
+    "t": 382.1
+   },
+   {
+    "species": "sprout",
+    "t": 390.2
+   },
+   {
+    "species": "sprout",
+    "t": 402.0
+   },
+   {
+    "species": "sprout",
+    "t": 414.7
+   },
+   {
+    "species": "sprout",
+    "t": 416.5
+   },
+   {
+    "species": "sprout",
+    "t": 421.1
+   },
+   {
+    "species": "sprout",
+    "t": 431.1
+   },
+   {
+    "species": "sprout",
+    "t": 446.8
+   },
+   {
+    "species": "sprout",
+    "t": 461.3
+   },
+   {
+    "species": "sprout",
+    "t": 464.7
+   },
+   {
+    "species": "sprout",
+    "t": 466.9
+   },
+   {
+    "species": "sprout",
+    "t": 474.7
+   },
+   {
+    "species": "sprout",
+    "t": 482.4
+   },
+   {
+    "species": "sprout",
+    "t": 509.4
+   },
+   {
+    "species": "sprout",
+    "t": 511.5
+   },
+   {
+    "species": "sprout",
+    "t": 532.1
+   },
+   {
+    "species": "sprout",
+    "t": 561.2
+   },
+   {
+    "species": "sprout",
+    "t": 571.3
+   },
+   {
+    "species": "sprout",
+    "t": 573.6
+   },
+   {
+    "species": "sprout",
+    "t": 575.2
+   },
+   {
+    "species": "sprout",
+    "t": 585.4
+   },
+   {
+    "species": "sprout",
+    "t": 591.8
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 27.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 65.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 3,
+    "gross": 103.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 4,
+    "gross": 136.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 173.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 210.0,
+    "min": 6,
+    "plants": 2
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 246.0,
+    "min": 7,
+    "plants": 2
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 280.0,
+    "min": 8,
+    "plants": 1
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 313.0,
+    "min": 9,
+    "plants": 2
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 355.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 5,
+  "pass_t": -1.0,
+  "plants_lost": 55,
+  "replants": 55,
+  "rolls": 520,
+  "seed": 11,
+  "spent": 394.0,
+  "tries": 5
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 23,
+   "drain_rat": 42,
+   "root_roach": 33,
+   "soot_rat": 40
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 16,
+   "root_roach": 4,
+   "soot_rat": 14
+  },
+  "dmg_plant": {
+   "drain_beetle": 85,
+   "drain_rat": 10,
+   "root_roach": 71,
+   "soot_rat": 137
+  },
+  "dodges": 87,
+  "floor": "b3f",
+  "gross": 356.0,
+  "heals": 8,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 71.7
+   },
+   {
+    "species": "sprout",
+    "t": 105.2
+   },
+   {
+    "species": "wide_maw",
+    "t": 120.3
+   },
+   {
+    "species": "sprout",
+    "t": 125.1
+   },
+   {
+    "species": "sprout",
+    "t": 142.5
+   },
+   {
+    "species": "sprout",
+    "t": 150.8
+   },
+   {
+    "species": "sprout",
+    "t": 179.0
+   },
+   {
+    "species": "sprout",
+    "t": 180.3
+   },
+   {
+    "species": "sprout",
+    "t": 186.8
+   },
+   {
+    "species": "sprout",
+    "t": 208.6
+   },
+   {
+    "species": "sprout",
+    "t": 209.6
+   },
+   {
+    "species": "sprout",
+    "t": 232.8
+   },
+   {
+    "species": "sprout",
+    "t": 239.3
+   },
+   {
+    "species": "sprout",
+    "t": 244.6
+   },
+   {
+    "species": "sprout",
+    "t": 257.7
+   },
+   {
+    "species": "sprout",
+    "t": 268.7
+   },
+   {
+    "species": "sprout",
+    "t": 276.5
+   },
+   {
+    "species": "sprout",
+    "t": 278.3
+   },
+   {
+    "species": "sprout",
+    "t": 285.9
+   },
+   {
+    "species": "sprout",
+    "t": 299.4
+   },
+   {
+    "species": "sprout",
+    "t": 307.5
+   },
+   {
+    "species": "sprout",
+    "t": 313.6
+   },
+   {
+    "species": "sprout",
+    "t": 323.3
+   },
+   {
+    "species": "sprout",
+    "t": 327.0
+   },
+   {
+    "species": "sprout",
+    "t": 337.3
+   },
+   {
+    "species": "sprout",
+    "t": 337.7
+   },
+   {
+    "species": "sprout",
+    "t": 339.2
+   },
+   {
+    "species": "sprout",
+    "t": 343.7
+   },
+   {
+    "species": "sprout",
+    "t": 349.6
+   },
+   {
+    "species": "sprout",
+    "t": 361.6
+   },
+   {
+    "species": "sprout",
+    "t": 366.3
+   },
+   {
+    "species": "sprout",
+    "t": 370.1
+   },
+   {
+    "species": "sprout",
+    "t": 370.9
+   },
+   {
+    "species": "sprout",
+    "t": 377.5
+   },
+   {
+    "species": "sprout",
+    "t": 380.0
+   },
+   {
+    "species": "sprout",
+    "t": 393.7
+   },
+   {
+    "species": "sprout",
+    "t": 396.0
+   },
+   {
+    "species": "sprout",
+    "t": 413.3
+   },
+   {
+    "species": "sprout",
+    "t": 419.3
+   },
+   {
+    "species": "sprout",
+    "t": 421.3
+   },
+   {
+    "species": "sprout",
+    "t": 438.2
+   },
+   {
+    "species": "sprout",
+    "t": 445.2
+   },
+   {
+    "species": "sprout",
+    "t": 449.0
+   },
+   {
+    "species": "sprout",
+    "t": 452.9
+   },
+   {
+    "species": "sprout",
+    "t": 463.6
+   },
+   {
+    "species": "sprout",
+    "t": 484.8
+   },
+   {
+    "species": "sprout",
+    "t": 486.0
+   },
+   {
+    "species": "sprout",
+    "t": 488.7
+   },
+   {
+    "species": "sprout",
+    "t": 506.6
+   },
+   {
+    "species": "sprout",
+    "t": 521.6
+   },
+   {
+    "species": "sprout",
+    "t": 535.6
+   },
+   {
+    "species": "sprout",
+    "t": 538.0
+   },
+   {
+    "species": "sprout",
+    "t": 546.1
+   },
+   {
+    "species": "sprout",
+    "t": 556.7
+   },
+   {
+    "species": "sprout",
+    "t": 560.0
+   },
+   {
+    "species": "sprout",
+    "t": 572.7
+   },
+   {
+    "species": "sprout",
+    "t": 577.3
+   },
+   {
+    "species": "sprout",
+    "t": 589.2
+   },
+   {
+    "species": "sprout",
+    "t": 595.9
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 3,
+    "gross": 61.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 3,
+    "gross": 100.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 138.0,
+    "min": 4,
+    "plants": 2
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 3,
+    "gross": 177.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 210.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 246.0,
+    "min": 7,
+    "plants": 2
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 285.0,
+    "min": 8,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 3,
+    "gross": 320.0,
+    "min": 9,
+    "plants": 1
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 356.0,
+    "min": 10,
+    "plants": 2
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 59,
+  "replants": 58,
+  "rolls": 514,
+  "seed": 22,
+  "spent": 398.0,
+  "tries": 7
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 34,
+   "drain_rat": 30,
+   "root_roach": 33,
+   "soot_rat": 39
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_rat": 17,
+   "root_roach": 3,
+   "soot_rat": 22
+  },
+  "dmg_plant": {
+   "drain_beetle": 128,
+   "drain_rat": 5,
+   "root_roach": 74,
+   "soot_rat": 98
+  },
+  "dodges": 90,
+  "floor": "b3f",
+  "gross": 344.0,
+  "heals": 11,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 106.9
+   },
+   {
+    "species": "sprout",
+    "t": 116.4
+   },
+   {
+    "species": "wide_maw",
+    "t": 124.3
+   },
+   {
+    "species": "sprout",
+    "t": 142.3
+   },
+   {
+    "species": "sprout",
+    "t": 145.7
+   },
+   {
+    "species": "sprout",
+    "t": 172.6
+   },
+   {
+    "species": "sprout",
+    "t": 173.4
+   },
+   {
+    "species": "sprout",
+    "t": 181.5
+   },
+   {
+    "species": "sprout",
+    "t": 189.8
+   },
+   {
+    "species": "sprout",
+    "t": 198.9
+   },
+   {
+    "species": "sprout",
+    "t": 229.7
+   },
+   {
+    "species": "sprout",
+    "t": 230.9
+   },
+   {
+    "species": "sprout",
+    "t": 254.4
+   },
+   {
+    "species": "sprout",
+    "t": 259.2
+   },
+   {
+    "species": "sprout",
+    "t": 273.1
+   },
+   {
+    "species": "sprout",
+    "t": 280.1
+   },
+   {
+    "species": "sprout",
+    "t": 291.3
+   },
+   {
+    "species": "sprout",
+    "t": 302.3
+   },
+   {
+    "species": "sprout",
+    "t": 319.4
+   },
+   {
+    "species": "sprout",
+    "t": 323.7
+   },
+   {
+    "species": "sprout",
+    "t": 324.1
+   },
+   {
+    "species": "sprout",
+    "t": 325.7
+   },
+   {
+    "species": "sprout",
+    "t": 333.5
+   },
+   {
+    "species": "sprout",
+    "t": 334.8
+   },
+   {
+    "species": "sprout",
+    "t": 341.9
+   },
+   {
+    "species": "sprout",
+    "t": 352.9
+   },
+   {
+    "species": "sprout",
+    "t": 355.4
+   },
+   {
+    "species": "sprout",
+    "t": 362.6
+   },
+   {
+    "species": "sprout",
+    "t": 371.0
+   },
+   {
+    "species": "sprout",
+    "t": 372.3
+   },
+   {
+    "species": "sprout",
+    "t": 386.0
+   },
+   {
+    "species": "sprout",
+    "t": 393.1
+   },
+   {
+    "species": "sprout",
+    "t": 398.2
+   },
+   {
+    "species": "sprout",
+    "t": 402.0
+   },
+   {
+    "species": "sprout",
+    "t": 422.5
+   },
+   {
+    "species": "sprout",
+    "t": 426.1
+   },
+   {
+    "species": "sprout",
+    "t": 429.0
+   },
+   {
+    "species": "sprout",
+    "t": 436.3
+   },
+   {
+    "species": "sprout",
+    "t": 449.8
+   },
+   {
+    "species": "sprout",
+    "t": 454.4
+   },
+   {
+    "species": "sprout",
+    "t": 466.4
+   },
+   {
+    "species": "sprout",
+    "t": 473.5
+   },
+   {
+    "species": "sprout",
+    "t": 475.0
+   },
+   {
+    "species": "sprout",
+    "t": 484.9
+   },
+   {
+    "species": "sprout",
+    "t": 497.0
+   },
+   {
+    "species": "sprout",
+    "t": 521.7
+   },
+   {
+    "species": "sprout",
+    "t": 539.0
+   },
+   {
+    "species": "sprout",
+    "t": 542.8
+   },
+   {
+    "species": "sprout",
+    "t": 551.7
+   },
+   {
+    "species": "sprout",
+    "t": 554.1
+   },
+   {
+    "species": "sprout",
+    "t": 560.3
+   },
+   {
+    "species": "sprout",
+    "t": 573.2
+   },
+   {
+    "species": "sprout",
+    "t": 589.4
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 25.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 64.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 4,
+    "gross": 96.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 4,
+    "gross": 134.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 4,
+    "gross": 171.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 209.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 239.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 275.0,
+    "min": 8,
+    "plants": 1
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 309.0,
+    "min": 9,
+    "plants": 2
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 344.0,
+    "min": 10,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 5,
+  "pass_t": -1.0,
+  "plants_lost": 53,
+  "replants": 53,
+  "rolls": 534,
+  "seed": 33,
+  "spent": 385.0,
+  "tries": 6
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 19,
+   "rivet_roach": 13,
+   "sluice_beetle": 20,
+   "soot_rat": 20
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": 405.13333333344,
+  "dmg_albi": {
+   "drain_beetle": 1,
+   "rivet_roach": 3,
+   "sluice_beetle": 20,
+   "soot_rat": 4
+  },
+  "dmg_plant": {
+   "drain_beetle": 63,
+   "rivet_roach": 49,
+   "sluice_beetle": 59,
+   "soot_rat": 59
+  },
+  "dodges": 26,
+  "floor": "b4f",
+  "gross": 228.0,
+  "heals": 7,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 74.6
+   },
+   {
+    "species": "needle",
+    "t": 79.3
+   },
+   {
+    "species": "sprout",
+    "t": 79.3
+   },
+   {
+    "species": "sprout",
+    "t": 84.7
+   },
+   {
+    "species": "sprout",
+    "t": 95.8
+   },
+   {
+    "species": "sprout",
+    "t": 101.0
+   },
+   {
+    "species": "sprout",
+    "t": 102.4
+   },
+   {
+    "species": "sprout",
+    "t": 120.4
+   },
+   {
+    "species": "sprout",
+    "t": 122.7
+   },
+   {
+    "species": "sprout",
+    "t": 140.2
+   },
+   {
+    "species": "sprout",
+    "t": 141.2
+   },
+   {
+    "species": "sprout",
+    "t": 159.4
+   },
+   {
+    "species": "sprout",
+    "t": 165.2
+   },
+   {
+    "species": "sprout",
+    "t": 171.8
+   },
+   {
+    "species": "sprout",
+    "t": 172.1
+   },
+   {
+    "species": "sprout",
+    "t": 185.0
+   },
+   {
+    "species": "sprout",
+    "t": 200.5
+   },
+   {
+    "species": "sprout",
+    "t": 202.1
+   },
+   {
+    "species": "sprout",
+    "t": 206.6
+   },
+   {
+    "species": "sprout",
+    "t": 209.7
+   },
+   {
+    "species": "sprout",
+    "t": 223.4
+   },
+   {
+    "species": "sprout",
+    "t": 238.4
+   },
+   {
+    "species": "sprout",
+    "t": 249.4
+   },
+   {
+    "species": "sprout",
+    "t": 253.0
+   },
+   {
+    "species": "sprout",
+    "t": 253.2
+   },
+   {
+    "species": "sprout",
+    "t": 259.5
+   },
+   {
+    "species": "sprout",
+    "t": 281.9
+   },
+   {
+    "species": "sprout",
+    "t": 282.8
+   },
+   {
+    "species": "sprout",
+    "t": 309.5
+   },
+   {
+    "species": "sprout",
+    "t": 315.0
+   },
+   {
+    "species": "sprout",
+    "t": 317.2
+   },
+   {
+    "species": "sprout",
+    "t": 319.5
+   },
+   {
+    "species": "sprout",
+    "t": 327.3
+   },
+   {
+    "species": "sprout",
+    "t": 328.2
+   },
+   {
+    "species": "sprout",
+    "t": 341.1
+   },
+   {
+    "species": "sprout",
+    "t": 349.4
+   },
+   {
+    "species": "sprout",
+    "t": 355.4
+   },
+   {
+    "species": "sprout",
+    "t": 368.3
+   },
+   {
+    "species": "sprout",
+    "t": 371.7
+   },
+   {
+    "species": "sprout",
+    "t": 390.3
+   },
+   {
+    "species": "sprout",
+    "t": 391.2
+   },
+   {
+    "species": "sprout",
+    "t": 394.0
+   },
+   {
+    "species": "sprout",
+    "t": 400.8
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 52.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 86.0,
+    "min": 3,
+    "plants": 2
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 4,
+    "gross": 126.0,
+    "min": 4,
+    "plants": 2
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 170.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 206.0,
+    "min": 6,
+    "plants": 2
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 43,
+  "replants": 40,
+  "rolls": 375,
+  "seed": 11,
+  "spent": 269.0,
+  "tries": 2
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 34,
+   "rivet_roach": 33,
+   "sluice_beetle": 24,
+   "soot_rat": 34
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "rivet_roach": 7,
+   "sluice_beetle": 23,
+   "soot_rat": 11
+  },
+  "dmg_plant": {
+   "drain_beetle": 138,
+   "rivet_roach": 84,
+   "sluice_beetle": 45,
+   "soot_rat": 94
+  },
+  "dodges": 49,
+  "floor": "b4f",
+  "gross": 335.0,
+  "heals": 18,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 68.1
+   },
+   {
+    "species": "sprout",
+    "t": 73.2
+   },
+   {
+    "species": "needle",
+    "t": 88.6
+   },
+   {
+    "species": "sprout",
+    "t": 93.4
+   },
+   {
+    "species": "sprout",
+    "t": 113.0
+   },
+   {
+    "species": "sprout",
+    "t": 114.8
+   },
+   {
+    "species": "sprout",
+    "t": 117.9
+   },
+   {
+    "species": "sprout",
+    "t": 139.3
+   },
+   {
+    "species": "sprout",
+    "t": 144.9
+   },
+   {
+    "species": "sprout",
+    "t": 153.2
+   },
+   {
+    "species": "sprout",
+    "t": 158.1
+   },
+   {
+    "species": "sprout",
+    "t": 168.7
+   },
+   {
+    "species": "sprout",
+    "t": 177.8
+   },
+   {
+    "species": "sprout",
+    "t": 183.7
+   },
+   {
+    "species": "sprout",
+    "t": 194.7
+   },
+   {
+    "species": "sprout",
+    "t": 199.9
+   },
+   {
+    "species": "sprout",
+    "t": 207.1
+   },
+   {
+    "species": "sprout",
+    "t": 216.7
+   },
+   {
+    "species": "sprout",
+    "t": 224.4
+   },
+   {
+    "species": "sprout",
+    "t": 227.2
+   },
+   {
+    "species": "sprout",
+    "t": 257.2
+   },
+   {
+    "species": "sprout",
+    "t": 261.1
+   },
+   {
+    "species": "sprout",
+    "t": 264.5
+   },
+   {
+    "species": "sprout",
+    "t": 276.0
+   },
+   {
+    "species": "sprout",
+    "t": 281.8
+   },
+   {
+    "species": "sprout",
+    "t": 287.2
+   },
+   {
+    "species": "sprout",
+    "t": 300.3
+   },
+   {
+    "species": "sprout",
+    "t": 306.8
+   },
+   {
+    "species": "sprout",
+    "t": 326.3
+   },
+   {
+    "species": "sprout",
+    "t": 328.3
+   },
+   {
+    "species": "sprout",
+    "t": 330.7
+   },
+   {
+    "species": "sprout",
+    "t": 345.8
+   },
+   {
+    "species": "sprout",
+    "t": 350.9
+   },
+   {
+    "species": "sprout",
+    "t": 383.7
+   },
+   {
+    "species": "sprout",
+    "t": 390.1
+   },
+   {
+    "species": "sprout",
+    "t": 396.1
+   },
+   {
+    "species": "sprout",
+    "t": 405.8
+   },
+   {
+    "species": "sprout",
+    "t": 408.6
+   },
+   {
+    "species": "sprout",
+    "t": 411.7
+   },
+   {
+    "species": "sprout",
+    "t": 414.4
+   },
+   {
+    "species": "sprout",
+    "t": 421.1
+   },
+   {
+    "species": "sprout",
+    "t": 430.2
+   },
+   {
+    "species": "sprout",
+    "t": 444.1
+   },
+   {
+    "species": "sprout",
+    "t": 446.8
+   },
+   {
+    "species": "sprout",
+    "t": 458.9
+   },
+   {
+    "species": "sprout",
+    "t": 462.4
+   },
+   {
+    "species": "sprout",
+    "t": 472.2
+   },
+   {
+    "species": "sprout",
+    "t": 485.2
+   },
+   {
+    "species": "sprout",
+    "t": 491.3
+   },
+   {
+    "species": "sprout",
+    "t": 507.1
+   },
+   {
+    "species": "sprout",
+    "t": 514.2
+   },
+   {
+    "species": "sprout",
+    "t": 534.6
+   },
+   {
+    "species": "sprout",
+    "t": 541.5
+   },
+   {
+    "species": "sprout",
+    "t": 551.8
+   },
+   {
+    "species": "sprout",
+    "t": 565.4
+   },
+   {
+    "species": "sprout",
+    "t": 574.0
+   },
+   {
+    "species": "sprout",
+    "t": 576.5
+   },
+   {
+    "species": "sprout",
+    "t": 592.4
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 44.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 77.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 2,
+    "gross": 111.0,
+    "min": 4,
+    "plants": 1
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 152.0,
+    "min": 5,
+    "plants": 2
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 179.0,
+    "min": 6,
+    "plants": 1
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 223.0,
+    "min": 7,
+    "plants": 1
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 255.0,
+    "min": 8,
+    "plants": 1
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 296.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 335.0,
+    "min": 10,
+    "plants": 2
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 58,
+  "replants": 57,
+  "rolls": 567,
+  "seed": 22,
+  "spent": 370.0,
+  "tries": 5
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 21,
+   "rivet_roach": 25,
+   "sluice_beetle": 19,
+   "soot_rat": 28
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": 476.600000000164,
+  "dmg_albi": {
+   "drain_beetle": 3,
+   "rivet_roach": 2,
+   "sluice_beetle": 21,
+   "soot_rat": 15
+  },
+  "dmg_plant": {
+   "drain_beetle": 91,
+   "rivet_roach": 83,
+   "sluice_beetle": 52,
+   "soot_rat": 61
+  },
+  "dodges": 36,
+  "floor": "b4f",
+  "gross": 258.0,
+  "heals": 12,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 42.2
+   },
+   {
+    "species": "needle",
+    "t": 75.6
+   },
+   {
+    "species": "sprout",
+    "t": 80.4
+   },
+   {
+    "species": "sprout",
+    "t": 84.5
+   },
+   {
+    "species": "sprout",
+    "t": 92.9
+   },
+   {
+    "species": "sprout",
+    "t": 110.6
+   },
+   {
+    "species": "sprout",
+    "t": 116.5
+   },
+   {
+    "species": "sprout",
+    "t": 122.8
+   },
+   {
+    "species": "sprout",
+    "t": 128.2
+   },
+   {
+    "species": "sprout",
+    "t": 134.5
+   },
+   {
+    "species": "sprout",
+    "t": 148.0
+   },
+   {
+    "species": "sprout",
+    "t": 167.3
+   },
+   {
+    "species": "sprout",
+    "t": 179.3
+   },
+   {
+    "species": "sprout",
+    "t": 187.1
+   },
+   {
+    "species": "sprout",
+    "t": 192.5
+   },
+   {
+    "species": "sprout",
+    "t": 201.6
+   },
+   {
+    "species": "sprout",
+    "t": 207.1
+   },
+   {
+    "species": "sprout",
+    "t": 213.6
+   },
+   {
+    "species": "sprout",
+    "t": 221.2
+   },
+   {
+    "species": "sprout",
+    "t": 222.8
+   },
+   {
+    "species": "sprout",
+    "t": 223.5
+   },
+   {
+    "species": "sprout",
+    "t": 239.1
+   },
+   {
+    "species": "sprout",
+    "t": 245.5
+   },
+   {
+    "species": "sprout",
+    "t": 260.7
+   },
+   {
+    "species": "sprout",
+    "t": 266.3
+   },
+   {
+    "species": "sprout",
+    "t": 268.6
+   },
+   {
+    "species": "sprout",
+    "t": 280.2
+   },
+   {
+    "species": "sprout",
+    "t": 294.1
+   },
+   {
+    "species": "sprout",
+    "t": 295.6
+   },
+   {
+    "species": "sprout",
+    "t": 313.6
+   },
+   {
+    "species": "sprout",
+    "t": 322.6
+   },
+   {
+    "species": "sprout",
+    "t": 332.5
+   },
+   {
+    "species": "sprout",
+    "t": 333.9
+   },
+   {
+    "species": "sprout",
+    "t": 338.0
+   },
+   {
+    "species": "sprout",
+    "t": 359.3
+   },
+   {
+    "species": "sprout",
+    "t": 365.7
+   },
+   {
+    "species": "sprout",
+    "t": 381.1
+   },
+   {
+    "species": "sprout",
+    "t": 390.4
+   },
+   {
+    "species": "sprout",
+    "t": 394.2
+   },
+   {
+    "species": "sprout",
+    "t": 399.0
+   },
+   {
+    "species": "sprout",
+    "t": 410.6
+   },
+   {
+    "species": "sprout",
+    "t": 418.8
+   },
+   {
+    "species": "sprout",
+    "t": 423.2
+   },
+   {
+    "species": "sprout",
+    "t": 427.0
+   },
+   {
+    "species": "sprout",
+    "t": 434.3
+   },
+   {
+    "species": "sprout",
+    "t": 461.0
+   },
+   {
+    "species": "sprout",
+    "t": 461.9
+   },
+   {
+    "species": "sprout",
+    "t": 464.0
+   },
+   {
+    "species": "sprout",
+    "t": 467.5
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 24.0,
+    "alive": 3,
+    "gross": 21.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 3,
+    "gross": 55.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 4,
+    "gross": 85.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 20.0,
+    "alive": 4,
+    "gross": 125.0,
+    "min": 4,
+    "plants": 2
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 3,
+    "gross": 156.0,
+    "min": 5,
+    "plants": 1
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 195.0,
+    "min": 6,
+    "plants": 2
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 227.0,
+    "min": 7,
+    "plants": 1
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 49,
+  "replants": 46,
+  "rolls": 422,
+  "seed": 33,
+  "spent": 296.0,
+  "tries": 2
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 25,
+   "rivet_roach": 27,
+   "sluice_beetle": 25,
+   "soot_rat": 24
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": 515.266666666855,
+  "dmg_albi": {
+   "drain_beetle": 1,
+   "rivet_roach": 10,
+   "sluice_beetle": 29,
+   "soot_rat": 3
+  },
+  "dmg_plant": {
+   "drain_beetle": 83,
+   "rivet_roach": 96,
+   "sluice_beetle": 53,
+   "soot_rat": 83
+  },
+  "dodges": 64,
+  "floor": "b4f",
+  "gross": 298.0,
+  "heals": 15,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 72.7
+   },
+   {
+    "species": "needle",
+    "t": 76.9
+   },
+   {
+    "species": "sprout",
+    "t": 89.3
+   },
+   {
+    "species": "sprout",
+    "t": 94.7
+   },
+   {
+    "species": "sprout",
+    "t": 95.0
+   },
+   {
+    "species": "sprout",
+    "t": 115.0
+   },
+   {
+    "species": "sprout",
+    "t": 130.5
+   },
+   {
+    "species": "sprout",
+    "t": 143.1
+   },
+   {
+    "species": "sprout",
+    "t": 148.5
+   },
+   {
+    "species": "sprout",
+    "t": 149.9
+   },
+   {
+    "species": "needle",
+    "t": 182.8
+   },
+   {
+    "species": "sprout",
+    "t": 198.9
+   },
+   {
+    "species": "sprout",
+    "t": 201.9
+   },
+   {
+    "species": "sprout",
+    "t": 218.5
+   },
+   {
+    "species": "sprout",
+    "t": 224.4
+   },
+   {
+    "species": "sprout",
+    "t": 230.1
+   },
+   {
+    "species": "sprout",
+    "t": 236.5
+   },
+   {
+    "species": "sprout",
+    "t": 247.1
+   },
+   {
+    "species": "sprout",
+    "t": 251.7
+   },
+   {
+    "species": "sprout",
+    "t": 264.6
+   },
+   {
+    "species": "sprout",
+    "t": 272.0
+   },
+   {
+    "species": "sprout",
+    "t": 280.2
+   },
+   {
+    "species": "sprout",
+    "t": 283.3
+   },
+   {
+    "species": "sprout",
+    "t": 286.4
+   },
+   {
+    "species": "sprout",
+    "t": 291.0
+   },
+   {
+    "species": "sprout",
+    "t": 297.0
+   },
+   {
+    "species": "sprout",
+    "t": 308.2
+   },
+   {
+    "species": "sprout",
+    "t": 310.3
+   },
+   {
+    "species": "sprout",
+    "t": 320.1
+   },
+   {
+    "species": "sprout",
+    "t": 324.7
+   },
+   {
+    "species": "sprout",
+    "t": 326.1
+   },
+   {
+    "species": "sprout",
+    "t": 346.9
+   },
+   {
+    "species": "sprout",
+    "t": 347.8
+   },
+   {
+    "species": "sprout",
+    "t": 351.1
+   },
+   {
+    "species": "sprout",
+    "t": 374.6
+   },
+   {
+    "species": "sprout",
+    "t": 378.5
+   },
+   {
+    "species": "sprout",
+    "t": 397.1
+   },
+   {
+    "species": "sprout",
+    "t": 403.7
+   },
+   {
+    "species": "sprout",
+    "t": 408.4
+   },
+   {
+    "species": "sprout",
+    "t": 424.9
+   },
+   {
+    "species": "sprout",
+    "t": 430.8
+   },
+   {
+    "species": "sprout",
+    "t": 433.7
+   },
+   {
+    "species": "sprout",
+    "t": 440.5
+   },
+   {
+    "species": "sprout",
+    "t": 445.0
+   },
+   {
+    "species": "sprout",
+    "t": 456.9
+   },
+   {
+    "species": "sprout",
+    "t": 459.0
+   },
+   {
+    "species": "sprout",
+    "t": 483.8
+   },
+   {
+    "species": "sprout",
+    "t": 485.4
+   },
+   {
+    "species": "sprout",
+    "t": 490.1
+   },
+   {
+    "species": "sprout",
+    "t": 502.9
+   },
+   {
+    "species": "sprout",
+    "t": 512.0
+   },
+   {
+    "species": "sprout",
+    "t": 513.5
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 59.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 4,
+    "gross": 89.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 129.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 173.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 7.0,
+    "alive": 5,
+    "gross": 205.0,
+    "min": 6,
+    "plants": 1
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 248.0,
+    "min": 7,
+    "plants": 3
+   },
+   {
+    "albi_hp": 4.0,
+    "alive": 5,
+    "gross": 281.0,
+    "min": 8,
+    "plants": 3
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 52,
+  "replants": 49,
+  "rolls": 558,
+  "seed": 11,
+  "spent": 337.0,
+  "tries": 5
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 34,
+   "rivet_roach": 29,
+   "sluice_beetle": 36,
+   "soot_rat": 22
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_beetle": 1,
+   "rivet_roach": 4,
+   "sluice_beetle": 30,
+   "soot_rat": 6
+  },
+  "dmg_plant": {
+   "drain_beetle": 74,
+   "rivet_roach": 96,
+   "sluice_beetle": 90,
+   "soot_rat": 60
+  },
+  "dodges": 76,
+  "floor": "b4f",
+  "gross": 362.0,
+  "heals": 17,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 76.7
+   },
+   {
+    "species": "needle",
+    "t": 84.8
+   },
+   {
+    "species": "sprout",
+    "t": 118.0
+   },
+   {
+    "species": "sprout",
+    "t": 119.9
+   },
+   {
+    "species": "sprout",
+    "t": 128.9
+   },
+   {
+    "species": "sprout",
+    "t": 137.5
+   },
+   {
+    "species": "sprout",
+    "t": 167.0
+   },
+   {
+    "species": "sprout",
+    "t": 179.1
+   },
+   {
+    "species": "sprout",
+    "t": 179.7
+   },
+   {
+    "species": "sprout",
+    "t": 186.0
+   },
+   {
+    "species": "sprout",
+    "t": 188.4
+   },
+   {
+    "species": "sprout",
+    "t": 193.9
+   },
+   {
+    "species": "sprout",
+    "t": 200.3
+   },
+   {
+    "species": "sprout",
+    "t": 220.8
+   },
+   {
+    "species": "sprout",
+    "t": 224.3
+   },
+   {
+    "species": "sprout",
+    "t": 228.3
+   },
+   {
+    "species": "sprout",
+    "t": 233.7
+   },
+   {
+    "species": "sprout",
+    "t": 243.1
+   },
+   {
+    "species": "sprout",
+    "t": 247.2
+   },
+   {
+    "species": "needle",
+    "t": 268.3
+   },
+   {
+    "species": "sprout",
+    "t": 276.3
+   },
+   {
+    "species": "sprout",
+    "t": 280.4
+   },
+   {
+    "species": "sprout",
+    "t": 290.8
+   },
+   {
+    "species": "sprout",
+    "t": 294.5
+   },
+   {
+    "species": "sprout",
+    "t": 306.1
+   },
+   {
+    "species": "sprout",
+    "t": 307.8
+   },
+   {
+    "species": "sprout",
+    "t": 321.2
+   },
+   {
+    "species": "sprout",
+    "t": 322.6
+   },
+   {
+    "species": "sprout",
+    "t": 324.6
+   },
+   {
+    "species": "sprout",
+    "t": 330.0
+   },
+   {
+    "species": "sprout",
+    "t": 330.8
+   },
+   {
+    "species": "sprout",
+    "t": 338.2
+   },
+   {
+    "species": "sprout",
+    "t": 343.2
+   },
+   {
+    "species": "sprout",
+    "t": 364.9
+   },
+   {
+    "species": "sprout",
+    "t": 365.4
+   },
+   {
+    "species": "sprout",
+    "t": 368.9
+   },
+   {
+    "species": "sprout",
+    "t": 370.0
+   },
+   {
+    "species": "sprout",
+    "t": 371.4
+   },
+   {
+    "species": "sprout",
+    "t": 409.9
+   },
+   {
+    "species": "sprout",
+    "t": 413.4
+   },
+   {
+    "species": "sprout",
+    "t": 414.7
+   },
+   {
+    "species": "sprout",
+    "t": 420.0
+   },
+   {
+    "species": "sprout",
+    "t": 426.9
+   },
+   {
+    "species": "sprout",
+    "t": 442.6
+   },
+   {
+    "species": "sprout",
+    "t": 445.0
+   },
+   {
+    "species": "sprout",
+    "t": 457.6
+   },
+   {
+    "species": "sprout",
+    "t": 460.1
+   },
+   {
+    "species": "sprout",
+    "t": 489.4
+   },
+   {
+    "species": "sprout",
+    "t": 497.8
+   },
+   {
+    "species": "sprout",
+    "t": 503.3
+   },
+   {
+    "species": "sprout",
+    "t": 522.0
+   },
+   {
+    "species": "sprout",
+    "t": 523.7
+   },
+   {
+    "species": "sprout",
+    "t": 526.4
+   },
+   {
+    "species": "sprout",
+    "t": 540.6
+   },
+   {
+    "species": "sprout",
+    "t": 544.3
+   },
+   {
+    "species": "sprout",
+    "t": 576.4
+   },
+   {
+    "species": "sprout",
+    "t": 576.6
+   },
+   {
+    "species": "sprout",
+    "t": 580.1
+   },
+   {
+    "species": "sprout",
+    "t": 598.0
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 50.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 87.0,
+    "min": 3,
+    "plants": 2
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 4,
+    "gross": 136.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 5,
+    "gross": 177.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 5,
+    "gross": 214.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 13.0,
+    "alive": 4,
+    "gross": 247.0,
+    "min": 7,
+    "plants": 2
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 288.0,
+    "min": 8,
+    "plants": 2
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 330.0,
+    "min": 9,
+    "plants": 3
+   },
+   {
+    "albi_hp": 6.0,
+    "alive": 5,
+    "gross": 362.0,
+    "min": 10,
+    "plants": 2
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 59,
+  "replants": 58,
+  "rolls": 708,
+  "seed": 22,
+  "spent": 398.0,
+  "tries": 6
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 21,
+   "rivet_roach": 24,
+   "sluice_beetle": 32,
+   "soot_rat": 23
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": 529.800000000175,
+  "dmg_albi": {
+   "drain_beetle": 2,
+   "rivet_roach": 2,
+   "sluice_beetle": 28,
+   "soot_rat": 11
+  },
+  "dmg_plant": {
+   "drain_beetle": 70,
+   "rivet_roach": 75,
+   "sluice_beetle": 89,
+   "soot_rat": 52
+  },
+  "dodges": 53,
+  "floor": "b4f",
+  "gross": 321.0,
+  "heals": 15,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 41.0
+   },
+   {
+    "species": "needle",
+    "t": 82.7
+   },
+   {
+    "species": "needle",
+    "t": 102.3
+   },
+   {
+    "species": "sprout",
+    "t": 116.7
+   },
+   {
+    "species": "sprout",
+    "t": 120.3
+   },
+   {
+    "species": "sprout",
+    "t": 123.9
+   },
+   {
+    "species": "sprout",
+    "t": 125.4
+   },
+   {
+    "species": "sprout",
+    "t": 139.4
+   },
+   {
+    "species": "sprout",
+    "t": 157.6
+   },
+   {
+    "species": "sprout",
+    "t": 164.2
+   },
+   {
+    "species": "sprout",
+    "t": 165.6
+   },
+   {
+    "species": "sprout",
+    "t": 172.6
+   },
+   {
+    "species": "sprout",
+    "t": 174.2
+   },
+   {
+    "species": "sprout",
+    "t": 179.4
+   },
+   {
+    "species": "sprout",
+    "t": 188.3
+   },
+   {
+    "species": "sprout",
+    "t": 193.9
+   },
+   {
+    "species": "sprout",
+    "t": 206.2
+   },
+   {
+    "species": "sprout",
+    "t": 212.2
+   },
+   {
+    "species": "sprout",
+    "t": 220.4
+   },
+   {
+    "species": "sprout",
+    "t": 222.1
+   },
+   {
+    "species": "sprout",
+    "t": 231.8
+   },
+   {
+    "species": "sprout",
+    "t": 237.6
+   },
+   {
+    "species": "sprout",
+    "t": 247.0
+   },
+   {
+    "species": "sprout",
+    "t": 250.8
+   },
+   {
+    "species": "sprout",
+    "t": 254.1
+   },
+   {
+    "species": "sprout",
+    "t": 254.9
+   },
+   {
+    "species": "sprout",
+    "t": 268.9
+   },
+   {
+    "species": "sprout",
+    "t": 271.7
+   },
+   {
+    "species": "sprout",
+    "t": 288.4
+   },
+   {
+    "species": "sprout",
+    "t": 302.9
+   },
+   {
+    "species": "sprout",
+    "t": 306.2
+   },
+   {
+    "species": "sprout",
+    "t": 322.7
+   },
+   {
+    "species": "sprout",
+    "t": 326.9
+   },
+   {
+    "species": "sprout",
+    "t": 338.8
+   },
+   {
+    "species": "sprout",
+    "t": 346.0
+   },
+   {
+    "species": "sprout",
+    "t": 364.6
+   },
+   {
+    "species": "sprout",
+    "t": 370.5
+   },
+   {
+    "species": "sprout",
+    "t": 372.3
+   },
+   {
+    "species": "sprout",
+    "t": 377.0
+   },
+   {
+    "species": "sprout",
+    "t": 400.0
+   },
+   {
+    "species": "sprout",
+    "t": 400.5
+   },
+   {
+    "species": "sprout",
+    "t": 400.9
+   },
+   {
+    "species": "sprout",
+    "t": 410.4
+   },
+   {
+    "species": "sprout",
+    "t": 419.3
+   },
+   {
+    "species": "sprout",
+    "t": 441.2
+   },
+   {
+    "species": "sprout",
+    "t": 442.4
+   },
+   {
+    "species": "sprout",
+    "t": 446.3
+   },
+   {
+    "species": "sprout",
+    "t": 448.5
+   },
+   {
+    "species": "sprout",
+    "t": 477.6
+   },
+   {
+    "species": "sprout",
+    "t": 479.5
+   },
+   {
+    "species": "sprout",
+    "t": 491.4
+   },
+   {
+    "species": "sprout",
+    "t": 496.1
+   },
+   {
+    "species": "sprout",
+    "t": 501.0
+   },
+   {
+    "species": "sprout",
+    "t": 517.4
+   },
+   {
+    "species": "sprout",
+    "t": 521.1
+   },
+   {
+    "species": "sprout",
+    "t": 526.8
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 24.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 3,
+    "gross": 55.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 4,
+    "gross": 96.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 4,
+    "gross": 136.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 177.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 219.0,
+    "min": 6,
+    "plants": 3
+   },
+   {
+    "albi_hp": 9.0,
+    "alive": 5,
+    "gross": 254.0,
+    "min": 7,
+    "plants": 1
+   },
+   {
+    "albi_hp": 11.0,
+    "alive": 5,
+    "gross": 286.0,
+    "min": 8,
+    "plants": 1
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 56,
+  "replants": 54,
+  "rolls": 514,
+  "seed": 33,
+  "spent": 358.0,
+  "tries": 3
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 32,
+   "rivet_roach": 37,
+   "sluice_beetle": 29,
+   "soot_rat": 24
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_beetle": 2,
+   "rivet_roach": 15,
+   "sluice_beetle": 26,
+   "soot_rat": 19
+  },
+  "dmg_plant": {
+   "drain_beetle": 103,
+   "rivet_roach": 124,
+   "sluice_beetle": 71,
+   "soot_rat": 78
+  },
+  "dodges": 74,
+  "floor": "b4f",
+  "gross": 353.0,
+  "heals": 23,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 71.4
+   },
+   {
+    "species": "sprout",
+    "t": 76.9
+   },
+   {
+    "species": "wide_maw",
+    "t": 78.9
+   },
+   {
+    "species": "sprout",
+    "t": 85.2
+   },
+   {
+    "species": "sprout",
+    "t": 92.2
+   },
+   {
+    "species": "sprout",
+    "t": 97.6
+   },
+   {
+    "species": "sprout",
+    "t": 105.4
+   },
+   {
+    "species": "sprout",
+    "t": 114.4
+   },
+   {
+    "species": "sprout",
+    "t": 115.8
+   },
+   {
+    "species": "sprout",
+    "t": 128.6
+   },
+   {
+    "species": "sprout",
+    "t": 153.2
+   },
+   {
+    "species": "sprout",
+    "t": 160.9
+   },
+   {
+    "species": "sprout",
+    "t": 169.1
+   },
+   {
+    "species": "sprout",
+    "t": 173.5
+   },
+   {
+    "species": "sprout",
+    "t": 182.4
+   },
+   {
+    "species": "sprout",
+    "t": 192.2
+   },
+   {
+    "species": "sprout",
+    "t": 200.7
+   },
+   {
+    "species": "sprout",
+    "t": 209.3
+   },
+   {
+    "species": "sprout",
+    "t": 228.3
+   },
+   {
+    "species": "sprout",
+    "t": 234.8
+   },
+   {
+    "species": "sprout",
+    "t": 240.7
+   },
+   {
+    "species": "sprout",
+    "t": 247.0
+   },
+   {
+    "species": "sprout",
+    "t": 260.7
+   },
+   {
+    "species": "sprout",
+    "t": 269.7
+   },
+   {
+    "species": "sprout",
+    "t": 270.6
+   },
+   {
+    "species": "sprout",
+    "t": 282.4
+   },
+   {
+    "species": "sprout",
+    "t": 289.5
+   },
+   {
+    "species": "sprout",
+    "t": 293.9
+   },
+   {
+    "species": "sprout",
+    "t": 307.0
+   },
+   {
+    "species": "sprout",
+    "t": 309.4
+   },
+   {
+    "species": "sprout",
+    "t": 310.4
+   },
+   {
+    "species": "sprout",
+    "t": 330.4
+   },
+   {
+    "species": "sprout",
+    "t": 344.4
+   },
+   {
+    "species": "sprout",
+    "t": 356.2
+   },
+   {
+    "species": "sprout",
+    "t": 379.6
+   },
+   {
+    "species": "sprout",
+    "t": 382.2
+   },
+   {
+    "species": "sprout",
+    "t": 389.1
+   },
+   {
+    "species": "sprout",
+    "t": 405.5
+   },
+   {
+    "species": "sprout",
+    "t": 407.2
+   },
+   {
+    "species": "sprout",
+    "t": 417.1
+   },
+   {
+    "species": "sprout",
+    "t": 419.5
+   },
+   {
+    "species": "sprout",
+    "t": 436.5
+   },
+   {
+    "species": "sprout",
+    "t": 448.2
+   },
+   {
+    "species": "sprout",
+    "t": 449.8
+   },
+   {
+    "species": "sprout",
+    "t": 452.7
+   },
+   {
+    "species": "sprout",
+    "t": 455.9
+   },
+   {
+    "species": "sprout",
+    "t": 471.1
+   },
+   {
+    "species": "sprout",
+    "t": 485.4
+   },
+   {
+    "species": "sprout",
+    "t": 494.4
+   },
+   {
+    "species": "sprout",
+    "t": 496.0
+   },
+   {
+    "species": "sprout",
+    "t": 515.5
+   },
+   {
+    "species": "sprout",
+    "t": 521.0
+   },
+   {
+    "species": "sprout",
+    "t": 524.4
+   },
+   {
+    "species": "sprout",
+    "t": 528.0
+   },
+   {
+    "species": "sprout",
+    "t": 530.8
+   },
+   {
+    "species": "sprout",
+    "t": 539.1
+   },
+   {
+    "species": "sprout",
+    "t": 554.7
+   },
+   {
+    "species": "sprout",
+    "t": 556.7
+   },
+   {
+    "species": "sprout",
+    "t": 569.3
+   },
+   {
+    "species": "sprout",
+    "t": 580.9
+   },
+   {
+    "species": "sprout",
+    "t": 584.7
+   },
+   {
+    "species": "sprout",
+    "t": 595.3
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 2,
+    "gross": 55.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 4,
+    "gross": 89.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 132.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 174.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 11.0,
+    "alive": 4,
+    "gross": 206.0,
+    "min": 6,
+    "plants": 2
+   },
+   {
+    "albi_hp": 7.0,
+    "alive": 5,
+    "gross": 240.0,
+    "min": 7,
+    "plants": 1
+   },
+   {
+    "albi_hp": 9.0,
+    "alive": 5,
+    "gross": 282.0,
+    "min": 8,
+    "plants": 2
+   },
+   {
+    "albi_hp": 10.0,
+    "alive": 2,
+    "gross": 323.0,
+    "min": 9,
+    "plants": 1
+   },
+   {
+    "albi_hp": 7.0,
+    "alive": 5,
+    "gross": 353.0,
+    "min": 10,
+    "plants": 1
+   }
+  ],
+  "max_miss_streak": 4,
+  "pass_t": -1.0,
+  "plants_lost": 62,
+  "replants": 60,
+  "rolls": 549,
+  "seed": 11,
+  "spent": 391.0,
+  "tries": 5
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 30,
+   "rivet_roach": 30,
+   "sluice_beetle": 29,
+   "soot_rat": 29
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_beetle": 4,
+   "rivet_roach": 6,
+   "sluice_beetle": 27,
+   "soot_rat": 17
+  },
+  "dmg_plant": {
+   "drain_beetle": 96,
+   "rivet_roach": 94,
+   "sluice_beetle": 70,
+   "soot_rat": 73
+  },
+  "dodges": 60,
+  "floor": "b4f",
+  "gross": 340.0,
+  "heals": 22,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 68.4
+   },
+   {
+    "species": "sprout",
+    "t": 83.4
+   },
+   {
+    "species": "wide_maw",
+    "t": 104.1
+   },
+   {
+    "species": "sprout",
+    "t": 120.4
+   },
+   {
+    "species": "sprout",
+    "t": 132.5
+   },
+   {
+    "species": "sprout",
+    "t": 134.0
+   },
+   {
+    "species": "sprout",
+    "t": 138.1
+   },
+   {
+    "species": "sprout",
+    "t": 153.3
+   },
+   {
+    "species": "sprout",
+    "t": 157.4
+   },
+   {
+    "species": "sprout",
+    "t": 169.6
+   },
+   {
+    "species": "sprout",
+    "t": 182.8
+   },
+   {
+    "species": "sprout",
+    "t": 185.3
+   },
+   {
+    "species": "sprout",
+    "t": 191.3
+   },
+   {
+    "species": "sprout",
+    "t": 212.0
+   },
+   {
+    "species": "sprout",
+    "t": 212.6
+   },
+   {
+    "species": "sprout",
+    "t": 213.6
+   },
+   {
+    "species": "sprout",
+    "t": 220.5
+   },
+   {
+    "species": "sprout",
+    "t": 230.1
+   },
+   {
+    "species": "sprout",
+    "t": 245.7
+   },
+   {
+    "species": "sprout",
+    "t": 261.7
+   },
+   {
+    "species": "sprout",
+    "t": 262.7
+   },
+   {
+    "species": "sprout",
+    "t": 286.1
+   },
+   {
+    "species": "sprout",
+    "t": 287.7
+   },
+   {
+    "species": "sprout",
+    "t": 291.3
+   },
+   {
+    "species": "sprout",
+    "t": 300.9
+   },
+   {
+    "species": "sprout",
+    "t": 306.5
+   },
+   {
+    "species": "sprout",
+    "t": 325.5
+   },
+   {
+    "species": "sprout",
+    "t": 327.6
+   },
+   {
+    "species": "sprout",
+    "t": 330.8
+   },
+   {
+    "species": "sprout",
+    "t": 333.3
+   },
+   {
+    "species": "sprout",
+    "t": 353.9
+   },
+   {
+    "species": "sprout",
+    "t": 355.7
+   },
+   {
+    "species": "sprout",
+    "t": 388.9
+   },
+   {
+    "species": "sprout",
+    "t": 392.7
+   },
+   {
+    "species": "sprout",
+    "t": 397.3
+   },
+   {
+    "species": "sprout",
+    "t": 406.4
+   },
+   {
+    "species": "sprout",
+    "t": 416.9
+   },
+   {
+    "species": "sprout",
+    "t": 432.1
+   },
+   {
+    "species": "sprout",
+    "t": 435.1
+   },
+   {
+    "species": "sprout",
+    "t": 435.8
+   },
+   {
+    "species": "sprout",
+    "t": 451.1
+   },
+   {
+    "species": "sprout",
+    "t": 458.2
+   },
+   {
+    "species": "sprout",
+    "t": 468.6
+   },
+   {
+    "species": "sprout",
+    "t": 471.9
+   },
+   {
+    "species": "sprout",
+    "t": 477.4
+   },
+   {
+    "species": "sprout",
+    "t": 501.9
+   },
+   {
+    "species": "sprout",
+    "t": 507.3
+   },
+   {
+    "species": "sprout",
+    "t": 508.1
+   },
+   {
+    "species": "sprout",
+    "t": 512.3
+   },
+   {
+    "species": "sprout",
+    "t": 525.9
+   },
+   {
+    "species": "sprout",
+    "t": 531.1
+   },
+   {
+    "species": "sprout",
+    "t": 537.5
+   },
+   {
+    "species": "sprout",
+    "t": 548.7
+   },
+   {
+    "species": "sprout",
+    "t": 557.9
+   },
+   {
+    "species": "sprout",
+    "t": 560.3
+   },
+   {
+    "species": "sprout",
+    "t": 567.6
+   },
+   {
+    "species": "sprout",
+    "t": 573.4
+   },
+   {
+    "species": "sprout",
+    "t": 591.7
+   },
+   {
+    "species": "sprout",
+    "t": 594.7
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 47.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 78.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 115.0,
+    "min": 4,
+    "plants": 2
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 158.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 13.0,
+    "alive": 4,
+    "gross": 190.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 14.0,
+    "alive": 4,
+    "gross": 227.0,
+    "min": 7,
+    "plants": 2
+   },
+   {
+    "albi_hp": 14.0,
+    "alive": 5,
+    "gross": 262.0,
+    "min": 8,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 299.0,
+    "min": 9,
+    "plants": 1
+   },
+   {
+    "albi_hp": 11.0,
+    "alive": 4,
+    "gross": 340.0,
+    "min": 10,
+    "plants": 1
+   }
+  ],
+  "max_miss_streak": 4,
+  "pass_t": -1.0,
+  "plants_lost": 59,
+  "replants": 57,
+  "rolls": 510,
+  "seed": 22,
+  "spent": 378.0,
+  "tries": 3
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 20,
+   "rivet_roach": 22,
+   "sluice_beetle": 18,
+   "soot_rat": 25
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": 439.866666666801,
+  "dmg_albi": {
+   "rivet_roach": 4,
+   "sluice_beetle": 15,
+   "soot_rat": 11
+  },
+  "dmg_plant": {
+   "drain_beetle": 66,
+   "rivet_roach": 84,
+   "sluice_beetle": 56,
+   "soot_rat": 53
+  },
+  "dodges": 60,
+  "floor": "b4f",
+  "gross": 249.0,
+  "heals": 6,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 39.2
+   },
+   {
+    "species": "sprout",
+    "t": 42.8
+   },
+   {
+    "species": "sprout",
+    "t": 52.6
+   },
+   {
+    "species": "wide_maw",
+    "t": 75.7
+   },
+   {
+    "species": "sprout",
+    "t": 84.0
+   },
+   {
+    "species": "sprout",
+    "t": 113.7
+   },
+   {
+    "species": "sprout",
+    "t": 121.3
+   },
+   {
+    "species": "sprout",
+    "t": 123.7
+   },
+   {
+    "species": "sprout",
+    "t": 128.8
+   },
+   {
+    "species": "sprout",
+    "t": 160.8
+   },
+   {
+    "species": "sprout",
+    "t": 161.6
+   },
+   {
+    "species": "sprout",
+    "t": 162.8
+   },
+   {
+    "species": "sprout",
+    "t": 174.5
+   },
+   {
+    "species": "sprout",
+    "t": 180.0
+   },
+   {
+    "species": "sprout",
+    "t": 184.1
+   },
+   {
+    "species": "sprout",
+    "t": 202.2
+   },
+   {
+    "species": "sprout",
+    "t": 207.6
+   },
+   {
+    "species": "sprout",
+    "t": 214.6
+   },
+   {
+    "species": "sprout",
+    "t": 215.7
+   },
+   {
+    "species": "sprout",
+    "t": 220.1
+   },
+   {
+    "species": "sprout",
+    "t": 236.9
+   },
+   {
+    "species": "sprout",
+    "t": 239.1
+   },
+   {
+    "species": "sprout",
+    "t": 260.3
+   },
+   {
+    "species": "sprout",
+    "t": 261.1
+   },
+   {
+    "species": "sprout",
+    "t": 267.9
+   },
+   {
+    "species": "sprout",
+    "t": 272.2
+   },
+   {
+    "species": "sprout",
+    "t": 293.2
+   },
+   {
+    "species": "sprout",
+    "t": 295.7
+   },
+   {
+    "species": "sprout",
+    "t": 301.3
+   },
+   {
+    "species": "sprout",
+    "t": 314.1
+   },
+   {
+    "species": "sprout",
+    "t": 328.9
+   },
+   {
+    "species": "sprout",
+    "t": 335.5
+   },
+   {
+    "species": "sprout",
+    "t": 337.4
+   },
+   {
+    "species": "sprout",
+    "t": 349.8
+   },
+   {
+    "species": "sprout",
+    "t": 355.6
+   },
+   {
+    "species": "sprout",
+    "t": 366.1
+   },
+   {
+    "species": "sprout",
+    "t": 371.7
+   },
+   {
+    "species": "sprout",
+    "t": 377.6
+   },
+   {
+    "species": "sprout",
+    "t": 387.5
+   },
+   {
+    "species": "sprout",
+    "t": 398.8
+   },
+   {
+    "species": "sprout",
+    "t": 405.9
+   },
+   {
+    "species": "sprout",
+    "t": 411.2
+   },
+   {
+    "species": "sprout",
+    "t": 417.4
+   },
+   {
+    "species": "sprout",
+    "t": 429.8
+   },
+   {
+    "species": "sprout",
+    "t": 431.4
+   },
+   {
+    "species": "sprout",
+    "t": 436.3
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 21.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 3,
+    "gross": 55.0,
+    "min": 2,
+    "plants": 3
+   },
+   {
+    "albi_hp": 20.0,
+    "alive": 4,
+    "gross": 96.0,
+    "min": 3,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 2,
+    "gross": 137.0,
+    "min": 4,
+    "plants": 3
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 3,
+    "gross": 170.0,
+    "min": 5,
+    "plants": 3
+   },
+   {
+    "albi_hp": 14.0,
+    "alive": 4,
+    "gross": 204.0,
+    "min": 6,
+    "plants": 1
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 242.0,
+    "min": 7,
+    "plants": 1
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 46,
+  "replants": 43,
+  "rolls": 388,
+  "seed": 33,
+  "spent": 290.0,
+  "tries": 3
+ }
+]

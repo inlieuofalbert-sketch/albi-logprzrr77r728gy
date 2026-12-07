@@ -1,0 +1,30 @@
+ok   a B1F rat dodges 5% (Albi lands 95%)
+ok   B1F grate light halves dodge: a roach in the light dodges 10% (20% in shade)
+ok   out of the light the roach dodges 20%
+ok   Keen Eye 10 removes 54% of dodge for Albi; Steady Aim 4 removes 29% for plants
+ok   Albi with Keen Eye 10 hits a shaded roach 90.8%
+ok   hit floor: even a 90%-dodge fixture is hit 50% of the time
+ok   Keen Eye (10 ranks, 57 Morsels in all) and Steady Aim (10 ranks, 79) are live tracks
+ok   notebook text: '8% · roach hit 82%' / '54% · roach hit 91%'
+ok   Keen Eye sits in the Hunt list, Steady Aim in Hive
+ok   Albi: one roll per bite (112 bites, 112 rolls, 40 dodged, worst streak 4)
+ok   Needle: one roll per released shot (7 shots, 7 rolls)
+ok   measured: Albi lands 80.8% of 4000 rolls on a 20%-dodge roach (expects 80%)
+ok   every miss emits one 'dodged' cue (769)
+ok   dodge.enabled = false: every attack lands (pre-77.69 behaviour)
+ok   Soot Rat 6 HP / 12% (Albi), Root Roach 3 HP / 28% (plants), Sluiceback 16 HP / 3% (Albi), Rivet Runner 3 HP / 30% (plants)
+ok   Thornjaw passes over Root Roaches and Rivet Runners (HP <= 3) when a bigger target is in reach
+ok   each new mob has a stand-in look (tinted rat / roach pack; the Sluiceback drawn ~1.4x)
+ok   B1F -> B2F as before; B2F now leads to B3F
+ok   B2F -> B3F: B2F becomes a held garden with its own Heartbud (label 'B3F Rootchoked Culvert')
+ok   only the newest held floor (B2F) keeps getting arrivals; B1F goes quiet
+ok   B3F -> B4F; B4F is the deepest floor (can_descend: 'This is as deep as the prototype goes.')
+ok   after 90 s: quiet B1F/B2F got no arrivals, B3F (newest garden) did (2 alive)
+ok   B4F arrivals: ["sluice_beetle", "soot_rat"]
+ok   B4F objective: 'Stop the heavies, catch the runners'
+ok   save / load keeps the floor, the quiet gardens and the dodge stream
+ok   B3F mix  min 0: drain_rat 56%, drain_beetle 23%, soot_rat 20%, root_roach 0% | min 6: drain_rat 21%, drain_beetle 21%, soot_rat 28%, root_roach 31%
+ok   B4F mix  min 0: drain_beetle 46%, soot_rat 34%, sluice_beetle 20%, rivet_roach 0% | min 6: drain_beetle 16%, soot_rat 20%, sluice_beetle 29%, rivet_roach 35%
+ok   B3F pressure  0 min: every 6.0 s, cap 3 · 2 min: every 5.0 s, cap 3 · 5 min: every 3.5 s, cap 5 · 8 min: every 3.4 s, cap 5
+ok   B4F pressure  0 min: every 6.0 s, cap 3 · 2 min: every 5.1 s, cap 3 · 5 min: every 3.8 s, cap 5 · 8 min: every 3.6 s, cap 5
+29 ok, 0 failed

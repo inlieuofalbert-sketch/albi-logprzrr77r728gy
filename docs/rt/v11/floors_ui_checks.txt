@@ -1,0 +1,8 @@
+ok   Keen Eye and Steady Aim can be bought (ranks 3 / 2)
+ok   the Hunt page lists Keen Eye
+ok   Keen Eye's scope: 'Affects: Albi only'
+ok   the Hive page lists Steady Aim: 'Affects: Whole hive (every plant)'
+ok   Shift+4 opens B4F (B4F Sluice Foundry)
+ok   lineup: rat, Soot Rat, roach, Root Roach, Rivet Runner, Sluiceback
+ok   Albi's bites at a 99%-dodge fixture miss (1 dodged so far)
+7 ok, 0 failed

@@ -438,8 +438,8 @@ func _unhandled_main(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and sim != null and sim.phase == "play" and not viewing_garden:
 		var s: RtSim7 = s7()
-		if event.shift_pressed and event.keycode in [KEY_1, KEY_2, KEY_3]:
-			goto_floor(["b1f", "b2f", "b3f"][event.keycode - KEY_1])
+		if event.shift_pressed and event.keycode in [KEY_1, KEY_2, KEY_3, KEY_4]:
+			goto_floor(["b1f", "b2f", "b3f", "b4f"][event.keycode - KEY_1])
 			return
 		match event.keycode:
 			KEY_F3:
@@ -882,8 +882,8 @@ func _cell_bounds(tex: Texture2D, region: Rect2) -> Rect2:
 ## around the floor pivot, in the direction it faces on screen; the tint is applied in _enemy_mod.
 func _enemy_sprite(e: Dictionary) -> Dictionary:
 	var sp: Dictionary = _enemy_sprite_v7(e)
-	if not e.has("look") or int(e["look"]) == 0 or legacy_view:
-		return sp
+	if legacy_view or ((not e.has("look") or int(e["look"]) == 0) and not VerminLooks.is_standin(String(e["kind"]))):
+		return sp  # 77.69: B3F/B4F stand-ins always get their stretch
 	var facing: Vector2 = Vector2.ZERO
 	if vermin != null and vermin.st.has(int(e["id"])):
 		var vs: Dictionary = vermin.st[int(e["id"])]

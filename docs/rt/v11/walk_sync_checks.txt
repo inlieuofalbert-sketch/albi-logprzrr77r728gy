@@ -1,0 +1,17 @@
+ok   rat: 0.455 walk frames per native px moved (stride 17.6 px wants 0.455): feet stay planted; hunting side-on (15.5 px/s) one cycle takes 1.14 s
+ok   rat: drawn facing within one row of the actual movement on 100% of moving frames
+ok   roach: 1.600 walk frames per native px moved (stride 5.0 px wants 1.600): feet stay planted; hunting side-on (12.5 px/s) one cycle takes 0.40 s
+ok   roach: drawn facing within one row of the actual movement on 100% of moving frames
+ok   drain_rat: 0.455 walk frames per native px moved (stride 17.6 px wants 0.455): feet stay planted; hunting side-on (17.0 px/s) one cycle takes 1.04 s
+ok   drain_rat: drawn facing within one row of the actual movement on 100% of moving frames
+ok   drain_beetle: 1.600 walk frames per native px moved (stride 5.0 px wants 1.600): feet stay planted; hunting side-on (12.0 px/s) one cycle takes 0.42 s
+ok   drain_beetle: drawn facing within one row of the actual movement on 100% of moving frames
+ok   soot_rat: 0.421 walk frames per native px moved (stride 19.0 px wants 0.421): feet stay planted; hunting side-on (19.0 px/s) one cycle takes 1.00 s
+ok   soot_rat: drawn facing within one row of the actual movement on 100% of moving frames
+ok   root_roach: 1.702 walk frames per native px moved (stride 4.7 px wants 1.702): feet stay planted; hunting side-on (13.5 px/s) one cycle takes 0.35 s
+ok   root_roach: drawn facing within one row of the actual movement on 100% of moving frames
+ok   rivet_roach: 1.481 walk frames per native px moved (stride 5.4 px wants 1.481): feet stay planted; hunting side-on (20.5 px/s) one cycle takes 0.26 s
+ok   rivet_roach: drawn facing within one row of the actual movement on 100% of moving frames
+ok   sluice_beetle: 1.127 walk frames per native px moved (stride 7.1 px wants 1.127): feet stay planted; hunting side-on (9.0 px/s) one cycle takes 0.79 s
+ok   sluice_beetle: drawn facing within one row of the actual movement on 100% of moving frames
+16 ok, 0 failed

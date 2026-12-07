@@ -245,19 +245,24 @@ func arrival_params(f: Dictionary) -> Dictionary:
 func dodge_of(e: Dictionary) -> float:
 	if e.has("dodge_override"):
 		return float(e["dodge_override"])
-	return float(P["dodge"]["prey"].get(String(e["kind"]), {}).get("dodge", 0.0))
+	var k: String = String(e["kind"])
+	if not P["dodge"]["prey"].has(k):
+		return base_dodge(k)  # 77.69: kinds the pilot table doesn't list use the live base
+	return float(P["dodge"]["prey"][k].get("dodge", 0.0))
 
 
 func is_evasive(e: Dictionary) -> bool:
 	if e.has("evasive_override"):
 		return bool(e["evasive_override"])
-	return bool(P["dodge"]["prey"].get(String(e["kind"]), {}).get("evasive", false))
+	var k: String = String(e["kind"])
+	if not P["dodge"]["prey"].has(k):
+		return is_evasive_kind(k)
+	return bool(P["dodge"]["prey"][k].get("evasive", false))
 
 
 func accuracy_of(who: Variant) -> float:
-	if who is String:
-		return albi_accuracy()
-	return float(unit_pc(who).get("accuracy", 0.0))
+	var a: float = albi_accuracy() if who is String else float(unit_pc(who).get("accuracy", 0.0))
+	return 1.0 - (1.0 - a) * (1.0 - live_accuracy(who))  # 77.69: the live Keen Eye / Steady Aim stack with it
 
 
 func hit_chance(e: Dictionary, who: Variant) -> float:

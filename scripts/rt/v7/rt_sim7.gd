@@ -31,6 +31,8 @@ var variant_seed: int = 0
 ## 77.66 unit (micro) upgrades: catalog from MICRO_V9; each plant keeps its own ranks in c["micro"] {id: rank}.
 var micro: Dictionary = {}
 var legacy_form: Array = []  # the 77.57 form-wide tracks (no longer sold from the book)
+var dodge_rng := RandomNumberGenerator.new()  # 77.69: one roll per eligible attack (own stream: spawns stay identical)
+var miss_streaks: Dictionary = {}  # attacker key -> misses in a row (stats)
 
 
 func _init(balance: Dictionary = {}, seed: int = 1, inherited: Dictionary = {}) -> void:
@@ -46,6 +48,10 @@ func _init(balance: Dictionary = {}, seed: int = 1, inherited: Dictionary = {}) 
 				ranks[id] = int(inherited["ranks"][id])
 	_apply_upgrades(false)
 	upkeep_left = float(cfg["upkeep"]["first_due"])
+	dodge_rng.seed = hash([seed, "dodge_v1"])
+	for k: String in ["rolls", "dodges", "max_miss_streak"]:
+		if not stats.has(k):
+			stats[k] = 0
 	for k: String in ["deferred_spawns", "boundary_clips", "upkeep_paid", "upkeep_missed", "composted", "compost_return", "graft_refunds", "fetches", "promoted"]:
 		stats[k] = 0
 	for f: Dictionary in floors:
@@ -190,6 +196,12 @@ func plant_track_value(id: String, r: int) -> float:
 
 
 func effect_text(id: String, at_rank: int = -1) -> String:
+	if id == "keen_eye" or id == "steady_aim":
+		var ar: int = rank(id) if at_rank < 0 else at_rank
+		var v: int = int(sheet(id, ar))
+		var d: float = base_dodge("roach")
+		var hit: float = maxf(float(dodge_cfg().get("hit_floor", 0.5)), 1.0 - d * (1.0 - v / 100.0))
+		return "%d%% · roach hit %d%%" % [v, roundi(hit * 100.0)]
 	var r: int = rank(id) if at_rank < 0 else at_rank
 	if upg.has(id) and (upg[id] as Dictionary).has("applies"):
 		var fmt: String = upg[id]["fmt"]
@@ -534,6 +546,8 @@ func arrival_params(f: Dictionary) -> Dictionary:
 ## RtSim2 arrivals with deferral: an arrival that finds no free legal spot waits retry_deferred and tries again
 ## (the interval is not consumed). Same pacing otherwise.
 func _arrivals(f: Dictionary, dt: float, active: bool) -> void:
+	if bool(f.get("quiet", false)) and not active:
+		return  # 77.69: an older held floor (see _quiet_old_gardens)
 	if not bounded(f):
 		super._arrivals(f, dt, active)
 		return
@@ -735,7 +749,7 @@ func _engaged_step(f: Dictionary, e: Dictionary, dt: float) -> void:
 		"heart":
 			albi["hp"] = float(albi["hp"]) - _albi_damage_from(f, e)
 			stats["albi_hits_taken"] += 1
-			events.append({"fx": "hit_albi", "pos": e["pos"]})
+			events.append({"fx": "hit_albi", "pos": e["pos"], "kind": e["kind"]})
 		"heartbud":
 			var hb: Dictionary = f["heartbud"]
 			hb["hp"] = maxf(0.0, float(hb["hp"]) - _heartbud_damage_from(f, e))
@@ -746,7 +760,7 @@ func _engaged_step(f: Dictionary, e: Dictionary, dt: float) -> void:
 			var c: Dictionary = plant_by_id(f, int(tg["id"]))
 			if not c.is_empty():
 				c["hp"] = float(c["hp"]) - float(e["damage"])
-				events.append({"fx": "hit_plant", "pos": tg["pos"], "id": c["id"], "floor": f["id"]})
+				events.append({"fx": "hit_plant", "pos": tg["pos"], "id": c["id"], "floor": f["id"], "kind": e["kind"]})
 				if c["hp"] <= 0.0:
 					_plant_dies(f, c)
 
@@ -1149,7 +1163,28 @@ func release_fetches(why: String) -> int:
 func descend() -> String:
 	if can_descend() == "":
 		release_fetches("descend")
-	return super.descend()
+	var why: String = super.descend()
+	if why == "":
+		_quiet_old_gardens()
+	return why
+
+
+func next_floor_id() -> String:
+	if cfg.has("floor_progression"):
+		return next_floor_rule(String(fl()["id"]))
+	return super.next_floor_id()
+
+
+## 77.69: only the newest gardens.max_live held floors keep getting arrivals; older ones go quiet (no arrivals;
+## their plants keep working and keep costing upkeep).
+func _quiet_old_gardens() -> void:
+	var live: int = int(cfg.get("gardens", {}).get("max_live", 99))
+	var held: Array = []
+	for f: Dictionary in floors:
+		if bool(f["garden"]):
+			held.append(f)
+	for i in held.size():
+		(held[i] as Dictionary)["quiet"] = i < held.size() - live
 
 
 # ======================= sprouts: upkeep, dormancy =======================
@@ -1532,6 +1567,98 @@ func sell(id: int) -> String:
 	return compost(id)
 
 
+## 77.69: below B1F the objective follows the stability check and the descent rule.
+func objective() -> String:
+	var f: Dictionary = fl()
+	if phase != "play" or String(f["id"]) == "b1f":
+		return super.objective()
+	if not f["stability"].is_empty() and f["stability"].get("result", "") == "":
+		if float(f["stability"].get("measure_from", -1.0)) < 0.0:
+			return "Hands off: waiting for contact"
+		return "Hands off: holding %d%%" % roundi(stability_progress(f) * 100.0)
+	if f["cleared"]:
+		return "Descend when ready" if next_floor_id() != "" else "The deepest floor holds"
+	if can_start_stability() == "":
+		return "Run the hands-off stability check"
+	var base: String = super.objective()
+	if base != "" and String(f["id"]) == "b2f":
+		return base
+	return {"b3f": "Cover both approaches", "b4f": "Stop the heavies, catch the runners"}.get(String(f["id"]), "Grow the colony")
+
+
+# ======================= dodge and accuracy (77.69, live) =======================
+## rt_balance_v7.json dodge. Every eligible attack rolls exactly once at release (the base classes call
+## hit_check from Albi's bite, plant melee, Needle shots and committed strikes). A miss deals no damage and
+## skips crits / on-hit effects. Corpse drags and Heartbud are never rolled.
+
+func dodge_cfg() -> Dictionary:
+	return cfg.get("dodge", {})
+
+
+func dodge_on() -> bool:
+	return bool(dodge_cfg().get("enabled", false))
+
+
+func base_dodge(kind: String) -> float:
+	return float(dodge_cfg().get("kinds", {}).get(kind, {}).get("dodge", 0.0))
+
+
+func is_evasive_kind(kind: String) -> bool:
+	return bool(dodge_cfg().get("kinds", {}).get(kind, {}).get("evasive", false))
+
+
+func floor_dodge_rule(fid: String) -> Dictionary:
+	return dodge_cfg().get("floors", {}).get(fid, {})
+
+
+## The dodge this mob has right now: its kind's base, plus the floor's add, halved (lit_mult) in B1F grate light.
+func live_dodge(f: Dictionary, e: Dictionary) -> float:
+	if e.has("dodge_override"):
+		return float(e["dodge_override"])
+	var d: float = base_dodge(String(e["kind"]))
+	if d <= 0.0:
+		return 0.0
+	var rule: Dictionary = floor_dodge_rule(String(f["id"]))
+	d += float(rule.get("add", 0.0))
+	if float(rule.get("lit_mult", 1.0)) != 1.0 and is_lit(f, e["pos"]):
+		d *= float(rule["lit_mult"])
+	return clampf(d, 0.0, float(dodge_cfg().get("max_dodge", 0.6)))
+
+
+## Share of dodge removed (0..1): Keen Eye for Albi, Steady Aim for every plant.
+func live_accuracy(who: Variant) -> float:
+	var id: String = "keen_eye" if who is String else "steady_aim"
+	if not upg.has(id):
+		return 0.0
+	return float(sheet(id, rank(id))) / 100.0
+
+
+func live_hit_chance(f: Dictionary, e: Dictionary, who: Variant) -> float:
+	var d: float = live_dodge(f, e)
+	if d <= 0.0:
+		return 1.0
+	return maxf(float(dodge_cfg().get("hit_floor", 0.5)), 1.0 - d * (1.0 - live_accuracy(who)))
+
+
+func hit_check(f: Dictionary, e: Dictionary, who: Variant) -> bool:
+	if not dodge_on():
+		return true
+	var p: float = live_hit_chance(f, e, who)
+	if p >= 1.0:
+		return true
+	var key: String = "albi" if who is String else "p%d" % int((who as Dictionary).get("id", -1))
+	var hit: bool = dodge_rng.randf() < p
+	stats["rolls"] = int(stats.get("rolls", 0)) + 1
+	if hit:
+		miss_streaks[key] = 0
+	else:
+		stats["dodges"] = int(stats.get("dodges", 0)) + 1
+		miss_streaks[key] = int(miss_streaks.get(key, 0)) + 1
+		stats["max_miss_streak"] = maxi(int(stats.get("max_miss_streak", 0)), int(miss_streaks[key]))
+		events.append({"fx": "dodged", "pos": e["pos"], "floor": f["id"], "who": key})
+	return hit
+
+
 # ======================= floors (77.47) =======================
 
 func _new_floor(id: String, label: String) -> Dictionary:
@@ -1797,6 +1924,7 @@ func save_state() -> Dictionary:
 	st["fetches"] = fetches.duplicate(true)
 	st["upkeep_left"] = upkeep_left
 	st["variant_seed"] = variant_seed
+	st["dodge_rng"] = dodge_rng.state
 	return st
 
 
@@ -1808,7 +1936,8 @@ func load_state(st: Dictionary) -> void:
 	fetches = (st.get("fetches", []) as Array).duplicate(true)
 	upkeep_left = float(st.get("upkeep_left", cfg["upkeep"]["first_due"]))
 	variant_seed = int(st.get("variant_seed", hash([int(cfg.get("vermin_variants", {}).get("seed", 0)), 1])))
-	for k: String in ["deferred_spawns", "boundary_clips", "upkeep_paid", "upkeep_missed", "composted", "compost_return", "graft_refunds", "fetches", "promoted"]:
+	dodge_rng.state = int(st.get("dodge_rng", dodge_rng.state))
+	for k: String in ["rolls", "dodges", "max_miss_streak", "deferred_spawns", "boundary_clips", "upkeep_paid", "upkeep_missed", "composted", "compost_return", "graft_refunds", "fetches", "promoted"]:
 		if not stats.has(k):
 			stats[k] = 0
 	navs.clear()

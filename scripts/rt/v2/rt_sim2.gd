@@ -175,7 +175,10 @@ func _pick_kind(f: Dictionary) -> String:
 	var total: float = 0.0
 	var ws: Array = []
 	for row: Array in mix:
-		var w: float = maxf(0.0, float(row[1]) + float(row[2]) * mins)
+		var w: float = float(row[1]) + float(row[2]) * mins
+		if row.size() > 3:  # 77.69: optional limit the ramp stops at
+			w = maxf(w, float(row[3])) if float(row[2]) < 0.0 else minf(w, float(row[3]))
+		w = maxf(0.0, w)
 		ws.append(w)
 		total += w
 	var r: float = spawn_rng.randf() * total
@@ -995,9 +998,14 @@ func _stability(f: Dictionary, _dt: float) -> void:
 		events.append({"fx": "stability_done", "ok": true})
 
 
+## The floor below the current one ("" = none). B1F -> B2F here; RtSim7 reads floor_progression (77.69).
+func next_floor_id() -> String:
+	return "b2f" if String(fl()["id"]) == "b1f" else ""
+
+
 func can_descend() -> String:
 	var f: Dictionary = fl()
-	if f["id"] != "b1f":
+	if next_floor_id() == "":
 		return "This is as deep as the prototype goes."
 	if not f["cleared"]:
 		return "Pass the hands-off stability check first."
@@ -1015,11 +1023,16 @@ func descend() -> String:
 	g["heartbud"] = {"hp": float(cfg["heartbud"]["hp"]), "max_hp": float(cfg["heartbud"]["hp"]), "since": t}
 	g["support"] = true
 	albi["swallowing"] = -1
-	floors.append(_new_floor("b2f", "B2F Rust Drain"))
+	var from_id: String = String(g["id"])
+	var to_id: String = next_floor_id()
+	floors.append(_new_floor(to_id, "B2F Rust Drain" if to_id == "b2f" else to_id.to_upper()))
 	cur = floors.size() - 1
 	albi["hp"] = float(albi["max_hp"])
-	events.append({"fx": "descend"})
-	say("A closed bud stays at Albi's old seam and opens: Heartbud (10 HP) keeps B1F's vines. Albi's expedition climbs down to B2F.")
+	events.append({"fx": "descend", "from": from_id, "to": to_id})
+	if from_id == "b1f":
+		say("A closed bud stays at Albi's old seam and opens: Heartbud (10 HP) keeps B1F's vines. Albi's expedition climbs down to B2F.")
+	else:
+		say("A closed bud stays at Albi's old seam and opens: Heartbud (%d HP) keeps %s's vines. Albi's expedition climbs down to %s." % [int(cfg["heartbud"]["hp"]), from_id.to_upper(), to_id.to_upper()])
 	return ""
 
 

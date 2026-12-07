@@ -32,7 +32,8 @@
    "split_husk",
    "serrated_teeth",
    "crushing_bite",
-   "second_snap"
+   "second_snap",
+   "keen_eye"
   ],
   "Hold": [
    "thicken_rind",
@@ -52,6 +53,7 @@
    "feeder_roots"
   ],
   "Hive": [
+   "steady_aim",
    "fast_germination",
    "quick_nursery",
    "sap_channels",
@@ -96,7 +98,9 @@
   "storage_bulb": "Whole hive",
   "upkeep_efficiency": "Whole hive (every sprout)",
   "graft_cost": "Whole hive",
-  "compost_yield": "Whole hive"
+  "compost_yield": "Whole hive",
+  "keen_eye": "Albi only",
+  "steady_aim": "Whole hive (every plant)"
  },
  "legacy_form_wide": [
   "sprout_thorns",

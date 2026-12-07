@@ -19,6 +19,7 @@ var st: Dictionary = {}  # enemy id -> {kind, dir, v: Vector2, act, t, walk_t, p
 var deaths: Dictionary = {}  # body id -> {kind, dir, t, pos, done_t}
 var log: Array = []  # {what, id, kind, dir, at}
 var crossfade: int = 8
+var walk_sync: Dictionary = {}  # 77.69: distance-driven walk cycles (data/anim_v7.json walk_sync)
 
 
 func _init(anim: Dictionary) -> void:
@@ -26,6 +27,7 @@ func _init(anim: Dictionary) -> void:
 	for alias: String in anim.get("vermin_aliases", {}):  # 77.49: drain_rat / drain_beetle reuse the 8D packs at 1:1
 		data[alias] = data[String(anim["vermin_aliases"][alias])]
 	crossfade = int(anim["death_handoff"]["crossfade_ticks"])
+	walk_sync = anim.get("walk_sync", {})
 
 
 func handles(kind: String) -> bool:
@@ -79,7 +81,7 @@ func update(f: Dictionary, before: Dictionary, events: Array, P: Callable, dt: f
 		s["moving"] = moved.length() > 0.05
 		if s["moving"]:
 			s["v"] = (s["v"] as Vector2) * 0.6 + moved.normalized() * 0.4
-			s["walk_t"] = float(s["walk_t"]) + dt
+			s["walk_t"] = float(s["walk_t"]) + walk_advance(e, moved, dt)
 		else:
 			var tg: Dictionary = e.get("tgt", {})
 			if tg.has("pos"):
@@ -135,6 +137,20 @@ func update(f: Dictionary, before: Dictionary, events: Array, P: Callable, dt: f
 		d["t"] = float(d["t"]) + dt
 		if float(d["t"]) >= _dur(data[d["kind"]]["actions"]["death"]):
 			d["fade"] = 0
+
+
+## Walk-clock advance for one step: time-driven (dt) unless walk_sync is on and the pack has a stride, then the
+## cycle advances by the on-screen distance covered (native px) over the stride, scaled by the look's length.
+func walk_advance(e: Dictionary, moved_canvas: Vector2, dt: float) -> float:
+	var w: Dictionary = data[String(e["kind"])]["actions"]["walk"]
+	if not bool(walk_sync.get("enabled", false)) or not w.has("stride_px"):
+		return dt
+	var stride: float = float(w["stride_px"])
+	var prof: Dictionary = VerminLooks.profile(String(e["kind"]), int(e.get("look", 0)))
+	if not prof.is_empty():
+		stride *= float(prof.get("length", 1.0))
+	var native: float = moved_canvas.length() / float(walk_sync.get("canvas_per_native", 4.0))
+	return native / maxf(0.5, stride) * _dur(w)
 
 
 func _play(id: int, act: String, at: float) -> void:

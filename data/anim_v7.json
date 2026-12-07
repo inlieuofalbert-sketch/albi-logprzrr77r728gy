@@ -217,7 +217,8 @@
       0.065,
       0.065
      ],
-     "peak": null
+     "peak": null,
+     "stride_px": 17.6
     }
    }
   },
@@ -321,7 +322,8 @@
       0.05,
       0.05
      ],
-     "peak": null
+     "peak": null,
+     "stride_px": 5.0
     }
    }
   }
@@ -359,7 +361,55 @@
  "_note_v7": "77.49: Rat 8D and Roach 8D use art/<sp>_8d_v1/norm: per atlas and per direction, cells are rescaled about the foot pivot (32,39) so the body length matches that atlas' median across the 8 directions (1:1 pixel grid, own palette; tools/art/normalize_vermin_8d.py). drain_rat / drain_beetle (B2F, B3F) draw with the rat / roach 8D packs instead of the old scaled stand-in sprite.",
  "vermin_aliases": {
   "drain_rat": "rat",
-  "drain_beetle": "roach"
+  "drain_beetle": "roach",
+  "soot_rat": "rat",
+  "root_roach": "roach",
+  "sluice_beetle": "roach",
+  "rivet_roach": "roach"
  },
- "_note_77_59": "Albi is never a still frame: idle_schedule.chain plays idles back to back whenever no feed / bite / chew / gulp / settle clip owns his body (vine reach and drag, waiting between bites, after a hit, digestion, paused, notebook open). calm_only clips are skipped while busy."
+ "_note_77_59": "Albi is never a still frame: idle_schedule.chain plays idles back to back whenever no feed / bite / chew / gulp / settle clip owns his body (vine reach and drag, waiting between bites, after a hit, digestion, paused, notebook open). calm_only clips are skipped while busy.",
+ "vermin_standins": {
+  "_note": "77.69 stand-in looks for the B3F/B4F mobs until they get their own 8D packs: the rat / roach pack with a tint and a length / girth stretch (VerminLooks). Presentation only.",
+  "soot_rat": {
+   "tint": [
+    0.55,
+    0.55,
+    0.62
+   ],
+   "length": 1.08,
+   "girth": 0.92
+  },
+  "root_roach": {
+   "tint": [
+    0.78,
+    0.86,
+    0.52
+   ],
+   "length": 0.94,
+   "girth": 0.96
+  },
+  "sluice_beetle": {
+   "tint": [
+    0.62,
+    0.66,
+    0.72
+   ],
+   "length": 1.42,
+   "girth": 1.55
+  },
+  "rivet_roach": {
+   "tint": [
+    1.35,
+    0.78,
+    0.55
+   ],
+   "length": 1.08,
+   "girth": 0.84
+  }
+ },
+ "walk_sync": {
+  "_note": "77.69 walk cycles follow distance, not time: each walk frame advances when the mob has covered stride_px / frames native px on screen (x the look's length stretch for variants and stand-ins), so feet stay planted at any speed (wander, entry step, variants, B3F/B4F mobs). Rat stride 17.6 px measured from the E row (the planted foot moves back about 2.2 px per frame); at the rat's 62 ground/s (15.5 native px/s) its 8-frame cycle now takes about 1.1 s instead of 0.52 s. Roach 5.0 px keeps its authored 0.40 s cycle at its 50 ground/s. enabled = false restores time-driven cycles.",
+  "enabled": true,
+  "canvas_per_native": 4.0
+ }
 }

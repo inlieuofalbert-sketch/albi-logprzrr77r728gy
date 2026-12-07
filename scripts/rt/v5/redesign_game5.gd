@@ -160,10 +160,12 @@ func _cell(tx: Texture2D, frame: int, at: Vector2, size: Vector2, mod: Color = C
 
 ## [tint, stretch] for an enemy / corpse / meal dictionary that carries a variant look; identity otherwise.
 func look_fx(d: Dictionary, facing: Vector2 = Vector2.ZERO) -> Array:
-	if d.is_empty() or not d.has("look") or legacy_view:
+	if d.is_empty() or legacy_view:
 		return [Color.WHITE, Vector2.ONE]
 	var k: String = String(d.get("kind", ""))
-	return [VerminLooks.tint(k, int(d["look"])), VerminLooks.stretch(k, int(d["look"]), facing)]
+	if not d.has("look") and not VerminLooks.is_standin(k):
+		return [Color.WHITE, Vector2.ONE]
+	return [VerminLooks.tint(k, int(d.get("look", 0))), VerminLooks.stretch(k, int(d.get("look", 0)), facing)]
 
 
 func _enemy_mod(e: Dictionary) -> Color:

@@ -319,6 +319,56 @@
    "digest": 1,
    "target": "plant",
    "scale": 1.15
+  },
+  "soot_rat": {
+   "label": "soot rat",
+   "hp": 6,
+   "speed": 76,
+   "damage": 2,
+   "cooldown": 1.2,
+   "radius": 26,
+   "swallow": 4,
+   "digest": 1,
+   "target": "heart",
+   "scale": 1.1
+  },
+  "root_roach": {
+   "label": "root roach",
+   "hp": 3,
+   "speed": 54,
+   "damage": 2,
+   "cooldown": 1.7,
+   "radius": 22,
+   "swallow": 3,
+   "digest": 1,
+   "small": true,
+   "target": "plant",
+   "scale": 1.0
+  },
+  "sluice_beetle": {
+   "label": "sluiceback beetle",
+   "hp": 16,
+   "speed": 36,
+   "damage": 3,
+   "cooldown": 1.8,
+   "radius": 34,
+   "swallow": 7,
+   "digest": 2,
+   "target": "heart",
+   "scale": 1.45
+  },
+  "rivet_roach": {
+   "label": "rivet runner",
+   "hp": 3,
+   "speed": 82,
+   "damage": 1,
+   "cooldown": 0.9,
+   "radius": 22,
+   "swallow": 3,
+   "digest": 1,
+   "small": true,
+   "target": "plant",
+   "scale": 1.0
   }
  },
  "bodies": {
@@ -389,38 +439,87 @@
   },
   "garden_interval_mult": 2.2,
   "garden_max_active_mult": 0.5,
-  "_mix_note": "mix rows: [kind, weight at 0 min, weight added per active minute]",
+  "_mix_note": "mix rows: [kind, weight at 0 min, weight added per active minute, optional limit the weight stops at (77.69)]",
   "_note_v7": "77.49: big_rat removed from every mix (its old stand-in sprite ran backwards and was scaled off the pixel grid).",
   "b3f": {
    "first_at": 6.0,
    "first_kind": "drain_rat",
    "hold_until_first_meal": 0.0,
-   "interval_start": 6.5,
-   "interval_min": 2.4,
-   "interval_drop_per_min": 0.8,
-   "max_active_start": 2,
-   "max_active_per_min": 1.0,
-   "max_active_cap": 7,
+   "interval_start": 6.0,
+   "interval_min": 3.4,
+   "interval_drop_per_min": 0.5,
+   "max_active_start": 3,
+   "max_active_per_min": 0.4,
+   "max_active_cap": 5,
    "mix": [
     [
      "drain_rat",
-     1.0,
-     0.0
+     0.55,
+     -0.07,
+     0.2
     ],
     [
      "drain_beetle",
-     0.6,
-     0.1
+     0.25,
+     -0.01,
+     0.2
     ],
     [
-     "roach",
-     0.3,
-     0.05
+     "soot_rat",
+     0.2,
+     0.02,
+     0.3
+    ],
+    [
+     "root_roach",
+     0.0,
+     0.06,
+     0.3
     ]
    ],
-   "pair_chance": 0.4,
+   "pair_chance": 0.3,
    "pair_gap": 0.6,
-   "_note": "B3F Deep Sewer (77.47): provisional copy of B2F pacing with more beetles; no entry or unlock rule exists yet (review via Shift+3)."
+   "_note": "77.69 B3F Rootchoked Culvert (ChatGPT design, test values): split pressure. Soot Rats run at Albi while Root Roaches go for plants. Mix rows ramp from 55/25/20/0 toward 20/20/30/30 by about minute 5 (weights clamp at 0). Cap 3 -> 5 by minute 5."
+  },
+  "b4f": {
+   "first_at": 6.0,
+   "first_kind": "drain_beetle",
+   "hold_until_first_meal": 0.0,
+   "interval_start": 6.0,
+   "interval_min": 3.6,
+   "interval_drop_per_min": 0.45,
+   "max_active_start": 3,
+   "max_active_per_min": 0.4,
+   "max_active_cap": 5,
+   "mix": [
+    [
+     "drain_beetle",
+     0.45,
+     -0.06,
+     0.15
+    ],
+    [
+     "soot_rat",
+     0.35,
+     -0.03,
+     0.2
+    ],
+    [
+     "sluice_beetle",
+     0.2,
+     0.02,
+     0.3
+    ],
+    [
+     "rivet_roach",
+     0.0,
+     0.07,
+     0.35
+    ]
+   ],
+   "pair_chance": 0.3,
+   "pair_gap": 0.6,
+   "_note": "77.69 B4F Sluice Foundry (ChatGPT design, test values): target coverage. A heavy Sluiceback ties up damage and tanks while Rivet Runners slip toward plants. Mix ramps from 45/35/20/0 toward 15/20/30/35 by about minute 5. Cap 3 -> 5."
   }
  },
  "sun": {
@@ -606,6 +705,16 @@
     "use_boundary": true
    },
    "b3f": {
+    "floor": [
+     0,
+     0,
+     480,
+     270
+    ],
+    "walls": [],
+    "use_boundary": true
+   },
+   "b4f": {
     "floor": [
      0,
      0,
@@ -938,6 +1047,98 @@
     466,
     244
    ]
+  ],
+  "b4f": [
+   [
+    4,
+    104
+   ],
+   [
+    24,
+    92
+   ],
+   [
+    456,
+    92
+   ],
+   [
+    476,
+    104
+   ],
+   [
+    476,
+    250
+   ],
+   [
+    468,
+    256
+   ],
+   [
+    12,
+    256
+   ],
+   [
+    4,
+    250
+   ]
+  ],
+  "spawn_spots_b4f": [
+   [
+    14,
+    112
+   ],
+   [
+    14,
+    134
+   ],
+   [
+    14,
+    156
+   ],
+   [
+    14,
+    178
+   ],
+   [
+    14,
+    200
+   ],
+   [
+    14,
+    222
+   ],
+   [
+    14,
+    244
+   ],
+   [
+    466,
+    112
+   ],
+   [
+    466,
+    134
+   ],
+   [
+    466,
+    156
+   ],
+   [
+    466,
+    178
+   ],
+   [
+    466,
+    200
+   ],
+   [
+    466,
+    222
+   ],
+   [
+    466,
+    244
+   ]
   ]
  },
  "vermin": {
@@ -1042,12 +1243,15 @@
  "floor_labels": {
   "b1f": "B1F Upper Sewer",
   "b2f": "B2F Old Stone Vault",
-  "b3f": "B3F Deep Sewer"
+  "b3f": "B3F Rootchoked Culvert",
+  "b4f": "B4F Sluice Foundry"
  },
  "floor_progression": {
-  "_note": "Defined rule: B1F -> B2F by the hands-off stability check + descend (RtSim2). No rule exists for B2F -> B3F; B3F is reachable only through the debug floor selector (Shift+1/2/3), which marks the run debug.",
+  "_note": "77.69: B1F -> B2F -> B3F -> B4F, each by the hands-off stability check + descend. The floor you leave becomes a held garden with its own Heartbud; only the newest held floor keeps getting arrivals (gardens.max_live), older ones go quiet. B4F is as deep as it goes.",
   "b1f": "b2f",
-  "b2f": null
+  "b2f": "b3f",
+  "b3f": "b4f",
+  "b4f": null
  },
  "strike8d": {
   "_note": "77.60 committed strikes from the 8-direction packs (generated by tools/rt/v8/make_plant8d_data.py from the SpriteFrames). A plant whose cooldown is ready commits one strike: facing locks, the effect resolves once at 'release' s (Needle: projectile at shoot frame 1; Wide Maw: bite at frame 6) with the existing melee / projectile rules, and the strike clears at 'length' s. A dead, moved or evolved plant drops its strike unresolved. Evolution clips hold attacks for 'evolve' s. Facing: 0 east, 1 north_east ... 7 south_east, from the plant to its target on the 50 deg camera; default east (the Common Sprout's own facing).",
@@ -1180,5 +1384,69 @@
     }
    ]
   }
+ },
+ "dodge": {
+  "_note": "77.69 live dodge and accuracy (test values). Each eligible attack (Albi's bite, a plant's melee hit, a Needle shot at release) rolls once: hit chance = max(hit_floor, 1 - dodge x (1 - accuracy)). dodge = the kind's base, plus the floor's add, times lit_mult while the mob stands in B1F grate light, capped at max_dodge. Misses deal no damage and float 'Dodged'. Crits and on-hit effects only follow a hit. Accuracy: Keen Eye (Albi) and Steady Aim (every plant), 0.8 x (1 - e^(-rank/9)) as percent values in rt_upgrades_v7.json. Evasive is a label for now (shown in the notebook); no rule reads it in the live build.",
+  "enabled": true,
+  "hit_floor": 0.5,
+  "max_dodge": 0.6,
+  "kinds": {
+   "rat": {
+    "dodge": 0.05
+   },
+   "big_rat": {
+    "dodge": 0.05
+   },
+   "roach": {
+    "dodge": 0.2,
+    "evasive": true
+   },
+   "drain_rat": {
+    "dodge": 0.12
+   },
+   "drain_beetle": {
+    "dodge": 0.03
+   },
+   "soot_rat": {
+    "dodge": 0.12
+   },
+   "root_roach": {
+    "dodge": 0.28,
+    "evasive": true
+   },
+   "sluice_beetle": {
+    "dodge": 0.03
+   },
+   "rivet_roach": {
+    "dodge": 0.3,
+    "evasive": true
+   }
+  },
+  "floors": {
+   "b1f": {
+    "add": 0.0,
+    "lit_mult": 0.5,
+    "text": "Grate light: mobs standing in it dodge half as often."
+   },
+   "b2f": {
+    "add": 0.02,
+    "lit_mult": 1.0,
+    "text": "Dim vault: +2% dodge."
+   },
+   "b3f": {
+    "add": 0.05,
+    "lit_mult": 1.0,
+    "text": "Root-choked dark: +5% dodge."
+   },
+   "b4f": {
+    "add": 0.03,
+    "lit_mult": 1.0,
+    "text": "Foundry haze: +3% dodge."
+   }
+  }
+ },
+ "gardens": {
+  "_note": "77.69: how many held floors keep getting (reduced) arrivals after you descend. Older held floors go quiet: no arrivals, plants keep working and keep costing upkeep.",
+  "max_live": 1
  }
 }

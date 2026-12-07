@@ -863,7 +863,7 @@ func _draw_plant_end(c: Dictionary, end: Dictionary) -> void:
 
 
 func _frame(kind: String) -> Dictionary:
-	var big: bool = kind in ["rat", "big_rat", "drain_rat"]
+	var big: bool = kind.contains("rat")  # 77.69: soot_rat too
 	var t: Texture2D = tex["rat"] if big else tex["roach"]
 	var n: int = 4
 	var fw: float = t.get_width() / float(n)

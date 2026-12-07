@@ -1,0 +1,2581 @@
+[
+ {
+  "arrivals": {
+   "drain_beetle": 27,
+   "drain_rat": 52,
+   "rat": 25,
+   "roach": 18
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": 420.833333333453,
+  "dmg_albi": {
+   "drain_beetle": 16,
+   "drain_rat": 37,
+   "rat": 7,
+   "roach": 5
+  },
+  "dmg_plant": {
+   "drain_beetle": 18,
+   "drain_rat": 10,
+   "roach": 4
+  },
+  "dodges": 24,
+  "floor": "b2f",
+  "gross": 244.0,
+  "heals": 13,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 118.5
+   },
+   {
+    "species": "needle",
+    "t": 231.5
+   },
+   {
+    "species": "sprout",
+    "t": 249.1
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 18.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 52.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 3,
+    "gross": 92.0,
+    "min": 3,
+    "plants": 2
+   },
+   {
+    "albi_hp": 20.0,
+    "alive": 5,
+    "gross": 130.0,
+    "min": 4,
+    "plants": 1
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 6,
+    "gross": 165.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 14.0,
+    "alive": 7,
+    "gross": 205.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 2.0,
+    "alive": 7,
+    "gross": 244.0,
+    "min": 7,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 341,
+  "seed": 11,
+  "spent": 46.0,
+  "tries": 1
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 18,
+   "drain_rat": 43,
+   "rat": 10,
+   "roach": 16
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": 340.533333333389,
+  "dmg_albi": {
+   "drain_beetle": 12,
+   "drain_rat": 36,
+   "rat": 1,
+   "roach": 1
+  },
+  "dmg_plant": {
+   "drain_beetle": 17,
+   "drain_rat": 12,
+   "roach": 1
+  },
+  "dodges": 19,
+  "floor": "b2f",
+  "gross": 183.0,
+  "heals": 8,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 79.3
+   },
+   {
+    "species": "needle",
+    "t": 178.5
+   },
+   {
+    "species": "sprout",
+    "t": 208.6
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 19.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 2,
+    "gross": 57.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 19.0,
+    "alive": 5,
+    "gross": 88.0,
+    "min": 3,
+    "plants": 1
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 125.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 9.0,
+    "alive": 5,
+    "gross": 156.0,
+    "min": 5,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 1,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 246,
+  "seed": 22,
+  "spent": 37.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 31,
+   "drain_rat": 43,
+   "rat": 19,
+   "roach": 17
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": 396.266666666766,
+  "dmg_albi": {
+   "drain_beetle": 16,
+   "drain_rat": 41,
+   "rat": 4,
+   "roach": 1
+  },
+  "dmg_plant": {
+   "drain_beetle": 20,
+   "drain_rat": 10,
+   "rat": 2
+  },
+  "dodges": 19,
+  "floor": "b2f",
+  "gross": 204.0,
+  "heals": 12,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 95.0
+   },
+   {
+    "species": "needle",
+    "t": 180.1
+   },
+   {
+    "species": "sprout",
+    "t": 211.6
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 16.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 46.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 83.0,
+    "min": 3,
+    "plants": 2
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 116.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 154.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 6.0,
+    "alive": 7,
+    "gross": 186.0,
+    "min": 6,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 277,
+  "seed": 33,
+  "spent": 43.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 35,
+   "drain_rat": 52,
+   "rat": 24,
+   "roach": 21
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": 441.533333333469,
+  "dmg_albi": {
+   "drain_beetle": 22,
+   "drain_rat": 32,
+   "rat": 3,
+   "roach": 2
+  },
+  "dmg_plant": {
+   "drain_beetle": 25,
+   "drain_rat": 9,
+   "rat": 2,
+   "roach": 4
+  },
+  "dodges": 57,
+  "floor": "b2f",
+  "gross": 263.0,
+  "heals": 11,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 114.2
+   },
+   {
+    "species": "needle",
+    "t": 281.3
+   },
+   {
+    "species": "needle",
+    "t": 323.3
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 21.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 56.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 4,
+    "gross": 96.0,
+    "min": 3,
+    "plants": 2
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 141.0,
+    "min": 4,
+    "plants": 2
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 6,
+    "gross": 180.0,
+    "min": 5,
+    "plants": 1
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 6,
+    "gross": 220.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 9.0,
+    "alive": 6,
+    "gross": 256.0,
+    "min": 7,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": 280.300000000007,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 527,
+  "seed": 11,
+  "spent": 52.0,
+  "tries": 1
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 26,
+   "drain_rat": 59,
+   "rat": 16,
+   "roach": 16
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": 399.433333333435,
+  "dmg_albi": {
+   "drain_beetle": 13,
+   "drain_rat": 30,
+   "rat": 3,
+   "roach": 1
+  },
+  "dmg_plant": {
+   "drain_beetle": 23,
+   "drain_rat": 12
+  },
+  "dodges": 47,
+  "floor": "b2f",
+  "gross": 242.0,
+  "heals": 7,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 97.2
+   },
+   {
+    "species": "needle",
+    "t": 273.2
+   },
+   {
+    "species": "needle",
+    "t": 300.3
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 57.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 98.0,
+    "min": 3,
+    "plants": 2
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 4,
+    "gross": 143.0,
+    "min": 4,
+    "plants": 2
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 6,
+    "gross": 186.0,
+    "min": 5,
+    "plants": 1
+   },
+   {
+    "albi_hp": 12.0,
+    "alive": 6,
+    "gross": 219.0,
+    "min": 6,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 468,
+  "seed": 22,
+  "spent": 52.0,
+  "tries": 2
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 54,
+   "drain_rat": 54,
+   "rat": 29,
+   "roach": 27
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": 526.733333333512,
+  "dmg_albi": {
+   "drain_beetle": 23,
+   "drain_rat": 48,
+   "rat": 6,
+   "roach": 3
+  },
+  "dmg_plant": {
+   "drain_beetle": 15,
+   "drain_rat": 10,
+   "rat": 2,
+   "roach": 9
+  },
+  "dodges": 56,
+  "floor": "b2f",
+  "gross": 307.0,
+  "heals": 18,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 93.7
+   },
+   {
+    "species": "needle",
+    "t": 251.6
+   },
+   {
+    "species": "needle",
+    "t": 274.9
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 16.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 47.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 86.0,
+    "min": 3,
+    "plants": 2
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 5,
+    "gross": 130.0,
+    "min": 4,
+    "plants": 2
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 170.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 7.0,
+    "alive": 7,
+    "gross": 205.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 8.0,
+    "alive": 7,
+    "gross": 241.0,
+    "min": 7,
+    "plants": 0
+   },
+   {
+    "albi_hp": 13.0,
+    "alive": 7,
+    "gross": 282.0,
+    "min": 8,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 521,
+  "seed": 33,
+  "spent": 49.0,
+  "tries": 1
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 23,
+   "drain_rat": 47,
+   "rat": 19,
+   "roach": 13
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": 368.200000000077,
+  "dmg_albi": {
+   "drain_beetle": 8,
+   "drain_rat": 35,
+   "rat": 3,
+   "roach": 4
+  },
+  "dmg_plant": {
+   "drain_beetle": 20,
+   "drain_rat": 7,
+   "rat": 2,
+   "roach": 8
+  },
+  "dodges": 25,
+  "floor": "b2f",
+  "gross": 196.0,
+  "heals": 8,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 112.7
+   },
+   {
+    "species": "wide_maw",
+    "t": 227.4
+   },
+   {
+    "species": "sprout",
+    "t": 243.4
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 1,
+    "gross": 21.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 56.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 4,
+    "gross": 93.0,
+    "min": 3,
+    "plants": 2
+   },
+   {
+    "albi_hp": 20.0,
+    "alive": 4,
+    "gross": 129.0,
+    "min": 4,
+    "plants": 1
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 6,
+    "gross": 168.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 6.0,
+    "alive": 7,
+    "gross": 193.0,
+    "min": 6,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 234,
+  "seed": 11,
+  "spent": 46.0,
+  "tries": 1
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 27,
+   "drain_rat": 66,
+   "rat": 17,
+   "roach": 23
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": 444.300000000138,
+  "dmg_albi": {
+   "drain_beetle": 13,
+   "drain_rat": 58,
+   "roach": 3
+  },
+  "dmg_plant": {
+   "drain_beetle": 21,
+   "drain_rat": 9,
+   "roach": 5
+  },
+  "dodges": 33,
+  "floor": "b2f",
+  "gross": 253.0,
+  "heals": 16,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 109.1
+   },
+   {
+    "species": "wide_maw",
+    "t": 184.2
+   },
+   {
+    "species": "sprout",
+    "t": 204.8
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 61.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 4,
+    "gross": 91.0,
+    "min": 3,
+    "plants": 2
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 127.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 163.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 7,
+    "gross": 205.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 2.0,
+    "alive": 7,
+    "gross": 239.0,
+    "min": 7,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 274,
+  "seed": 22,
+  "spent": 42.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 33,
+   "drain_rat": 45,
+   "rat": 20,
+   "roach": 15
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": 400.76666666677,
+  "dmg_albi": {
+   "drain_beetle": 13,
+   "drain_rat": 37,
+   "rat": 2,
+   "roach": 7
+  },
+  "dmg_plant": {
+   "drain_beetle": 21,
+   "drain_rat": 9,
+   "rat": 2,
+   "roach": 4
+  },
+  "dodges": 21,
+  "floor": "b2f",
+  "gross": 213.0,
+  "heals": 11,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 96.0
+   },
+   {
+    "species": "sprout",
+    "t": 119.6
+   },
+   {
+    "species": "wide_maw",
+    "t": 194.9
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 16.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 47.0,
+    "min": 2,
+    "plants": 1
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 3,
+    "gross": 86.0,
+    "min": 3,
+    "plants": 1
+   },
+   {
+    "albi_hp": 20.0,
+    "alive": 5,
+    "gross": 117.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 155.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 7,
+    "gross": 192.0,
+    "min": 6,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 228,
+  "seed": 33,
+  "spent": 36.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 33,
+   "drain_rat": 46,
+   "root_roach": 38,
+   "soot_rat": 32
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_beetle": 17,
+   "drain_rat": 30,
+   "root_roach": 13,
+   "soot_rat": 32
+  },
+  "dmg_plant": {
+   "drain_beetle": 12,
+   "drain_rat": 8,
+   "root_roach": 3,
+   "soot_rat": 4
+  },
+  "dodges": 44,
+  "floor": "b3f",
+  "gross": 339.0,
+  "heals": 25,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 59.0
+   },
+   {
+    "species": "needle",
+    "t": 109.0
+   },
+   {
+    "species": "sprout",
+    "t": 141.3
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 27.0,
+    "min": 1,
+    "plants": 2
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 58.0,
+    "min": 2,
+    "plants": 1
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 3,
+    "gross": 87.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 128.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 167.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 5,
+    "gross": 199.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 237.0,
+    "min": 7,
+    "plants": 0
+   },
+   {
+    "albi_hp": 14.0,
+    "alive": 5,
+    "gross": 270.0,
+    "min": 8,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 303.0,
+    "min": 9,
+    "plants": 0
+   },
+   {
+    "albi_hp": 9.0,
+    "alive": 4,
+    "gross": 339.0,
+    "min": 10,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 356,
+  "seed": 11,
+  "spent": 28.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 31,
+   "drain_rat": 45,
+   "root_roach": 37,
+   "soot_rat": 37
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_beetle": 13,
+   "drain_rat": 20,
+   "root_roach": 8,
+   "soot_rat": 41
+  },
+  "dmg_plant": {
+   "drain_beetle": 10,
+   "drain_rat": 11,
+   "soot_rat": 5
+  },
+  "dodges": 35,
+  "floor": "b3f",
+  "gross": 353.0,
+  "heals": 24,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 70.3
+   },
+   {
+    "species": "needle",
+    "t": 115.3
+   },
+   {
+    "species": "sprout",
+    "t": 174.2
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 3,
+    "gross": 61.0,
+    "min": 2,
+    "plants": 1
+   },
+   {
+    "albi_hp": 13.0,
+    "alive": 4,
+    "gross": 88.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 3,
+    "gross": 131.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 3,
+    "gross": 167.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 202.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 5,
+    "gross": 243.0,
+    "min": 7,
+    "plants": 0
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 280.0,
+    "min": 8,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 314.0,
+    "min": 9,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 353.0,
+    "min": 10,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 348,
+  "seed": 22,
+  "spent": 32.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 33,
+   "drain_rat": 34,
+   "root_roach": 42,
+   "soot_rat": 40
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_beetle": 11,
+   "drain_rat": 19,
+   "root_roach": 10,
+   "soot_rat": 51
+  },
+  "dmg_plant": {
+   "drain_beetle": 8,
+   "drain_rat": 5,
+   "soot_rat": 12
+  },
+  "dodges": 46,
+  "floor": "b3f",
+  "gross": 351.0,
+  "heals": 25,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 28.4
+   },
+   {
+    "species": "sprout",
+    "t": 66.0
+   },
+   {
+    "species": "needle",
+    "t": 89.3
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 25.0,
+    "alive": 3,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 2
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 3,
+    "gross": 60.0,
+    "min": 2,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 92.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 3,
+    "gross": 130.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 170.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 202.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 5,
+    "gross": 237.0,
+    "min": 7,
+    "plants": 0
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 4,
+    "gross": 275.0,
+    "min": 8,
+    "plants": 0
+   },
+   {
+    "albi_hp": 13.0,
+    "alive": 4,
+    "gross": 311.0,
+    "min": 9,
+    "plants": 0
+   },
+   {
+    "albi_hp": 10.0,
+    "alive": 5,
+    "gross": 351.0,
+    "min": 10,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 334,
+  "seed": 33,
+  "spent": 21.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 16,
+   "drain_rat": 29,
+   "root_roach": 18,
+   "soot_rat": 27
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": 394.433333333432,
+  "dmg_albi": {
+   "drain_beetle": 7,
+   "drain_rat": 15,
+   "root_roach": 8,
+   "soot_rat": 44
+  },
+  "dmg_plant": {
+   "drain_beetle": 7,
+   "drain_rat": 9,
+   "soot_rat": 11
+  },
+  "dodges": 52,
+  "floor": "b3f",
+  "gross": 218.0,
+  "heals": 16,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 74.1
+   },
+   {
+    "species": "needle",
+    "t": 148.5
+   },
+   {
+    "species": "needle",
+    "t": 172.5
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 27.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 65.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 20.0,
+    "alive": 3,
+    "gross": 103.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 4,
+    "gross": 135.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 13.0,
+    "alive": 3,
+    "gross": 165.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 13.0,
+    "alive": 3,
+    "gross": 202.0,
+    "min": 6,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 6,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 330,
+  "seed": 11,
+  "spent": 34.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 17,
+   "drain_rat": 35,
+   "root_roach": 24,
+   "soot_rat": 27
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": 435.766666666798,
+  "dmg_albi": {
+   "drain_beetle": 12,
+   "drain_rat": 15,
+   "root_roach": 7,
+   "soot_rat": 34
+  },
+  "dmg_plant": {
+   "drain_beetle": 8,
+   "drain_rat": 11,
+   "root_roach": 2,
+   "soot_rat": 6
+  },
+  "dodges": 50,
+  "floor": "b3f",
+  "gross": 250.0,
+  "heals": 14,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 72.9
+   },
+   {
+    "species": "needle",
+    "t": 117.7
+   },
+   {
+    "species": "needle",
+    "t": 168.5
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 65.0,
+    "min": 2,
+    "plants": 1
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 2,
+    "gross": 106.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 141.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 173.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 5,
+    "gross": 210.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 10.0,
+    "alive": 5,
+    "gross": 241.0,
+    "min": 7,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 325,
+  "seed": 22,
+  "spent": 32.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 27,
+   "drain_rat": 36,
+   "root_roach": 46,
+   "soot_rat": 39
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": 586.466666666791,
+  "dmg_albi": {
+   "drain_beetle": 10,
+   "drain_rat": 21,
+   "root_roach": 11,
+   "soot_rat": 62
+  },
+  "dmg_plant": {
+   "drain_beetle": 8,
+   "drain_rat": 4,
+   "soot_rat": 15
+  },
+  "dodges": 65,
+  "floor": "b3f",
+  "gross": 333.0,
+  "heals": 26,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 40.4
+   },
+   {
+    "species": "needle",
+    "t": 64.2
+   },
+   {
+    "species": "needle",
+    "t": 92.4
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 27.0,
+    "min": 1,
+    "plants": 2
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 3,
+    "gross": 60.0,
+    "min": 2,
+    "plants": 0
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 4,
+    "gross": 95.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 3,
+    "gross": 131.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 164.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 5,
+    "gross": 200.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 14.0,
+    "alive": 5,
+    "gross": 235.0,
+    "min": 7,
+    "plants": 0
+   },
+   {
+    "albi_hp": 11.0,
+    "alive": 5,
+    "gross": 271.0,
+    "min": 8,
+    "plants": 0
+   },
+   {
+    "albi_hp": 4.0,
+    "alive": 4,
+    "gross": 303.0,
+    "min": 9,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 365,
+  "seed": 33,
+  "spent": 25.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 17,
+   "drain_rat": 34,
+   "root_roach": 21,
+   "soot_rat": 25
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": 414.100000000114,
+  "dmg_albi": {
+   "drain_beetle": 8,
+   "drain_rat": 27,
+   "root_roach": 2,
+   "soot_rat": 34
+  },
+  "dmg_plant": {
+   "drain_beetle": 9,
+   "drain_rat": 6,
+   "root_roach": 6,
+   "soot_rat": 6
+  },
+  "dodges": 40,
+  "floor": "b3f",
+  "gross": 229.0,
+  "heals": 15,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 103.3
+   },
+   {
+    "species": "wide_maw",
+    "t": 137.5
+   },
+   {
+    "species": "sprout",
+    "t": 153.7
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 27.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 65.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 19.0,
+    "alive": 2,
+    "gross": 99.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 3,
+    "gross": 136.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 171.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 204.0,
+    "min": 6,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 4,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 222,
+  "seed": 11,
+  "spent": 37.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 28,
+   "drain_rat": 49,
+   "root_roach": 33,
+   "soot_rat": 40
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": -1.0,
+  "dmg_albi": {
+   "drain_beetle": 15,
+   "drain_rat": 27,
+   "root_roach": 6,
+   "soot_rat": 49
+  },
+  "dmg_plant": {
+   "drain_beetle": 7,
+   "drain_rat": 10,
+   "soot_rat": 9
+  },
+  "dodges": 52,
+  "floor": "b3f",
+  "gross": 350.0,
+  "heals": 26,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 71.7
+   },
+   {
+    "species": "wide_maw",
+    "t": 114.1
+   },
+   {
+    "species": "sprout",
+    "t": 175.6
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 23.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 3,
+    "gross": 61.0,
+    "min": 2,
+    "plants": 1
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 3,
+    "gross": 93.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 3,
+    "gross": 132.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 169.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 208.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 13.0,
+    "alive": 4,
+    "gross": 241.0,
+    "min": 7,
+    "plants": 0
+   },
+   {
+    "albi_hp": 14.0,
+    "alive": 5,
+    "gross": 282.0,
+    "min": 8,
+    "plants": 0
+   },
+   {
+    "albi_hp": 9.0,
+    "alive": 5,
+    "gross": 315.0,
+    "min": 9,
+    "plants": 0
+   },
+   {
+    "albi_hp": 7.0,
+    "alive": 5,
+    "gross": 350.0,
+    "min": 10,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 4,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 325,
+  "seed": 22,
+  "spent": 32.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 28,
+   "drain_rat": 25,
+   "root_roach": 32,
+   "soot_rat": 33
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": 491.800000000176,
+  "dmg_albi": {
+   "drain_beetle": 16,
+   "drain_rat": 15,
+   "root_roach": 8,
+   "soot_rat": 41
+  },
+  "dmg_plant": {
+   "drain_beetle": 10,
+   "drain_rat": 5,
+   "soot_rat": 12
+  },
+  "dodges": 38,
+  "floor": "b3f",
+  "gross": 270.0,
+  "heals": 18,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 106.9
+   },
+   {
+    "species": "wide_maw",
+    "t": 124.3
+   },
+   {
+    "species": "sprout",
+    "t": 146.8
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 25.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 3,
+    "gross": 60.0,
+    "min": 2,
+    "plants": 2
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 92.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 3,
+    "gross": 130.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 164.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 198.0,
+    "min": 6,
+    "plants": 0
+   },
+   {
+    "albi_hp": 9.0,
+    "alive": 5,
+    "gross": 231.0,
+    "min": 7,
+    "plants": 0
+   },
+   {
+    "albi_hp": 2.0,
+    "alive": 5,
+    "gross": 264.0,
+    "min": 8,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 262,
+  "seed": 33,
+  "spent": 36.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 21,
+   "rivet_roach": 16,
+   "sluice_beetle": 18,
+   "soot_rat": 15
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": 359.933333333404,
+  "dmg_albi": {
+   "drain_beetle": 5,
+   "rivet_roach": 10,
+   "sluice_beetle": 23,
+   "soot_rat": 11
+  },
+  "dmg_plant": {
+   "drain_beetle": 10,
+   "sluice_beetle": 5,
+   "soot_rat": 10
+  },
+  "dodges": 15,
+  "floor": "b4f",
+  "gross": 205.0,
+  "heals": 15,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 74.6
+   },
+   {
+    "species": "needle",
+    "t": 79.3
+   },
+   {
+    "species": "sprout",
+    "t": 97.9
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 22.0,
+    "alive": 3,
+    "gross": 52.0,
+    "min": 2,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 83.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 4,
+    "gross": 128.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 4,
+    "gross": 169.0,
+    "min": 5,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 219,
+  "seed": 11,
+  "spent": 28.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 23,
+   "rivet_roach": 22,
+   "sluice_beetle": 12,
+   "soot_rat": 25
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": 384.50000000009,
+  "dmg_albi": {
+   "drain_beetle": 8,
+   "rivet_roach": 7,
+   "sluice_beetle": 21,
+   "soot_rat": 23
+  },
+  "dmg_plant": {
+   "drain_beetle": 19,
+   "soot_rat": 12
+  },
+  "dodges": 19,
+  "floor": "b4f",
+  "gross": 207.0,
+  "heals": 18,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 68.1
+   },
+   {
+    "species": "needle",
+    "t": 88.6
+   },
+   {
+    "species": "sprout",
+    "t": 89.7
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 24.0,
+    "alive": 3,
+    "gross": 47.0,
+    "min": 2,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 3,
+    "gross": 78.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 4,
+    "gross": 114.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 12.0,
+    "alive": 4,
+    "gross": 150.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 7.0,
+    "alive": 4,
+    "gross": 190.0,
+    "min": 6,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 1,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 222,
+  "seed": 22,
+  "spent": 27.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 20,
+   "rivet_roach": 10,
+   "sluice_beetle": 15,
+   "soot_rat": 20
+  },
+  "colony": "A_hookrib_accuracy",
+  "dead_t": 347.600000000061,
+  "dmg_albi": {
+   "drain_beetle": 10,
+   "rivet_roach": 6,
+   "sluice_beetle": 21,
+   "soot_rat": 20
+  },
+  "dmg_plant": {
+   "drain_beetle": 10,
+   "sluice_beetle": 10,
+   "soot_rat": 2
+  },
+  "dodges": 10,
+  "floor": "b4f",
+  "gross": 197.0,
+  "heals": 17,
+  "lost": [
+   {
+    "species": "tank_hook",
+    "t": 42.2
+   },
+   {
+    "species": "needle",
+    "t": 75.6
+   },
+   {
+    "species": "sprout",
+    "t": 84.5
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 24.0,
+    "alive": 3,
+    "gross": 21.0,
+    "min": 1,
+    "plants": 2
+   },
+   {
+    "albi_hp": 20.0,
+    "alive": 3,
+    "gross": 55.0,
+    "min": 2,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 2,
+    "gross": 92.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 12.0,
+    "alive": 4,
+    "gross": 132.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 6.0,
+    "alive": 3,
+    "gross": 170.0,
+    "min": 5,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 196,
+  "seed": 33,
+  "spent": 24.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 21,
+   "rivet_roach": 9,
+   "sluice_beetle": 12,
+   "soot_rat": 13
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": 298.333333333355,
+  "dmg_albi": {
+   "drain_beetle": 5,
+   "rivet_roach": 8,
+   "sluice_beetle": 15,
+   "soot_rat": 16
+  },
+  "dmg_plant": {
+   "drain_beetle": 7,
+   "sluice_beetle": 7,
+   "soot_rat": 10
+  },
+  "dodges": 19,
+  "floor": "b4f",
+  "gross": 165.0,
+  "heals": 11,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 72.7
+   },
+   {
+    "species": "needle",
+    "t": 76.9
+   },
+   {
+    "species": "needle",
+    "t": 97.0
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 23.0,
+    "alive": 3,
+    "gross": 59.0,
+    "min": 2,
+    "plants": 0
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 3,
+    "gross": 86.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 133.0,
+    "min": 4,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 211,
+  "seed": 11,
+  "spent": 28.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 21,
+   "rivet_roach": 13,
+   "sluice_beetle": 11,
+   "soot_rat": 19
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": 329.83333333338,
+  "dmg_albi": {
+   "drain_beetle": 3,
+   "rivet_roach": 9,
+   "sluice_beetle": 20,
+   "soot_rat": 13
+  },
+  "dmg_plant": {
+   "drain_beetle": 10,
+   "sluice_beetle": 1,
+   "soot_rat": 17
+  },
+  "dodges": 26,
+  "floor": "b4f",
+  "gross": 175.0,
+  "heals": 13,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 76.7
+   },
+   {
+    "species": "needle",
+    "t": 84.8
+   },
+   {
+    "species": "needle",
+    "t": 123.8
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 50.0,
+    "min": 2,
+    "plants": 1
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 2,
+    "gross": 84.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 14.0,
+    "alive": 4,
+    "gross": 127.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 10.0,
+    "alive": 4,
+    "gross": 164.0,
+    "min": 5,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 3,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 244,
+  "seed": 22,
+  "spent": 29.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 20,
+   "rivet_roach": 14,
+   "sluice_beetle": 13,
+   "soot_rat": 19
+  },
+  "colony": "B_padwall_damage",
+  "dead_t": 344.666666666725,
+  "dmg_albi": {
+   "drain_beetle": 14,
+   "rivet_roach": 11,
+   "sluice_beetle": 14,
+   "soot_rat": 21
+  },
+  "dmg_plant": {
+   "drain_beetle": 9,
+   "sluice_beetle": 11,
+   "soot_rat": 2
+  },
+  "dodges": 23,
+  "floor": "b4f",
+  "gross": 190.0,
+  "heals": 16,
+  "lost": [
+   {
+    "species": "tank_pads",
+    "t": 41.0
+   },
+   {
+    "species": "needle",
+    "t": 82.7
+   },
+   {
+    "species": "needle",
+    "t": 102.3
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 24.0,
+    "min": 1,
+    "plants": 2
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 3,
+    "gross": 55.0,
+    "min": 2,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 96.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 16.0,
+    "alive": 4,
+    "gross": 130.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 4.0,
+    "alive": 3,
+    "gross": 165.0,
+    "min": 5,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 231,
+  "seed": 33,
+  "spent": 25.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 18,
+   "rivet_roach": 16,
+   "sluice_beetle": 19,
+   "soot_rat": 16
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": 360.900000000071,
+  "dmg_albi": {
+   "drain_beetle": 6,
+   "rivet_roach": 4,
+   "sluice_beetle": 26,
+   "soot_rat": 13
+  },
+  "dmg_plant": {
+   "drain_beetle": 7,
+   "sluice_beetle": 7,
+   "soot_rat": 8
+  },
+  "dodges": 8,
+  "floor": "b4f",
+  "gross": 201.0,
+  "heals": 16,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 71.4
+   },
+   {
+    "species": "wide_maw",
+    "t": 78.9
+   },
+   {
+    "species": "sprout",
+    "t": 98.5
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 3,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 21.0,
+    "alive": 3,
+    "gross": 55.0,
+    "min": 2,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 4,
+    "gross": 91.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 13.0,
+    "alive": 4,
+    "gross": 129.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 11.0,
+    "alive": 3,
+    "gross": 172.0,
+    "min": 5,
+    "plants": 0
+   },
+   {
+    "albi_hp": 3.0,
+    "alive": 5,
+    "gross": 201.0,
+    "min": 6,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 1,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 182,
+  "seed": 11,
+  "spent": 28.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 18,
+   "rivet_roach": 9,
+   "sluice_beetle": 9,
+   "soot_rat": 12
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": 274.233333333336,
+  "dmg_albi": {
+   "drain_beetle": 10,
+   "rivet_roach": 4,
+   "sluice_beetle": 17,
+   "soot_rat": 9
+  },
+  "dmg_plant": {
+   "drain_beetle": 16,
+   "soot_rat": 14
+  },
+  "dodges": 15,
+  "floor": "b4f",
+  "gross": 135.0,
+  "heals": 10,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 68.4
+   },
+   {
+    "species": "sprout",
+    "t": 87.4
+   },
+   {
+    "species": "wide_maw",
+    "t": 103.3
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 26.0,
+    "alive": 2,
+    "gross": 20.0,
+    "min": 1,
+    "plants": 3
+   },
+   {
+    "albi_hp": 25.0,
+    "alive": 3,
+    "gross": 47.0,
+    "min": 2,
+    "plants": 0
+   },
+   {
+    "albi_hp": 17.0,
+    "alive": 2,
+    "gross": 80.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 9.0,
+    "alive": 3,
+    "gross": 113.0,
+    "min": 4,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 1,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 138,
+  "seed": 22,
+  "spent": 28.0,
+  "tries": 0
+ },
+ {
+  "arrivals": {
+   "drain_beetle": 19,
+   "rivet_roach": 14,
+   "sluice_beetle": 13,
+   "soot_rat": 20
+  },
+  "colony": "C_thornjaw_cover",
+  "dead_t": 348.733333333395,
+  "dmg_albi": {
+   "drain_beetle": 10,
+   "rivet_roach": 11,
+   "sluice_beetle": 21,
+   "soot_rat": 18
+  },
+  "dmg_plant": {
+   "drain_beetle": 15,
+   "sluice_beetle": 7,
+   "soot_rat": 4
+  },
+  "dodges": 20,
+  "floor": "b4f",
+  "gross": 194.0,
+  "heals": 18,
+  "lost": [
+   {
+    "species": "tank_jaws",
+    "t": 39.2
+   },
+   {
+    "species": "sprout",
+    "t": 60.8
+   },
+   {
+    "species": "wide_maw",
+    "t": 80.7
+   }
+  ],
+  "marks": [
+   {
+    "albi_hp": 24.0,
+    "alive": 3,
+    "gross": 21.0,
+    "min": 1,
+    "plants": 2
+   },
+   {
+    "albi_hp": 18.0,
+    "alive": 3,
+    "gross": 55.0,
+    "min": 2,
+    "plants": 0
+   },
+   {
+    "albi_hp": 15.0,
+    "alive": 3,
+    "gross": 82.0,
+    "min": 3,
+    "plants": 0
+   },
+   {
+    "albi_hp": 13.0,
+    "alive": 2,
+    "gross": 132.0,
+    "min": 4,
+    "plants": 0
+   },
+   {
+    "albi_hp": 5.0,
+    "alive": 3,
+    "gross": 164.0,
+    "min": 5,
+    "plants": 0
+   }
+  ],
+  "max_miss_streak": 2,
+  "pass_t": -1.0,
+  "plants_lost": 3,
+  "replants": 0,
+  "rolls": 169,
+  "seed": 33,
+  "spent": 24.0,
+  "tries": 0
+ }
+]

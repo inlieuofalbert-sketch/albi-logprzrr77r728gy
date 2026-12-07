@@ -59,7 +59,7 @@ Kind ids are `soot_rat`, `root_roach`, `sluice_beetle` and `rivet_roach`. The na
 - B1F → B2F → B3F → B4F, each by the hands-off stability check, then descend.
 - The floor you leave becomes a held garden with its own Heartbud.
 - Only the newest held floor keeps getting (reduced) arrivals (`gardens.max_live` = 1). Older held floors go quiet, but their plants keep working and keep costing upkeep.
-- B4F is the deepest floor. It reuses B3F's art until it gets its own pack.
+- B4F is the deepest floor. Its layers are a recolour of B2F (`tools/art/recolor_floor.py`, recipe `foundry`: charcoal stone, oxidized orange rust, dead rust-brown ivy) until it gets its own pack.
 - Shift+4 opens B4F with the debug selector.
 - The garden view still shows only B1F.
 

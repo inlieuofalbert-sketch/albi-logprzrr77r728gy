@@ -1,0 +1,21 @@
+{
+ "derived_from": "art/env_three_floors_v1/floors/b2",
+ "recipe": "foundry",
+ "params": {
+  "stone_sat": 0.22,
+  "stone_val": 0.66,
+  "stone_tint": [
+   1.0,
+   0.99,
+   1.03
+  ],
+  "rust_sat": 1.7,
+  "rust_val": 1.18,
+  "leaf_hue": 0.06666666666666667,
+  "leaf_sat": 0.85,
+  "leaf_val": 0.8,
+  "ember_hue": 0.07777777777777778
+ },
+ "tool": "tools/art/recolor_floor.py",
+ "note": "Stand-in until B4F gets its own pack."
+}

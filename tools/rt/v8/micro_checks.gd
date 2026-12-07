@@ -139,7 +139,7 @@ func _process(_d: float) -> bool:
 		10:
 			check(f.panel == "upgrades", "U opens the book with a plant selected")
 			check(f.upg_tab in ["Hunt", "Hold", "Feed", "Hive"], "U opens a macro page (Albie / Hive), not a plant page: '%s'" % f.upg_tab)
-			check(f.upg_cats.size() == 2, "the book has two groups: Albie and Hive")
+			check(f.upg_cats.size() == 3 and String(f.upg_cats[2]["name"]) == "gardens", "the book has two macro groups, Albie and Hive, plus the 77.70 Gardens info page")
 			check(not f.micro_visible(), "the pop-up hides under the book")
 			check(f.bw["upg_scope"].text.begins_with("Affects: "), "the picked upgrade shows its scope: '%s'" % f.bw["upg_scope"].text)
 			var every: bool = true

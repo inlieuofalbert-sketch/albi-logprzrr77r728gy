@@ -1,0 +1,11 @@
+ok   descend to B2F
+ok   the dock shows the starter seed: 'PLANT FREE'
+ok   the first Sprout on B2F used the free seed
+ok   descend to B3F (B1F goes quiet)
+ok   the Gardens page lists B1F and B2F: 'B1F Upper Sewer', 'B2F Old Stone Vault'
+ok   status: B1F QUIET, B2F LIVE
+ok   the right page shows upkeep '2 Morsels', Heartbud '10 / 10', income '2 plants. Income 0.0 Morsels/min since held (0 in all).'
+ok   nothing to buy on the Gardens page
+ok   B2F: 'Live: still gets arrivals' · upkeep 1 Morsels
+ok   back on Albie's page the rank box reads 'Rank' again
+10 ok, 0 failed

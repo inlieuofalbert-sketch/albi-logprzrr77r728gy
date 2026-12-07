@@ -168,7 +168,7 @@ func _process(_d: float) -> bool:
 		15:
 			check(f.book_open() and f.panel == "upgrades", "the dock's Upgrades button opens the same book on Upgrades")
 			var cats: Array = f.upg_cats.map(func(c: Dictionary) -> String: return String(c["name"]))
-			check(cats == ["albie", "hive"], "77.66 the book is macro only: Albie / Hive (%s)" % str(cats))
+			check(cats == ["albie", "hive", "gardens"], "77.66 the book is macro only: Albie / Hive, plus the 77.70 Gardens info page (%s)" % str(cats))
 			check(f.upg_tab in ["Hunt", "Hold", "Feed", "Hive"], "with a Bulb selected, the book still opens on a macro page (%s)" % f.upg_tab)
 			var seen_ids: Array = []
 			for ln: String in f.all_lists():

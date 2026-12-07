@@ -1,0 +1,1545 @@
+[
+ {
+  "cleared_last": false,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 1,
+    "clear_t": 429.0,
+    "enter_t": 0.0,
+    "fails": [],
+    "first_check_t": 387.100000000092,
+    "first_heavy": "",
+    "first_plant_hit_t": 193.1,
+    "first_plant_id": 38,
+    "gross3": 46.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 46.0
+    },
+    "losses": 12,
+    "net3": -3.0,
+    "pre_mature_losses": 12,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 2,
+    "clear_t": 106.2,
+    "enter_t": 429.033333333459,
+    "fails": [
+     "Clove Sprout the Common sprout (B1F garden) died."
+    ],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": 39.6,
+    "first_plant_id": 158,
+    "gross3": 78.0,
+    "kinds_seen": {
+     "drain_rat": 8.0,
+     "rat": 14.4,
+     "roach": 68.1
+    },
+    "losses": 0,
+    "net3": -5.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": true,
+    "seed_id": 158,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 29
+   },
+   "b3f": {
+    "checks": 14,
+    "clear_t": -1.0,
+    "enter_t": 535.233333333504,
+    "fails": [
+     "Moss Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died.",
+     "Tansy Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died.",
+     "Thistle Sprout the Common sprout died.",
+     "Tansy Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died.",
+     "Clove Sprout the Common sprout died.",
+     "Moss Sprout the Common sprout died.",
+     "Sprig Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666666256,
+    "first_heavy": "",
+    "first_plant_hit_t": 29.8,
+    "first_plant_id": 201,
+    "gross3": 74.0,
+    "kinds_seen": {
+     "drain_beetle": 45.0,
+     "drain_rat": 6.0,
+     "root_roach": 83.0,
+     "soot_rat": 71.2
+    },
+    "losses": 59,
+    "net3": -16.0,
+    "pre_mature_losses": 53,
+    "seed_alive_at_clear": false,
+    "seed_id": 201,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 16
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b3f",
+  "seed": 11,
+  "t": 1255.26666666618
+ },
+ {
+  "cleared_last": false,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 2,
+    "clear_t": 312.7,
+    "enter_t": 0.0,
+    "fails": [
+     "Burr Sprout the Common sprout died."
+    ],
+    "first_check_t": 234.199999999989,
+    "first_heavy": "",
+    "first_plant_hit_t": -1.0,
+    "first_plant_id": 36,
+    "gross3": 44.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 78.6
+    },
+    "losses": 3,
+    "net3": -3.0,
+    "pre_mature_losses": 2,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 1,
+    "clear_t": 88.4,
+    "enter_t": 312.833333333367,
+    "fails": [],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": -1.0,
+    "first_plant_id": 99,
+    "gross3": 67.0,
+    "kinds_seen": {
+     "drain_beetle": 14.4,
+     "drain_rat": 8.0,
+     "rat": 48.6,
+     "roach": 32.4
+    },
+    "losses": 0,
+    "net3": -15.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": true,
+    "seed_id": 99,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 19
+   },
+   "b3f": {
+    "checks": 5,
+    "clear_t": 463.0,
+    "enter_t": 401.233333333437,
+    "fails": [
+     "Moss Sprout the Common sprout died.",
+     "Bean Sprout the Common sprout died.",
+     "Pip Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died."
+    ],
+    "first_check_t": 309.866666666574,
+    "first_heavy": "",
+    "first_plant_hit_t": -1.0,
+    "first_plant_id": 126,
+    "gross3": 86.0,
+    "kinds_seen": {
+     "drain_beetle": 16.8,
+     "drain_rat": 6.0,
+     "root_roach": 103.6,
+     "soot_rat": 12.0
+    },
+    "losses": 40,
+    "net3": -1.0,
+    "pre_mature_losses": 39,
+    "seed_alive_at_clear": false,
+    "seed_id": 126,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 7
+   },
+   "b4f": {
+    "checks": 9,
+    "clear_t": -1.0,
+    "enter_t": 864.333333333205,
+    "fails": [
+     "Pip Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died.",
+     "Tansy Sprout the Common sprout died.",
+     "Pip Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died.",
+     "Sprig Sprout the Common sprout died.",
+     "Pip Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.3666666666254,
+    "first_heavy": "sluice_beetle",
+    "first_plant_hit_t": 30.4,
+    "first_plant_id": 371,
+    "gross3": 84.0,
+    "kinds_seen": {
+     "drain_beetle": 6.0,
+     "rivet_roach": 242.0,
+     "sluice_beetle": 12.0,
+     "soot_rat": 91.3
+    },
+    "losses": 75,
+    "net3": -28.0,
+    "pre_mature_losses": 68,
+    "seed_alive_at_clear": false,
+    "seed_id": 371,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": true,
+    "upkeep3": 1
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b4f",
+  "seed": 22,
+  "t": 1584.36666666588
+ },
+ {
+  "cleared_last": true,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 6,
+    "clear_t": 325.8,
+    "enter_t": 0.0,
+    "fails": [
+     "Nib Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Bean Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died."
+    ],
+    "first_check_t": 197.299999999991,
+    "first_heavy": "",
+    "first_plant_hit_t": 179.2,
+    "first_plant_id": 34,
+    "gross3": 52.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 63.7
+    },
+    "losses": 5,
+    "net3": 0.0,
+    "pre_mature_losses": 4,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 2,
+    "clear_t": 122.4,
+    "enter_t": 325.833333333377,
+    "fails": [
+     "Tansy Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": 40.1,
+    "first_plant_id": 108,
+    "gross3": 63.0,
+    "kinds_seen": {
+     "drain_beetle": 14.4,
+     "drain_rat": 8.0,
+     "rat": 21.5,
+     "roach": 66.5
+    },
+    "losses": 2,
+    "net3": -32.0,
+    "pre_mature_losses": 1,
+    "seed_alive_at_clear": false,
+    "seed_id": 108,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 6
+   },
+   "b3f": {
+    "checks": 1,
+    "clear_t": 90.0,
+    "enter_t": 448.333333333474,
+    "fails": [],
+    "first_check_t": 45.3666666667028,
+    "first_heavy": "",
+    "first_plant_hit_t": 32.6,
+    "first_plant_id": 144,
+    "gross3": 73.0,
+    "kinds_seen": {
+     "drain_rat": 6.0,
+     "root_roach": 55.0,
+     "soot_rat": 18.9
+    },
+    "losses": 3,
+    "net3": -8.0,
+    "pre_mature_losses": 3,
+    "seed_alive_at_clear": false,
+    "seed_id": 144,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 6
+   },
+   "b4f": {
+    "checks": 2,
+    "clear_t": 109.6,
+    "enter_t": 538.433333333501,
+    "fails": [
+     "Tansy Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.3666666666254,
+    "first_heavy": "sluice_beetle",
+    "first_plant_hit_t": 34.1,
+    "first_plant_id": 179,
+    "gross3": null,
+    "kinds_seen": {
+     "drain_beetle": 6.0,
+     "sluice_beetle": 46.5,
+     "soot_rat": 24.0
+    },
+    "losses": 4,
+    "net3": null,
+    "pre_mature_losses": 4,
+    "seed_alive_at_clear": false,
+    "seed_id": 179,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": true,
+    "upkeep3": null
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b4f",
+  "seed": 33,
+  "t": 648.033333333401
+ },
+ {
+  "cleared_last": false,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 1,
+    "clear_t": 268.4,
+    "enter_t": 0.0,
+    "fails": [],
+    "first_check_t": 228.09999999999,
+    "first_heavy": "",
+    "first_plant_hit_t": -1.0,
+    "first_plant_id": 36,
+    "gross3": 49.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 55.3
+    },
+    "losses": 2,
+    "net3": -3.0,
+    "pre_mature_losses": 2,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 4,
+    "clear_t": 174.4,
+    "enter_t": 268.533333333331,
+    "fails": [
+     "Nettle Sprout the Common sprout (B1F garden) died.",
+     "Yarrow Sprout the Common sprout (B1F garden) died.",
+     "Thistle Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": 58.4,
+    "first_plant_id": 84,
+    "gross3": 84.0,
+    "kinds_seen": {
+     "drain_beetle": 29.0,
+     "drain_rat": 8.0,
+     "rat": 60.4,
+     "roach": 88.8
+    },
+    "losses": 1,
+    "net3": -18.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": true,
+    "seed_id": 84,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 33
+   },
+   "b3f": {
+    "checks": 6,
+    "clear_t": 172.7,
+    "enter_t": 442.93333333347,
+    "fails": [
+     "Pip Sprout the Common sprout died.",
+     "Nib Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Sorrel Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": 37.5,
+    "first_plant_id": 159,
+    "gross3": 80.0,
+    "kinds_seen": {
+     "drain_beetle": 12.0,
+     "drain_rat": 6.0,
+     "root_roach": 19.0,
+     "soot_rat": 39.6
+    },
+    "losses": 8,
+    "net3": -33.0,
+    "pre_mature_losses": 7,
+    "seed_alive_at_clear": false,
+    "seed_id": 159,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 7
+   },
+   "b4f": {
+    "checks": 14,
+    "clear_t": -1.0,
+    "enter_t": 615.633333333431,
+    "fails": [
+     "Tansy Sprout the Common sprout died.",
+     "Moss Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died.",
+     "Sprig Sprout the Common sprout died.",
+     "Pip Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Thistle Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died.",
+     "Moss Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Bramble Sprout the Common sprout died.",
+     "Clove Sprout the Common sprout died.",
+     "Bramble Sprout the Common sprout died.",
+     "Clove Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.3666666666254,
+    "first_heavy": "sluice_beetle",
+    "first_plant_hit_t": 37.4,
+    "first_plant_id": 223,
+    "gross3": 71.0,
+    "kinds_seen": {
+     "drain_beetle": 6.0,
+     "rivet_roach": 178.9,
+     "sluice_beetle": 16.8,
+     "soot_rat": 41.5
+    },
+    "losses": 70,
+    "net3": -29.0,
+    "pre_mature_losses": 63,
+    "seed_alive_at_clear": false,
+    "seed_id": 223,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": true,
+    "upkeep3": 2
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b4f",
+  "seed": 44,
+  "t": 1335.66666666611
+ },
+ {
+  "cleared_last": false,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 1,
+    "clear_t": 247.5,
+    "enter_t": 0.0,
+    "fails": [],
+    "first_check_t": 200.199999999991,
+    "first_heavy": "",
+    "first_plant_hit_t": 230.0,
+    "first_plant_id": 34,
+    "gross3": 48.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 45.8
+    },
+    "losses": 0,
+    "net3": -1.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 2,
+    "clear_t": 105.5,
+    "enter_t": 247.533333333322,
+    "fails": [
+     "Bean Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666666954,
+    "first_heavy": "",
+    "first_plant_hit_t": 28.0,
+    "first_plant_id": 71,
+    "gross3": 61.0,
+    "kinds_seen": {
+     "drain_beetle": 21.3,
+     "drain_rat": 8.0,
+     "rat": 60.0
+    },
+    "losses": 1,
+    "net3": -21.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": true,
+    "seed_id": 71,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 15
+   },
+   "b3f": {
+    "checks": 4,
+    "clear_t": 250.7,
+    "enter_t": 353.033333333399,
+    "fails": [
+     "Fern Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died.",
+     "Nib Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.3666666667028,
+    "first_heavy": "",
+    "first_plant_hit_t": 30.8,
+    "first_plant_id": 105,
+    "gross3": 74.0,
+    "kinds_seen": {
+     "drain_beetle": 12.0,
+     "drain_rat": 6.0,
+     "root_roach": 72.6,
+     "soot_rat": 16.9
+    },
+    "losses": 15,
+    "net3": -12.0,
+    "pre_mature_losses": 13,
+    "seed_alive_at_clear": false,
+    "seed_id": 105,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 3
+   },
+   "b4f": {
+    "checks": 14,
+    "clear_t": -1.0,
+    "enter_t": 603.833333333441,
+    "fails": [
+     "Fern Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died.",
+     "Thistle Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died.",
+     "Bramble Sprout the Common sprout died.",
+     "Sorrel Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died.",
+     "Bean Sprout the Common sprout died.",
+     "Sprig Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died.",
+     "Tansy Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Thistle Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.3666666666254,
+    "first_heavy": "sluice_beetle",
+    "first_plant_hit_t": 32.6,
+    "first_plant_id": 205,
+    "gross3": 70.0,
+    "kinds_seen": {
+     "drain_beetle": 6.0,
+     "rivet_roach": 208.9,
+     "sluice_beetle": 46.3,
+     "soot_rat": 12.0
+    },
+    "losses": 66,
+    "net3": -19.0,
+    "pre_mature_losses": 61,
+    "seed_alive_at_clear": false,
+    "seed_id": 205,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": true,
+    "upkeep3": 3
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b4f",
+  "seed": 55,
+  "t": 1323.86666666612
+ },
+ {
+  "cleared_last": false,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 5,
+    "clear_t": 632.9,
+    "enter_t": 0.0,
+    "fails": [
+     "Sorrel Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died.",
+     "Tansy Sprout the Common sprout died.",
+     "Bean Sprout the Common sprout died."
+    ],
+    "first_check_t": 518.600000000186,
+    "first_heavy": "",
+    "first_plant_hit_t": 188.6,
+    "first_plant_id": 38,
+    "gross3": 48.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 54.1
+    },
+    "losses": 28,
+    "net3": -3.0,
+    "pre_mature_losses": 27,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 3,
+    "clear_t": 125.7,
+    "enter_t": 632.933333333415,
+    "fails": [
+     "Sprig Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666666256,
+    "first_heavy": "",
+    "first_plant_hit_t": 67.2,
+    "first_plant_id": 257,
+    "gross3": 66.0,
+    "kinds_seen": {
+     "drain_beetle": 14.4,
+     "drain_rat": 8.0,
+     "rat": 66.7,
+     "roach": 34.5
+    },
+    "losses": 2,
+    "net3": -27.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": false,
+    "seed_id": 257,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 14
+   },
+   "b3f": {
+    "checks": 1,
+    "clear_t": 87.2,
+    "enter_t": 758.733333333301,
+    "fails": [],
+    "first_check_t": 45.1666666666256,
+    "first_heavy": "",
+    "first_plant_hit_t": 42.2,
+    "first_plant_id": 294,
+    "gross3": 78.0,
+    "kinds_seen": {
+     "drain_beetle": 59.4,
+     "drain_rat": 6.0,
+     "soot_rat": 19.8
+    },
+    "losses": 0,
+    "net3": -26.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": true,
+    "seed_id": 294,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 14
+   },
+   "b4f": {
+    "checks": 11,
+    "clear_t": -1.0,
+    "enter_t": 846.033333333221,
+    "fails": [
+     "Fern Sprout the Common sprout died.",
+     "Sorrel Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died.",
+     "Moss Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died.",
+     "Bean Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died.",
+     "Sorrel Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666666256,
+    "first_heavy": "sluice_beetle",
+    "first_plant_hit_t": 36.4,
+    "first_plant_id": 324,
+    "gross3": 81.0,
+    "kinds_seen": {
+     "drain_beetle": 6.0,
+     "rivet_roach": 169.1,
+     "sluice_beetle": 23.3,
+     "soot_rat": 106.8
+    },
+    "losses": 71,
+    "net3": -12.0,
+    "pre_mature_losses": 64,
+    "seed_alive_at_clear": false,
+    "seed_id": 324,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": true,
+    "upkeep3": 3
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b4f",
+  "seed": 66,
+  "t": 1566.0666666659
+ },
+ {
+  "cleared_last": false,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 3,
+    "clear_t": 623.9,
+    "enter_t": 0.0,
+    "fails": [
+     "Yarrow Sprout the Common sprout died.",
+     "Thistle Sprout the Common sprout died."
+    ],
+    "first_check_t": 194.699999999992,
+    "first_heavy": "",
+    "first_plant_hit_t": 187.6,
+    "first_plant_id": 34,
+    "gross3": 54.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 155.1
+    },
+    "losses": 24,
+    "net3": -2.0,
+    "pre_mature_losses": 23,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 2,
+    "clear_t": 108.2,
+    "enter_t": 623.933333333423,
+    "fails": [
+     "Thistle Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666666256,
+    "first_heavy": "",
+    "first_plant_hit_t": 27.1,
+    "first_plant_id": 249,
+    "gross3": 69.0,
+    "kinds_seen": {
+     "drain_beetle": 52.6,
+     "drain_rat": 8.0,
+     "rat": 46.4,
+     "roach": 27.8
+    },
+    "losses": 1,
+    "net3": -31.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": true,
+    "seed_id": 249,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 13
+   },
+   "b3f": {
+    "checks": 3,
+    "clear_t": 148.1,
+    "enter_t": 732.133333333325,
+    "fails": [
+     "Fern Sprout the Common sprout died.",
+     "Thistle Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666666256,
+    "first_heavy": "",
+    "first_plant_hit_t": 35.8,
+    "first_plant_id": 283,
+    "gross3": 71.0,
+    "kinds_seen": {
+     "drain_beetle": 71.0,
+     "drain_rat": 6.0,
+     "root_roach": 38.3,
+     "soot_rat": 28.7
+    },
+    "losses": 4,
+    "net3": -16.0,
+    "pre_mature_losses": 2,
+    "seed_alive_at_clear": false,
+    "seed_id": 283,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 6
+   },
+   "b4f": {
+    "checks": 12,
+    "clear_t": -1.0,
+    "enter_t": 880.23333333319,
+    "fails": [
+     "Yarrow Sprout the Common sprout died.",
+     "Thistle Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died.",
+     "Tansy Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died.",
+     "Pip Sprout the Common sprout died.",
+     "Clove Sprout the Common sprout died.",
+     "Sorrel Sprout the Common sprout died.",
+     "Moss Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Thistle Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.3666666666254,
+    "first_heavy": "sluice_beetle",
+    "first_plant_hit_t": 35.4,
+    "first_plant_id": 336,
+    "gross3": 81.0,
+    "kinds_seen": {
+     "drain_beetle": 6.0,
+     "rivet_roach": 173.7,
+     "sluice_beetle": 18.5,
+     "soot_rat": 65.7
+    },
+    "losses": 74,
+    "net3": 9.0,
+    "pre_mature_losses": 67,
+    "seed_alive_at_clear": false,
+    "seed_id": 336,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": true,
+    "upkeep3": 3
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b4f",
+  "seed": 101,
+  "t": 1600.26666666587
+ },
+ {
+  "cleared_last": false,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 2,
+    "clear_t": 270.7,
+    "enter_t": 0.0,
+    "fails": [
+     "Sorrel Sprout the Common sprout died."
+    ],
+    "first_check_t": 203.399999999991,
+    "first_heavy": "",
+    "first_plant_hit_t": 211.0,
+    "first_plant_id": 36,
+    "gross3": 49.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 70.8
+    },
+    "losses": 1,
+    "net3": -3.0,
+    "pre_mature_losses": 1,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 1,
+    "clear_t": 91.1,
+    "enter_t": 270.733333333333,
+    "fails": [],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": 53.5,
+    "first_plant_id": 78,
+    "gross3": 57.0,
+    "kinds_seen": {
+     "drain_beetle": 14.4,
+     "drain_rat": 8.0,
+     "rat": 41.3,
+     "roach": 57.8
+    },
+    "losses": 0,
+    "net3": -21.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": true,
+    "seed_id": 78,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 13
+   },
+   "b3f": {
+    "checks": 5,
+    "clear_t": 163.5,
+    "enter_t": 361.933333333406,
+    "fails": [
+     "Bramble Sprout the Common sprout died.",
+     "Thistle Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died.",
+     "Pip Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": 27.1,
+    "first_plant_id": 102,
+    "gross3": 69.0,
+    "kinds_seen": {
+     "drain_beetle": 26.5,
+     "drain_rat": 6.0,
+     "root_roach": 103.3,
+     "soot_rat": 32.2
+    },
+    "losses": 6,
+    "net3": -4.0,
+    "pre_mature_losses": 5,
+    "seed_alive_at_clear": false,
+    "seed_id": 102,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 3
+   },
+   "b4f": {
+    "checks": 11,
+    "clear_t": -1.0,
+    "enter_t": 525.533333333513,
+    "fails": [
+     "Burr Sprout the Common sprout died.",
+     "Moss Sprout the Common sprout died.",
+     "Nib Sprout the Common sprout died.",
+     "Bean Sprout the Common sprout died.",
+     "Moss Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Bean Sprout the Common sprout died.",
+     "Sprig Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died.",
+     "Nib Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666666256,
+    "first_heavy": "sluice_beetle",
+    "first_plant_hit_t": 48.1,
+    "first_plant_id": 158,
+    "gross3": 75.0,
+    "kinds_seen": {
+     "drain_beetle": 6.0,
+     "rivet_roach": 279.2,
+     "sluice_beetle": 12.0,
+     "soot_rat": 40.6
+    },
+    "losses": 66,
+    "net3": -31.0,
+    "pre_mature_losses": 59,
+    "seed_alive_at_clear": false,
+    "seed_id": 158,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": true,
+    "upkeep3": 1
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b4f",
+  "seed": 202,
+  "t": 1245.56666666619
+ },
+ {
+  "cleared_last": false,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 2,
+    "clear_t": 284.2,
+    "enter_t": 0.0,
+    "fails": [
+     "Fern Sprout the Common sprout died."
+    ],
+    "first_check_t": 218.79999999999,
+    "first_heavy": "",
+    "first_plant_hit_t": 204.8,
+    "first_plant_id": 40,
+    "gross3": 42.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 22.6
+    },
+    "losses": 1,
+    "net3": -2.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 1,
+    "clear_t": 87.6,
+    "enter_t": 284.333333333344,
+    "fails": [],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": 27.1,
+    "first_plant_id": 88,
+    "gross3": 79.0,
+    "kinds_seen": {
+     "drain_beetle": 67.2,
+     "drain_rat": 8.0,
+     "rat": 66.6
+    },
+    "losses": 0,
+    "net3": -18.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": true,
+    "seed_id": 88,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 21
+   },
+   "b3f": {
+    "checks": 5,
+    "clear_t": 168.0,
+    "enter_t": 372.033333333414,
+    "fails": [
+     "Sprig Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died.",
+     "Nib Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": 43.3,
+    "first_plant_id": 117,
+    "gross3": 77.0,
+    "kinds_seen": {
+     "drain_beetle": 12.0,
+     "drain_rat": 6.0,
+     "root_roach": 122.5,
+     "soot_rat": 21.7
+    },
+    "losses": 5,
+    "net3": -12.0,
+    "pre_mature_losses": 3,
+    "seed_alive_at_clear": false,
+    "seed_id": 117,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 14
+   },
+   "b4f": {
+    "checks": 16,
+    "clear_t": -1.0,
+    "enter_t": 540.133333333499,
+    "fails": [
+     "Bean Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died.",
+     "Pip Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died.",
+     "Bean Sprout the Common sprout died.",
+     "Sprig Sprout the Common sprout died.",
+     "Tansy Sprout the Common sprout died.",
+     "Thistle Sprout the Common sprout died.",
+     "Bean Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died.",
+     "Nib Sprout the Common sprout died.",
+     "Bean Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Tansy Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.3666666666254,
+    "first_heavy": "sluice_beetle",
+    "first_plant_hit_t": 27.1,
+    "first_plant_id": 183,
+    "gross3": 85.0,
+    "kinds_seen": {
+     "drain_beetle": 6.0,
+     "rivet_roach": 242.0,
+     "sluice_beetle": 28.9,
+     "soot_rat": 12.0
+    },
+    "losses": 72,
+    "net3": -18.0,
+    "pre_mature_losses": 66,
+    "seed_alive_at_clear": false,
+    "seed_id": 183,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": true,
+    "upkeep3": 5
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b4f",
+  "seed": 303,
+  "t": 1260.16666666618
+ },
+ {
+  "cleared_last": true,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 7,
+    "clear_t": 432.4,
+    "enter_t": 0.0,
+    "fails": [
+     "Sorrel Sprout the Common sprout died.",
+     "Thistle Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Nib Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Moss Sprout the Common sprout died."
+    ],
+    "first_check_t": 206.599999999991,
+    "first_heavy": "",
+    "first_plant_hit_t": 195.0,
+    "first_plant_id": 36,
+    "gross3": 48.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 53.5
+    },
+    "losses": 9,
+    "net3": -3.0,
+    "pre_mature_losses": 7,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 3,
+    "clear_t": 132.3,
+    "enter_t": 432.433333333462,
+    "fails": [
+     "Moss Sprout the Common sprout died.",
+     "Sprig Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": 27.1,
+    "first_plant_id": 156,
+    "gross3": 70.0,
+    "kinds_seen": {
+     "drain_beetle": 44.5,
+     "drain_rat": 8.0,
+     "rat": 21.5,
+     "roach": 27.8
+    },
+    "losses": 2,
+    "net3": -15.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": false,
+    "seed_id": 156,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 11
+   },
+   "b3f": {
+    "checks": 5,
+    "clear_t": 146.0,
+    "enter_t": 564.833333333477,
+    "fails": [
+     "Yarrow Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died.",
+     "Pip Sprout the Common sprout died.",
+     "Yarrow Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666666256,
+    "first_heavy": "",
+    "first_plant_hit_t": 41.7,
+    "first_plant_id": 198,
+    "gross3": 75.0,
+    "kinds_seen": {
+     "drain_beetle": 25.4,
+     "drain_rat": 6.0,
+     "root_roach": 137.3,
+     "soot_rat": 72.2
+    },
+    "losses": 7,
+    "net3": -25.0,
+    "pre_mature_losses": 5,
+    "seed_alive_at_clear": false,
+    "seed_id": 198,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 7
+   },
+   "b4f": {
+    "checks": 6,
+    "clear_t": 208.0,
+    "enter_t": 710.833333333344,
+    "fails": [
+     "Fern Sprout the Common sprout died.",
+     "Nettle Sprout the Common sprout died.",
+     "Moss Sprout the Common sprout died.",
+     "Moss Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.3666666666254,
+    "first_heavy": "sluice_beetle",
+    "first_plant_hit_t": 29.9,
+    "first_plant_id": 252,
+    "gross3": 85.0,
+    "kinds_seen": {
+     "drain_beetle": 6.0,
+     "rivet_roach": 188.8,
+     "sluice_beetle": 41.8,
+     "soot_rat": 17.3
+    },
+    "losses": 12,
+    "net3": -5.0,
+    "pre_mature_losses": 11,
+    "seed_alive_at_clear": false,
+    "seed_id": 252,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": true,
+    "upkeep3": 3
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b4f",
+  "seed": 404,
+  "t": 918.833333333155
+ },
+ {
+  "cleared_last": true,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 3,
+    "clear_t": 393.9,
+    "enter_t": 0.0,
+    "fails": [
+     "Moss Sprout the Common sprout died.",
+     "Clove Sprout the Common sprout died."
+    ],
+    "first_check_t": 291.000000000016,
+    "first_heavy": "",
+    "first_plant_hit_t": 180.6,
+    "first_plant_id": 36,
+    "gross3": 50.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 22.6
+    },
+    "losses": 8,
+    "net3": -2.0,
+    "pre_mature_losses": 7,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 3,
+    "clear_t": 127.7,
+    "enter_t": 393.933333333431,
+    "fails": [
+     "Clove Sprout the Common sprout died.",
+     "Bramble Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": 27.2,
+    "first_plant_id": 141,
+    "gross3": 77.0,
+    "kinds_seen": {
+     "drain_beetle": 28.7,
+     "drain_rat": 8.0,
+     "rat": 14.4,
+     "roach": 63.7
+    },
+    "losses": 2,
+    "net3": -35.0,
+    "pre_mature_losses": 1,
+    "seed_alive_at_clear": true,
+    "seed_id": 141,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 18
+   },
+   "b3f": {
+    "checks": 6,
+    "clear_t": 204.7,
+    "enter_t": 521.733333333516,
+    "fails": [
+     "Thistle Sprout the Common sprout died.",
+     "Clove Sprout the Common sprout died.",
+     "Moss Sprout the Common sprout died.",
+     "Burr Sprout the Common sprout died.",
+     "Sprig Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666666256,
+    "first_heavy": "",
+    "first_plant_hit_t": 42.3,
+    "first_plant_id": 182,
+    "gross3": 86.0,
+    "kinds_seen": {
+     "drain_beetle": 19.0,
+     "drain_rat": 6.0,
+     "root_roach": 81.9,
+     "soot_rat": 38.0
+    },
+    "losses": 12,
+    "net3": -11.0,
+    "pre_mature_losses": 8,
+    "seed_alive_at_clear": false,
+    "seed_id": 182,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 12
+   },
+   "b4f": {
+    "checks": 3,
+    "clear_t": 117.9,
+    "enter_t": 726.53333333333,
+    "fails": [
+     "Sorrel Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.3666666666254,
+    "first_heavy": "sluice_beetle",
+    "first_plant_hit_t": 29.5,
+    "first_plant_id": 270,
+    "gross3": null,
+    "kinds_seen": {
+     "drain_beetle": 6.0,
+     "sluice_beetle": 29.4,
+     "soot_rat": 34.8
+    },
+    "losses": 4,
+    "net3": null,
+    "pre_mature_losses": 4,
+    "seed_alive_at_clear": false,
+    "seed_id": 270,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": true,
+    "upkeep3": null
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b4f",
+  "seed": 505,
+  "t": 844.399999999889
+ },
+ {
+  "cleared_last": true,
+  "config": "g45",
+  "dead_t": -1.0,
+  "floors": {
+   "b1f": {
+    "checks": 2,
+    "clear_t": 401.2,
+    "enter_t": 0.0,
+    "fails": [
+     "Tansy Sprout the Common sprout died."
+    ],
+    "first_check_t": 322.700000000041,
+    "first_heavy": "",
+    "first_plant_hit_t": 177.3,
+    "first_plant_id": 36,
+    "gross3": 52.0,
+    "kinds_seen": {
+     "rat": 2.5,
+     "roach": 22.6
+    },
+    "losses": 7,
+    "net3": 0.0,
+    "pre_mature_losses": 6,
+    "seed_alive_at_clear": false,
+    "seed_id": -1,
+    "seed_lost_young": false,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 0
+   },
+   "b2f": {
+    "checks": 4,
+    "clear_t": 157.7,
+    "enter_t": 401.233333333437,
+    "fails": [
+     "Burr Sprout the Common sprout (B1F garden) died.",
+     "Nib Sprout the Common sprout died.",
+     "Nib Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.1666666667026,
+    "first_heavy": "",
+    "first_plant_hit_t": 45.4,
+    "first_plant_id": 148,
+    "gross3": 76.0,
+    "kinds_seen": {
+     "drain_beetle": 14.4,
+     "drain_rat": 8.0,
+     "rat": 128.8,
+     "roach": 102.8
+    },
+    "losses": 2,
+    "net3": -25.0,
+    "pre_mature_losses": 0,
+    "seed_alive_at_clear": false,
+    "seed_id": 148,
+    "seed_lost_young": false,
+    "seed_matured": true,
+    "sluice_before_120": false,
+    "upkeep3": 24
+   },
+   "b3f": {
+    "checks": 4,
+    "clear_t": 181.1,
+    "enter_t": 558.933333333482,
+    "fails": [
+     "Sorrel Sprout the Common sprout died.",
+     "Sorrel Sprout the Common sprout died.",
+     "Fern Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.3666666666254,
+    "first_heavy": "",
+    "first_plant_hit_t": 33.7,
+    "first_plant_id": 213,
+    "gross3": 84.0,
+    "kinds_seen": {
+     "drain_beetle": 12.0,
+     "drain_rat": 6.0,
+     "root_roach": 32.3,
+     "soot_rat": 20.0
+    },
+    "losses": 9,
+    "net3": -6.0,
+    "pre_mature_losses": 8,
+    "seed_alive_at_clear": false,
+    "seed_id": 213,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": false,
+    "upkeep3": 8
+   },
+   "b4f": {
+    "checks": 2,
+    "clear_t": 116.9,
+    "enter_t": 740.133333333318,
+    "fails": [
+     "Bramble Sprout the Common sprout died."
+    ],
+    "first_check_t": 45.3666666666254,
+    "first_heavy": "sluice_beetle",
+    "first_plant_hit_t": 29.1,
+    "first_plant_id": 288,
+    "gross3": null,
+    "kinds_seen": {
+     "drain_beetle": 6.0,
+     "sluice_beetle": 35.2,
+     "soot_rat": 42.0
+    },
+    "losses": 3,
+    "net3": null,
+    "pre_mature_losses": 3,
+    "seed_alive_at_clear": false,
+    "seed_id": 288,
+    "seed_lost_young": true,
+    "seed_matured": false,
+    "sluice_before_120": true,
+    "upkeep3": null
+   }
+  },
+  "profile": "damage_first",
+  "reached": "b4f",
+  "seed": 606,
+  "t": 857.033333333211
+ }
+]

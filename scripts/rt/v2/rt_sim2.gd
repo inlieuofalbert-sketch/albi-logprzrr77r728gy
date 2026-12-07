@@ -95,6 +95,7 @@ func step(dt: float) -> void:
 		if not active and (not f["garden"] or f["heartbud"].is_empty()):
 			continue
 		var ev0: int = events.size()
+		var food0: float = food
 		f["active_t"] = float(f["active_t"]) + dt
 		_arrivals(f, dt, active)
 		_move_enemies2(f, dt, active)
@@ -105,6 +106,8 @@ func step(dt: float) -> void:
 		_bodies(f, dt)
 		_grafts(f, dt)
 		_resources(f, dt)
+		if food > food0:
+			f["earned"] = float(f.get("earned", 0.0)) + (food - food0)  # 77.70: Morsels this floor brought in
 		for k: int in range(ev0, events.size()):
 			if not events[k].has("floor"):
 				events[k]["floor"] = f["id"]  # base-class events (kill, swallow, digested...) carry no floor
@@ -359,6 +362,10 @@ func _engage(f: Dictionary) -> void:
 func _plant_dies(f: Dictionary, c: Dictionary) -> void:
 	f["plants"].erase(c)
 	stats["plants_lost"] += 1
+	var cst: Dictionary = fl()["stability"]
+	if not cst.is_empty() and String(cst.get("result", "")) == "" and not cst.has("lost_plant"):
+		# 77.70: the first plant lost during a running check, named for the failure message
+		cst["lost_plant"] = "%s the %s%s" % [c["name"], plant_label(c), "" if f == fl() else " (%s garden)" % String(f["id"]).to_upper()]
 	if String(c["species"]) == "bulb" and float(c["grow"]) >= 1.0:
 		f["bulb_slots"] = maxi(0, int(f["bulb_slots"]) - int(cfg["capacity"]["bulb_bonus"]))
 		say("The Nursery Bulb is gone: capacity drops to %d. Existing plants stay; no new planting until there is room." % capacity(f))
@@ -982,15 +989,18 @@ func _stability(f: Dictionary, _dt: float) -> void:
 	var lost: int = int(stats["plants_lost"]) - int(st["plants_lost"])
 	if lost > int(sc["max_plants_lost"]):
 		st["result"] = "failed"
-		say("Stability check failed: a plant died. Try again.")
-		events.append({"fx": "stability_done", "ok": false})
+		st["why"] = "%s died." % String(st.get("lost_plant", "A plant"))
+		say("Stability check failed: %s Try again." % String(st["why"]))
+		events.append({"fx": "stability_done", "ok": false, "why": st["why"]})
 		return
 	if t - float(st["measure_from"]) >= float(sc["duration"]):
 		var frac: float = float(albi["hp"]) / float(albi["max_hp"])
 		if frac < float(sc["min_albi_hp_frac"]):
 			st["result"] = "failed"
-			say("Stability check failed: Albi ended at %d%% HP (needs %d%%)." % [roundi(frac * 100), roundi(float(sc["min_albi_hp_frac"]) * 100)])
-			events.append({"fx": "stability_done", "ok": false})
+			var need: int = ceili(float(albi["max_hp"]) * float(sc["min_albi_hp_frac"]) - 0.0001)
+			st["why"] = "Albi ended at %d/%d HP (needs %d)." % [ceili(float(albi["hp"])), int(albi["max_hp"]), need]
+			say("Stability check failed: %s" % String(st["why"]))
+			events.append({"fx": "stability_done", "ok": false, "why": st["why"]})
 			return
 		st["result"] = "held"
 		f["cleared"] = true

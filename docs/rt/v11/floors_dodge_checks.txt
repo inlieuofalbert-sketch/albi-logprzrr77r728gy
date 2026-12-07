@@ -20,11 +20,11 @@ ok   B2F -> B3F: B2F becomes a held garden with its own Heartbud (label 'B3F Roo
 ok   only the newest held floor (B2F) keeps getting arrivals; B1F goes quiet
 ok   B3F -> B4F; B4F is the deepest floor (can_descend: 'This is as deep as the prototype goes.')
 ok   after 90 s: quiet B1F/B2F got no arrivals, B3F (newest garden) did (2 alive)
-ok   B4F arrivals: ["sluice_beetle", "soot_rat"]
+ok   B4F arrivals: ["sluice_beetle", "drain_beetle"]
 ok   B4F objective: 'Stop the heavies, catch the runners'
 ok   save / load keeps the floor, the quiet gardens and the dodge stream
 ok   B3F mix  min 0: drain_rat 56%, drain_beetle 23%, soot_rat 20%, root_roach 0% | min 6: drain_rat 21%, drain_beetle 21%, soot_rat 28%, root_roach 31%
-ok   B4F mix  min 0: drain_beetle 46%, soot_rat 34%, sluice_beetle 20%, rivet_roach 0% | min 6: drain_beetle 16%, soot_rat 20%, sluice_beetle 29%, rivet_roach 35%
+ok   B4F mix  min 0: drain_beetle 46%, soot_rat 34%, sluice_beetle 20%, rivet_roach 0% | min 6: drain_beetle 17%, soot_rat 21%, sluice_beetle 31%, rivet_roach 31%
 ok   B3F pressure  0 min: every 6.0 s, cap 3 · 2 min: every 5.0 s, cap 3 · 5 min: every 3.5 s, cap 5 · 8 min: every 3.4 s, cap 5
 ok   B4F pressure  0 min: every 6.0 s, cap 3 · 2 min: every 5.1 s, cap 3 · 5 min: every 3.8 s, cap 5 · 8 min: every 3.6 s, cap 5
 29 ok, 0 failed

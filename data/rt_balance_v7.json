@@ -512,14 +512,14 @@
     ],
     [
      "rivet_roach",
-     0.0,
+     -0.14,
      0.07,
      0.35
     ]
    ],
    "pair_chance": 0.3,
    "pair_gap": 0.6,
-   "_note": "77.69 B4F Sluice Foundry (ChatGPT design, test values): target coverage. A heavy Sluiceback ties up damage and tanks while Rivet Runners slip toward plants. Mix ramps from 45/35/20/0 toward 15/20/30/35 by about minute 5. Cap 3 -> 5."
+   "_note": "77.69 B4F Sluice Foundry (ChatGPT design, test values): target coverage. A heavy Sluiceback ties up damage and tanks while Rivet Runners slip toward plants. Mix ramps from 45/35/20/0 toward 15/20/30/35 by about minute 5. Cap 3 -> 5. 77.70: Rivet Runners stay at 0 until 120 active seconds (weight -0.14 + 0.07/min), then ramp as before."
   }
  },
  "sun": {
@@ -1228,7 +1228,10 @@
    0.9,
    0.8,
    0.7
-  ]
+  ],
+  "per_floor": true,
+  "quiet_mult": 0.5,
+  "_note_77_70": "77.70 per_floor: each floor prices its own awake grown plants (the n-th on that floor costs base + step*(n-1), times Lean Roots, rounded up). The current floor and the newest held garden pay their full local bill; an older quiet garden pays quiet_mult of its own total, rounded up once per garden (the extra 1s go to its oldest plants). Payment and dormancy still go oldest plant first. per_floor = false restores the 77.69 single queue."
  },
  "compost": {
   "_note": "Compost returns floor(yield x Morsels this sprout cost: planting price + evolution charges + upkeep paid). Yield < 1 at every rank, so buying and composting always loses Morsels. Bulbs, grafting plants and a plant mid-swallow can't be composted. Sell needs a market/currency that this build doesn't have.",
@@ -1448,5 +1451,20 @@
  "gardens": {
   "_note": "77.69: how many held floors keep getting (reduced) arrivals after you descend. Older held floors go quiet: no arrivals, plants keep working and keep costing upkeep.",
   "max_live": 1
+ },
+ "starter_seed": {
+  "_note": "77.70: one free Common Sprout placement on first entry to each listed floor. Normal placement and slot rules; it starts upkeep at maturity like any sprout; it has a zero planting-cost basis for compost. Floors are created once, so revisits grant nothing.",
+  "enabled": true,
+  "floors": [
+   "b2f",
+   "b3f",
+   "b4f"
+  ]
+ },
+ "growth_stages": {
+  "_note": "77.70 A/B knob, off in live play: grow_mult scales the Sproutling grow time (Fast Germination included; 1.0 = live 8 s, 5.625 = 45 s); young_at > 0 makes a growing Sproutling fight from that fraction of its growth at young_damage_mult (no upkeep or production until mature).",
+  "grow_mult": 1.0,
+  "young_at": 0.0,
+  "young_damage_mult": 0.5
  }
 }

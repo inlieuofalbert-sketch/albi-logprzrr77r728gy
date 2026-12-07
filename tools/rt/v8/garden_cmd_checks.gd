@@ -167,7 +167,8 @@ func exercise(label: String) -> void:
 	await frames(2)
 	key(KEY_K)
 	await frames(3)
-	check(not f["plants"].has(c) and f["plants"].size() == n1 - 1 and s.food > f1, "%s: K, K composts it here (+%.0f Morsels)" % [label, s.food - f1])
+	# 77.70: the first Sprout on B2F / B3F is the free starter seed, which composts for 0 by design
+	check(not f["plants"].has(c) and f["plants"].size() == n1 - 1 and (s.food > f1 or bool(c.get("starter_seed", false))), "%s: K, K composts it here (+%.0f Morsels%s)" % [label, s.food - f1, ", starter seed" if bool(c.get("starter_seed", false)) else ""])
 	if not on_albi:
 		check(albi_floor["plants"].size() == albi_n0 and s.floors[s.cur] == albi_floor, "%s: Albi's floor untouched and still current (%d plants)" % [label, albi_floor["plants"].size()])
 

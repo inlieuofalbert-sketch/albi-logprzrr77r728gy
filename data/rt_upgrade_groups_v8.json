@@ -20,6 +20,15 @@
    "lists": [
     "Hive"
    ]
+  },
+  {
+   "id": "gardens",
+   "label": "Gardens",
+   "blurb": "Held floors above: income, upkeep, Heartbud",
+   "species": [],
+   "lists": [
+    "Gardens"
+   ]
   }
  ],
  "lists": {
@@ -64,7 +73,8 @@
    "upkeep_efficiency",
    "graft_cost",
    "compost_yield"
-  ]
+  ],
+  "Gardens": []
  },
  "scope": {
   "long_vine": "Albi only",
@@ -115,5 +125,6 @@
   "bulb_skin",
   "wick_draw",
   "grower_hardy"
- ]
+ ],
+ "_note_77_70": "77.70 Gardens: an info page (no purchases). Its rows are the held floors, built live from RtSim7.garden_summary()."
 }

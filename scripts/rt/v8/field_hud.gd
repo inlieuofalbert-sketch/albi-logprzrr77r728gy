@@ -739,7 +739,7 @@ func _build_upg_pages() -> void:
 	upg_page_txt = _page(btxt)
 	# plant group chips (77.57: upgrades by plant) and the selected group's sub-pages / blurb
 	for i in groups.size():
-		var r: Rect2 = Rect2(58 + i * 24, 92, 23, 13)
+		var r: Rect2 = Rect2(58 + i * 32, 92, 31, 13)  # 77.70: three chips (Albie, Hive, Gardens)
 		var hl: Panel = _hl_panel(upg_page_root, r, flat(Color(1, 0.97, 0.88, 0.45), Color("7c6a4e"), 1, 3))
 		var gi: int = i
 		var b: Button = nb(upg_page_root, r, func() -> void: _upg_group(gi))
@@ -908,6 +908,8 @@ func _upg_nodes() -> Array:
 	var s: RtSim7 = s7()
 	if s == null:
 		return []
+	if upg_tab == "Gardens":
+		return s.garden_summary().map(func(r: Dictionary) -> Dictionary: return {"id": "garden:" + String(r["id"]), "label": String(r["label"]), "row": r})
 	var out: Array = []
 	for id: String in lists.get(upg_tab, []):
 		var t2: Dictionary = s.tile(id)
@@ -1012,6 +1014,8 @@ func upg_scroll_by(d: int) -> void:
 ## Pilot: confirmations (primary at 13, specialization at 25) and bulk buys; everything else is PaperHud.buy_pick.
 func buy_pick() -> void:
 	var s: RtSim7 = s7()
+	if upg_pick.begins_with("garden:"):
+		return  # 77.70: the Gardens page is information only
 	if s == null or upg_pick == "" or not is_pilot():
 		super.buy_pick()
 		return
@@ -1263,7 +1267,7 @@ func _paper_refresh(s: RtSim7) -> void:
 	st(w["heal"], "NATURE HEAL" if s.heal_cd <= 0.0 else "HEAL %.1fs" % s.heal_cd, F_INK if hwhy == "" else FADE)
 	var pwhy: String = s.why_not_plant("sprout")
 	(hb["plant"] as Button).disabled = not playing or (pwhy != "" and game.mode != "plant")
-	st(w["plant"], "PLANT %d" % s.price("sprout"), LEAF if game.mode == "plant" else (F_INK if pwhy == "" else FADE))
+	st(w["plant"], ("PLANT FREE" if s.has_free_seed() else "PLANT %d" % s.price("sprout")), LEAF if game.mode == "plant" else (F_INK if pwhy == "" else FADE))
 	if c.is_empty():
 		st(w["sel"], "NO SPROUT", FADE)
 		set_sprite(dock_pic, null)
@@ -1494,7 +1498,89 @@ func _num(v: Variant) -> String:
 	return str(int(f)) if is_equal_approx(f, roundf(f)) else "%.1f" % f
 
 
+## 77.70: the Gardens page. One row per held floor (status on the right); the right page shows its Heartbud,
+## income since it was held, and its upkeep bill (half while quiet). Nothing here can be bought.
+func _refresh_gardens_book(s: RtSim7) -> void:
+	var nodes: Array = _upg_nodes()
+	if upg_pick == "" or not nodes.any(func(n: Dictionary) -> bool: return String(n["id"]) == upg_pick):
+		upg_pick = String(nodes[0]["id"]) if not nodes.is_empty() else ""
+	var sig: String = "G|%s|%s" % [upg_pick, str(nodes.map(func(n: Dictionary) -> String: return "%s%d%d%d" % [n["row"]["status"], int(n["row"]["earned"]), int(n["row"]["upkeep"]), int(n["row"]["heartbud"])]))]
+	if sig == book_sig:
+		return
+	book_sig = sig
+	st(bw["ltitle"], "Held Gardens")
+	st(bw["hint"], "Tap a floor · Esc closes" if touch_ui else "←→ tab · ↑↓ choose · Esc closes")
+	for k3: String in ["bulk", "bulk_hl", "bulk_l"]:
+		(bw[k3] as CanvasItem).visible = false
+	var gi: int = group_of(upg_tab)
+	for i in upg_cats.size():
+		(upg_cats[i]["hl"] as Panel).add_theme_stylebox_override("panel", flat(Color("b3cf87"), Color("355d29"), 2, 3) if i == gi else flat(Color(1, 0.97, 0.88, 0.45), Color("7c6a4e"), 1, 3))
+	(bw["upg_blurb"] as Label).visible = true
+	st(bw["upg_blurb"], String(groups[gi]["blurb"]) if not nodes.is_empty() else "No held floors yet: descend to leave a garden")
+	for sb2: Dictionary in upg_subs:
+		for k4: String in ["btn", "hl", "lbl"]:
+			(sb2[k4] as CanvasItem).visible = false
+		sb2["list"] = ""
+	upg_scroll = clampi(upg_scroll, 0, maxi(0, nodes.size() - UPG_ROWS))
+	for slot in UPG_ROWS:
+		var row: Dictionary = upg_rows[slot]
+		var i: int = upg_scroll + slot
+		var on: bool = i < nodes.size()
+		for k: String in ["btn", "icon", "name", "price"]:
+			(row[k] as CanvasItem).visible = on
+		(row["mor"] as CanvasItem).visible = false
+		(row["lock"] as CanvasItem).visible = false
+		if not on:
+			row["id"] = ""
+			continue
+		var n: Dictionary = nodes[i]
+		var g: Dictionary = n["row"]
+		row["id"] = String(n["id"])
+		(row["icon"] as TextureRect).texture = load("res://ui/upgrade_grid/icons/heartbud.png")
+		(row["icon"] as TextureRect).modulate = Color(1, 1, 1) if String(g["status"]) != "cut" else Color(0.6, 0.6, 0.56)
+		st(row["name"], String(g["label"]), F_INK if String(g["status"]) != "cut" else FADE)
+		(row["price"] as Label).position.x = (58 + 125) * TS
+		(row["price"] as Label).size.x = 42 * TS
+		st(row["price"], String(g["status"]).to_upper(), LEAF if String(g["status"]) == "live" else (F_RED if String(g["status"]) == "cut" else F_INK_SOFT))
+		skin(row["btn"], flat(Color("b3cf87"), Color("355d29"), 2, 3) if String(n["id"]) == upg_pick else flat(Color(1, 0.97, 0.88, 0.45), Color("7c6a4e"), 1, 3))
+	st(bw["upg_more"], "")
+	for nm2: String in ["upg_up", "upg_down"]:
+		for k2: String in ["btn", "hl", "lbl"]:
+			(bw[nm2][k2] as CanvasItem).visible = false
+	for ch: Node in (bw["upg_pips"] as HBoxContainer).get_children():
+		ch.queue_free()
+	_confirm_state(false, "", "", "locked")
+	if upg_pick == "":
+		st(bw["rtitle"], "Gardens")
+		st(bw["upg_scope"], "")
+		st(bw["upg_desc"], "When Albi descends, the floor he leaves keeps its plants as a held garden with a Heartbud.")
+		(bw["upg_big"] as TextureRect).texture = load("res://ui/upgrade_grid/icons/heartbud.png")
+		st(bw["upg_eff_h"], "Upkeep / 30 s")
+		st(bw["upg_eff"], "-")
+		st(bw["upg_rank_h"], "Heartbud")
+		st(bw["upg_rank"], "-")
+		_focus_on(Rect2())
+		return
+	var gr: Dictionary = {}
+	for n2: Dictionary in nodes:
+		if String(n2["id"]) == upg_pick:
+			gr = n2["row"]
+	st(bw["rtitle"], String(gr["label"]))
+	var stat_txt: String = {"live": "Live: still gets arrivals", "quiet": "Quiet: no arrivals · half upkeep", "cut": "Cut off: Heartbud lost"}.get(String(gr["status"]), "")
+	st(bw["upg_scope"], stat_txt)
+	(bw["upg_big"] as TextureRect).texture = load("res://ui/upgrade_grid/icons/heartbud.png")
+	st(bw["upg_desc"], "%d plant%s. Income %.1f Morsels/min since held (%d in all)." % [int(gr["plants"]), "" if int(gr["plants"]) == 1 else "s", float(gr["per_min"]), int(gr["earned"])])
+	st(bw["upg_eff_h"], "Upkeep / %d s" % int(gr["period"]))
+	st(bw["upg_eff"], "%d Morsels" % int(gr["upkeep"]))
+	st(bw["upg_rank_h"], "Heartbud")
+	st(bw["upg_rank"], "%d / %d" % [ceili(float(gr["heartbud"])), int(gr["heartbud_max"])] if String(gr["status"]) != "cut" else "lost")
+	_focus_on(Rect2())
+
+
 func _refresh_upg_book(s: RtSim7) -> void:
+	if upg_tab == "Gardens":
+		_refresh_gardens_book(s)
+		return
 	var nodes: Array = _upg_nodes()
 	if upg_pick == "" or not nodes.any(func(n: Dictionary) -> bool: return String(n["id"]) == upg_pick):
 		upg_pick = String(nodes[0]["id"]) if not nodes.is_empty() else ""
@@ -1618,6 +1704,7 @@ func _refresh_upg_book(s: RtSim7) -> void:
 			var sp2: Array = _split_effect(now, s.effect_text(upg_pick, r2 + 1))
 			st(bw["upg_eff_h"], sp2[0] if sp2[0] != "" else "Effect")
 			st(bw["upg_eff"], "%s → %s" % [sp2[1], sp2[2]])
+	st(bw["upg_rank_h"], "Rank")
 	st(bw["upg_rank"], "%d / %d" % [r2, mx2])
 	var pips: HBoxContainer = bw["upg_pips"]
 	for ch: Node in pips.get_children():

@@ -1,0 +1,26 @@
+ok   per floor: quiet B1F garden pays half of 1+2+3 = 3, live B2F garden 1+2+3 = 6, the first B3F plant 1
+ok   total upkeep 10 per 30 s (the 77.69 single queue charged 1+2+...+7 = 28)
+ok   upkeep.per_floor = false restores the single queue (28)
+ok   Lean Roots x0.7 still rounds up per plant (ceil 0.7 / 1.4 / 2.1 = 1+2+3), then the quiet half: [3, 6, 1]
+ok   short by 1 Morsel: payment still goes oldest first and only the newest plant (["b3f"]) falls asleep
+ok   garden summary: ["b1f quiet upkeep 3 hb 10/10", "b2f live upkeep 6 hb 10/10"]
+ok   B1F has no starter seed
+ok   first entry to B2F: one free Common Sprout (price 0)
+ok   planted with 0 Morsels in the bank; planting-cost basis 0
+ok   used up: the next Sprout costs 5
+ok   composting the unpaid starter seed returns 0
+ok   it pays no upkeep until it matures
+ok   revisiting B2F grants no second seed
+ok   first entry to B3F grants its own seed
+ok   slot rules still apply: 'No room: 3/3 plants. Evolve a grown Sprout into a Bulb, or lose a plant.' (the seed is kept)
+ok   check started
+ok   a lost plant is named: 'Fern Sprout the Common sprout died.'
+ok   a new attempt starts
+ok   low HP shows the HP and the threshold: 'Albi ended at 6/20 HP (needs 10).'
+ok   B4F: no Rivet Runner picks before 120 s (0 of 6000), 9% at 3 min
+ok   A/B knob: a Sproutling takes 45 s
+ok   Seed / Sprout (before 27 s) never attacks
+ok   Young (27-45 s) attacks (2.1 damage dealt) and still pays no upkeep
+ok   Young hits at half damage (0.30 of 0.60)
+ok   mature at 45 s
+25 ok, 0 failed

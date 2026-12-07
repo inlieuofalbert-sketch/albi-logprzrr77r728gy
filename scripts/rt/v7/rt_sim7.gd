@@ -148,6 +148,9 @@ func _apply_upgrades(on_buy: bool, bought: String = "") -> void:
 		return
 	cfg["feed"]["digest_time"] = digest_time()
 	_apply_plant_tracks(on_buy)
+	var gm: float = float(cfg.get("growth_stages", {}).get("grow_mult", 1.0))
+	if gm != 1.0:
+		cfg["plants"]["sprout"]["grow_time"] = float(cfg["plants"]["sprout"]["grow_time"]) * gm  # 77.70 A/B knob
 
 
 ## 77.57 Upgrades by plant: every track with "applies" sets cfg.plants[species][stat] from the untouched base (cfg0),
@@ -992,6 +995,14 @@ func micro_def(id: String) -> Dictionary:
 ## The stats this unit uses: its species row with its own ranks applied (only the rows its current form lists).
 ## A plant with no ranks reads the shared row unchanged.
 func unit_pc(c: Dictionary) -> Dictionary:
+	if c.get("_young", false) and float(cfg.get("growth_stages", {}).get("young_at", 0.0)) > 0.0:
+		var y: Dictionary = _unit_pc_base(c).duplicate()
+		y["damage"] = float(y.get("damage", 0.0)) * float(cfg.get("growth_stages", {}).get("young_damage_mult", 0.5))
+		return y
+	return _unit_pc_base(c)
+
+
+func _unit_pc_base(c: Dictionary) -> Dictionary:
 	var base: Dictionary = cfg["plants"][c["species"]]
 	var mine: Dictionary = c.get("micro", {})
 	if mine.is_empty():
@@ -1163,8 +1174,11 @@ func release_fetches(why: String) -> int:
 func descend() -> String:
 	if can_descend() == "":
 		release_fetches("descend")
+	var left: Dictionary = fl()
 	var why: String = super.descend()
 	if why == "":
+		left["held_t"] = t
+		left["earned_at_hold"] = float(left.get("earned", 0.0))
 		_quiet_old_gardens()
 	return why
 
@@ -1198,7 +1212,11 @@ func is_dormant(c: Dictionary) -> bool:
 
 
 ## Awake charged sprouts on every floor, oldest first, with this period's charge.
+## 77.70 upkeep.per_floor: each floor prices its own plants (the n-th on that floor costs n); an older quiet garden
+## pays quiet_mult (half) of its own total, rounded up once per garden.
 func upkeep_list() -> Array:
+	if bool(cfg["upkeep"].get("per_floor", false)):
+		return _upkeep_list_per_floor()
 	var all: Array = []
 	for f: Dictionary in floors:
 		for c: Dictionary in f["plants"]:
@@ -1219,6 +1237,68 @@ func upkeep_of(c: Dictionary) -> int:
 		if row["plant"] == c:
 			return int(row["cost"])
 	return 0
+
+
+func _upkeep_list_per_floor() -> Array:
+	var u: Dictionary = cfg["upkeep"]
+	var out: Array = []
+	for f: Dictionary in floors:
+		var mine: Array = []
+		for c: Dictionary in f["plants"]:
+			if charged(c) and not is_dormant(c):
+				mine.append(c)
+		mine.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
+		var costs: Array = []
+		var total: int = 0
+		for i in mine.size():
+			var k: int = ceili((float(u["base"]) + float(u["step"]) * i) * upkeep_mult() - 0.0001)
+			costs.append(k)
+			total += k
+		if floor_is_quiet(f) and total > 0:
+			var want: int = ceili(float(total) * float(u.get("quiet_mult", 0.5)) - 0.0001)
+			var got: int = 0
+			for i2 in costs.size():
+				costs[i2] = floori(float(costs[i2]) * float(u.get("quiet_mult", 0.5)))
+				got += int(costs[i2])
+			var j: int = 0
+			while got < want and costs.size() > 0:
+				costs[j % costs.size()] = int(costs[j % costs.size()]) + 1  # the rounding goes to the oldest plants
+				got += 1
+				j += 1
+		for i3 in mine.size():
+			out.append({"plant": mine[i3], "cost": int(costs[i3]), "floor": String(f["id"])})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["plant"]["id"]) < int(b["plant"]["id"]))
+	return out
+
+
+func floor_is_quiet(f: Dictionary) -> bool:
+	return f != fl() and bool(f.get("garden", false)) and bool(f.get("quiet", false))
+
+
+## This floor's upkeep bill per period (what upkeep_list charges for its plants).
+func floor_upkeep(f: Dictionary) -> int:
+	var n: int = 0
+	for row: Dictionary in upkeep_list():
+		for c: Dictionary in f["plants"]:
+			if row["plant"] == c:
+				n += int(row["cost"])
+	return n
+
+
+## 77.70 notebook: one row per held floor {id, label, status live|quiet|cut, earned, per_min, upkeep, heartbud, max}.
+func garden_summary() -> Array:
+	var out: Array = []
+	for f: Dictionary in floors:
+		if not bool(f.get("garden", false)) or f == fl():
+			continue
+		var hb: Dictionary = f.get("heartbud", {})
+		var held: float = maxf(1.0, t - float(f.get("held_t", t)))
+		var earned: float = float(f.get("earned", 0.0)) - float(f.get("earned_at_hold", 0.0))
+		var status: String = "cut" if not bool(f.get("support", true)) or hb.is_empty() or float(hb.get("hp", 0.0)) <= 0.0 else ("quiet" if bool(f.get("quiet", false)) else "live")
+		out.append({"id": String(f["id"]), "label": String(f["label"]), "status": status, "earned": earned,
+				"per_min": earned / (held / 60.0), "upkeep": floor_upkeep(f), "period": float(cfg["upkeep"]["period"]),
+				"plants": f["plants"].size(), "heartbud": float(hb.get("hp", 0.0)), "heartbud_max": float(hb.get("max_hp", 0.0))})
+	return out
 
 
 func upkeep_total() -> int:
@@ -1294,8 +1374,39 @@ func step(dt: float) -> void:
 	super.step(dt)
 
 
-## Dormant plants sit out: no attacks, swallows, production or transfers. (Enemies can still hurt them.)
+## 77.70 A/B knob (growth_stages.young_at > 0): a Sproutling past young_at of its growth fights at
+## young_damage_mult while it finishes growing. Off (0) in the live data. No upkeep or production until mature.
 func _plants_act2(f: Dictionary, dt: float) -> void:
+	var ya: float = float(cfg.get("growth_stages", {}).get("young_at", 0.0))
+	if ya <= 0.0:
+		_plants_act2_live(f, dt)
+		return
+	var young: Array = []
+	for c: Dictionary in f["plants"]:
+		var g: float = float(c["grow"])
+		if g < 1.0 and g >= ya and String(c["species"]) == "sprout" and (c["graft"] as Dictionary).is_empty() and not is_dormant(c):
+			young.append([c, g])
+			c["grow"] = 1.0
+			c["_young"] = true
+	_plants_act2_live(f, dt)
+	for pair: Array in young:
+		var c2: Dictionary = pair[0]
+		c2.erase("_young")
+		var g2: float = minf(1.0, float(pair[1]) + dt / float(c2["grow_time"]))
+		c2["grow"] = g2
+		if g2 >= 1.0:
+			seen["grown"] = int(seen["grown"]) + 1
+			events.append({"fx": "grown", "pos": c2["pos"], "id": c2["id"], "floor": f["id"]})
+
+
+func _self_charge(f: Dictionary, c: Dictionary, dt: float, tree: Dictionary) -> void:
+	if c.get("_young", false):
+		return
+	super._self_charge(f, c, dt, tree)
+
+
+## Dormant plants sit out: no attacks, swallows, production or transfers. (Enemies can still hurt them.)
+func _plants_act2_live(f: Dictionary, dt: float) -> void:
 	_plants_act3(f, dt)
 	_advance_strikes(f, dt)
 
@@ -1338,11 +1449,17 @@ func plant(species: String, p: Vector2, source: String = "buy") -> String:
 		return "Off the sewer floor."
 	var before: float = food
 	var n0: int = f["plants"].size()
+	var free: bool = species == "sprout" and has_free_seed()
 	var why: String = super.plant(species, p, source)
 	if why == "" and f["plants"].size() > n0:
 		var c: Dictionary = f["plants"][-1]
 		c["invested"] = int(round(before - food))
 		c["upkeep_paid"] = 0
+		if free:
+			f["free_seed"] = 0
+			c["starter_seed"] = true  # zero planting-cost basis for compost
+			stats["starter_seeds"] = int(stats.get("starter_seeds", 0)) + 1
+			events.append({"fx": "starter_seed", "id": c["id"], "floor": f["id"], "pos": c["pos"]})
 	return why
 
 
@@ -1384,7 +1501,13 @@ func graft_price(r: int = -1) -> int:
 func price(what: String) -> int:
 	if what == "graft":
 		return graft_price()
+	if what == "sprout" and has_free_seed():
+		return 0
 	return super.price(what)
+
+
+func has_free_seed() -> bool:
+	return not floors.is_empty() and int(fl().get("free_seed", 0)) > 0
 
 
 func why_not_move(c: Dictionary, to: Vector2) -> String:
@@ -1467,7 +1590,10 @@ func move_spots(c: Dictionary, step_g: float = 48.0) -> Array:
 # ======================= Compost / Sell =======================
 
 func compost_return(c: Dictionary) -> int:
-	return maxi(int(cfg["compost"]["min_return"]), floori(compost_yield() * float(c.get("invested", 0)) + 0.0001))
+	var basis: float = float(c.get("invested", 0))
+	if bool(c.get("starter_seed", false)) and basis <= 0.0:
+		return 0  # 77.70: a free starter seed composts for nothing until upkeep has been paid into it
+	return maxi(int(cfg["compost"]["min_return"]), floori(compost_yield() * basis + 0.0001))
 
 
 func why_not_compost(c: Dictionary) -> String:
@@ -1663,6 +1789,9 @@ func hit_check(f: Dictionary, e: Dictionary, who: Variant) -> bool:
 
 func _new_floor(id: String, label: String) -> Dictionary:
 	var f: Dictionary = super._new_floor(id, String(cfg.get("floor_labels", {}).get(id, label)))
+	var ss: Dictionary = cfg.get("starter_seed", {})
+	if bool(ss.get("enabled", false)) and id in (ss.get("floors", []) as Array):
+		f["free_seed"] = 1  # 77.70: one free Common Sprout on first entry (floors are created once)
 	if bounds != null:
 		_snap_floor(f)
 	return f

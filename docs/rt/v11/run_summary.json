@@ -1,0 +1,689 @@
+[
+ {
+  "config": "base",
+  "profile": "plant_first",
+  "runs": 12,
+  "deaths": 5,
+  "floors": {
+   "b1f": {
+    "reached": 12,
+    "cleared": 12,
+    "clear_med_s": 95,
+    "clear_range": [
+     90.6,
+     119.3
+    ],
+    "checks_med": 1,
+    "fail_causes": {},
+    "gross3_med": 36,
+    "upkeep3_med": 8,
+    "net3_med": -1,
+    "pre_mature_losses": 0,
+    "losses": 0,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "11/12",
+    "first_plant_hit_med_s": 36,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b2f": {
+    "reached": 12,
+    "cleared": 10,
+    "clear_med_s": 83,
+    "clear_range": [
+     66.9,
+     231.7
+    ],
+    "checks_med": 2,
+    "fail_causes": {
+     "plant: common sprout": 67,
+     "garden plant (B1F)": 12,
+     "Albi HP": 4
+    },
+    "gross3_med": 66,
+    "upkeep3_med": 12,
+    "net3_med": -6,
+    "pre_mature_losses": 12,
+    "losses": 98,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "0/12",
+    "first_plant_hit_med_s": 24,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b3f": {
+    "reached": 10,
+    "cleared": 10,
+    "clear_med_s": 179,
+    "clear_range": [
+     63.8,
+     475.9
+    ],
+    "checks_med": 7,
+    "fail_causes": {
+     "plant: common sprout": 71,
+     "garden plant (B2F)": 8,
+     "Albi HP": 1
+    },
+    "gross3_med": 71,
+    "upkeep3_med": 13,
+    "net3_med": -11,
+    "pre_mature_losses": 21,
+    "losses": 101,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "0/10",
+    "first_plant_hit_med_s": 17,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b4f": {
+    "reached": 10,
+    "cleared": 2,
+    "clear_med_s": 100,
+    "clear_range": [
+     96.2,
+     104.3
+    ],
+    "checks_med": 14,
+    "fail_causes": {
+     "plant: common sprout": 127,
+     "garden plant (B3F)": 5,
+     "Albi HP": 2
+    },
+    "gross3_med": 80,
+    "upkeep3_med": 11,
+    "net3_med": -17,
+    "pre_mature_losses": 98,
+    "losses": 297,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "0/10",
+    "first_plant_hit_med_s": 31,
+    "sluice_first": "9/10",
+    "sluice_before_120": "10/10"
+   }
+  }
+ },
+ {
+  "config": "new",
+  "profile": "plant_first",
+  "runs": 12,
+  "deaths": 6,
+  "floors": {
+   "b1f": {
+    "reached": 12,
+    "cleared": 12,
+    "clear_med_s": 95,
+    "clear_range": [
+     90.6,
+     119.3
+    ],
+    "checks_med": 1,
+    "fail_causes": {},
+    "gross3_med": 40,
+    "upkeep3_med": 9,
+    "net3_med": 1,
+    "pre_mature_losses": 0,
+    "losses": 0,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "11/12",
+    "first_plant_hit_med_s": 36,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b2f": {
+    "reached": 12,
+    "cleared": 10,
+    "clear_med_s": 146,
+    "clear_range": [
+     66.9,
+     254.9
+    ],
+    "checks_med": 4,
+    "fail_causes": {
+     "plant: common sprout": 81,
+     "garden plant (B1F)": 12,
+     "Albi HP": 4
+    },
+    "gross3_med": 69,
+    "upkeep3_med": 14,
+    "net3_med": -7,
+    "pre_mature_losses": 11,
+    "losses": 105,
+    "seed_planted": 12,
+    "seed_matured": 12,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 6,
+    "first_plant_hits_before_check": "0/12",
+    "first_plant_hit_med_s": 24,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b3f": {
+    "reached": 10,
+    "cleared": 9,
+    "clear_med_s": 119,
+    "clear_range": [
+     56.6,
+     211.5
+    ],
+    "checks_med": 4,
+    "fail_causes": {
+     "plant: common sprout": 51,
+     "garden plant (B2F)": 8
+    },
+    "gross3_med": 71,
+    "upkeep3_med": 19,
+    "net3_med": -16,
+    "pre_mature_losses": 11,
+    "losses": 66,
+    "seed_planted": 10,
+    "seed_matured": 10,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 3,
+    "first_plant_hits_before_check": "0/10",
+    "first_plant_hit_med_s": 17,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b4f": {
+    "reached": 9,
+    "cleared": 3,
+    "clear_med_s": 115,
+    "clear_range": [
+     63.7,
+     150.8
+    ],
+    "checks_med": 12,
+    "fail_causes": {
+     "plant: common sprout": 80,
+     "garden plant (B3F)": 8
+    },
+    "gross3_med": 74,
+    "upkeep3_med": 10,
+    "net3_med": -21,
+    "pre_mature_losses": 85,
+    "losses": 216,
+    "seed_planted": 9,
+    "seed_matured": 9,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 1,
+    "first_plant_hits_before_check": "0/9",
+    "first_plant_hit_med_s": 32,
+    "sluice_first": "9/9",
+    "sluice_before_120": "9/9"
+   }
+  }
+ },
+ {
+  "config": "base",
+  "profile": "damage_first",
+  "runs": 12,
+  "deaths": 1,
+  "floors": {
+   "b1f": {
+    "reached": 12,
+    "cleared": 12,
+    "clear_med_s": 210,
+    "clear_range": [
+     202.2,
+     295.3
+    ],
+    "checks_med": 1,
+    "fail_causes": {
+     "plant: common sprout": 7
+    },
+    "gross3_med": 48,
+    "upkeep3_med": 1,
+    "net3_med": 2,
+    "pre_mature_losses": 0,
+    "losses": 7,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "0/12",
+    "first_plant_hit_med_s": 175,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b2f": {
+    "reached": 12,
+    "cleared": 12,
+    "clear_med_s": 68,
+    "clear_range": [
+     58.2,
+     233.2
+    ],
+    "checks_med": 2,
+    "fail_causes": {
+     "plant: common sprout": 12,
+     "garden plant (B1F)": 10
+    },
+    "gross3_med": 64,
+    "upkeep3_med": 22,
+    "net3_med": -14,
+    "pre_mature_losses": 0,
+    "losses": 12,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "0/12",
+    "first_plant_hit_med_s": 19,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b3f": {
+    "reached": 12,
+    "cleared": 11,
+    "clear_med_s": 148,
+    "clear_range": [
+     63.8,
+     293.0
+    ],
+    "checks_med": 6,
+    "fail_causes": {
+     "plant: common sprout": 77,
+     "garden plant (B2F)": 15
+    },
+    "gross3_med": 74,
+    "upkeep3_med": 16,
+    "net3_med": -8,
+    "pre_mature_losses": 28,
+    "losses": 116,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "0/12",
+    "first_plant_hit_med_s": 21,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b4f": {
+    "reached": 11,
+    "cleared": 5,
+    "clear_med_s": 115,
+    "clear_range": [
+     78.5,
+     163.4
+    ],
+    "checks_med": 27,
+    "fail_causes": {
+     "plant: common sprout": 201,
+     "garden plant (B3F)": 10,
+     "Albi HP": 1
+    },
+    "gross3_med": 77,
+    "upkeep3_med": 12,
+    "net3_med": -18,
+    "pre_mature_losses": 153,
+    "losses": 432,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "0/11",
+    "first_plant_hit_med_s": 30,
+    "sluice_first": "9/11",
+    "sluice_before_120": "11/11"
+   }
+  }
+ },
+ {
+  "config": "new",
+  "profile": "damage_first",
+  "runs": 12,
+  "deaths": 3,
+  "floors": {
+   "b1f": {
+    "reached": 12,
+    "cleared": 12,
+    "clear_med_s": 210,
+    "clear_range": [
+     202.2,
+     295.3
+    ],
+    "checks_med": 1,
+    "fail_causes": {
+     "plant: common sprout": 7
+    },
+    "gross3_med": 48,
+    "upkeep3_med": 1,
+    "net3_med": 2,
+    "pre_mature_losses": 0,
+    "losses": 7,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "0/12",
+    "first_plant_hit_med_s": 175,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b2f": {
+    "reached": 12,
+    "cleared": 12,
+    "clear_med_s": 68,
+    "clear_range": [
+     58.2,
+     233.2
+    ],
+    "checks_med": 2,
+    "fail_causes": {
+     "garden plant (B1F)": 10,
+     "plant: common sprout": 10
+    },
+    "gross3_med": 64,
+    "upkeep3_med": 22,
+    "net3_med": -13,
+    "pre_mature_losses": 0,
+    "losses": 10,
+    "seed_planted": 12,
+    "seed_matured": 12,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 9,
+    "first_plant_hits_before_check": "0/12",
+    "first_plant_hit_med_s": 19,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b3f": {
+    "reached": 12,
+    "cleared": 11,
+    "clear_med_s": 109,
+    "clear_range": [
+     63.2,
+     278.4
+    ],
+    "checks_med": 5,
+    "fail_causes": {
+     "plant: common sprout": 74,
+     "garden plant (B2F)": 14
+    },
+    "gross3_med": 73,
+    "upkeep3_med": 15,
+    "net3_med": -12,
+    "pre_mature_losses": 20,
+    "losses": 106,
+    "seed_planted": 12,
+    "seed_matured": 12,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 5,
+    "first_plant_hits_before_check": "0/12",
+    "first_plant_hit_med_s": 25,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b4f": {
+    "reached": 11,
+    "cleared": 2,
+    "clear_med_s": 87,
+    "clear_range": [
+     86.1,
+     88.0
+    ],
+    "checks_med": 31,
+    "fail_causes": {
+     "plant: common sprout": 278,
+     "garden plant (B3F)": 9,
+     "Albi HP": 1
+    },
+    "gross3_med": 78,
+    "upkeep3_med": 12,
+    "net3_med": -17,
+    "pre_mature_losses": 212,
+    "losses": 580,
+    "seed_planted": 11,
+    "seed_matured": 11,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "0/11",
+    "first_plant_hit_med_s": 30,
+    "sluice_first": "11/11",
+    "sluice_before_120": "10/11"
+   }
+  }
+ },
+ {
+  "config": "g45",
+  "profile": "plant_first",
+  "runs": 12,
+  "deaths": 4,
+  "floors": {
+   "b1f": {
+    "reached": 12,
+    "cleared": 12,
+    "clear_med_s": 94,
+    "clear_range": [
+     90.6,
+     172.0
+    ],
+    "checks_med": 1,
+    "fail_causes": {
+     "Albi HP": 1
+    },
+    "gross3_med": 42,
+    "upkeep3_med": 4,
+    "net3_med": 0,
+    "pre_mature_losses": 0,
+    "losses": 0,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "10/12",
+    "first_plant_hit_med_s": 44,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b2f": {
+    "reached": 12,
+    "cleared": 9,
+    "clear_med_s": 111,
+    "clear_range": [
+     86.0,
+     294.6
+    ],
+    "checks_med": 2,
+    "fail_causes": {
+     "plant: common sprout": 29,
+     "Albi HP": 1,
+     "garden plant (B1F)": 1
+    },
+    "gross3_med": 64,
+    "upkeep3_med": 6,
+    "net3_med": -10,
+    "pre_mature_losses": 73,
+    "losses": 98,
+    "seed_planted": 12,
+    "seed_matured": 11,
+    "seed_lost_young": 1,
+    "seed_alive_at_clear": 4,
+    "first_plant_hits_before_check": "11/12",
+    "first_plant_hit_med_s": 36,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b3f": {
+    "reached": 9,
+    "cleared": 8,
+    "clear_med_s": 128,
+    "clear_range": [
+     87.2,
+     503.1
+    ],
+    "checks_med": 3,
+    "fail_causes": {
+     "plant: common sprout": 24,
+     "garden plant (B2F)": 1
+    },
+    "gross3_med": 68,
+    "upkeep3_med": 5,
+    "net3_med": -13,
+    "pre_mature_losses": 102,
+    "losses": 112,
+    "seed_planted": 9,
+    "seed_matured": 5,
+    "seed_lost_young": 4,
+    "seed_alive_at_clear": 1,
+    "first_plant_hits_before_check": "8/9",
+    "first_plant_hit_med_s": 35,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b4f": {
+    "reached": 8,
+    "cleared": 0,
+    "clear_med_s": null,
+    "clear_range": null,
+    "checks_med": 8,
+    "fail_causes": {
+     "plant: common sprout": 65
+    },
+    "gross3_med": 76,
+    "upkeep3_med": 3,
+    "net3_med": -24,
+    "pre_mature_losses": 406,
+    "losses": 443,
+    "seed_planted": 8,
+    "seed_matured": 5,
+    "seed_lost_young": 3,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "8/8",
+    "first_plant_hit_med_s": 36,
+    "sluice_first": "8/8",
+    "sluice_before_120": "8/8"
+   }
+  }
+ },
+ {
+  "config": "g45",
+  "profile": "damage_first",
+  "runs": 12,
+  "deaths": 0,
+  "floors": {
+   "b1f": {
+    "reached": 12,
+    "cleared": 12,
+    "clear_med_s": 360,
+    "clear_range": [
+     247.5,
+     632.9
+    ],
+    "checks_med": 2,
+    "fail_causes": {
+     "plant: common sprout": 23
+    },
+    "gross3_med": 48,
+    "upkeep3_med": 0,
+    "net3_med": -2,
+    "pre_mature_losses": 91,
+    "losses": 100,
+    "seed_planted": 0,
+    "seed_matured": 0,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "8/12",
+    "first_plant_hit_med_s": 191,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b2f": {
+    "reached": 12,
+    "cleared": 12,
+    "clear_med_s": 115,
+    "clear_range": [
+     87.6,
+     174.4
+    ],
+    "checks_med": 2,
+    "fail_causes": {
+     "plant: common sprout": 12,
+     "garden plant (B1F)": 4
+    },
+    "gross3_med": 70,
+    "upkeep3_med": 16,
+    "net3_med": -21,
+    "pre_mature_losses": 2,
+    "losses": 13,
+    "seed_planted": 12,
+    "seed_matured": 12,
+    "seed_lost_young": 0,
+    "seed_alive_at_clear": 8,
+    "first_plant_hits_before_check": "7/12",
+    "first_plant_hit_med_s": 40,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b3f": {
+    "reached": 12,
+    "cleared": 11,
+    "clear_med_s": 168,
+    "clear_range": [
+     87.2,
+     463.0
+    ],
+    "checks_med": 5,
+    "fail_causes": {
+     "plant: common sprout": 47
+    },
+    "gross3_med": 76,
+    "upkeep3_med": 7,
+    "net3_med": -12,
+    "pre_mature_losses": 146,
+    "losses": 168,
+    "seed_planted": 12,
+    "seed_matured": 8,
+    "seed_lost_young": 4,
+    "seed_alive_at_clear": 1,
+    "first_plant_hits_before_check": "11/12",
+    "first_plant_hit_med_s": 36,
+    "sluice_first": null,
+    "sluice_before_120": null
+   },
+   "b4f": {
+    "reached": 11,
+    "cleared": 4,
+    "clear_med_s": 117,
+    "clear_range": [
+     109.6,
+     208.0
+    ],
+    "checks_med": 11,
+    "fail_causes": {
+     "plant: common sprout": 96
+    },
+    "gross3_med": 81,
+    "upkeep3_med": 3,
+    "net3_med": -18,
+    "pre_mature_losses": 470,
+    "losses": 517,
+    "seed_planted": 11,
+    "seed_matured": 2,
+    "seed_lost_young": 9,
+    "seed_alive_at_clear": 0,
+    "first_plant_hits_before_check": "10/11",
+    "first_plant_hit_med_s": 33,
+    "sluice_first": "11/11",
+    "sluice_before_120": "11/11"
+   }
+  }
+ }
+]

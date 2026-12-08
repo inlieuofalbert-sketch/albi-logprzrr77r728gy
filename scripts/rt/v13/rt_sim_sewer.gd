@@ -199,8 +199,8 @@ func why_not_move_albi(to_n: Vector2) -> String:
 	if phase != "play":
 		return "Albi is gone."
 	var home := to_n.distance_to(home_n) < 14.0
-	if not home and not in_sun(to_n):
-		return "Albi can only move into sunlight or back to his first spot."
+	if not home and not on_surface_root(to_n):
+		return "Albi can only graft onto an above-ground root joined to his network (or back to his first spot)."
 	if walk_n.is_valid() and not bool(walk_n.call(to_n)):
 		return "That's wall or water."
 	if not home and to_n.distance_to(Vector2(240, 166)) < 8.0:
@@ -798,3 +798,12 @@ func _choose_target(f: Dictionary, e: Dictionary) -> Dictionary:
 func socket_native(sk: String) -> Vector2:
 	var a: Array = SW["vine_sockets"].get(sk, [240, 172])
 	return Vector2(a[0], a[1])
+
+
+
+## 77.116 (Will): Albi grafts only onto a connected surface root (an exposed stretch of a live root road).
+func on_surface_root(n: Vector2) -> bool:
+	for id: StringName in roads:
+		if String(roads[id]["state"]) == "live" and rn.links.has(id) and rn.on_exposed(id, n, 6.0):
+			return true
+	return false

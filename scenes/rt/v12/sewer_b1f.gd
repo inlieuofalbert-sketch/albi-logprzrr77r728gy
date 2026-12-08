@@ -432,13 +432,13 @@ func _ui_albi(cv: Control, W: Vector2) -> void:
 	var r := Rect2(Vector2(W.x - 262, 22), Vector2(250, 40))
 	button(cv, r, "Move Albi · %d" % ss.albi_move_price(), "albi_move", "M", albi_placing, true, "evolve")
 	if cv != null and albi_placing:
-		# where he may go: every sunlit grate pool on screen, plus his first spot
+		# sunbeams (where he makes sun energy) and his first spot; he may graft onto any connected surface root
 		for c: Vector2 in ss.sun_spots + [ss.home_n]:
 			var p := S(c)
 			if p.x < -80 or p.y < -80 or p.x > W.x + 80 or p.y > W.y + 80:
 				continue
 			_ring_n(cv, p, ss.sun_radius.x if c != ss.home_n else 12.0, C_LEAF if c != ss.home_n else C_GOLD)
-		txt(cv, Vector2(W.x / 2.0, W.y - 104), "Move Albi: click a sunlit grate pool or his first spot  ·  right-click cancels", 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_CENTER, -1)
+		txt(cv, Vector2(W.x / 2.0, W.y - 104), "Move Albi: click an above-ground root joined to his network (sunbeams make sun energy)  ·  right-click cancels", 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_CENTER, -1)
 
 
 func click(at: Vector2) -> String:

@@ -1,0 +1,374 @@
+{
+ "_note": "77.88 Unit Pinwheel: six petals per form (clockwise from the top), each a per-unit upgrade bought on that plant (the 77.66 micro-upgrade system). Existing rows are stretched to long rank tracks (Will 2026-12-07: lower cost that scales, 50-100 ranks); new rows are PLACEHOLDERS for the Creative Director. value(r) eases from the rank-0 value to cap at max; cost(r) = ceil(cost_base x cost_growth^r). requires = [{micro, rank}] on the same unit. 'placeholder: true' rows have no live effect yet (their stat isn't read by that plant's rules) and say so.",
+ "cost_growth": 1.06,
+ "bend": 2.2,
+ "stretch": {
+  "m_sprout_thorns": {
+   "max": 50,
+   "cap": 3.0,
+   "cost_base": 2,
+   "icon": "thorn"
+  },
+  "m_sprout_hardy": {
+   "max": 50,
+   "cap": 30,
+   "int": true,
+   "cost_base": 2,
+   "icon": "armor"
+  },
+  "m_sprout_reach": {
+   "max": 50,
+   "cap": 80,
+   "int": true,
+   "cost_base": 3,
+   "icon": "up"
+  },
+  "m_needle_range": {
+   "max": 60,
+   "cap": 300,
+   "int": true,
+   "cost_base": 3,
+   "icon": "up"
+  },
+  "m_needle_barbs": {
+   "max": 60,
+   "cap": 3.0,
+   "cost_base": 3,
+   "icon": "needle"
+  },
+  "m_needle_rate": {
+   "max": 60,
+   "cap": 0.4,
+   "cost_base": 3,
+   "icon": "clock"
+  }
+ },
+ "new": {
+  "m_sprout_quick": {
+   "label": "Quick Snap",
+   "stat": "cooldown",
+   "op": "mul",
+   "start": 1.0,
+   "cap": 0.6,
+   "max": 50,
+   "cost_base": 3,
+   "fmt": "Bite every %.2f s",
+   "icon": "clock",
+   "description": "This Sprout bites more often.",
+   "requires": [
+    {
+     "micro": "m_sprout_thorns",
+     "rank": 5
+    }
+   ]
+  },
+  "m_sprout_maw": {
+   "label": "Bigger Bite",
+   "stat": "damage",
+   "op": "mul",
+   "start": 1.0,
+   "cap": 1.6,
+   "max": 50,
+   "cost_base": 4,
+   "fmt": "Damage %.1f",
+   "icon": "maw",
+   "description": "Its bite tears harder.",
+   "requires": [
+    {
+     "micro": "m_sprout_hardy",
+     "rank": 10
+    }
+   ]
+  },
+  "m_sprout_bark": {
+   "label": "Bark Shell",
+   "stat": "hp",
+   "op": "add",
+   "start": 0,
+   "cap": 5,
+   "int": true,
+   "max": 5,
+   "cost_base": 3,
+   "fmt": "Max HP %d",
+   "icon": "shield",
+   "description": "A short track of extra bark."
+  },
+  "m_needle_eye": {
+   "label": "Steady Eye",
+   "stat": "accuracy",
+   "op": "add",
+   "start": 0.0,
+   "cap": 0.35,
+   "max": 50,
+   "cost_base": 3,
+   "fmt": "Accuracy +%.2f",
+   "icon": "seed",
+   "description": "More needles land.",
+   "requires": [
+    {
+     "micro": "m_needle_range",
+     "rank": 5
+    }
+   ]
+  },
+  "m_needle_quiver": {
+   "label": "Full Quiver",
+   "stat": "damage",
+   "op": "mul",
+   "start": 1.0,
+   "cap": 1.5,
+   "max": 50,
+   "cost_base": 4,
+   "fmt": "Damage %.2f",
+   "icon": "thorn",
+   "description": "Each needle hits harder.",
+   "requires": [
+    {
+     "micro": "m_needle_barbs",
+     "rank": 10
+    }
+   ]
+  },
+  "m_needle_skin": {
+   "label": "Tough Skin",
+   "stat": "hp",
+   "op": "add",
+   "start": 0,
+   "cap": 24,
+   "int": true,
+   "max": 50,
+   "cost_base": 2,
+   "fmt": "Max HP %d",
+   "icon": "armor",
+   "description": "More HP for this Needle."
+  },
+  "m_maw_jaws": {
+   "label": "Heavy Jaws",
+   "stat": "damage",
+   "op": "add",
+   "start": 0.0,
+   "cap": 3.0,
+   "max": 60,
+   "cost_base": 3,
+   "fmt": "Damage %.1f",
+   "icon": "maw",
+   "description": "The Maw bites harder."
+  },
+  "m_maw_hide": {
+   "label": "Thick Hide",
+   "stat": "hp",
+   "op": "add",
+   "start": 0,
+   "cap": 30,
+   "int": true,
+   "max": 50,
+   "cost_base": 2,
+   "fmt": "Max HP %d",
+   "icon": "armor",
+   "description": "More HP for this Maw."
+  },
+  "m_maw_reach": {
+   "label": "Long Neck",
+   "stat": "reach",
+   "op": "add",
+   "start": 0,
+   "cap": 60,
+   "int": true,
+   "max": 50,
+   "cost_base": 3,
+   "fmt": "Reach %d",
+   "icon": "up",
+   "description": "It bites from further away."
+  },
+  "m_maw_quick": {
+   "label": "Snap Jaws",
+   "stat": "cooldown",
+   "op": "mul",
+   "start": 1.0,
+   "cap": 0.6,
+   "max": 50,
+   "cost_base": 3,
+   "fmt": "Bite every %.2f s",
+   "icon": "clock",
+   "description": "It bites more often.",
+   "requires": [
+    {
+     "micro": "m_maw_jaws",
+     "rank": 5
+    }
+   ]
+  },
+  "m_maw_guard": {
+   "label": "Spiked Lip",
+   "stat": "hp",
+   "op": "add",
+   "start": 0,
+   "cap": 10,
+   "int": true,
+   "max": 10,
+   "cost_base": 3,
+   "fmt": "Max HP %d",
+   "icon": "shield",
+   "description": "A short guard track.",
+   "requires": [
+    {
+     "micro": "m_maw_hide",
+     "rank": 5
+    }
+   ]
+  },
+  "m_maw_gut": {
+   "label": "Second Stomach",
+   "stat": "alt_yield",
+   "op": "add",
+   "start": 0.0,
+   "cap": 0.3,
+   "max": 50,
+   "cost_base": 4,
+   "fmt": "Yield +%.2f",
+   "icon": "sun",
+   "description": "Sorted meals pay more here.",
+   "placeholder": true,
+   "requires": [
+    {
+     "micro": "m_maw_jaws",
+     "rank": 10
+    }
+   ]
+  },
+  "m_nest_walls": {
+   "label": "Mud Walls",
+   "stat": "hp",
+   "op": "add",
+   "start": 0,
+   "cap": 30,
+   "int": true,
+   "max": 50,
+   "cost_base": 2,
+   "fmt": "Max HP %d",
+   "icon": "armor",
+   "description": "More HP for this Nursery."
+  },
+  "m_nest_brood": {
+   "label": "Big Brood",
+   "stat": "ants",
+   "op": "add",
+   "start": 0,
+   "cap": 4,
+   "int": true,
+   "max": 40,
+   "cost_base": 4,
+   "fmt": "+%d ants",
+   "icon": "ant",
+   "description": "Placeholder: more ants from this nest.",
+   "placeholder": true
+  },
+  "m_nest_legs": {
+   "label": "Swift Legs",
+   "stat": "ant_speed",
+   "op": "mul",
+   "start": 1.0,
+   "cap": 1.6,
+   "max": 50,
+   "cost_base": 3,
+   "fmt": "Ant speed x%.2f",
+   "icon": "clock",
+   "description": "Placeholder: faster ants.",
+   "placeholder": true
+  },
+  "m_nest_haul": {
+   "label": "Strong Jaws",
+   "stat": "ant_load",
+   "op": "add",
+   "start": 0,
+   "cap": 1,
+   "int": true,
+   "max": 10,
+   "cost_base": 5,
+   "fmt": "+%d load",
+   "icon": "maw",
+   "description": "Placeholder: ants haul bigger meals.",
+   "placeholder": true,
+   "requires": [
+    {
+     "micro": "m_nest_brood",
+     "rank": 5
+    }
+   ]
+  },
+  "m_nest_glow": {
+   "label": "Glow Larvae",
+   "stat": "ant_light",
+   "op": "add",
+   "start": 0,
+   "cap": 1,
+   "int": true,
+   "max": 5,
+   "cost_base": 5,
+   "fmt": "Light %d",
+   "icon": "sun",
+   "description": "Placeholder: ants carry light.",
+   "placeholder": true,
+   "requires": [
+    {
+     "micro": "m_nest_walls",
+     "rank": 10
+    }
+   ]
+  },
+  "m_nest_guard": {
+   "label": "Soldier Ants",
+   "stat": "ant_guard",
+   "op": "add",
+   "start": 0,
+   "cap": 1,
+   "int": true,
+   "max": 5,
+   "cost_base": 6,
+   "fmt": "Guards %d",
+   "icon": "shield",
+   "description": "Placeholder: ants defend the nest.",
+   "placeholder": true,
+   "requires": [
+    {
+     "micro": "m_nest_brood",
+     "rank": 10
+    }
+   ]
+  }
+ },
+ "petals": {
+  "sprout": [
+   "m_sprout_thorns",
+   "m_sprout_quick",
+   "m_sprout_reach",
+   "m_sprout_bark",
+   "m_sprout_hardy",
+   "m_sprout_maw"
+  ],
+  "needle": [
+   "m_needle_barbs",
+   "m_needle_rate",
+   "m_needle_range",
+   "m_needle_eye",
+   "m_needle_skin",
+   "m_needle_quiver"
+  ],
+  "wide_maw": [
+   "m_maw_jaws",
+   "m_maw_quick",
+   "m_maw_reach",
+   "m_maw_guard",
+   "m_maw_hide",
+   "m_maw_gut"
+  ],
+  "ant_nursery": [
+   "m_nest_brood",
+   "m_nest_legs",
+   "m_nest_haul",
+   "m_nest_glow",
+   "m_nest_walls",
+   "m_nest_guard"
+  ]
+ }
+}

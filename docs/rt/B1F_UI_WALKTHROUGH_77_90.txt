@@ -1,0 +1,16 @@
+[b1f]   3.0  select needle -> mode plant (id 12)
+[b1f]   7.0  click petal:0: spent 3 (Barbed Needles rank 1)
+[b1f]   8.6  click petal:1: spent 0 (Need 3 Morsels)
+[b1f]  11.6  outside click -> outside, mode combat
+[b1f]  12.6  select sprout_edge -> mode plant (id 29)
+[b1f]  16.4  click close -> mode combat, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]  17.4  click on the panel -> ui, plants 7 -> 7, mode plant
+[b1f]  18.4  key F -> mode feeding
+[b1f]  23.5  key ESC -> mode combat
+[b1f]  24.4  select needle -> mode plant (id 12)
+[b1f]  25.4  click evolution -> mode evolve, evo_pick 1, energy spent 0.0, morsels spent 0.0
+[b1f]  26.6  click evo0 -> mode evolve, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]  27.6  click evo2 -> mode evolve, evo_pick 2, energy spent 0.0, morsels spent 0.0
+[b1f]  28.6  click evo1 -> mode evolve, evo_pick 1, energy spent 0.0, morsels spent 0.0
+[b1f]  29.8  click evolve_confirm -> mode plant, evo_pick 1, energy spent 8.0, morsels spent 0.0
+[b1f]  31.4  key ESC -> mode combat

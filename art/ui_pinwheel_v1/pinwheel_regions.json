@@ -1,0 +1,16 @@
+{
+ "_note": "77.88 Unit Pinwheel kit (Will, Drive Albi_Unit_Pinwheel_UI_Kit.png, 2026-12-08): 1536x868 source, 4x4 blocks, #FF00FF keyed and reduced to this 384x217 native atlas (nearest). Regions [x, y, w, h] in native px, measured from the atlas.",
+ "petals": {"normal": [26, 6, 51, 65], "hover": [97, 6, 51, 65], "pressed": [168, 6, 51, 65], "locked": [239, 6, 51, 65], "maxed": [310, 6, 51, 65]},
+ "arc_track": [12, 83, 40, 32],
+ "arc_fill": [67, 83, 40, 32],
+ "badge": [117, 93, 19, 19],
+ "button": [148, 87, 27, 30],
+ "button_hover": [185, 87, 27, 30],
+ "tooltip": [226, 87, 72, 33],
+ "tooltip_margin": 5,
+ "ring": [318, 84, 46, 38],
+ "icon_cell": [32, 32],
+ "icon_origin": [20, 132],
+ "icon_step": [52, 43],
+ "icons": [["needle", "thorn", "seed", "shield", "armor", "heal", "sun"], ["clock", "ant", "maw", "padlock", "evolve", "close", "up"]]
+}

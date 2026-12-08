@@ -41,6 +41,8 @@ func _init(c: Dictionary = {}, seed: int = 1, inherited: Dictionary = {}) -> voi
 	prey_rig = JSON.parse_string(FileAccess.get_file_as_string(String(M["prey_rig"])))
 	react_rng.seed = seed * 104729 + 7
 	pulse_left = float(M["link"]["pulse_every"])
+	lantern_rng.seed = seed * 31337 + 5
+	_pinwheel_load()
 
 
 # ======================= helpers =======================
@@ -204,6 +206,8 @@ func _bodies(f: Dictionary, dt: float) -> void:
 
 func _preserve_tick(f: Dictionary, dt: float) -> void:
 	for b: Dictionary in f["bodies"]:
+		if b.has("lantern_t"):
+			b["lantern_t"] = float(b["lantern_t"]) + dt
 		var was: String = String(_seen_cond.get(int(b["id"]), cond(b)))
 		if float(b.get("frozen_left", 0.0)) > 0.0:
 			b["frozen_left"] = maxf(0.0, float(b["frozen_left"]) - dt)
@@ -620,3 +624,108 @@ func _side_eye() -> void:
 		return
 	_cd["side_eye"] = float(M["react"]["side_eye_cooldown"])
 	_react("side_eye")
+
+
+# ======================= 77.87 Lantern Roaches =======================
+
+var lantern_rng := RandomNumberGenerator.new()
+var force_lantern: int = 0   # scenario: the next N roach spawns are lanterns
+
+
+func spawn_at(kind: String, pos: Vector2, look: int = 0) -> Dictionary:
+	var e: Dictionary = super.spawn_at(kind, pos, look)
+	if kind.contains("roach") and not M.is_empty():
+		if force_lantern > 0:
+			force_lantern -= 1
+			e["lantern"] = true
+		elif lantern_rng.randf() < float(M["lantern"]["chance"]):
+			e["lantern"] = true
+	return e
+
+
+func _kill(f: Dictionary, e: Dictionary, by: String) -> Dictionary:
+	var b: Dictionary = super._kill(f, e, by)
+	if bool(e.get("lantern", false)):
+		b["lantern"] = true
+		b["lantern_t"] = 0.0
+	return b
+
+
+func lantern_glow(d: Dictionary) -> float:
+	## 0..1 light strength for a living lantern roach (1) or its corpse (fading)
+	if not bool(d.get("lantern", false)):
+		return 0.0
+	if d.has("lantern_t"):
+		return clampf(1.0 - float(d["lantern_t"]) / float(M["lantern"]["fade_time"]), 0.0, 1.0)
+	return 1.0
+
+
+# ======================= 77.88 Unit Pinwheel (per-unit upgrades, six petals per form) =======================
+
+const PINWHEEL: String = "res://data/rt_unit_pinwheel_v12.json"
+var PW: Dictionary = {}
+
+
+func _pinwheel_load() -> void:
+	PW = JSON.parse_string(FileAccess.get_file_as_string(PINWHEEL))
+	var g: float = float(PW["cost_growth"])
+	var bend: float = float(PW["bend"])
+	for id: String in PW["stretch"]:
+		var st: Dictionary = PW["stretch"][id]
+		var d: Dictionary = micro["upgrades"][id]
+		var n: int = int(st["max"])
+		d["values"] = curve(float(d["values"][0]), float(st["cap"]), n, bend, bool(st.get("int", false)))
+		d["costs"] = costs_for(float(st["cost_base"]), g, n)
+		d["max"] = n
+		d["icon"] = st["icon"]
+	for id2: String in PW["new"]:
+		var nd: Dictionary = (PW["new"][id2] as Dictionary).duplicate(true)
+		var n2: int = int(nd["max"])
+		nd["values"] = curve(float(nd["start"]), float(nd["cap"]), n2, bend, bool(nd.get("int", false)))
+		nd["costs"] = costs_for(float(nd["cost_base"]), g, n2)
+		nd["status"] = "placeholder" if bool(nd.get("placeholder", false)) else "proposal"
+		micro["upgrades"][id2] = nd
+	for form: String in PW["petals"]:
+		micro["forms"][form] = PW["petals"][form]
+	# a placeholder stat a plant's rules never read must not be bought as if it worked
+	micro["placeholders_buyable"] = true
+
+
+func petal_ids(c: Dictionary) -> Array:
+	if PW.is_empty():
+		_pinwheel_load()
+	return micro_ids(c)
+
+
+func unit_level(c: Dictionary) -> int:
+	var lv: int = 1
+	for id: String in (c.get("micro", {}) as Dictionary):
+		lv += int(c["micro"][id])
+	return lv
+
+
+## micro_state plus unlock conditions and the no-effect guard for placeholder rows.
+func petal_state(c: Dictionary, id: String) -> Dictionary:
+	if PW.is_empty():
+		_pinwheel_load()
+	var d: Dictionary = micro_def(id)
+	var st: Dictionary = micro_state(c, id)
+	for req: Dictionary in d.get("requires", []):
+		if micro_rank(c, String(req["micro"])) < int(req["rank"]):
+			st["kind"] = "locked"
+			st["why"] = "Needs %s rank %d" % [String(micro_def(String(req["micro"]))["label"]), int(req["rank"])]
+			return st
+	if bool(d.get("placeholder", false)) and String(st["kind"]) == "ok":
+		st["kind"] = "placeholder"
+		st["why"] = "Placeholder: no effect yet"
+	return st
+
+
+func buy_petal(plant_id: int, id: String) -> String:
+	var c: Dictionary = plant_anywhere(plant_id)
+	if c.is_empty():
+		return "That plant is gone."
+	var st: Dictionary = petal_state(c, id)
+	if String(st["kind"]) != "ok":
+		return String(st["why"])
+	return buy_micro(plant_id, id)

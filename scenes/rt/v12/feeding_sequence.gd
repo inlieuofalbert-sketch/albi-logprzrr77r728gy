@@ -29,6 +29,8 @@ var t := 0.0
 var paused := false
 var fast := false
 var world: Node2D
+var act: Node2D
+var top: Node2D
 var vp: SubViewport
 var view: TextureRect
 var hud: Label
@@ -57,10 +59,24 @@ func _ready() -> void:
 	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(vp)
+	# world layers: floor (lit, takes floor shadows), actors (lit, no shadows on themselves), top (unlit UI-ish marks)
 	world = Node2D.new()
 	world.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	world.draw.connect(_draw_world)
+	world.light_mask = 1
+	world.draw.connect(func() -> void: _draw_floor(world))
 	vp.add_child(world)
+	act = Node2D.new()
+	act.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	act.light_mask = 2
+	act.draw.connect(func() -> void: _draw_act(act))
+	vp.add_child(act)
+	var over := CanvasLayer.new()
+	over.layer = 1
+	vp.add_child(over)
+	top = Node2D.new()
+	top.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	top.draw.connect(func() -> void: _draw_top(top))
+	over.add_child(top)
 	view = TextureRect.new()
 	view.texture = vp.get_texture()
 	view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -150,6 +166,8 @@ func _process(_d: float) -> void:
 		for i in (4 if fast else 1):
 			_tick()
 	world.queue_redraw()
+	act.queue_redraw()
+	top.queue_redraw()
 	_hud()
 	if shots_dir != "":
 		frame_no += 1
@@ -215,12 +233,19 @@ func _hud() -> void:
 
 # ============================ drawing (native px inside the 480 x 270 viewport) ============================
 
-func _draw_world() -> void:
-	var f: Dictionary = sim.fl()
-	var w: Node2D = world
+func _draw_floor(w: Node2D) -> void:
 	w.draw_texture(tex["00_architecture"], Vector2.ZERO)
 	w.draw_texture(tex["01_floor"], Vector2.ZERO)
 	_draw_link(w)
+	_draw_floor_extra(w)
+
+
+func _draw_floor_extra(_w: Node2D) -> void:
+	pass
+
+
+func _draw_act(w: Node2D) -> void:
+	var f: Dictionary = sim.fl()
 	var items: Array = []
 	for c: Dictionary in f["plants"]:
 		items.append([sim.native_of(c["pos"]).y, "plant", c])
@@ -248,7 +273,16 @@ func _draw_world() -> void:
 			"backup":
 				_draw_backup(w, f)
 	_draw_shots(w, f)
+	_draw_act_extra(w)
 	w.draw_texture(tex["02_foreground"], Vector2.ZERO)
+
+
+func _draw_act_extra(_w: Node2D) -> void:
+	pass
+
+
+func _draw_top(w: Node2D) -> void:
+	var f: Dictionary = sim.fl()
 	# sort icons on top of the scene
 	for b2: Dictionary in f["bodies"]:
 		_draw_icon(w, f, b2)

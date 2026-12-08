@@ -1,0 +1,314 @@
+{
+ "combat": [
+  [
+   "Select Sprout",
+   [
+    154,
+    128,
+    28,
+    25
+   ],
+   "plant"
+  ],
+  [
+   "Feeding routes",
+   [
+    352,
+    230,
+    113,
+    27
+   ],
+   "feeding"
+  ],
+  [
+   "Plant",
+   [
+    15,
+    231,
+    104,
+    26
+   ],
+   "note:Choose a connected floor spot to plant."
+  ],
+  [
+   "Heal",
+   [
+    133,
+    234,
+    77,
+    23
+   ],
+   "note:Select an injured plant to heal."
+  ],
+  [
+   "Pause",
+   [
+    441,
+    17,
+    21,
+    22
+   ],
+   "note:Pause control"
+  ]
+ ],
+ "plant": [
+  [
+   "Back to combat",
+   [
+    12,
+    11,
+    79,
+    23
+   ],
+   "combat"
+  ],
+  [
+   "Close selected plant",
+   [
+    206,
+    174,
+    23,
+    22
+   ],
+   "combat"
+  ],
+  [
+   "Evolution",
+   [
+    306,
+    193,
+    146,
+    22
+   ],
+   "evolve1"
+  ],
+  [
+   "Upgrade Thorn Shot",
+   [
+    306,
+    163,
+    146,
+    25
+   ],
+   "note:Thorn Shot upgrade selected \u00b7 8 morsels"
+  ],
+  [
+   "Graft",
+   [
+    304,
+    220,
+    55,
+    17
+   ],
+   "note:Graft placement selected"
+  ],
+  [
+   "Compost",
+   [
+    397,
+    220,
+    56,
+    17
+   ],
+   "note:Compost confirmation would open here"
+  ]
+ ],
+ "feeding": [
+  [
+   "Back to combat",
+   [
+    12,
+    10,
+    64,
+    23
+   ],
+   "combat"
+  ],
+  [
+   "Rat to Albi",
+   [
+    21,
+    87,
+    136,
+    34
+   ],
+   "note:Rat \u00b7 Carried by ant \u00b7 Destination: Albi"
+  ],
+  [
+   "Lantern roach",
+   [
+    21,
+    129,
+    136,
+    34
+   ],
+   "note:Lantern roach \u00b7 Awaiting pickup"
+  ],
+  [
+   "Send to Digester",
+   [
+    21,
+    171,
+    136,
+    34
+   ],
+   "note:Roach \u00b7 Local digestion route"
+  ]
+ ],
+ "evolve0": [
+  [
+   "Back to plant",
+   [
+    12,
+    10,
+    64,
+    23
+   ],
+   "plant"
+  ],
+  [
+   "Needle",
+   [
+    14,
+    91,
+    148,
+    107
+   ],
+   "evolve0"
+  ],
+  [
+   "Thorn",
+   [
+    166,
+    91,
+    148,
+    107
+   ],
+   "evolve1"
+  ],
+  [
+   "Seed",
+   [
+    318,
+    91,
+    148,
+    107
+   ],
+   "evolve2"
+  ],
+  [
+   "Confirm evolution",
+   [
+    173,
+    219,
+    134,
+    25
+   ],
+   "note:Evolution confirmation would open here"
+  ]
+ ],
+ "evolve1": [
+  [
+   "Back to plant",
+   [
+    12,
+    10,
+    64,
+    23
+   ],
+   "plant"
+  ],
+  [
+   "Needle",
+   [
+    14,
+    91,
+    148,
+    107
+   ],
+   "evolve0"
+  ],
+  [
+   "Thorn",
+   [
+    166,
+    91,
+    148,
+    107
+   ],
+   "evolve1"
+  ],
+  [
+   "Seed",
+   [
+    318,
+    91,
+    148,
+    107
+   ],
+   "evolve2"
+  ],
+  [
+   "Confirm evolution",
+   [
+    173,
+    219,
+    134,
+    25
+   ],
+   "note:Evolution confirmation would open here"
+  ]
+ ],
+ "evolve2": [
+  [
+   "Back to plant",
+   [
+    12,
+    10,
+    64,
+    23
+   ],
+   "plant"
+  ],
+  [
+   "Needle",
+   [
+    14,
+    91,
+    148,
+    107
+   ],
+   "evolve0"
+  ],
+  [
+   "Thorn",
+   [
+    166,
+    91,
+    148,
+    107
+   ],
+   "evolve1"
+  ],
+  [
+   "Seed",
+   [
+    318,
+    91,
+    148,
+    107
+   ],
+   "evolve2"
+  ],
+  [
+   "Confirm evolution",
+   [
+    173,
+    219,
+    134,
+    25
+   ],
+   "note:Evolution confirmation would open here"
+  ]
+ ]
+}

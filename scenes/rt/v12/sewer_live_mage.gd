@@ -1,0 +1,377 @@
+extends "res://scenes/rt/v12/sewer_live_plus3.gd"
+## 77.125 (Will): Albi's bonded first-year mage is the playable character.
+##   - The mage spawns beside Albi on a walkable tile and owns movement, facing, casting, hurt and faint.
+##   - WASD / arrows (the keys that used to pan the camera) move him 8 ways at one speed, sliding along walls
+##     (the map's walkable grid is the collision). The camera follows him; drag, wheel and H (find Albi) still work,
+##     and moving again re-centres on him.
+##   - Q casts the starter bolt toward the mouse. It fires once, at the cast's release marker (frame 5 counted from 1).
+##     Cast frames already draw the wand flash, so nothing extra is drawn on release.
+##   - Mobs can target him. Hurt plays once on a nonlethal hit; at 0 HP he faints: cancels an unreleased cast,
+##     can't move or cast, holds the last fainted frame. (No recovery flow exists yet: he stays down until a
+##     new run. Flagged for Will.)
+##   - Albi stays rooted at the colony's centre with his feeding, roots and plants; colony controls are unchanged.
+##   - Art: mage_bonded_v1 (PixelLab), 256x256 cells, pivot (128,224), rows s sw w nw n ne e se. No walk cycle in the
+##     pack: while moving he shows frame 0 of the idle in his facing (temporary).
+
+const MG := "res://art/mage_bonded_v1/"
+var MD: Dictionary = {}
+var MAN: Dictionary = {}
+var mage: Dictionary = {}
+var mage_tex: Dictionary = {}
+var bolts: Array = []        # {pos, dir, left}
+var hits: Array = []         # {pos, t0}
+var follow_mage := true
+var mage_log: Array = []     # test record: {t, what}
+
+
+func _ready() -> void:
+	super._ready()
+	MD = L["mage"]
+	MAN = JSON.parse_string(FileAccess.get_file_as_string(MG + "manifest.json"))
+	for a: String in MAN["actions"]:
+		mage_tex[a] = load(MG + String(MAN["actions"][a]["atlas"]))
+	_spawn_mage()
+	cam_target = (mage["holder"] as Node2D).position
+	cam.position = cam_target
+	_say("You are Albi's bonded mage: WASD to move, Q to cast at the mouse. Albi still feeds and roots.")
+	if OS.get_environment("LIVE_MAGE_TEST") == "1":
+		_mage_test.call_deferred()
+
+
+# ---------------- spawn ----------------
+func _spawn_mage() -> void:
+	var off := Vector2(MD["spawn_offset"][0], MD["spawn_offset"][1])
+	var at := heart + off
+	if not _mage_fits(at):
+		var found := false
+		for r in range(8, 200, 6):
+			for k in 16:
+				var q := heart + Vector2(cos(k * TAU / 16.0), sin(k * TAU / 16.0)) * r
+				if _mage_fits(q) and q.distance_to(heart) > 24.0:
+					at = q
+					found = true
+					break
+			if found:
+				break
+	var h := Node2D.new()
+	h.position = at
+	ys.add_child(h)
+	var s := Sprite2D.new()
+	s.centered = false
+	s.region_enabled = true
+	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	s.scale = Vector2.ONE * float(MD["scale"])
+	s.offset = -Vector2(MAN["pivot"][0], MAN["pivot"][1])   # ground pivot on the holder = the collision ground point
+	s.light_mask = LightEngine.RAISED_MASK
+	h.add_child(s)
+	eng.add_caster(h, s, 12)
+	mage = {"holder": h, "sprite": s, "hp": float(MD["hp"]), "max_hp": float(MD["hp"]), "dead": false, "flash": 0.0,
+		"dir": 0, "act": "idle", "at": 0.0, "released": false, "aim": Vector2.DOWN, "moving": false}
+	_mage_frame()
+	mage_log.append({"t": t, "what": "spawn", "pos": at, "albi_d": at.distance_to(heart)})
+
+
+func _mage_fits(p: Vector2) -> bool:
+	var r := float(MD["radius"])
+	for o: Vector2 in [Vector2.ZERO, Vector2(r, 0), Vector2(-r, 0), Vector2(0, r * 0.6), Vector2(0, -r * 0.6)]:
+		if not walkable_at(p + o):
+			return false
+	return true
+
+
+func _dir_of(v: Vector2) -> int:
+	return posmod(int(round((rad_to_deg(v.angle()) - 90.0) / 45.0)), 8)   # rows: s sw w nw n ne e se
+
+
+# ---------------- camera + movement (WASD now moves the mage) ----------------
+func _camera(_dt: float) -> void:
+	var now := Time.get_ticks_msec()
+	var dt := clampf((now - _cam_ms) / 1000.0, 0.0, 0.1) if _cam_ms > 0 else 0.016
+	_cam_ms = now
+	var h: Node2D = mage["holder"]
+	if follow_mage:
+		cam_target = h.position + Vector2(0, -16)
+	cam_target = cam_target.clamp(Vector2.ZERO, world_size())
+	cam.position = cam.position.lerp(cam_target, minf(1.0, dt * 10.0))
+
+
+func _mage_move(dt: float) -> void:
+	var v := Vector2.ZERO
+	if mode != "journal":
+		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): v.x -= 1
+		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): v.x += 1
+		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): v.y -= 1
+		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): v.y += 1
+	if mage.has("force_v"):
+		v = mage["force_v"]
+	mage["moving"] = false
+	if v == Vector2.ZERO or mage["dead"] or String(mage["act"]) == "cast" or String(mage["act"]) == "fainted":
+		return
+	v = v.normalized()   # same speed diagonally
+	mage["dir"] = _dir_of(v)
+	mage["moving"] = true
+	follow_mage = true
+	var h: Node2D = mage["holder"]
+	var step := v * float(MD["speed"]) * dt
+	var p := h.position
+	if _mage_fits(p + step):
+		p += step
+	elif _mage_fits(p + Vector2(step.x, 0)):
+		p += Vector2(step.x, 0)
+	elif _mage_fits(p + Vector2(0, step.y)):
+		p += Vector2(0, step.y)
+	h.position = p
+
+
+# ---------------- animation ----------------
+func _mage_frame() -> void:
+	var act := String(mage["act"])
+	var A: Dictionary = MAN["actions"][act]
+	var times: Array = A["per_frame_seconds"]
+	var fr := 0
+	if act == "idle" and mage["moving"]:
+		fr = 0   # temporary movement pose (no walk cycle in the pack)
+	else:
+		var el := float(mage["at"])
+		var total := 0.0
+		for x in times:
+			total += float(x)
+		if bool(A["loop"]):
+			el = fmod(el, total)
+		var acc := 0.0
+		fr = times.size() - 1
+		for i in times.size():
+			acc += float(times[i])
+			if el < acc:
+				fr = i
+				break
+	mage["frame"] = fr
+	var cell := Vector2(MAN["cell"][0], MAN["cell"][1])
+	var s: Sprite2D = mage["sprite"]
+	s.texture = mage_tex[act]
+	s.region_rect = Rect2(Vector2(fr, int(mage["dir"])) * cell, cell)
+	s.modulate = Color(2.0, 2.0, 2.0) if float(mage["flash"]) > 0.0 else Color.WHITE
+
+
+func _mage_anim(dt: float) -> void:
+	mage["flash"] = maxf(0.0, float(mage["flash"]) - dt)
+	mage["at"] = float(mage["at"]) + dt
+	var act := String(mage["act"])
+	if act != "idle":
+		var A: Dictionary = MAN["actions"][act]
+		var total := 0.0
+		for x in A["per_frame_seconds"]:
+			total += float(x)
+		if act == "cast" and not mage["released"]:
+			var rel_t := 0.0
+			for i in int(A["peak_frame"]):
+				rel_t += float(A["per_frame_seconds"][i])
+			if float(mage["at"]) >= rel_t:
+				mage["released"] = true
+				_release_bolt()
+		if float(mage["at"]) >= total and not bool(A["hold_last"]):
+			_mage_set("idle")
+	_mage_frame()
+
+
+func _mage_set(act: String) -> void:
+	mage["act"] = act
+	mage["at"] = 0.0
+	if act == "cast":
+		mage["released"] = false
+
+
+# ---------------- casting: the starter bolt ----------------
+func mage_cast(at_world: Vector2) -> String:
+	if mage["dead"] or String(mage["act"]) == "fainted":
+		return "fainted"
+	if String(mage["act"]) == "cast":
+		return "busy"   # one cast per input; no buffering
+	var h: Node2D = mage["holder"]
+	var aim := at_world - (h.position + Vector2(MD["bolt"]["from"][0], MD["bolt"]["from"][1]))
+	if aim.length() < 1.0:
+		aim = Vector2.DOWN
+	mage["aim"] = aim.normalized()
+	mage["dir"] = _dir_of(aim)
+	_mage_set("cast")
+	mage_log.append({"t": t, "what": "cast"})
+	return ""
+
+
+func _release_bolt() -> void:
+	var B: Dictionary = MD["bolt"]
+	var h: Node2D = mage["holder"]
+	var from := h.position + Vector2(B["from"][0], B["from"][1]) + (mage["aim"] as Vector2) * 10.0
+	bolts.append({"pos": from, "dir": mage["aim"], "left": float(B["range"])})
+	mage_log.append({"t": t, "what": "release", "frame": int(MAN["actions"]["cast"]["peak_frame"])})
+
+
+func _bolts_tick(dt: float) -> void:
+	var B: Dictionary = MD["bolt"]
+	for b: Dictionary in bolts.duplicate():
+		var stepv: Vector2 = (b["dir"] as Vector2) * float(B["speed"]) * dt
+		b["pos"] = (b["pos"] as Vector2) + stepv
+		b["left"] = float(b["left"]) - stepv.length()
+		var hitm: Dictionary = {}
+		for m: Dictionary in mobs:
+			if m["dead"]:
+				continue
+			if (m["holder"] as Node2D).position.distance_to(b["pos"]) <= float(B["hit_radius"]) + (14.0 if m.get("is_nest", false) or m.get("is_lair", false) else 0.0):
+				hitm = m
+				break
+		if not hitm.is_empty():
+			_damage({"type": "mob", "ref": hitm}, float(B["damage"]))
+			hits.append({"pos": b["pos"], "t0": t})
+			bolts.erase(b)
+			mage_log.append({"t": t, "what": "bolt_hit"})
+		elif float(b["left"]) <= 0.0 or not walkable_at(b["pos"]):
+			hits.append({"pos": b["pos"], "t0": t})
+			bolts.erase(b)
+
+
+func _draw_plus() -> void:
+	super._draw_plus()
+	var art := String(MD["bolt"]["art"])
+	var T: Dictionary = pfx["travel"][art]
+	var dirs := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
+	for b: Dictionary in bolts:
+		var dv: Vector2 = b["dir"]
+		var dn: String = dirs[posmod(int(round(dv.angle() / (PI / 4.0))), 8)]
+		var fr: Array = T["frames"][dn][int(t * 12.0) % 4]
+		var pv := Vector2(T["pivot"][0], T["pivot"][1]) * 0.5
+		plus_ov.draw_texture_rect_region(_tex(PFX + String(T["atlas"])), Rect2((b["pos"] as Vector2) - pv, Vector2(fr[2], fr[3]) * 0.5), Rect2(fr[0], fr[1], fr[2], fr[3]))
+	var I: Dictionary = pfx["impacts"]
+	for hh: Dictionary in hits.duplicate():
+		var k := int((t - float(hh["t0"])) * float(I["fps_suggestion"]))
+		if k >= 8:
+			hits.erase(hh)
+			continue
+		var r: Array = I["frames"][art][k]
+		plus_ov.draw_texture_rect_region(_tex(PFX + String(I["atlas"])), Rect2((hh["pos"] as Vector2) - Vector2(8, 8), Vector2(16, 16)), Rect2(r[0], r[1], r[2], r[3]))
+
+
+# ---------------- damage, hurt, faint ----------------
+func _plant_targets_near(p: Vector2, r: float) -> Dictionary:
+	var best := super._plant_targets_near(p, r)
+	if mage.is_empty() or mage["dead"]:
+		return best
+	if not best.is_empty() and String(best["type"]) == "albi" and heart.distance_to(p) <= threat_r():
+		return best   # Albi's Threat ring still wins
+	var md := (mage["holder"] as Node2D).position.distance_to(p)
+	if md <= r and (best.is_empty() or md < _tpos(best).distance_to(p)):
+		return {"type": "mage", "ref": mage}
+	return best
+
+
+func _damage(tg: Dictionary, dmg: float) -> void:
+	if String(tg["type"]) != "mage":
+		super._damage(tg, dmg)
+		return
+	if mage["dead"]:
+		return
+	mage["hp"] = float(mage["hp"]) - dmg
+	mage["flash"] = 0.1
+	_blood_hit((mage["holder"] as Node2D).position + Vector2(0, -20))
+	if float(mage["hp"]) <= 0.0:
+		mage["hp"] = 0.0
+		mage["dead"] = true   # mobs stop targeting him (_alive reads ref.dead)
+		mage["released"] = true   # cancels an unreleased spell
+		mage["dir"] = int(mage["dir"])
+		_mage_set("fainted")
+		mage_log.append({"t": t, "what": "faint"})
+		_say("The mage fainted! Albi's colony fights on.")
+	elif String(mage["act"]) != "fainted":
+		_mage_set("hurt")   # interrupts a cast; an unreleased bolt is dropped
+		mage["released"] = true
+		mage_log.append({"t": t, "what": "hurt"})
+
+
+# ---------------- loop + input ----------------
+func _process(dt: float) -> void:
+	super._process(dt)
+	if mage.is_empty():
+		return
+	if not over:
+		_mage_move(dt)   # dt already carries the pause / x2 / x4 time scale
+	_mage_anim(dt)
+	_bolts_tick(dt)
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and not over and mode != "journal":
+		var k := (e as InputEventKey).keycode
+		if k == KEY_Q:
+			var why := mage_cast(_world_at(get_viewport().get_mouse_position()))
+			if why == "fainted":
+				_say("The mage has fainted")
+			return
+		if k == KEY_H:
+			follow_mage = false   # find Albi: the camera stays on him until the mage moves
+	if e is InputEventMouseMotion and press_down and (dragging or (e as InputEventMouseMotion).position.distance_to(press_at) > 8.0):
+		follow_mage = false
+	super._unhandled_input(e)
+
+
+# ---------------- LIVE_MAGE_TEST=1: scripted check, prints MAGE lines ----------------
+func _mage_test() -> void:
+	var tw := get_tree()
+	var h: Node2D = mage["holder"]
+	print("MAGE spawn at %s, %.0f px from Albi, walkable=%s" % [h.position.round(), h.position.distance_to(heart), _mage_fits(h.position)])
+	for _i in 20:
+		await tw.process_frame
+	# eight directions
+	var names := ["s", "sw", "w", "nw", "n", "ne", "e", "se"]
+	var vecs := [Vector2(0, 1), Vector2(-1, 1), Vector2(-1, 0), Vector2(-1, -1), Vector2(0, -1), Vector2(1, -1), Vector2(1, 0), Vector2(1, 1)]
+	for i in 8:
+		var p0 := h.position
+		mage["force_v"] = vecs[i]
+		for _j in 20:
+			await tw.process_frame
+		mage.erase("force_v")
+		var moved := h.position - p0
+		print("MAGE dir %s: facing row %d (%s), moved %.1f px, speed %.0f px/s" % [names[i], int(mage["dir"]), names[int(mage["dir"])], moved.length(), moved.length() / (20.0 / 60.0)])
+		await tw.process_frame
+	# wall slide: walk west for 3 s
+	mage["force_v"] = Vector2(-1, 0)
+	for _j in 180:
+		await tw.process_frame
+	mage.erase("force_v")
+	print("MAGE after 3 s west: %s, fits=%s" % [h.position.round(), _mage_fits(h.position)])
+	# casting: two presses in a row, then one after it ends
+	var n0 := mage_log.filter(func(e): return e["what"] == "release").size()
+	print("MAGE cast 1: '%s'" % mage_cast(h.position + Vector2(100, 0)))
+	await tw.process_frame
+	print("MAGE cast 2 during cast: '%s'" % mage_cast(h.position + Vector2(100, 0)))
+	for _j in 60:
+		await tw.process_frame
+	print("MAGE releases from 2 presses: %d, act now %s" % [mage_log.filter(func(e): return e["what"] == "release").size() - n0, mage["act"]])
+	var rel: Array = mage_log.filter(func(e): return e["what"] == "release")
+	print("MAGE release frame index (0-based): %d" % int(rel[-1]["frame"]))
+	# a mob in the line of fire
+	var target := _make_mob("rat", h.position + Vector2(60, 0), 1, -1, [0, 0, 1, 1])
+	target["state"] = "nest"   # keep it still for the test
+	var hp0 := float(target["hp"])
+	mage_cast(h.position + Vector2(60, -8))
+	for _j in 60:
+		await tw.process_frame
+	print("MAGE bolt: rat hp %.1f -> %.1f (dead=%s)" % [hp0, float(target["hp"]), target["dead"]])
+	# hurt
+	_damage({"type": "mage", "ref": mage}, 5.0)
+	print("MAGE hit 5: hp %.0f, act %s" % [mage["hp"], mage["act"]])
+	for _j in 30:
+		await tw.process_frame
+	print("MAGE after hurt: act %s" % mage["act"])
+	# faint during an unreleased cast
+	mage_cast(h.position + Vector2(100, 0))
+	await tw.process_frame
+	var r0 := mage_log.filter(func(e): return e["what"] == "release").size()
+	_damage({"type": "mage", "ref": mage}, 999.0)
+	for _j in 90:
+		await tw.process_frame
+	var p1 := h.position
+	mage["force_v"] = Vector2(1, 0)
+	for _j in 30:
+		await tw.process_frame
+	mage.erase("force_v")
+	print("MAGE fainted: act %s frame %d/7, releases after faint %d, moved %.1f, cast -> '%s'" % [mage["act"], int(mage["frame"]), mage_log.filter(func(e): return e["what"] == "release").size() - r0, h.position.distance_to(p1), mage_cast(h.position + Vector2(50, 0))])
+	print("MAGE colony: vine_meals %d, food %d, sprouts %d, defenders %d, albi hp %.0f" % [int(stats.get("vine_meals", 0)), food, sprouts.size(), defenders.size(), hp])

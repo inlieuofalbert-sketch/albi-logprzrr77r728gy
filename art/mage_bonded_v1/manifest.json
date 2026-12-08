@@ -1,0 +1,95 @@
+{
+  "character": "Albi's bonded first-year mage",
+  "source": "PixelLab",
+  "cell": [
+    256,
+    256
+  ],
+  "pivot": [
+    128,
+    224
+  ],
+  "directions": [
+    "s",
+    "sw",
+    "w",
+    "nw",
+    "n",
+    "ne",
+    "e",
+    "se"
+  ],
+  "filter": "nearest",
+  "frame_index_base": 0,
+  "actions": {
+    "idle": {
+      "atlas": "mage_idle_8d_256.png",
+      "columns": 8,
+      "frames": 8,
+      "per_frame_seconds": [
+        0.15,
+        0.12,
+        0.12,
+        0.15,
+        0.15,
+        0.12,
+        0.12,
+        0.15
+      ],
+      "peak_frame": null,
+      "loop": true,
+      "hold_last": false
+    },
+    "cast": {
+      "atlas": "mage_cast_8d_256.png",
+      "columns": 8,
+      "frames": 8,
+      "per_frame_seconds": [
+        0.09,
+        0.08,
+        0.075,
+        0.07,
+        0.07,
+        0.075,
+        0.09,
+        0.1
+      ],
+      "peak_frame": 4,
+      "loop": false,
+      "hold_last": false,
+      "event": "spell_release"
+    },
+    "hurt": {
+      "atlas": "mage_hurt_8d_256.png",
+      "columns": 4,
+      "frames": 4,
+      "per_frame_seconds": [
+        0.065,
+        0.075,
+        0.08,
+        0.105
+      ],
+      "peak_frame": null,
+      "loop": false,
+      "hold_last": false
+    },
+    "fainted": {
+      "atlas": "mage_fainted_8d_256.png",
+      "columns": 8,
+      "frames": 8,
+      "per_frame_seconds": [
+        0.1,
+        0.09,
+        0.085,
+        0.075,
+        0.085,
+        0.1,
+        0.13,
+        0.18
+      ],
+      "peak_frame": null,
+      "loop": false,
+      "hold_last": true
+    }
+  }
+}

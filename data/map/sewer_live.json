@@ -1415,5 +1415,30 @@
   "margin": 1.15,
   "every": 0.2,
   "big_px": 1400
+ },
+ "mage": {
+  "_note": "77.125 (Will): Albi's bonded first-year mage is the playable character. WASD / arrows move him 8 ways (same keys that used to pan); the camera follows him. Q casts the starter bolt toward the mouse. Albi stays rooted and still feeds and roots. Scale 1/3 = one art pixel per screen pixel at the default zoom 3 (he stands about 60 px, about twice Albi).",
+  "scale": 0.3333,
+  "spawn_offset": [
+   40,
+   18
+  ],
+  "speed": 92,
+  "radius": 6,
+  "hp": 60,
+  "bolt": {
+   "damage": 7,
+   "speed": 300,
+   "range": 240,
+   "hit_radius": 11,
+   "art": "seed",
+   "from": [
+    0,
+    -28
+   ]
+  },
+  "keys": {
+   "cast": "Q"
+  }
  }
 }

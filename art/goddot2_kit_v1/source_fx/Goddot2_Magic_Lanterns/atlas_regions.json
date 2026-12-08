@@ -1,0 +1,44 @@
+{
+  "wall_lantern_unlit": [
+    64,
+    64,
+    256,
+    192
+  ],
+  "wall_lantern_lit": [
+    384,
+    64,
+    256,
+    192
+  ],
+  "pedestal_lantern_unlit": [
+    704,
+    64,
+    256,
+    192
+  ],
+  "pedestal_lantern_lit": [
+    1024,
+    64,
+    256,
+    192
+  ],
+  "hanging_lantern_unlit": [
+    64,
+    320,
+    256,
+    192
+  ],
+  "hanging_lantern_lit": [
+    384,
+    320,
+    256,
+    192
+  ],
+  "street_grate": [
+    704,
+    320,
+    256,
+    192
+  ]
+}

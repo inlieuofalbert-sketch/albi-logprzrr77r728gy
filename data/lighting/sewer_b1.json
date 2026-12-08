@@ -30,21 +30,50 @@
   },
   "lantern": {
    "type": "fire",
-   "range": 170,
-   "energy": 1.15,
+   "range": 160,
+   "energy": 1.05,
    "color": [
     1.0,
-    0.64,
-    0.3
+    0.68,
+    0.34
    ],
    "height": 30,
    "flicker": {
-    "speed": 6.3,
-    "amount": 0.12,
-    "warm_shift": 0.5,
-    "jitter": 0.3
+    "speed": 0.7,
+    "amount": 0.04
    }
-  }
+  },
+  "pedestal": {
+   "type": "fire",
+   "range": 180,
+   "energy": 1.15,
+   "color": [
+    1.0,
+    0.66,
+    0.32
+   ],
+   "height": 30,
+   "flicker": {
+    "speed": 0.8,
+    "amount": 0.05
+   }
+  },
+  "hanging": {
+   "type": "fire",
+   "range": 150,
+   "energy": 0.95,
+   "color": [
+    1.0,
+    0.7,
+    0.36
+   ],
+   "height": 60,
+   "flicker": {
+    "speed": 0.6,
+    "amount": 0.04
+   }
+  },
+  "_note": "77.84: Will's magic lanterns: steady amber, slow low drift (no flame flicker). type fire = the water reflects them."
  },
  "lights": [
   {

@@ -25,6 +25,13 @@ uniform float glitter = 1.4;
 uniform float scum = 0.14;   // faint drifting flecks everywhere: makes the current readable
 uniform vec3 env_col = vec3(0.10, 0.13, 0.16);   // the dim sewer vault reflected in the surface
 uniform int light_count = 0;
+// 77.84 Effects Kit: blood plumes advected downstream (CPU moves them along the flow field) and expanding ripples
+uniform sampler2D blood_tex : filter_linear;     // blood_diffusion_tint.png
+uniform sampler2D ripple_tex : filter_linear;    // water_ripple_mask.png
+uniform int blood_count = 0;
+uniform vec4 blood[8];    // xy world pos, z age 0..1, w size px
+uniform int ripple_count = 0;
+uniform vec4 ripples[8];  // xy world pos, z age 0..1, w size px
 uniform vec4 light_pos[4];   // xy native world px, z height above water (px), w range (px)
 uniform vec4 light_col[4];   // rgb, a energy
 
@@ -120,6 +127,17 @@ void fragment() {
 	vec2 p0 = wp - adv * ph0;
 	vec2 p1 = wp - adv * ph1 + vec2(31.7, 17.3);
 	vec3 n = normalize(mix(surface_normal(p0, dir), surface_normal(p1, dir), w1));
+	for (int i = 0; i < 8; i++) {
+		if (i >= ripple_count) {
+			break;
+		}
+		vec2 rel = (wp - ripples[i].xy) / (ripples[i].w * (0.25 + ripples[i].z)) * vec2(1.0, 1.25);
+		if (abs(rel.x) < 0.5 && abs(rel.y) < 0.5) {
+			float amp = texture(ripple_tex, rel + 0.5).a * (1.0 - ripples[i].z);
+			vec2 g = normalize(rel + 0.0001);
+			n = normalize(n + vec3(g * amp * 0.9, 0.0));
+		}
+	}
 	// slow, large swell that is not advected, breaks any repetition
 	n = normalize(n + vec3(gnoise(wp * 0.02 + TIME * 0.05), gnoise(wp * 0.02 - TIME * 0.04 + 5.0), 0.0) * 0.15);
 
@@ -162,6 +180,18 @@ void fragment() {
 		col += lc * (spec + glint * 0.35) * fres * reach * (1.0 - shade);
 	}
 
+	// blood plumes: tinted, spreading and fading as they drift downstream
+	for (int i = 0; i < 8; i++) {
+		if (i >= blood_count) {
+			break;
+		}
+		vec2 rel = (wp - blood[i].xy) / (blood[i].w * (0.5 + blood[i].z * 1.5)) * vec2(1.0, 1.2);
+		if (abs(rel.x) < 0.5 && abs(rel.y) < 0.5) {
+			vec2 wob = vec2(gnoise(wp * 0.08 + TIME * 0.3), gnoise(wp * 0.08 - TIME * 0.25 + 4.0)) * 0.08;
+			float a = texture(blood_tex, rel + 0.5 + wob).a * (1.0 - blood[i].z) * 0.85;
+			col = mix(col, vec3(0.32, 0.03, 0.03) * (0.6 + 0.6 * max(col.r * 4.0, 0.4)), a);
+		}
+	}
 	// foam only where the field asks for it (obstacles, outfalls, junctions), carried by the current
 	float fn = mix(foam_noise(p0 * 0.8), foam_noise(p1 * 0.8 + 11.0), w1);
 	float foam = smoothstep(1.0 - foam_amt * 0.9, 1.05 - foam_amt * 0.75, fn) * foam_amt;

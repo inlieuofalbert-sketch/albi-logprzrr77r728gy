@@ -59,6 +59,11 @@ var hud: Label
 var banner: Label
 var banner_t := 0.0
 var hurt_flash := 0.0
+var fxs: Array = []            # 77.84 effects: {node, frames, fps, t, life, loop}
+var blood_plumes: Array = []    # {pos, t, size}
+var ripples_w: Array = []       # {pos, t, size}
+var flow_img: Image
+var drips: Array = []           # {pos, t, period, into_water}
 var critters: Array = []        # fauna: {node, kind, origin, t, speed, anchor}
 var meals: Array = []           # {holder, food, claimed}
 var nurseries: Array = []       # {pos, ants, t}
@@ -96,11 +101,22 @@ func _ready() -> void:
 	_lights()
 	_dressing()
 	_dressing2()
+	_fx_setup()
 	_mobs()
 	heart = Vector2(M["start"][0], M["start"][1])
 	_albi(heart)
 	for i in int(P["ants"]["start_nurseries"]):
 		_nursery(heart + Vector2(-70, -8))
+	if OS.get_environment("MAP_FXTEST") == "1":   # blood by the canal + a dragged body leaving smears
+		for m0: Dictionary in mobs:
+			var hp0: Vector2 = (m0["holder"] as Node2D).position
+			if hp0.distance_to(Vector2(1824, 1640)) < 260.0:
+				_kill(m0)
+		_water_blood(Vector2(1760, 1632), 1.0)
+		_water_blood(Vector2(1890, 1640), 1.2)
+		_blood_hit(Vector2(1790, 1700))
+		for k in 3:
+			_kill_fx(Vector2(1740 + k * 50, 1700))
 	if OS.get_environment("MAP_ANTTEST") == "1":   # a body on the heart's creep for the ants to fetch
 		var anim0: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/anim_v7.json"))
 		var d0: Dictionary = anim0["vermin"]["rat"]
@@ -387,24 +403,32 @@ func _lights() -> void:
 	for i in range(1, 7):
 		fr.append(load(K1 + "flame_0%d.png" % i))
 	var ld: Dictionary = eng.rig.get("defs", {})
+	# 77.84 Will's magic lanterns (Goddot2_Magic_Lanterns): an amber bead behind glass, no flame; steady light with
+	# a slow drift. Pedestal lanterns replace the braziers, wall lanterns stay on the walls, and a hanging lantern
+	# hangs from the ceiling in every other room.
+	var FX := "res://art/goddot2_kit_v1/fx/"
+	var fxm: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FX + "fx.json"))
+	var k := 0
 	for L: Dictionary in M["lights"]:
 		var p := Vector2(L["pos"][0], L["pos"][1])
+		k += 1
 		if L["kind"] == "brazier":
-			var tex: Texture2D = load(K1 + "unlit_stone_brazier_forged.png")
 			var foot := p + Vector2(0, 24)
-			_raised(K1 + "unlit_stone_brazier_forged.png", foot - Vector2(tex.get_width() / 2.0, tex.get_height()), foot.y)
-			eng.add_contact(foot, 52, 0.7)
-			_flame(foot + Vector2(0, -60), fr, 1.0)
-			var d: Dictionary = (ld.get("brazier", {}) as Dictionary).duplicate(true)
-			d["pos"] = [foot.x, foot.y - 66]
+			_lantern(FX, fxm, "pedestal_lantern_lit", foot, true)
+			var d: Dictionary = (ld.get("pedestal", ld.get("brazier", {})) as Dictionary).duplicate(true)
+			d["pos"] = [foot.x, foot.y - 26]
 			eng.add_light(d)
+			if k % 2 == 0:   # a hanging lantern deeper in the room
+				var hp := foot + Vector2(70 if k % 4 == 0 else -70, 40)
+				if walkable_at(hp):
+					_lantern(FX, fxm, "hanging_lantern_lit", hp, false, -30.0)
+					var d3: Dictionary = (ld.get("hanging", ld.get("lantern", {})) as Dictionary).duplicate(true)
+					d3["pos"] = [hp.x, hp.y - 30]
+					eng.add_light(d3)
 		else:
-			var lt: Texture2D = load(K1 + "unlit_wall_lantern_civic.png")
-			var s := _sprite(K1 + "unlit_wall_lantern_civic.png", p + Vector2(-17, -70), -19)
-			s.light_mask = LightEngine.RAISED_MASK
-			_glow(p + Vector2(0, -12), 0.34)
+			_lantern(FX, fxm, "wall_lantern_lit", p + Vector2(0, -4), false)
 			var d2: Dictionary = (ld.get("lantern", {}) as Dictionary).duplicate(true)
-			d2["pos"] = [p.x, p.y - 12]
+			d2["pos"] = [p.x, p.y - 18]
 			eng.add_light(d2)
 	for L2: Dictionary in eng.rig.get("lights", []):
 		eng.add_light(L2)
@@ -424,6 +448,32 @@ func _lights() -> void:
 		if ch is CanvasModulate:
 			ambient_node = ch
 	set_time(OS.get_environment("MAP_TIME") == "night")
+
+
+## A lantern sprite placed by its cell pivot (bottom centre), its glass emission drawn unshaded on top + a warm glow.
+func _lantern(FX: String, fxm: Dictionary, n: String, foot: Vector2, floor_standing: bool, lift: float = 0.0) -> void:
+	var m: Dictionary = fxm[n]
+	var tl := foot - Vector2(m["cell_pivot"][0], m["cell_pivot"][1]) + Vector2(0, lift)
+	if floor_standing:
+		_raised(FX + n + ".png", tl, foot.y)
+		eng.add_contact(foot, float(m["size"][0]) * 0.9, 0.7)
+	else:
+		var s := _sprite(FX + n + ".png", tl, -19 if lift == 0.0 else 22)
+		s.light_mask = LightEngine.RAISED_MASK
+		if lift != 0.0:
+			eng.add_contact(foot, 12.0, 0.35)   # a faint shadow on the floor below the hanging lantern
+	if m.get("emit", false):
+		var e := Sprite2D.new()
+		e.texture = load(FX + n + "__emit.png")
+		e.centered = false
+		e.position = tl
+		e.z_index = 26
+		var em := CanvasItemMaterial.new()
+		em.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		em.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		e.material = em
+		add_child(e)
+	_glow(tl + Vector2(float(m["size"][0]) / 2.0, float(m["size"][1]) * 0.45), 0.22)
 
 
 func _flame(pos: Vector2, fr: Array, s: float) -> void:
@@ -686,6 +736,8 @@ func _critter(kind: String, p: Vector2) -> void:
 		h.z_index = 20
 	elif kind == "beetle":
 		s.scale = Vector2(0.6, 0.6)
+	else:
+		s.scale = Vector2(0.45, 0.45)   # snails and slugs: smaller than a rat
 	h.add_child(s)
 	critters.append({"node": h, "sprite": s, "kind": kind, "origin": p, "t": randf() * 10.0,
 		"speed": {"snail": 3.0, "slugs": 2.5, "beetle": 14.0, "moth": 1.0}[kind], "dir": Vector2.from_angle(randf() * TAU)})
@@ -717,6 +769,118 @@ func _tick_life(dt: float) -> void:
 			(g["halo"] as Sprite2D).self_modulate.a = lerpf(0.19, 0.48, pulse)
 		if g["light"]:
 			(g["light"] as PointLight2D).energy = lerpf(0.3, 0.7, pulse)
+
+
+# ------------------------------------------------------------------ 77.84 effects (Will's Goddot2 Effects Kit)
+const FXP := "res://art/goddot2_kit_v1/fx/"
+
+
+func _fx_setup() -> void:
+	flow_img = (load("res://art/map_b1/flow.png") as Texture2D).get_image()
+	water_mat.set_shader_parameter("blood_tex", load(FXP + "blood_diffusion_tint.png"))
+	water_mat.set_shader_parameter("ripple_tex", load(FXP + "water_ripple_mask.png"))
+	# drips: under pipes and wall stains next to canals (falling drip frames; into the water = a ripple)
+	var dr := RandomNumberGenerator.new()
+	dr.seed = 5
+	for r in rows:
+		for c in cols:
+			if waterc(c, r) and not open(c, r - 1) and posmod(c * 7 + r * 3, 9) == 0:
+				drips.append({"pos": Vector2((c + 0.5) * CW, r * CD + 2), "t": dr.randf() * 3.0, "period": dr.randf_range(1.6, 3.5), "water": true})
+			elif cls(c, r) == "f" and not open(c, r - 1) and posmod(c * 11 + r * 5, 23) == 0:
+				drips.append({"pos": Vector2((c + 0.5) * CW, r * CD + 4), "t": dr.randf() * 3.0, "period": dr.randf_range(2.0, 4.0), "water": false})
+	# steam curls off the canal now and then; grit trickles at some wall feet
+	for r2 in rows:
+		for c2 in cols:
+			if waterc(c2, r2) and posmod(c2 * 13 + r2 * 17, 41) == 0:
+				_anim_fx(["steam_1", "steam_2", "steam_3", "steam_4"], Vector2((c2 + 0.5) * CW, (r2 + 0.4) * CD), 4.0, true, 24, 0.55)
+
+
+func _sprite_fx(n: String, p: Vector2, z: int) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load(FXP + n + ".png")
+	s.position = p
+	s.z_index = z
+	add_child(s)
+	return s
+
+
+func _anim_fx(frames: Array, p: Vector2, fps: float, loop: bool, z: int, alpha: float = 1.0) -> void:
+	var s := _sprite_fx(String(frames[0]), p, z)
+	s.modulate.a = alpha
+	var tx: Array = frames.map(func(n): return load(FXP + String(n) + ".png"))
+	fxs.append({"node": s, "frames": tx, "fps": fps, "t": randf() * (frames.size() / fps if loop else 0.0), "loop": loop})
+
+
+func _decal(n: String, p: Vector2) -> Sprite2D:
+	var s := _sprite_fx(n, p, -26)
+	s.light_mask = LightEngine.FLOOR_MASK
+	return s
+
+
+func _blood_hit(p: Vector2) -> void:
+	_anim_fx(["hit_1", "hit_2", "hit_3", "hit_4"], p, 20.0, false, 21)
+
+
+## Blood that lands near a canal spreads into the water and drifts downstream.
+func _water_blood(p: Vector2, strength: float) -> void:
+	for d: Vector2 in [Vector2.ZERO, Vector2(0, -26), Vector2(0, 26), Vector2(-30, 0), Vector2(30, 0)]:
+		var q := p + d
+		if waterc(int(q.x / CW), int(q.y / CD)):
+			blood_plumes.append({"pos": q, "t": 0.0, "size": 46.0 * strength})
+			ripples_w.append({"pos": q, "t": 0.0, "size": 40.0})
+			if blood_plumes.size() > 8:
+				blood_plumes.pop_front()
+			return
+
+
+func _flow_at(p: Vector2) -> Vector2:
+	var c := Vector2i(clampi(int(p.x / CW), 0, cols - 1), clampi(int(p.y / CD), 0, rows - 1))
+	var px := flow_img.get_pixelv(c)
+	return Vector2(px.r * 2.0 - 1.0, px.g * 2.0 - 1.0)
+
+
+func _tick_fx(dt: float) -> void:
+	for f: Dictionary in fxs.duplicate():
+		f["t"] = float(f["t"]) + dt
+		var n: int = (f["frames"] as Array).size()
+		var i := int(float(f["t"]) * float(f["fps"]))
+		if i >= n and not bool(f["loop"]):
+			(f["node"] as Sprite2D).queue_free()
+			fxs.erase(f)
+			continue
+		(f["node"] as Sprite2D).texture = f["frames"][i % n]
+	for d: Dictionary in drips:
+		d["t"] = float(d["t"]) + dt
+		if float(d["t"]) >= float(d["period"]):
+			d["t"] = 0.0
+			_anim_fx(["drip_1", "drip_2", "drip_3", "drip_4"], d["pos"], 8.0, false, -18)
+			if bool(d["water"]):
+				ripples_w.append({"pos": (d["pos"] as Vector2) + Vector2(0, 10), "t": -0.45, "size": 22.0})
+	var cam_p := cam.position
+	var bl: Array = []
+	for b: Dictionary in blood_plumes.duplicate():
+		b["t"] = float(b["t"]) + dt / 9.0
+		b["pos"] = (b["pos"] as Vector2) + _flow_at(b["pos"]) * 16.0 * dt
+		if float(b["t"]) >= 1.0:
+			blood_plumes.erase(b)
+			continue
+		bl.append(Vector4(b["pos"].x, b["pos"].y, b["t"], b["size"]))
+	var rp: Array = []
+	for r: Dictionary in ripples_w.duplicate():
+		r["t"] = float(r["t"]) + dt / 1.4
+		if float(r["t"]) >= 1.0:
+			ripples_w.erase(r)
+			continue
+		if float(r["t"]) >= 0.0 and r["pos"].distance_to(cam_p) < 400.0 and rp.size() < 8:
+			rp.append(Vector4(r["pos"].x, r["pos"].y, r["t"], r["size"]))
+	while bl.size() < 8:
+		bl.append(Vector4.ZERO)
+	while rp.size() < 8:
+		rp.append(Vector4.ZERO)
+	water_mat.set_shader_parameter("blood_count", mini(8, blood_plumes.size()))
+	water_mat.set_shader_parameter("blood", bl.slice(0, 8))
+	water_mat.set_shader_parameter("ripple_count", rp.filter(func(v): return v != Vector4.ZERO).size())
+	water_mat.set_shader_parameter("ripples", rp.slice(0, 8))
 
 
 # ------------------------------------------------------------------ actors
@@ -933,7 +1097,14 @@ func _tick_ants(dt: float) -> void:
 			if a["state"] == "drag":
 				var mh: Node2D = a["meal"]["holder"]
 				var back := -v.normalized() * 7.0 if v.length() > 0.5 else Vector2(0, 2)
+				var before_p := mh.position
 				mh.position = mh.position.lerp(h.position + back, 0.35)
+				a["smear"] = float(a.get("smear", 0.0)) + before_p.distance_to(mh.position)
+				if float(a["smear"]) > 14.0:   # a drag smear left behind the body every few px
+					a["smear"] = 0.0
+					var sm := _decal("drag_smear", mh.position + Vector2(0, 3))
+					sm.rotation = (h.position - before_p).angle() if h.position != before_p else 0.0
+					sm.modulate.a = 0.55
 				if h.position.distance_to(heart) < float(A["deliver_radius"]):
 					food += int(a["meal"]["food"])
 					mh.hide()
@@ -1085,6 +1256,7 @@ func _process(dt: float) -> void:
 			var cc: int = m["cell"]
 			spr.region_rect = Rect2(fr * cc, row * cc, cc, cc)
 	_tick_life(dt)
+	_tick_fx(dt)
 	_tick_ants(dt)
 	_albi_bite(dt)
 	_albi_life(dt)
@@ -1163,6 +1335,7 @@ func _albi_bite(dt: float) -> void:
 		return
 	bite_cd = float(P["albi"]["bite_cooldown"])
 	best["hp"] -= float(P["albi"]["bite_damage"])
+	_blood_hit((best["holder"] as Node2D).position + Vector2(0, -8))
 	best["flash"] = 0.12
 	albi.flip_h = (best["holder"] as Node2D).position.x < ap.x
 	var lunge := ((best["holder"] as Node2D).position - ap).normalized() * 3.0
@@ -1172,8 +1345,17 @@ func _albi_bite(dt: float) -> void:
 		_kill(best)
 
 
+func _kill_fx(p: Vector2) -> void:
+	_anim_fx(["droplets_1", "droplets_2", "droplets_3", "droplets_4"], p + Vector2(0, -10), 12.0, false, 21)
+	var spl: String = ["splat_small", "splat_wide", "splat_scatter"][randi() % 3]
+	if walkable_at(p + Vector2(0, 2)):
+		_decal(spl, p + Vector2(0, 2))
+	_water_blood(p, 1.0)
+
+
 func _kill(m: Dictionary) -> void:
 	m["dead"] = true
+	_kill_fx((m["holder"] as Node2D).position)
 	var share := int(round(float(m["food"]) * float(P["albi"].get("kill_food_share", 1.0))))
 	food += share
 	var h: Node2D = m["holder"]

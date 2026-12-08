@@ -85,14 +85,14 @@
   "side_eye_radius_native": 100
  },
  "lantern": {
-  "_note": "77.87 Lantern Roaches: a share of roaches glow. Each lantern roach carries a light that casts real 2D shadows from Albi, plants and vermin onto the B1F floor (world layer, behind the HUD). A dead one keeps glowing and fades over fade_time. 77.114 (Will): glow toned down 50% (energy 1.35 -> 0.675).",
+  "_note": "77.87 Lantern Roaches: a share of roaches glow. Each lantern roach carries a light that casts real 2D shadows from Albi, plants and vermin onto the B1F floor (world layer, behind the HUD). A dead one keeps glowing and fades over fade_time.",
   "chance": 0.35,
   "color": [
    1.0,
    0.82,
    0.42
   ],
-  "energy": 0.675,
+  "energy": 1.35,
   "range_native": 78,
   "flicker": 0.12,
   "fade_time": 6.0,

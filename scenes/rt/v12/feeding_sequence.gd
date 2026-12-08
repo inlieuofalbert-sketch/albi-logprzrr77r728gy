@@ -14,8 +14,8 @@ extends Node
 ##   reactions     - cheek-puff chew, side-eye, seconds peek, Crunch! / Seconds? pop-ups from sim "react" events
 ## Keys: Space pause, C cut the root link (test), R restart, F fast-forward x4. MEALS_SHOTS=<dir> saves frames.
 
-var NW := 480   # 77.114: variable so the big-map host can zoom (the arena scenes keep 480 x 270)
-var NH := 270
+const NW := 480
+const NH := 270
 const RV := "res://art/rootvine_v1/"
 const MF := "res://art/meal_flow_v1/"
 const ENV := "res://art/env_b1f_v6/floors/b1/"
@@ -53,8 +53,7 @@ func _ready() -> void:
 		end_t = float(OS.get_environment("MEALS_END"))
 	# exact 2x: the 480 x 270 native viewport drawn at integer scale, never stretched
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-	if not OS.has_feature("web"):   # on the web the page sizes the canvas (forcing 960x540 left it in a corner)
-		get_window().size = Vector2i(NW * 2, NH * 2)
+	get_window().size = Vector2i(NW * 2, NH * 2)
 	vp = SubViewport.new()
 	vp.size = Vector2i(NW, NH)
 	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
@@ -358,68 +357,15 @@ func _draw_mob(w: Node2D, e: Dictionary) -> void:
 		w.draw_rect(Rect2(p + Vector2(-6, -16), Vector2(12.0 * float(e["hp"]) / float(e["max_hp"]), 1)), Color(0.9, 0.3, 0.25))
 
 
-## 77.109 shots use Will's projectile pack (art/projectile_fx_v1): Needle / Thorn / Seed travel art (8 directions,
-## 4 poses) from the sim's release, and the matching impact at the collision point when the shot lands.
-const PFX := "res://art/projectile_fx_v1/"
-var pfx: Dictionary = {}
-var shot_last: Dictionary = {}      # fxid -> [native pos, kind]
-var impacts: Array = []             # {pos, kind, t0}
-var _fxid := 0
-
-
-func _shot_kind(sh: Dictionary) -> String:
-	var c: Dictionary = sim.plant_anywhere(int(sh.get("plant", -1))) if sim.has_method("plant_anywhere") else {}
-	var sp: String = String(c.get("species", "needle"))
-	if sp in ["seed"]:
-		return "seed"
-	if sp in ["thorn", "sap_lobber", "bristle"]:
-		return "thorn"
-	return "needle"
-
-
 func _draw_shots(w: Node2D, f: Dictionary) -> void:
-	if pfx.is_empty():
-		pfx = JSON.parse_string(FileAccess.get_file_as_string(PFX + "atlas_regions.json"))
-		for k in ["needle", "thorn", "seed"]:
-			tex["pfx_" + k] = load(PFX + "Albi_%s_Travel.png" % k.capitalize())
-		tex["pfx_impacts"] = load(PFX + "Albi_Projectile_Impacts.png")
-	var dirs: Array = pfx["directions"]
-	var alive: Dictionary = {}
 	for sh: Dictionary in f["shots"]:
-		if not sh.has("fxid"):
-			_fxid += 1
-			sh["fxid"] = _fxid
 		var a: Vector2 = sh["from"]
 		var to: Vector2 = sh["to"]
 		var total: float = maxf(1.0, a.distance_to(to))
 		var k: float = clampf(1.0 - float(sh["eta"]) * 650.0 / total, 0.0, 1.0)
 		var p2: Vector2 = sim.native_of(a.lerp(to, k))
 		var dir: Vector2 = (sim.native_of(to) - sim.native_of(a)).normalized()
-		var kind: String = _shot_kind(sh)
-		alive[sh["fxid"]] = true
-		shot_last[sh["fxid"]] = [sim.native_of(to), kind, bool(sh.get("hit", true))]
-		var ang := fposmod(rad_to_deg(dir.angle()), 360.0)
-		var row: String = dirs[posmod(int(round((ang - 90.0) / 45.0)), 8)]
-		var tr: Dictionary = pfx["travel"][kind]
-		var fr: Array = tr["frames"][row][int(t * 14.0 + float(sh["fxid"])) % 4]
-		var pv: Array = tr["pivot"]
-		w.draw_texture_rect_region(tex["pfx_" + kind], Rect2((p2 - Vector2(pv[0], pv[1])).round(), Vector2(fr[2], fr[3])), Rect2(fr[0], fr[1], fr[2], fr[3]))
-	for id in shot_last.keys():
-		if not alive.has(id):
-			var last: Array = shot_last[id]
-			impacts.append({"pos": last[0], "kind": last[1], "t0": t, "hit": last[2]})
-			shot_last.erase(id)
-	var imp: Dictionary = pfx["impacts"]
-	var fps: float = float(imp["fps_suggestion"])
-	for im: Dictionary in impacts.duplicate():
-		var fi: int = int((t - float(im["t0"])) * fps)
-		if fi >= 8:
-			impacts.erase(im)
-			continue
-		var fr2: Array = imp["frames"][im["kind"]][fi]
-		var pv2: Array = imp["pivot"]
-		w.draw_texture_rect_region(tex["pfx_impacts"], Rect2(((im["pos"] as Vector2) - Vector2(pv2[0], pv2[1])).round(), Vector2(fr2[2], fr2[3])), Rect2(fr2[0], fr2[1], fr2[2], fr2[3]),
-				Color(1, 1, 1, 1.0 if im["hit"] else 0.6))
+		w.draw_line(p2 - dir * 3.0, p2, Color(0.95, 0.92, 0.75), 1.0)
 
 
 # ---------- corpses: route floor pose + condition overlay ----------

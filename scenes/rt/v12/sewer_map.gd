@@ -231,13 +231,21 @@ func _walls_and_banks() -> void:
 			if not open(c, r - 1):
 				var run: Vector3 = _nface_run(c, r)      # x = run start col, y = run length, z = run face height
 				var hf: float = run.z
-				var pick: String = nwall[posmod(c * 7 + r * 3, nwall.size()) if run.y > 2 else 0]
-				_raised(K3 + pick + ".png", Vector2(x, y - hf), y + 0.5, Rect2((c % 2) * 32, 56 - hf, 32, hf))
+				var pick: String = nwall[posmod(c * 7 + r * 3, nwall.size())]
+				# not every brick is perfect: each 32 px column loses 0-3 px off its cap (uneven top edge), some faces
+				# get a chipped / cracked / patched / grimy brick from Will's wall decals
+				var jit := float([0, 2, 0, 4, 1, 0, 5, 2, 0, 3][posmod(c * 37 + r * 11, 10)]) if hf >= 40.0 else 0.0
+				_raised(K3 + pick + ".png", Vector2(x, y - hf + jit), y + 0.5, Rect2((c % 2) * 32, 56 - hf + jit, 32, hf - jit))
+				var h2 := posmod(c * 53 + r * 29, 17)
+				if h2 < 7 and hf >= 40.0:
+					var wdn: String = ["wd_05", "wd_06", "wd_08", "wd_11", "wd_06", "wd_05", "wd_10"][h2]
+					var wds := _sprite(K3 + wdn + ".png", Vector2(x + float(posmod(c * 7, 9)), y - hf + 14.0 + float(posmod(r * 5, 13))), -18)
+					wds.light_mask = LightEngine.RAISED_MASK
 				# outer corner: the side cap turns into the face's cap as one L strip, flush with the face top
 				if not open(c - 1, r):
-					_raised(K3 + "swall_mid.png", Vector2(x - 16, y - hf), y + 0.5, Rect2(0, 0, 16, hf))
+					_raised(K3 + "swall_mid.png", Vector2(x - 16, y - hf + 1.0), y + 0.5, Rect2(0, 1, 16, hf - 1.0))
 				if not open(c + 1, r):
-					_raised(K3 + "swall_mid.png", Vector2(x + CW, y - hf), y + 0.5, Rect2(0, 0, 16, hf))
+					_raised(K3 + "swall_mid.png", Vector2(x + CW, y - hf + 2.0), y + 0.5, Rect2(0, 2, 16, hf - 2.0))
 			# south cut-away cap
 			if not open(c, r + 1):
 				var piece := "cut_mid"
@@ -305,13 +313,6 @@ func _nface_run(c: int, r: int) -> Vector3:
 			gap += 1
 		if not (gap >= 3 or r - gap <= 0):
 			hf = minf(hf, clampf(gap * CD - 16.0, 12.0, 56.0))
-	# 1-2 cell steps: a short run that sits one row above a neighbouring run (the traced footprint jogs) takes that
-	# run's cap line, so the cap reads as one level L-shaped strip instead of a stepped silhouette
-	if c1 - c0 + 1 <= 2:
-		for side: int in [c0 - 1, c1 + 1]:
-			if open(side, r + 1) and not open(side, r) and hf >= 56.0:
-				hf = 56.0 - CD
-				break
 	var v := Vector3(c0, c1 - c0 + 1, hf)
 	for cc in range(c0, c1 + 1):
 		_run_cache[Vector2i(cc, r)] = v

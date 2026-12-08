@@ -62,6 +62,142 @@
    "regen": 4.0,
    "radius": 92,
    "share": 0.6
+  },
+  "bristle": {
+   "label": "Bristle Tank",
+   "cost": 16,
+   "hp": 130,
+   "range": 34,
+   "damage": 4,
+   "cooldown": 0.9,
+   "shot_speed": 900,
+   "taunt": 60,
+   "thorns": 2
+  },
+  "shield": {
+   "label": "Shield Tank",
+   "cost": 16,
+   "hp": 190,
+   "range": 30,
+   "damage": 2,
+   "cooldown": 1.0,
+   "shot_speed": 900,
+   "taunt": 110
+  },
+  "anchor": {
+   "label": "Anchor Tank",
+   "cost": 16,
+   "hp": 150,
+   "range": 32,
+   "damage": 3,
+   "cooldown": 1.0,
+   "shot_speed": 900,
+   "taunt": 80
+  },
+  "fan_needle": {
+   "label": "Fan Needle",
+   "cost": 18,
+   "hp": 40,
+   "range": 115,
+   "damage": 4,
+   "cooldown": 0.42,
+   "shot_speed": 280
+  },
+  "sap_lobber": {
+   "label": "Sap Lobber",
+   "cost": 18,
+   "hp": 38,
+   "range": 150,
+   "damage": 8,
+   "cooldown": 1.3,
+   "shot_speed": 220
+  },
+  "piercing_burr": {
+   "label": "Piercing Burr",
+   "cost": 18,
+   "hp": 42,
+   "range": 130,
+   "damage": 10,
+   "cooldown": 1.05,
+   "shot_speed": 320
+  },
+  "mender": {
+   "label": "Mender Bloom",
+   "cost": 12,
+   "hp": 45,
+   "heal": 6,
+   "heal_every": 3.0,
+   "heal_radius": 120
+  },
+  "wide_maw": {
+   "label": "Wide Maw",
+   "cost": 12,
+   "hp": 80,
+   "eat_every": 4.0,
+   "eat_radius": 80,
+   "yield": 0.8
+  },
+  "suncabbage": {
+   "label": "Suncabbage",
+   "cost": 14,
+   "hp": 45,
+   "sun_rate": 0.25
+  },
+  "lantern": {
+   "label": "Lantern Tower",
+   "cost": 26,
+   "hp": 70,
+   "light": 150,
+   "creep": 120,
+   "sun_drain": 0.05
+  },
+  "lantern_greater": {
+   "label": "Greater Lantern",
+   "cost": 40,
+   "hp": 110,
+   "light": 230,
+   "creep": 170,
+   "sun_drain": 0.1
+  },
+  "bloom_needle": {
+   "label": "Needle Bloom",
+   "cost": 18,
+   "hp": 50,
+   "aura": 120,
+   "buff": "damage",
+   "amount": 0.25
+  },
+  "bloom_thorn": {
+   "label": "Thorn Bloom",
+   "cost": 18,
+   "hp": 50,
+   "aura": 120,
+   "buff": "cooldown",
+   "amount": -0.2
+  },
+  "bloom_seed": {
+   "label": "Seed Bloom",
+   "cost": 20,
+   "hp": 50,
+   "aura": 120,
+   "buff": "range",
+   "amount": 0.2
+  },
+  "bloom_bark": {
+   "label": "Bark Bloom",
+   "cost": 20,
+   "hp": 60,
+   "aura": 120,
+   "buff": "regen",
+   "amount": 2.0
+  },
+  "bloom_ant": {
+   "label": "Ant Bloom",
+   "cost": 16,
+   "hp": 50,
+   "aura": 160,
+   "buff": "ants",
+   "amount": 0.3
   }
  },
  "garrison": {
@@ -107,8 +243,8 @@
   "_note": "77.102 (Will: Albie should have its own pinwheel): Albi's stats live in plants.albi and grow through pinwheel.albi; click Albi to open it."
  },
  "waves": {
-  "lane_first": 30,
-  "lane_every": 40,
+  "lane_first": 20,
+  "lane_every": 30,
   "lane_size": 4,
   "lane_growth_per_min": 1.0,
   "lane_size_max": 12,
@@ -487,6 +623,528 @@
      }
     ]
    }
+  ],
+  "fan_needle": [
+   {
+    "id": "p_range",
+    "label": "Long Reach",
+    "icon": "up",
+    "stat": "range",
+    "op": "add",
+    "per": 3,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Range %d",
+    "description": "Shoots from further away."
+   },
+   {
+    "id": "p_barbs",
+    "label": "Barbs",
+    "icon": "needle",
+    "stat": "damage",
+    "op": "mul",
+    "per": 0.06,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Damage %.1f",
+    "description": "Each shot hits harder."
+   },
+   {
+    "id": "p_rate",
+    "label": "Quick Draw",
+    "icon": "clock",
+    "stat": "cooldown",
+    "op": "mul",
+    "per": -0.025,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Shoots every %.2f s",
+    "description": "Shoots more often."
+   },
+   {
+    "id": "p_skin",
+    "label": "Tough Skin",
+    "icon": "armor",
+    "stat": "hp",
+    "op": "add",
+    "per": 6,
+    "max": 15,
+    "cost_base": 2,
+    "fmt": "Max HP %d",
+    "description": "Takes more bites before it falls."
+   },
+   {
+    "id": "p_root",
+    "label": "Deep Roots",
+    "icon": "heal",
+    "stat": "regen",
+    "op": "add",
+    "per": 0.3,
+    "max": 10,
+    "cost_base": 3,
+    "fmt": "Heals %.1f HP/s",
+    "description": "Slowly regrows bitten flesh.",
+    "requires": [
+     {
+      "id": "p_skin",
+      "rank": 3
+     }
+    ]
+   },
+   {
+    "id": "p_eye",
+    "label": "Steady Eye",
+    "icon": "seed",
+    "stat": "crit",
+    "op": "add",
+    "per": 0.03,
+    "max": 10,
+    "cost_base": 4,
+    "fmt": "Double-hit chance %d%%",
+    "pct": true,
+    "description": "Some shots hit twice as hard.",
+    "requires": [
+     {
+      "id": "p_range",
+      "rank": 5
+     }
+    ]
+   }
+  ],
+  "sap_lobber": [
+   {
+    "id": "p_range",
+    "label": "Long Reach",
+    "icon": "up",
+    "stat": "range",
+    "op": "add",
+    "per": 3,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Range %d",
+    "description": "Shoots from further away."
+   },
+   {
+    "id": "p_barbs",
+    "label": "Barbs",
+    "icon": "needle",
+    "stat": "damage",
+    "op": "mul",
+    "per": 0.06,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Damage %.1f",
+    "description": "Each shot hits harder."
+   },
+   {
+    "id": "p_rate",
+    "label": "Quick Draw",
+    "icon": "clock",
+    "stat": "cooldown",
+    "op": "mul",
+    "per": -0.025,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Shoots every %.2f s",
+    "description": "Shoots more often."
+   },
+   {
+    "id": "p_skin",
+    "label": "Tough Skin",
+    "icon": "armor",
+    "stat": "hp",
+    "op": "add",
+    "per": 6,
+    "max": 15,
+    "cost_base": 2,
+    "fmt": "Max HP %d",
+    "description": "Takes more bites before it falls."
+   },
+   {
+    "id": "p_root",
+    "label": "Deep Roots",
+    "icon": "heal",
+    "stat": "regen",
+    "op": "add",
+    "per": 0.3,
+    "max": 10,
+    "cost_base": 3,
+    "fmt": "Heals %.1f HP/s",
+    "description": "Slowly regrows bitten flesh.",
+    "requires": [
+     {
+      "id": "p_skin",
+      "rank": 3
+     }
+    ]
+   },
+   {
+    "id": "p_eye",
+    "label": "Steady Eye",
+    "icon": "seed",
+    "stat": "crit",
+    "op": "add",
+    "per": 0.03,
+    "max": 10,
+    "cost_base": 4,
+    "fmt": "Double-hit chance %d%%",
+    "pct": true,
+    "description": "Some shots hit twice as hard.",
+    "requires": [
+     {
+      "id": "p_range",
+      "rank": 5
+     }
+    ]
+   }
+  ],
+  "piercing_burr": [
+   {
+    "id": "p_range",
+    "label": "Long Reach",
+    "icon": "up",
+    "stat": "range",
+    "op": "add",
+    "per": 3,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Range %d",
+    "description": "Shoots from further away."
+   },
+   {
+    "id": "p_barbs",
+    "label": "Barbs",
+    "icon": "needle",
+    "stat": "damage",
+    "op": "mul",
+    "per": 0.06,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Damage %.1f",
+    "description": "Each shot hits harder."
+   },
+   {
+    "id": "p_rate",
+    "label": "Quick Draw",
+    "icon": "clock",
+    "stat": "cooldown",
+    "op": "mul",
+    "per": -0.025,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Shoots every %.2f s",
+    "description": "Shoots more often."
+   },
+   {
+    "id": "p_skin",
+    "label": "Tough Skin",
+    "icon": "armor",
+    "stat": "hp",
+    "op": "add",
+    "per": 6,
+    "max": 15,
+    "cost_base": 2,
+    "fmt": "Max HP %d",
+    "description": "Takes more bites before it falls."
+   },
+   {
+    "id": "p_root",
+    "label": "Deep Roots",
+    "icon": "heal",
+    "stat": "regen",
+    "op": "add",
+    "per": 0.3,
+    "max": 10,
+    "cost_base": 3,
+    "fmt": "Heals %.1f HP/s",
+    "description": "Slowly regrows bitten flesh.",
+    "requires": [
+     {
+      "id": "p_skin",
+      "rank": 3
+     }
+    ]
+   },
+   {
+    "id": "p_eye",
+    "label": "Steady Eye",
+    "icon": "seed",
+    "stat": "crit",
+    "op": "add",
+    "per": 0.03,
+    "max": 10,
+    "cost_base": 4,
+    "fmt": "Double-hit chance %d%%",
+    "pct": true,
+    "description": "Some shots hit twice as hard.",
+    "requires": [
+     {
+      "id": "p_range",
+      "rank": 5
+     }
+    ]
+   }
+  ],
+  "bristle": [
+   {
+    "id": "p_range",
+    "label": "Long Reach",
+    "icon": "up",
+    "stat": "range",
+    "op": "add",
+    "per": 3,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Range %d",
+    "description": "Shoots from further away."
+   },
+   {
+    "id": "p_barbs",
+    "label": "Barbs",
+    "icon": "needle",
+    "stat": "damage",
+    "op": "mul",
+    "per": 0.06,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Damage %.1f",
+    "description": "Each shot hits harder."
+   },
+   {
+    "id": "p_rate",
+    "label": "Quick Draw",
+    "icon": "clock",
+    "stat": "cooldown",
+    "op": "mul",
+    "per": -0.025,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Shoots every %.2f s",
+    "description": "Shoots more often."
+   },
+   {
+    "id": "p_skin",
+    "label": "Tough Skin",
+    "icon": "armor",
+    "stat": "hp",
+    "op": "add",
+    "per": 6,
+    "max": 15,
+    "cost_base": 2,
+    "fmt": "Max HP %d",
+    "description": "Takes more bites before it falls."
+   },
+   {
+    "id": "p_root",
+    "label": "Deep Roots",
+    "icon": "heal",
+    "stat": "regen",
+    "op": "add",
+    "per": 0.3,
+    "max": 10,
+    "cost_base": 3,
+    "fmt": "Heals %.1f HP/s",
+    "description": "Slowly regrows bitten flesh.",
+    "requires": [
+     {
+      "id": "p_skin",
+      "rank": 3
+     }
+    ]
+   },
+   {
+    "id": "p_eye",
+    "label": "Steady Eye",
+    "icon": "seed",
+    "stat": "crit",
+    "op": "add",
+    "per": 0.03,
+    "max": 10,
+    "cost_base": 4,
+    "fmt": "Double-hit chance %d%%",
+    "pct": true,
+    "description": "Some shots hit twice as hard.",
+    "requires": [
+     {
+      "id": "p_range",
+      "rank": 5
+     }
+    ]
+   }
+  ],
+  "shield": [
+   {
+    "id": "p_range",
+    "label": "Long Reach",
+    "icon": "up",
+    "stat": "range",
+    "op": "add",
+    "per": 3,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Range %d",
+    "description": "Shoots from further away."
+   },
+   {
+    "id": "p_barbs",
+    "label": "Barbs",
+    "icon": "needle",
+    "stat": "damage",
+    "op": "mul",
+    "per": 0.06,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Damage %.1f",
+    "description": "Each shot hits harder."
+   },
+   {
+    "id": "p_rate",
+    "label": "Quick Draw",
+    "icon": "clock",
+    "stat": "cooldown",
+    "op": "mul",
+    "per": -0.025,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Shoots every %.2f s",
+    "description": "Shoots more often."
+   },
+   {
+    "id": "p_skin",
+    "label": "Tough Skin",
+    "icon": "armor",
+    "stat": "hp",
+    "op": "add",
+    "per": 6,
+    "max": 15,
+    "cost_base": 2,
+    "fmt": "Max HP %d",
+    "description": "Takes more bites before it falls."
+   },
+   {
+    "id": "p_root",
+    "label": "Deep Roots",
+    "icon": "heal",
+    "stat": "regen",
+    "op": "add",
+    "per": 0.3,
+    "max": 10,
+    "cost_base": 3,
+    "fmt": "Heals %.1f HP/s",
+    "description": "Slowly regrows bitten flesh.",
+    "requires": [
+     {
+      "id": "p_skin",
+      "rank": 3
+     }
+    ]
+   },
+   {
+    "id": "p_eye",
+    "label": "Steady Eye",
+    "icon": "seed",
+    "stat": "crit",
+    "op": "add",
+    "per": 0.03,
+    "max": 10,
+    "cost_base": 4,
+    "fmt": "Double-hit chance %d%%",
+    "pct": true,
+    "description": "Some shots hit twice as hard.",
+    "requires": [
+     {
+      "id": "p_range",
+      "rank": 5
+     }
+    ]
+   }
+  ],
+  "anchor": [
+   {
+    "id": "p_range",
+    "label": "Long Reach",
+    "icon": "up",
+    "stat": "range",
+    "op": "add",
+    "per": 3,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Range %d",
+    "description": "Shoots from further away."
+   },
+   {
+    "id": "p_barbs",
+    "label": "Barbs",
+    "icon": "needle",
+    "stat": "damage",
+    "op": "mul",
+    "per": 0.06,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Damage %.1f",
+    "description": "Each shot hits harder."
+   },
+   {
+    "id": "p_rate",
+    "label": "Quick Draw",
+    "icon": "clock",
+    "stat": "cooldown",
+    "op": "mul",
+    "per": -0.025,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Shoots every %.2f s",
+    "description": "Shoots more often."
+   },
+   {
+    "id": "p_skin",
+    "label": "Tough Skin",
+    "icon": "armor",
+    "stat": "hp",
+    "op": "add",
+    "per": 6,
+    "max": 15,
+    "cost_base": 2,
+    "fmt": "Max HP %d",
+    "description": "Takes more bites before it falls."
+   },
+   {
+    "id": "p_root",
+    "label": "Deep Roots",
+    "icon": "heal",
+    "stat": "regen",
+    "op": "add",
+    "per": 0.3,
+    "max": 10,
+    "cost_base": 3,
+    "fmt": "Heals %.1f HP/s",
+    "description": "Slowly regrows bitten flesh.",
+    "requires": [
+     {
+      "id": "p_skin",
+      "rank": 3
+     }
+    ]
+   },
+   {
+    "id": "p_eye",
+    "label": "Steady Eye",
+    "icon": "seed",
+    "stat": "crit",
+    "op": "add",
+    "per": 0.03,
+    "max": 10,
+    "cost_base": 4,
+    "fmt": "Double-hit chance %d%%",
+    "pct": true,
+    "description": "Some shots hit twice as hard.",
+    "requires": [
+     {
+      "id": "p_range",
+      "rank": 5
+     }
+    ]
+   }
   ]
  },
  "evolution": {
@@ -495,17 +1153,51 @@
    "needle",
    "thorn",
    "seed",
-   "nursery"
+   "fan_needle",
+   "sap_lobber",
+   "piercing_burr",
+   "bristle",
+   "shield",
+   "anchor",
+   "nursery",
+   "mender",
+   "wide_maw",
+   "suncabbage",
+   "lantern",
+   "bloom_needle",
+   "bloom_thorn",
+   "bloom_seed",
+   "bloom_bark",
+   "bloom_ant"
   ],
   "needle": [
    "thorn",
-   "seed"
+   "seed",
+   "fan_needle",
+   "sap_lobber",
+   "piercing_burr"
   ],
   "roles": {
    "needle": "Steady shooter",
    "thorn": "Fast shooter",
    "seed": "Long-range sniper",
-   "nursery": "Breeds ant workers"
+   "nursery": "Breeds ant workers",
+   "fan_needle": "Rapid spray",
+   "sap_lobber": "Heavy lobs",
+   "piercing_burr": "Hard hitter",
+   "bristle": "Thorny tank",
+   "shield": "Big tank, draws bites",
+   "anchor": "Sturdy tank",
+   "mender": "Heals plants + Albi",
+   "wide_maw": "Eats bodies for food",
+   "suncabbage": "Makes sun energy in sunbeams",
+   "lantern": "Permanent light (needs sun)",
+   "lantern_greater": "Bigger light (needs sun)",
+   "bloom_needle": "+25% damage nearby",
+   "bloom_thorn": "Faster fire nearby",
+   "bloom_seed": "+20% range nearby",
+   "bloom_bark": "Regrowth nearby",
+   "bloom_ant": "Faster ants nearby"
   },
   "refund": 0.5,
   "graft_cost": 4,
@@ -517,7 +1209,49 @@
     30
    ],
    "day_only": true
-  }
+  },
+  "thorn": [
+   "fan_needle",
+   "piercing_burr"
+  ],
+  "seed": [
+   "sap_lobber",
+   "piercing_burr"
+  ],
+  "lantern": [
+   "lantern_greater"
+  ],
+  "groups": {
+   "Fighters": [
+    "needle",
+    "thorn",
+    "seed",
+    "fan_needle",
+    "sap_lobber",
+    "piercing_burr",
+    "bristle",
+    "shield",
+    "anchor"
+   ],
+   "Helpers": [
+    "nursery",
+    "mender",
+    "wide_maw",
+    "suncabbage"
+   ],
+   "Towers": [
+    "lantern",
+    "lantern_greater"
+   ],
+   "Heartblooms": [
+    "bloom_needle",
+    "bloom_thorn",
+    "bloom_seed",
+    "bloom_bark",
+    "bloom_ant"
+   ]
+  },
+  "_note_77_123": "77.123 (Will): a Sprout (the Root Node) evolves into anything. Each step pays the cost difference; evolved plants keep the Sprout's creep, light and root road."
  },
  "feeders": {
   "_note": "77.103 (Will: Albi's bite + the 3 rootvine feeders): Albi's three rootvines (left, right, front sockets, art/rootvine_v1) reach out for bodies near him, drag them to their staging grips and Albi eats them one at a time with the close-up feed clip (food paid at the prey-clear frame). His bites play the defensive bite body clip (art/albi_defensive_bite_v1).",
@@ -611,5 +1345,37 @@
    "gap_min": 2.5,
    "gap_max": 6.0
   }
+ },
+ "plus": {
+  "_note": "77.123 carry-over onto 77.105 (Will's picks): Sprout = Root Node (PixelLab seedling stages, small light, auto surface root road with leaves), sun energy (Albi in a sunbeam + Suncabbages) powering Lantern towers, Albi's 3 ants (2 porters hand prey to the rootvines, 1 worker harvests root leaves), vents from every direction, no mob stacking.",
+  "node_light": 60,
+  "road_range": 300,
+  "road_cell": 16,
+  "leaf_every": 7.0,
+  "leaf_max": 10,
+  "leaf_food": 2,
+  "albi_sun_rate": 0.35,
+  "start_porters": 2,
+  "start_workers": 1,
+  "vent_first": 12.0,
+  "vent_every": 14.0,
+  "vent_every_min": 5.0,
+  "vent_shrink": 0.97,
+  "vent_group": [
+   2,
+   4
+  ],
+  "vent_dist": [
+   420,
+   700
+  ],
+  "vent_kinds": [
+   "rat",
+   "roach",
+   "rat",
+   "roach"
+  ],
+  "vent_cap": 45,
+  "separation": 0.55
  }
 }

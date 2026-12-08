@@ -167,8 +167,7 @@ func _click(p: Vector2) -> void:
 		return
 	if p.distance_to(heart + Vector2(0, -14)) < 28.0:   # Albi: his own pinwheel
 		sel = albi_unit
-		mode = "upgrade"
-		sel_petal = 0
+		mode = "pinwheel"
 		tool = ""
 		return
 	var best: Dictionary = {}

@@ -23,7 +23,7 @@ var LY: Dictionary = {}
 var f700: FontVariation
 var tl: Control
 var speed_i := 0
-const SPEEDS := [1.0, 2.0, 3.0]
+const SPEEDS := [1.0, 2.0, 4.0]
 var paused_live := false
 
 
@@ -40,6 +40,18 @@ func _ready() -> void:
 	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tl.draw.connect(_draw_text_layer)
 	ui.get_parent().add_child(tl)
+	match OS.get_environment("LIVE_UI"):
+		"journal":
+			food = 60
+			book_buy("sharpen_bite")
+			book_buy("sharpen_bite")
+			book_buy("long_vine")
+			_do("book:Hunt")
+			pick = "quick_jaws"
+		"albiwheel":
+			_do("albi_wheel")
+		"clicks":
+			_click_test.call_deferred()
 
 
 func _process(dt: float) -> void:
@@ -272,8 +284,173 @@ func _care(d: Dictionary) -> void:
 
 
 func _draw_ui() -> void:
+	if mode == "journal":
+		hit = []
+		_ui_journal(LW())
+		return
 	super._draw_ui()
-	# re-style the toast as a paper slip (the base drew nothing over the dock area)
+
+
+# ------------------------------------------------------------------ 77.105 Albi's pinwheel + the Upgrade Journal
+const ALBI_ACTS := [["Hunt", "Hunt", "maw"], ["Hold", "Hold", "armor"], ["Feed", "Feed", "ant"]]
+var page := "Hunt"
+var pick := ""
+var bscroll := 0
+const BROWS := 8
+
+
+func _ui_actions(W: Vector2) -> void:
+	if sel != albi_unit:
+		super._ui_actions(W)
+		return
+	ui.draw_rect(Rect2(Vector2.ZERO, W), Color(0.02, 0.04, 0.03, 0.25))
+	var c := _ring_at(sel)
+	var rr := _reg("ring")
+	ui.draw_texture_rect_region(tx["pw"], Rect2((toui(heart) - rr.size * 0.5).round(), rr.size), rr)
+	hover_act = -1
+	for i in ALBI_ACTS.size():
+		var ang: float = -PI / 2.0 + TAU * i / ALBI_ACTS.size()
+		var pc: Vector2 = c + Vector2(cos(ang), sin(ang)) * PETAL_R
+		var hr := Rect2(pc - Vector2(24, 24), Vector2(48, 48))
+		hit.append([hr, "book:" + String(ALBI_ACTS[i][0])])
+		if hr.has_point(mouse):
+			hover_act = i
+	for i2 in ALBI_ACTS.size():
+		var ang2: float = -PI / 2.0 + TAU * i2 / ALBI_ACTS.size()
+		var at := _leaf(c, ang2, "hover" if i2 == hover_act else "normal", String(ALBI_ACTS[i2][2]), -1.0, false, i2 == hover_act, false)
+		txt(at + Vector2(cos(ang2), sin(ang2)) * 34.0 + Vector2(0, 5), String(ALBI_ACTS[i2][1]), 14, C_TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	txt(c + Vector2(0, -PETAL_R - 60), "Albie  ·  %d/%d HP" % [ceili(hp), int(P["albi"]["hp"])], 17, C_TEXT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_round_btn(c + Vector2(PETAL_R + 64.0, 0), "close", "close")
+	if hover_act >= 0:
+		var n := 0
+		for id: String in book_ids(String(ALBI_ACTS[hover_act][0])):
+			n += book().rank(id)
+		var ang3: float = -PI / 2.0 + TAU * hover_act / ALBI_ACTS.size()
+		_tip(c + Vector2(cos(ang3), sin(ang3)) * (PETAL_R + 110.0), [[String(ALBI_ACTS[hover_act][1]) + " upgrades", 17, C_TEXT, true],
+			["%d tracks  ·  %d ranks bought" % [book_ids(String(ALBI_ACTS[hover_act][0])).size(), n], 14, C_DIM, false], ["Opens the Upgrade Journal", 14, C_GOLD, true]])
+
+
+func _bk(nr: Array) -> Rect2:
+	var W := LW()
+	return Rect2(Vector2(nr[0], nr[1]) * 2.0 + Vector2((W.x - 960.0) * 0.5, (W.y - 540.0) * 0.5), Vector2(nr[2], nr[3]) * 2.0)
+
+
+func _ui_journal(W: Vector2) -> void:
+	ui.draw_rect(Rect2(Vector2.ZERO, W), Color(0.02, 0.03, 0.02, 0.6))
+	var plate: Texture2D = tx.get("book")
+	if plate == null:
+		plate = load("res://albi_field_notebook/art/Field_Notebook_Plate_480.png")
+		tx["book"] = plate
+	ui.draw_texture_rect(plate, _bk([0, 0, 480, 270]), false)
+	hit.append([_bk([40, 26, 400, 222]), "ui"])
+	var ids: Array = book_ids(page)
+	if pick == "" or not ids.has(pick):
+		pick = String(ids[0])
+	# tabs
+	ftxt_r(_bk([71, 29, 68, 19]), "UPGRADES", 12, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var ev_ok := _exists(sel) and sel != albi_unit
+	ftxt_r(_bk([145, 29, 66, 19]), "EVOLVE", 12, F_INK if ev_ok else F_INK_SOFT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	hit.append([_bk([145, 29, 66, 19]), "btab:evolve"])
+	ftxt_r(_bk([391, 39, 25, 14]), "ESC", 10, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	hit.append([_bk([388, 34, 31, 20]), "bclose"])
+	# left page: Albie, the three pages, the tracks
+	ftxt_r(_bk([89, 63, 118, 19]), "ALBIE", 16)
+	for i in 3:
+		var nm: String = ["Hunt", "Hold", "Feed"][i]
+		var r := _bk([57 + i * 58, 91, 55, 13])
+		var on := nm == page
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("8fae5c") if on else Color("e3cc9c")
+		sb.border_color = Color("6b5232")
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(4)
+		ui.draw_style_box(sb, r)
+		ftxt_r(r, nm.to_upper(), 11, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+		hit.append([r, "bpage:" + nm])
+	bscroll = clampi(bscroll, 0, maxi(0, ids.size() - BROWS))
+	for k in mini(BROWS, ids.size() - bscroll):
+		var id: String = ids[k + bscroll]
+		var r2 := _bk([57, 108 + k * 16, 173, 15])
+		var st := book_state(id)
+		var t2: Dictionary = book().tile(id)
+		if id == pick:
+			ui.draw_rect(r2, Color(0.55, 0.68, 0.36, 0.45))
+		elif r2.has_point(mouse):
+			ui.draw_rect(r2, Color(0.55, 0.68, 0.36, 0.2))
+		var col := F_INK
+		match String(st["kind"]):
+			"locked", "pending":
+				col = Color("8c8270")
+			"unaffordable":
+				col = F_RED
+			"owned":
+				col = Color("86591a")
+		ftxt_r(Rect2(r2.position + Vector2(6, 0), Vector2(r2.size.x * 0.68, r2.size.y)), String(t2.get("label", id)), 12, col)
+		var mx := int(book().upg[id]["max"])
+		var rk := "%d/%d" % [book().rank(id), mx]
+		if st["kind"] == "pending":
+			rk = "soon"
+		elif st["kind"] == "locked":
+			rk = "locked"
+		ftxt_r(Rect2(r2.position + Vector2(r2.size.x * 0.68, 0), Vector2(r2.size.x * 0.3, r2.size.y)), rk, 11, col, true, HORIZONTAL_ALIGNMENT_RIGHT)
+		hit.append([r2, "bpick:" + id])
+	if ids.size() > BROWS:
+		ftxt_r(_bk([57, 236, 173, 10]), "scroll for more  (%d-%d of %d)" % [bscroll + 1, mini(ids.size(), bscroll + BROWS), ids.size()], 9, F_INK_SOFT, false, HORIZONTAL_ALIGNMENT_CENTER)
+	# right page: the picked track
+	var tp: Dictionary = book().tile(pick)
+	ftxt_r(_bk([279, 63, 115, 19]), String(tp.get("label", pick)).to_upper(), 15)
+	var st2 := book_state(pick)
+	var y := 93
+	for line: String in _wrap_ink(String(tp.get("description", "")), 12, 167 * 2):
+		ftxt_r(_bk([253, y, 167, 11]), line, 12, F_INK, false)
+		y += 12
+	y += 4
+	var mx2 := int(book().upg[pick]["max"])
+	ftxt_r(_bk([253, y, 167, 12]), "RANK %d / %d" % [book().rank(pick), mx2], 12, Color("86591a"))
+	y += 15
+	if st2["kind"] != "pending":
+		var nowt: String = book().effect_text(pick)
+		var nxt: String = book().effect_text(pick, book().rank(pick) + 1) if book().rank(pick) < mx2 else ""
+		ftxt_r(_bk([253, y, 167, 12]), nowt + ("  →  " + nxt if nxt != "" else ""), 12, F_INK, true)
+		y += 15
+	if String(st2["why"]) != "":
+		for line2: String in _wrap_ink(String(st2["why"]), 11, 167 * 2):
+			ftxt_r(_bk([253, y, 167, 11]), line2, 11, F_RED if st2["kind"] in ["locked", "unaffordable"] else F_INK_SOFT, false)
+			y += 12
+	var br := _bk([255, 193, 163, 32])
+	var ok: bool = st2["kind"] == "ok"
+	var sb2 := StyleBoxFlat.new()
+	sb2.bg_color = (Color("9fbe6d") if br.has_point(mouse) else Color("8dab5d")) if ok else Color("d9c39a")
+	sb2.border_color = Color("4d6b2a") if ok else Color("8a6a3f")
+	sb2.set_border_width_all(3)
+	sb2.set_corner_radius_all(6)
+	ui.draw_style_box(sb2, br.grow(-2))
+	var lab := "BUY  ·  %d FOOD" % book().upgrade_cost(pick)
+	match String(st2["kind"]):
+		"owned":
+			lab = "MAXED"
+		"locked":
+			lab = "LOCKED"
+		"pending":
+			lab = "COMING SOON"
+	ftxt_r(br, lab, 15, F_INK if ok else F_INK_SOFT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	hit.append([br, "bbuy" if ok else "ui"])
+	ftxt_r(_bk([253, 228, 167, 10]), "FOOD  %d" % food, 11, Color("86591a"), true, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+func _wrap_ink(s0: String, size: int, w: float) -> Array:
+	var out: Array = []
+	var line := ""
+	for word: String in s0.split(" "):
+		var tryl := word if line == "" else line + " " + word
+		if fs.get_string_size(tryl, HORIZONTAL_ALIGNMENT_LEFT, -1, size * int(US)).x > w * US * 0.98 and line != "":
+			out.append(line)
+			line = word
+		else:
+			line = tryl
+	if line != "":
+		out.append(line)
+	return out
 
 
 # ------------------------------------------------------------------ actions + keys
@@ -291,26 +468,71 @@ func _do(a: String) -> void:
 		"albi_wheel":
 			cam_target = heart + Vector2(0, -12)
 			sel = albi_unit
-			mode = "upgrade"
-			sel_petal = 0
+			mode = "pinwheel"
+		"bclose":
+			mode = "combat"
+			if sel == albi_unit:
+				sel = {}
+		"bbuy":
+			var why := book_buy(pick)
+			_say(why if why != "" else "%s rank %d" % [String(book().tile(pick)["label"]), book().rank(pick)])
+		"btab:evolve":
+			if _exists(sel) and sel != albi_unit:
+				super._do("act:evolve")
+			else:
+				_say("Click a plant first to evolve it")
+		"dock:upgrade" when not _exists(sel) or sel == albi_unit:
+			_do("book:" + page)
 		"dock:evolve", "dock:upgrade":
 			if not _exists(sel):
 				_say("Click a plant first, then %s" % ("Evolve" if a == "dock:evolve" else "Upgrades"))
 				return
 			super._do("act:" + a.substr(5))
 		_:
-			super._do(a)
+			if a.begins_with("book:"):
+				page = a.substr(5)
+				mode = "journal"
+				bscroll = 0
+				pick = ""
+			elif a.begins_with("bpage:"):
+				page = a.substr(6)
+				bscroll = 0
+				pick = ""
+			elif a.begins_with("bpick:"):
+				pick = a.substr(6)
+			else:
+				super._do(a)
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	if mode == "journal":
+		if e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
+			var bi := (e as InputEventMouseButton).button_index
+			if bi == MOUSE_BUTTON_WHEEL_UP or bi == MOUSE_BUTTON_WHEEL_DOWN:
+				bscroll += -1 if bi == MOUSE_BUTTON_WHEEL_UP else 1
+				return
+		if e is InputEventKey and e.pressed and (e as InputEventKey).keycode == KEY_ESCAPE:
+			_do("bclose")
+			return
+		if e is InputEventMouse:
+			mouse = (e as InputEventMouse).position / US
+		if e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			var act := _hit_at(mouse)
+			if not (e as InputEventMouseButton).pressed and act != "":
+				_do(act)
+			return
+		if e is InputEventKey:
+			pass
+		else:
+			return
 	if e is InputEventKey and e.pressed and not e.echo and not over and not won:
 		match e.keycode:
 			KEY_E:
 				_do("dock:evolve")
 				return
 			KEY_U:
-				if not _exists(sel):
-					_do("albi_wheel")
+				if mode == "journal":
+					_do("bclose")
 				else:
 					_do("dock:upgrade")
 				return
@@ -331,3 +553,25 @@ func _unhandled_input(e: InputEvent) -> void:
 				_do("pause")
 				return
 	super._unhandled_input(e)
+
+
+## LIVE_UI=clicks: real mouse events on the pause and speed buttons and the journal (prints what happened).
+func _click_test() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var vs := get_viewport().get_visible_rect().size
+	for step: Array in [["speed", slot("speed").get_center()], ["speed", slot("speed").get_center()],
+			["pause", slot("speed").get_center() - Vector2(slot("speed").size.x + 7, 0)],
+			["pause", slot("speed").get_center() - Vector2(slot("speed").size.x + 7, 0)],
+			["upgrades", slot("upgrades").get_center()]]:
+		for down: bool in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = down
+			ev.position = (step[1] as Vector2) * US * (Vector2(get_window().size) / vs)
+			ev.global_position = ev.position
+			Input.parse_input_event(ev)
+			await get_tree().process_frame
+			await get_tree().process_frame
+		print("ev at window %s  " % [(step[1] as Vector2) * US * (Vector2(get_window().size) / vs)])
+		print("click %s -> time_scale %.1f paused %s mode %s (viewport %s)" % [step[0], Engine.time_scale, paused_live, mode, vs])

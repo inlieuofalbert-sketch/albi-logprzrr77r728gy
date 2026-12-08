@@ -270,14 +270,79 @@ func petal_state(d: Dictionary, id: String) -> Dictionary:
 	return out
 
 
-## Albi's pinwheel ranks -> the numbers the map scene reads (P["albi"]) and the heart's creep.
+## 77.105 Albi's original upgrades (the test game's Field Notebook tracks). The test game's own sim is the ledger
+## (labels, ranks, prices, locks, effect text); its values are applied to the live map here.
+var ledger: RtSimForms
+var J: Dictionary = {}          # live values from the journal: dmg, cool, hp, regen, block, thorns, first, crit, crit_x,
+								# aggro, vines, vine_reach, drag, quick_chew, digest, lure, spawn, spore, yield
+
+
+func book() -> RtSimForms:
+	if ledger == null:
+		ledger = RtSimForms.new({}, 1, {})
+	ledger.food = float(food)
+	return ledger
+
+
+func book_ids(lst: String) -> Array:
+	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rt_upgrade_groups_v8.json"))
+	return g["lists"][lst]
+
+
+func book_state(id: String) -> Dictionary:
+	var lg := book()
+	var st: Dictionary = lg.buy_state(id)
+	var nl: Dictionary = L["journal"]["not_live"]
+	if nl.has(id) and String(nl[id]) != "" and st["kind"] != "pending":
+		st = {"kind": "pending", "why": String(nl[id])}
+	return st
+
+
+func book_buy(id: String) -> String:
+	var st := book_state(id)
+	if st["kind"] != "ok":
+		return String(st["why"])
+	var lg := book()
+	var why: String = lg.buy_upgrade(id)
+	if why == "":
+		food = int(floor(lg.food))
+		_apply_albi()
+	return why
+
+
+func _sv(id: String) -> float:
+	var lg := book()
+	return float(lg.sheet(id, lg.rank(id)))
+
+
+func _ratio(id: String) -> float:
+	var v0 := float(book().sheet(id, 0))
+	return _sv(id) / v0 if absf(v0) > 0.0001 else 1.0
+
+
 func _apply_albi() -> void:
+	var JB: Dictionary = L["journal"]
+	var hs := float(JB["hp_scale"])
+	var lg := book()
 	var old := float(P["albi"]["hp"])
-	P["albi"]["hp"] = pstat(albi_unit, "hp")
-	P["albi"]["creep_regen"] = pstat(albi_unit, "regen")
-	P["albi"]["bite_reach"] = pstat(albi_unit, "reach")
-	P["albi"]["kill_food_share"] = pstat(albi_unit, "share")
-	L["albi"]["bite_damage"] = pstat(albi_unit, "damage")
+	J = {"dmg": float(L["plants"]["albi"]["damage"]) * _ratio("sharpen_bite"),
+		"cool": float(JB["base"]["bite_cooldown"]) * _ratio("quick_jaws"),
+		"hp": float(L["plants"]["albi"]["hp"]) * _ratio("deep_core"),
+		"regen": float(L["plants"]["albi"]["regen"]) + _sv("seal_wounds") * hs,
+		"block": _sv("thicken_rind") * hs, "thorns": _sv("bristle_rind") * hs, "first": _sv("tough_petals") * hs,
+		"crit": _sv("serrated_teeth") / (100.0 if _sv("serrated_teeth") > 1.0 else 1.0), "crit_x": _sv("crushing_bite"),
+		"aggro": _sv("heart_scent"), "vines": clampi(int(_sv("vine_capacity")), 1, 3),
+		"vine_reach": float(L["feeders"]["vine_reach"]) * _ratio("long_vine"),
+		"drag": float(L["feeders"]["drag_speed"]) * _ratio("quick_pull"),
+		"quick_chew": lg.rank("quick_chew") > 0, "digest": _sv("digestion_speed"),
+		"lure": _ratio("attractor"), "spawn": _ratio("spawn_rate"),
+		"spore": _sv("spore_attractor") / (100.0 if _sv("spore_attractor") > 3.0 else 1.0),
+		"yield": _sv("feeder_roots") / (100.0 if _sv("feeder_roots") > 3.0 else 1.0)}
+	P["albi"]["hp"] = J["hp"]
+	P["albi"]["creep_regen"] = J["regen"]
+	P["albi"]["bite_cooldown"] = J["cool"]
+	P["albi"]["kill_food_share"] = float(L["plants"]["albi"]["share"])
+	L["albi"]["bite_damage"] = J["dmg"]
 	if hp > 0.0:
 		hp += float(P["albi"]["hp"]) - old
 	albi_unit["max_hp"] = P["albi"]["hp"]
@@ -493,8 +558,9 @@ func _alive(tg: Dictionary) -> bool:
 func _plant_targets_near(p: Vector2, r: float) -> Dictionary:
 	var best: Dictionary = {}
 	var bd := r
-	if hp > 0.0 and heart.distance_to(p) < bd + 20.0:
-		bd = heart.distance_to(p) - 20.0
+	var pull := float(J.get("aggro", 1.0)) * float(L["journal"]["aggro_px_per_rating"]) if not J.is_empty() else 25.0
+	if hp > 0.0 and heart.distance_to(p) < bd + pull:
+		bd = heart.distance_to(p) - pull
 		best = {"type": "albi", "ref": {}}
 	for s: Dictionary in sprouts:
 		var d := (s["holder"] as Node2D).position.distance_to(p)
@@ -682,7 +748,7 @@ func _tick_mobs(dt: float) -> void:
 		if m["think"] <= 0.0:
 			m["think"] = 0.3
 			if st == "guard":
-				var tg := _plant_targets_near(p, float(m["aggro"]))
+				var tg := _plant_targets_near(p, float(m["aggro"]) * float(J.get("lure", 1.0)))
 				if not tg.is_empty():
 					m["tg"] = tg
 					m["state"] = "hunt"
@@ -745,6 +811,13 @@ func _tick_mobs(dt: float) -> void:
 			elif m["cd"] <= 0.0:
 				m["cd"] = m["cool"]
 				var dmg := float(m["dmg"]) * _fz(m, "frenzy_damage") * (float(LA["war_damage_mult"]) if tg4["type"] == "mob" else 1.0)
+				if tg4["type"] == "albi":
+					if not m.get("hit_albi", false):
+						m["hit_albi"] = true
+						dmg -= float(J.get("first", 0.0))
+					dmg = maxf(0.5, dmg - float(J.get("block", 0.0)))
+					if float(J.get("thorns", 0.0)) > 0.0:
+						_damage({"type": "mob", "ref": m}, float(J["thorns"]))
 				_damage(tg4, dmg)
 				if tg4["type"] == "sprout" or tg4["type"] == "def":
 					var th := pstat(tg4["ref"], "thorns")
@@ -978,7 +1051,7 @@ func _boss_ai(dt: float) -> void:
 ## Neutral mobs: unconquered rooms slowly refill their garrison (one mob per tick, up to the starting size).
 func _neutral(dt: float) -> void:
 	neutral_t += dt
-	if neutral_t < float(L["neutral"]["respawn_every"]):
+	if neutral_t < float(L["neutral"]["respawn_every"]) * float(J.get("spawn", 1.0)):
 		return
 	neutral_t = 0.0
 	var cands: Array = []
@@ -995,7 +1068,12 @@ func _neutral(dt: float) -> void:
 			cands.append(room)
 	if cands.is_empty():
 		return
-	var room: Dictionary = cands[rnd.randi() % cands.size()]
+	var extra: int = 1 if rnd.randf() < float(J.get("spore", 1.0)) - 1.0 else 0
+	for k in 1 + extra:
+		_neutral_one(cands[rnd.randi() % cands.size()])
+
+
+func _neutral_one(room: Dictionary) -> void:
 	var sp: Dictionary = room["spawns"][rnd.randi() % room["spawns"].size()]
 	var m := _make_mob(String(sp["kind"]), Vector2(sp["pos"][0], sp["pos"][1]), int(room["tier"]), int(room["id"]), room["bbox"])
 	m["state"] = "guard"
@@ -1182,11 +1260,11 @@ func _albi_bite(dt: float) -> void:
 	if best.is_empty():
 		return
 	bite_cd = float(P["albi"]["bite_cooldown"])
-	best["hp"] -= float(L["albi"]["bite_damage"])
+	var crit: bool = rnd.randf() < float(J.get("crit", 0.0))
+	best["hp"] -= float(L["albi"]["bite_damage"]) * (float(J.get("crit_x", 1.5)) if crit else 1.0)
 	best["flash"] = 0.12
 	_blood_hit((best["holder"] as Node2D).position + Vector2(0, -8))
-	if eat.is_empty():
-		albi.flip_h = (best["holder"] as Node2D).position.x < heart.x
+	albi.flip_h = false   # Albi never turns or shifts: his art is anchored off-centre, a flip would jump him sideways
 	bite_f = 0.0   # the defensive bite body clip (24 frames at 60 fps)
 	if best["hp"] <= 0.0:
 		_kill_mob(best)
@@ -1423,6 +1501,7 @@ var feed_tex: Dictionary = {}
 var feeders: Dictionary = {}      # side -> {meal, state: idle|reach|drag|staged, len, stem: Line2D}
 var eat: Dictionary = {}          # {side, kind, f (frame, 60 fps), phase: feed|chew|gulp|settle, paid}
 var bite_f := -1.0
+var digest_left := 0.0
 var lay: Dictionary = {}          # rear / prey / front / mouth sprites under Albi
 
 
@@ -1474,15 +1553,21 @@ func _tick_feeders(dt: float) -> void:
 		_feed_setup()
 	var FD: Dictionary = L["feeders"]
 	# 1. free vines reach for the nearest unclaimed body in range
-	for sd: String in SOCKETS:
+	digest_left = maxf(0.0, digest_left - dt)
+	var active := int(J.get("vines", 1))
+	for si in SOCKETS.size():
+		var sd: String = SOCKETS[si]
 		var fv: Dictionary = feeders[sd]
 		var sock := _nat(RVM["socket_native"][sd])
+		if si >= active and fv["state"] == "idle":
+			(fv["stem"] as Line2D).visible = false
+			continue
 		var stem: Line2D = fv["stem"]
 		match String(fv["state"]):
 			"idle":
 				stem.visible = false
 				var best: Dictionary = {}
-				var bd := float(FD["vine_reach"])
+				var bd := float(J.get("vine_reach", FD["vine_reach"]))
 				for m: Dictionary in meals:
 					if m["claimed"] or not (m["holder"] as Node2D).visible:
 						continue
@@ -1506,7 +1591,7 @@ func _tick_feeders(dt: float) -> void:
 				var mh: Node2D = fv["meal"]["holder"]
 				var grip := _nat(RVM["staged_grip_native"][sd])
 				var to := grip - mh.position
-				var stepl := float(FD["drag_speed"]) * dt
+				var stepl := float(J.get("drag", FD["drag_speed"])) * dt
 				if to.length() <= stepl:
 					mh.position = grip
 					mh.visible = false
@@ -1517,7 +1602,7 @@ func _tick_feeders(dt: float) -> void:
 					_stem(stem, sock, mh.position)
 			"staged":
 				stem.visible = false
-				if eat.is_empty():
+				if eat.is_empty() and digest_left <= 0.0:
 					eat = {"side": sd, "kind": String(fv["meal"].get("kind", "rat")), "f": 0.0, "phase": "feed", "paid": false}
 	# 2. Albi eats one staged body at a time; waiting ones hold the staged pose (route frames 0-28 are identical)
 	for sd2: String in SOCKETS:
@@ -1595,7 +1680,7 @@ func _draw_albi_layers(dt: float) -> void:
 					var fv: Dictionary = feeders[eat["side"]]
 					var meal: Dictionary = fv["meal"]
 					if meals.has(meal):
-						food += int(meal["food"])
+						food += int(round(float(meal["food"]) * float(J.get("yield", 1.0))))
 						meals.erase(meal)
 					stats["vine_meals"] = int(stats.get("vine_meals", 0)) + 1
 					_blood_hit(_nat(RVM["mouth_native"]))
@@ -1606,8 +1691,9 @@ func _draw_albi_layers(dt: float) -> void:
 					eat["phase"] = "chew"
 					eat["f"] = 0.0
 			"chew":
-				var n_ch: int = int(ph[L["feeders"]["chew"]])
-				albi.texture = feed_tex[L["feeders"]["chew"]]
+				var ck: String = "quick_chew" if J.get("quick_chew", false) else String(L["feeders"]["chew"])
+				var n_ch: int = int(ph[ck])
+				albi.texture = feed_tex[ck]
 				albi.region_rect = _cell(mini(f, n_ch - 1), cellb)
 				if f >= n_ch:
 					eat["phase"] = "gulp"
@@ -1623,6 +1709,7 @@ func _draw_albi_layers(dt: float) -> void:
 						eat["f"] = 0.0
 					else:
 						eat = {}
+						digest_left = float(J.get("digest", 0.0))
 		return
 	if bite_f >= 0.0:
 		albi.texture = feed_tex["bite"]

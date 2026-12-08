@@ -187,7 +187,7 @@ func _ground() -> void:
 	ground_mat.set_shader_parameter("use_grid", true)
 	ground_mat.set_shader_parameter("cell", Vector2(CW, CD))
 	ground_mat.set_shader_parameter("grid_size", Vector2(cols, rows))
-	ground_mat.set_shader_parameter("fringe", 0.07)
+	ground_mat.set_shader_parameter("fringe", 0.0)   # 77.77: crisp zone edges, no speckle at the wall feet
 	g.material = ground_mat
 	add_child(g)
 
@@ -226,18 +226,18 @@ func _walls_and_banks() -> void:
 				continue
 			var x := c * CW
 			var y := r * CD
-			# north face: as tall as the gap above allows (full 56 px when there is room)
+			# north face (77.77 corner rules): one height per run so the cap line stays level; 1-cell steps are the
+			# exposed end of a north-south run -> just its cap plus a short south-facing brick face (no tall chunk)
 			if not open(c, r - 1):
-				var gap := 0
-				while gap < 4 and r - 1 - gap >= 0 and not open(c, r - 1 - gap):
-					gap += 1
-				var hf := 56.0 if gap >= 3 or r - gap <= 0 else clampf(gap * CD - 16.0, 8.0, 56.0)
-				var pick: String = nwall[posmod(c * 7 + r * 3, nwall.size())]
-				_raised(K3 + pick + ".png", Vector2(x, y - hf), y, Rect2((c % 2) * 32, 56 - hf, 32, hf))
+				var run: Vector3 = _nface_run(c, r)      # x = run start col, y = run length, z = run face height
+				var hf: float = run.z
+				var pick: String = nwall[posmod(c * 7 + r * 3, nwall.size()) if run.y > 2 else 0]
+				_raised(K3 + pick + ".png", Vector2(x, y - hf), y + 0.5, Rect2((c % 2) * 32, 56 - hf, 32, hf))
+				# outer corner: the side cap turns into the face's cap as one L strip, flush with the face top
 				if not open(c - 1, r):
-					_raised(K3 + "swall_mid.png", Vector2(x - 16, y - hf), y, Rect2(0, 0, 16, hf))
+					_raised(K3 + "swall_mid.png", Vector2(x - 16, y - hf), y + 0.5, Rect2(0, 0, 16, hf))
 				if not open(c + 1, r):
-					_raised(K3 + "swall_mid.png", Vector2(x + CW, y - hf), y, Rect2(0, 0, 16, hf))
+					_raised(K3 + "swall_mid.png", Vector2(x + CW, y - hf), y + 0.5, Rect2(0, 0, 16, hf))
 			# south cut-away cap
 			if not open(c, r + 1):
 				var piece := "cut_mid"
@@ -277,6 +277,45 @@ func _walls_and_banks() -> void:
 					eng.add_ao(Rect2(x + CW - 6, y, 6, CD), "left", 0.4)
 				if not open(c, r - 1):
 					eng.add_ao(Rect2(x, y, CW, 10), "down", 0.5)
+				if not open(c - 1, r):
+					eng.add_ao(Rect2(x, y, 7, CD), "right", 0.4)
+				if not open(c + 1, r):
+					eng.add_ao(Rect2(x + CW - 7, y, 7, CD), "left", 0.4)
+
+
+## The north-face run through (c, r): every open cell in row r with void above, contiguous. Its face height is the
+## smallest the run allows (gap to the next open area above), so the whole run shares one level cap line.
+var _run_cache: Dictionary = {}
+
+
+func _nface_run(c: int, r: int) -> Vector3:
+	var key := Vector2i(c, r)
+	if _run_cache.has(key):
+		return _run_cache[key]
+	var c0 := c
+	while open(c0 - 1, r) and not open(c0 - 1, r - 1):
+		c0 -= 1
+	var c1 := c
+	while open(c1 + 1, r) and not open(c1 + 1, r - 1):
+		c1 += 1
+	var hf := 56.0
+	for cc in range(c0, c1 + 1):
+		var gap := 0
+		while gap < 4 and r - 1 - gap >= 0 and not open(cc, r - 1 - gap):
+			gap += 1
+		if not (gap >= 3 or r - gap <= 0):
+			hf = minf(hf, clampf(gap * CD - 16.0, 12.0, 56.0))
+	# 1-2 cell steps: a short run that sits one row above a neighbouring run (the traced footprint jogs) takes that
+	# run's cap line, so the cap reads as one level L-shaped strip instead of a stepped silhouette
+	if c1 - c0 + 1 <= 2:
+		for side: int in [c0 - 1, c1 + 1]:
+			if open(side, r + 1) and not open(side, r) and hf >= 56.0:
+				hf = 56.0 - CD
+				break
+	var v := Vector3(c0, c1 - c0 + 1, hf)
+	for cc in range(c0, c1 + 1):
+		_run_cache[Vector2i(cc, r)] = v
+	return v
 
 
 func _gates_and_bridges() -> void:

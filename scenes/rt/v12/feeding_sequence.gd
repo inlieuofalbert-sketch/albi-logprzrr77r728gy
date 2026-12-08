@@ -14,8 +14,8 @@ extends Node
 ##   reactions     - cheek-puff chew, side-eye, seconds peek, Crunch! / Seconds? pop-ups from sim "react" events
 ## Keys: Space pause, C cut the root link (test), R restart, F fast-forward x4. MEALS_SHOTS=<dir> saves frames.
 
-const NW := 480
-const NH := 270
+var NW := 480   # 77.114: variable so the big-map host can zoom (the arena scenes keep 480 x 270)
+var NH := 270
 const RV := "res://art/rootvine_v1/"
 const MF := "res://art/meal_flow_v1/"
 const ENV := "res://art/env_b1f_v6/floors/b1/"
@@ -53,7 +53,8 @@ func _ready() -> void:
 		end_t = float(OS.get_environment("MEALS_END"))
 	# exact 2x: the 480 x 270 native viewport drawn at integer scale, never stretched
 	get_tree().root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-	get_window().size = Vector2i(NW * 2, NH * 2)
+	if not OS.has_feature("web"):   # on the web the page sizes the canvas (forcing 960x540 left it in a corner)
+		get_window().size = Vector2i(NW * 2, NH * 2)
 	vp = SubViewport.new()
 	vp.size = Vector2i(NW, NH)
 	vp.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST

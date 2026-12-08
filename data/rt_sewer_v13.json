@@ -1,4 +1,28 @@
 {
  "_note": "77.112 big-map values (Will 2026-12-08: 'albi has a much bigger aoe of sight and can rank it up to eventually cover most of the center'). Albi's fog vision radius in native px: base, then the Albi's Sight track (Albie > Hunt) adds per rank up to max ranks; at max it covers most of the central hub. Costs grow per rank.",
- "albi_sight": {"base": 220, "per_rank": 22, "max": 25, "cost_base": 4, "cost_growth": 1.1}
+ "albi_sight": {
+  "base": 220,
+  "per_rank": 22,
+  "max": 25,
+  "cost_base": 4,
+  "cost_growth": 1.1
+ },
+ "albi_move": {
+  "_note": "77.114 (Will): Albi moves by grafting himself, but it costs a lot; positioning him in direct sunlight is part of the game. Price = cost_base x cost_growth^(moves made).",
+  "cost_base": 60,
+  "cost_growth": 1.5
+ },
+ "light": {
+  "_note": "77.114 (Will): explored ground that is lit (his Lantern Trees / Root Nodes, map lanterns, torches and glowing fungi, grate light, or a glowing enemy) counts as seen. Long-range units (range >= long_range_native) need the target seen, lit and in line of sight. Light reveals invisible enemies (Lantern system) and adds accuracy_bonus to hit chance. Plants standing in light regenerate plant_regen HP/s and their own upgrades cost (1 - upgrade_discount).",
+  "plant_regen": 0.25,
+  "upgrade_discount": 0.2,
+  "accuracy_bonus": 0.15,
+  "long_range_native": 110,
+  "lantern_roach_light_native": 30
+ },
+ "big_form": {
+  "_note": "77.115 (Will): Albi can transform into his bigger form (the Split Maw: all three vines, faster chewing, sweeps) whenever he likes, and revert to plain Albi to save Morsels, because the transformation raises upkeep. start_cost once per transform, then upkeep_per_s Morsels while transformed; he reverts on his own when Morsels run out.",
+  "start_cost": 15,
+  "upkeep_per_s": 0.6
+ }
 }

@@ -38,6 +38,9 @@ func _ready() -> void:
 	_setup_map_fog()
 	if OS.get_environment("SEWER_DEMO") == "1":
 		_demo()
+	if OS.get_environment("SEWER_MAW") == "1":
+		sim.food = max(sim.food, 80.0)
+		sim.start_mukbang()
 	if OS.get_environment("SEWER_PAN") != "":
 		var pp := OS.get_environment("SEWER_PAN").split(",")
 		cam += Vector2(float(pp[0]), float(pp[1]))
@@ -208,6 +211,29 @@ func _fog_holes() -> void:
 		var r: float = clampf(float(lt.texture.get_width()) * lt.texture_scale * 0.22, 10.0, 70.0)
 		var p: Vector2 = lt.global_position
 		hs.append(Vector4(p.x, p.y, r, r * 0.8))
+	# 77.115 the sim's light map: skylights + every lamp/torch (Albi has sight wherever there is light)
+	var ml: Array = []
+	for h: Vector4 in hs:
+		ml.append([Vector2(h.x, h.y), h.z])
+	ss.map_lights = ml
+	static_holes = hs.duplicate()
+	_push_holes()
+
+
+var static_holes: Array = []
+var _holes_t := 0.0
+
+
+## Static lights + live ones (Root Node glow = its creep reach, lantern roaches, lantern trees).
+func _push_holes() -> void:
+	var ss := sim as RtSimSewer
+	var hs: Array = static_holes.duplicate()
+	var n_static: int = ss.map_lights.size()
+	var live: Array = ss.light_sources()
+	for i in range(n_static, live.size()):
+		var c: Vector2 = live[i][0]
+		var r: float = float(live[i][1])
+		hs.append(Vector4(c.x, c.y, r, r * 0.766))
 	hs = hs.slice(0, 192)
 	var m := fog_spr.material as ShaderMaterial
 	m.set_shader_parameter("holes", hs)
@@ -221,6 +247,10 @@ func _update_fog() -> void:
 	if ss == null or fog_spr == null or not ss.fog_on:
 		return
 	vp.move_child(fog_spr, vp.get_child_count() - 1)
+	_holes_t += DT
+	if _holes_t >= 0.25 and not static_holes.is_empty():
+		_holes_t = 0.0
+		_push_holes()
 	if not ss.fog_dirty:
 		return
 	ss.fog_dirty = false
@@ -277,7 +307,12 @@ func N(sp: Vector2) -> Vector2:
 
 
 func _process(d: float) -> void:
+	_fit_view()
+	fast = false
 	super._process(d)
+	if not paused:
+		for i in SPEEDS[speed_i] - 1:
+			_tick()
 	_pan()
 	vp.canvas_transform = Transform2D(0.0, (-cam).round())
 	if bd != null:
@@ -305,6 +340,64 @@ func _pan() -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
+	# touch pinch (two fingers) zooms
+	if e is InputEventScreenTouch:
+		var st := e as InputEventScreenTouch
+		if st.pressed:
+			touches[st.index] = st.position
+		else:
+			touches.erase(st.index)
+		pinch0 = 0.0
+	if e is InputEventScreenDrag:
+		var sd := e as InputEventScreenDrag
+		touches[sd.index] = sd.position
+		if touches.size() >= 2:
+			var ps: Array = touches.values()
+			var dist: float = (ps[0] as Vector2).distance_to(ps[1])
+			if pinch0 <= 0.0:
+				pinch0 = dist
+			elif dist > pinch0 * 1.25 or dist < pinch0 * 0.8:
+				_zoom(1 if dist > pinch0 else -1, ((ps[0] as Vector2) + (ps[1] as Vector2)) * 0.5)
+				pinch0 = dist
+			dragged = true
+			return
+	if e is InputEventMagnifyGesture:
+		var mg := e as InputEventMagnifyGesture
+		if absf(mg.factor - 1.0) > 0.08:
+			_zoom(1 if mg.factor > 1.0 else -1, mg.position)
+		return
+	if e is InputEventMouseButton and mode == "combat":
+		var mw := e as InputEventMouseButton
+		if mw.pressed and (mw.button_index == MOUSE_BUTTON_WHEEL_UP or mw.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+			_zoom(1 if mw.button_index == MOUSE_BUTTON_WHEEL_UP else -1, mw.position)
+			return
+	# left button: a drag on the map pans; a click (no drag) acts on release
+	if e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var lb := e as InputEventMouseButton
+		if lb.pressed:
+			press_left = true
+			dragged = false
+			press_pos = lb.position
+			mouse = lb.position
+			get_viewport().set_input_as_handled()
+			return
+		press_left = false
+		if not dragged and touches.size() < 2:
+			click(lb.position)
+		dragged = false
+		get_viewport().set_input_as_handled()
+		return
+	if e is InputEventMouseMotion and press_left:
+		var mm := e as InputEventMouseMotion
+		if dragged or mm.position.distance_to(press_pos) > 8.0:
+			if not dragged:
+				_draw_hits_only()
+				for h in hit:
+					if (h[0] as Rect2).has_point(press_pos) and String(h[1]) != "":
+						return   # the press began on the UI: no panning
+			dragged = true
+			cam -= mm.relative / view.scale.x
+			return
 	if e is InputEventMouseButton:
 		var mb := e as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_MIDDLE:
@@ -324,8 +417,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_U:
 		mode = "combat" if mode == "book" else "book"
 		return
-	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_L:
-		mode = "combat" if mode == "floor" else "floor"
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_T:
+		_do("transform")
 		return
 	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_M:
 		mode = "albi"
@@ -343,9 +436,10 @@ var albi_placing := false
 
 func _ui_albi(cv: Control, W: Vector2) -> void:
 	super._ui_albi(cv, W)
+	_ui_albi_form(cv, W)
 	var ss := sim as RtSimSewer
 	var r := Rect2(Vector2(W.x - 262, 22), Vector2(250, 40))
-	button(cv, r, "Move Albi · %d" % sim.graft_price(), "albi_move", "M", albi_placing, true, "evolve")
+	button(cv, r, "Move Albi · %d" % ss.albi_move_price(), "albi_move", "M", albi_placing, true, "evolve")
 	if cv != null and albi_placing:
 		# where he may go: every sunlit grate pool on screen, plus his first spot
 		for c: Vector2 in ss.sun_spots + [ss.home_n]:
@@ -420,8 +514,10 @@ func _layout(cv: Control) -> void:
 
 func _ui_combat(cv: Control, W: Vector2) -> void:
 	super._ui_combat(cv, W)
-	button(cv, Rect2(W.x - 252, W.y - 116, 108, 36), "Upgrades", "book", "U", false, true, "up")
-	button(cv, Rect2(W.x - 138, W.y - 116, 108, 36), "Floor", "floor", "L", false, true, "shield")
+	button(cv, Rect2(W.x - 252, W.y - 116, 222, 36), "Upgrades", "book", "U", false, true, "up")
+	# 77.114 speed x1 / x2 / x4 beside the pause button
+	var sr := Rect2(W.x - 252 - 64, 18, 56, 36)
+	button(cv, sr, "x%d" % SPEEDS[speed_i], "speed", "", speed_i > 0, true)
 
 
 func _ui_book(cv: Control, W: Vector2) -> void:
@@ -568,8 +664,13 @@ func _do(a: String) -> void:
 		"book":
 			mode = "book"
 			return
-		"floor":
-			mode = "floor"
+		"speed":
+			speed_i = (speed_i + 1) % SPEEDS.size()
+			return
+		"transform":
+			var r3: String = sim.start_mukbang()
+			if r3 != "":
+				_note(r3)
 			return
 		"bbuy":
 			var why: String = sim.buy_upgrade(book_pick)
@@ -602,3 +703,97 @@ func back() -> void:
 		mode = "combat"
 		return
 	super.back()
+
+
+
+# ======================= 77.114 screen fit, zoom, drag, speed, no backup mouth =======================
+const SPEEDS := [1, 2, 4]
+var speed_i := 0
+var zoom_add := 0              # integer zoom steps relative to the screen-fit scale
+var press_pos := Vector2.ZERO
+var press_left := false
+var dragged := false
+var touches: Dictionary = {}
+var pinch0 := 0.0
+
+
+func zoom_scale() -> int:
+	var w := Vector2(get_window().size)
+	var fit: int = maxi(1, mini(int(w.x / 480.0), int(w.y / 270.0)))
+	return clampi(fit + zoom_add, 1, fit + 4)
+
+
+func _fit_view() -> void:
+	var w := Vector2(get_window().size)
+	var s: int = zoom_scale()
+	NW = int(ceil(w.x / s))
+	NH = int(ceil(w.y / s))
+	if vp.size != Vector2i(NW, NH):
+		vp.size = Vector2i(NW, NH)
+
+
+func _zoom(step: int, at_screen: Vector2) -> void:
+	var before := N(at_screen)
+	zoom_add += step
+	var s0 := zoom_scale()
+	zoom_add = s0 - maxi(1, mini(int(get_window().size.x / 480.0), int(get_window().size.y / 270.0)))
+	_fit_view()
+	var s: int = zoom_scale()
+	view.scale = Vector2(s, s)
+	view.size = Vector2(NW, NH)
+	view.position = ((Vector2(get_window().size) - Vector2(NW, NH) * s) / 2.0).floor()
+	cam = before - (at_screen - view.position) / float(s)
+
+
+func _draw_link(_w: Node2D) -> void:
+	pass
+
+
+func _draw_backup(_w: Node2D, _f: Dictionary) -> void:
+	pass
+
+
+
+# ======================= 77.115 Albi's Split Maw form (toggle; T or the Albi panel) =======================
+const MAW := "res://art/albi_split_maw_v4/"
+var maw: Dictionary = {}
+var maw_meta: Dictionary = {}
+var chew_meal := -1
+var chew_f := 23.0
+var chew_clip := 48
+
+
+func _draw_albi(w: Node2D, f: Dictionary) -> void:
+	if not sim.mukbang_on():
+		super._draw_albi(w, f)
+		return
+	if maw.is_empty():
+		for n in ["foundation", "inner_mouth", "lower_jaw", "upper_jaw"]:
+			maw[n] = load(MAW + "Albi_Split_Maw_v4_%s.png" % n)
+		maw_meta = JSON.parse_string(FileAccess.get_file_as_string(MAW + "animation.json"))
+	var m: Dictionary = sim.meal
+	if not m.is_empty() and String(m["phase"]) in ["local", "chew", "gulp"]:
+		if int(m["id"]) != chew_meal:
+			chew_meal = int(m["id"])
+			chew_f = 0.0
+			chew_clip = 120 if String(m.get("sock", "")) == "right" else 48
+		chew_f = minf(23.0, chew_f + DT * float(maw_meta["fps"]) * float(sim.mk()["chew_speed"]))
+	else:
+		chew_f = 23.0
+	var idx: int = chew_clip + int(chew_f)
+	var cs := Vector2(maw_meta["frame_size"][0], maw_meta["frame_size"][1])
+	var cols: int = int(maw_meta["columns"])
+	var src := Rect2(Vector2(idx % cols, idx / cols) * cs, cs)
+	var at := Vector2(240, 166) - Vector2(maw_meta["root_contact"][0], maw_meta["root_contact"][1])
+	_shadow(w, Vector2(240, 168), 60)
+	for n in ["foundation", "inner_mouth", "lower_jaw", "upper_jaw"]:
+		w.draw_texture_rect_region(maw[n], Rect2(at, cs), src)
+
+
+func _ui_albi_form(cv: Control, W: Vector2) -> void:
+	var ss := sim as RtSimSewer
+	var B: Dictionary = ss.SW["big_form"]
+	var lab := ("Revert to Albi" if sim.mukbang_on() else "Transform · %d" % int(B["start_cost"]))
+	var why := ss.big_form_why()
+	button(cv, Rect2(Vector2(W.x - 262, W.y - 116), Vector2(250, 40)), lab, "transform", "T", sim.mukbang_on(), why == "", "maw")
+	txt(cv, Vector2(W.x - 137, W.y - 64), "Split Maw upkeep %.1f Morsels/s" % float(B["upkeep_per_s"]), 13, C_DIM, false, HORIZONTAL_ALIGNMENT_CENTER, -1)

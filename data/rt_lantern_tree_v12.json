@@ -1,9 +1,9 @@
 {
  "_note": "77.95 Lantern Trees (Will 2026-12-07): successive Root Node upgrades. Every Root Node gives basic light whose strength and range scale with its AoE; the Lesser and Greater Lantern Trees add a reveal area for stealth vermin. Zero damage. PROVISIONAL, read by RtSimLantern. Native px.",
  "basic_light": {
-  "range_per_aoe": 0.7,
+  "range_per_aoe": 1.05,
   "energy_per_aoe": 0.012,
-  "_note": "light range = AoE x range_per_aoe; energy = AoE x energy_per_aoe (Will: light, strength and range all depend on AoE)"
+  "_note": "light range = AoE x range_per_aoe; energy = AoE x energy_per_aoe (Will: light, strength and range all depend on AoE) 77.115 (Will): a Root Node's light range equals its creep reach at first growth (creep_radius 260 ground = 65 native px = 62 AoE x 1.05)."
  },
  "tiers": [
   {

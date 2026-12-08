@@ -29,7 +29,6 @@ const TOWERS := ["root_node", "bloom_needle", "bloom_thorn", "bloom_seed", "bloo
 
 func _post_init() -> void:
 	_sight_setup()
-	cfg["vines"]["by_rank"] = [3.0, 3.0, 3.0]   # three feeding rootvines from the start (the B1F junction's sockets)
 
 
 func branch_unlocked(_br: String) -> bool:
@@ -150,6 +149,7 @@ func _fog_tick(f: Dictionary) -> void:
 						fog[i2] = 2
 						nv.append(i2)
 	_vis = nv
+	_fog_light(f)
 	fog_dirty = true
 
 
@@ -203,9 +203,9 @@ func why_not_move_albi(to_n: Vector2) -> String:
 		return "That's wall or water."
 	if not home and to_n.distance_to(Vector2(240, 166)) < 8.0:
 		return "Albi is already there."
-	var cost: int = graft_price()
+	var cost: int = albi_move_price()
 	if food < cost:
-		return "Needs %d Morsels." % cost
+		return "Moving Albi costs %d Morsels." % cost
 	return ""
 
 
@@ -220,7 +220,7 @@ func move_albi(to_n: Vector2) -> Vector2:
 	if d == Vector2.ZERO:
 		return Vector2.ZERO
 	_command(fl())
-	_spend(graft_price())
+	_spend(albi_move_price())
 	var g := Vector2(d.x * 4.0, d.y * 4.0 / 0.766)   # native -> ground delta
 	for f: Dictionary in floors:
 		for c: Dictionary in f["plants"]:
@@ -267,6 +267,8 @@ func step(dt: float) -> void:
 	super.step(dt)
 	if phase != "play":
 		return
+	_light_regen(dt)
+	_big_form_tick(dt)
 	var cap: float = float(cfg["feed"]["digest_time"]) * DIGEST_SCALE
 	if digest_left > cap:
 		digest_left = cap
@@ -325,3 +327,191 @@ func effect_text(id: String, at_rank: int = -1) -> String:
 		var r: int = rank(id) if at_rank < 0 else at_rank
 		return "Sight %d px" % int(sheet(id, r))
 	return super.effect_text(id, at_rank)
+
+
+
+# ======================= 77.114 (Will): one vine from under Albi, no backup mouth, light =======================
+func albi_move_price() -> int:
+	var A: Dictionary = SW["albi_move"]
+	return int(ceil(float(A["cost_base"]) * pow(float(A["cost_growth"]), albi_moves)))
+
+
+## Albi starts with one rootvine and it grows from under him (the front socket); more vines pick the best socket.
+func best_route(f: Dictionary, b: Dictionary) -> Dictionary:
+	if vine_capacity() <= 1 and force_socket == "":
+		force_socket = "front"
+		var r: Dictionary = super.best_route(f, b)
+		force_socket = ""
+		return r
+	return super.best_route(f, b)
+
+
+## The arena's root link and backup mouth are not part of the big map.
+func cut_link(_why: String = "test") -> bool:
+	return false
+
+
+func _backup_tick(_f: Dictionary, _dt: float) -> void:
+	pass
+
+
+var map_lights: Array = []      # [native Vector2, radius] from the sewer map (lanterns, torches, fungi, grate pools)
+
+
+## Every light source right now: map lights, Root Nodes / Lantern Trees, glowing (lantern) enemies.
+func light_sources() -> Array:
+	var out: Array = map_lights.duplicate()
+	var f: Dictionary = fl()
+	for c: Dictionary in f["plants"]:
+		if String(c["species"]) == "root_node":
+			var Lc: Dictionary = light_of(c)
+			if float(Lc["range"]) > 1.0:
+				out.append([anchor_n(c), maxf(float(Lc["range"]), float(Lc["reveal"]))])
+	var lr: float = float(SW["light"]["lantern_roach_light_native"])
+	for e: Dictionary in f["enemies"]:
+		if bool(e.get("lantern", false)):
+			out.append([native_of(e["pos"]), lr])
+	return out
+
+
+func lit(n: Vector2) -> bool:
+	for s: Array in light_sources():
+		var d: Vector2 = n - (s[0] as Vector2)
+		if Vector2(d.x, d.y / 0.766).length() <= float(s[1]):
+			return true
+	return false
+
+
+## Explored ground that is lit counts as seen (Albi's sight reaches wherever there is light).
+func _fog_light(_f: Dictionary) -> void:
+	var sp: int = fog_px
+	for s: Array in light_sources():
+		var p: Vector2 = (s[0] as Vector2) - fog_origin
+		var r: float = float(s[1])
+		var x0: int = maxi(0, int((p.x - r) / sp))
+		var x1: int = mini(fog_size.x - 1, int((p.x + r) / sp))
+		var y0: int = maxi(0, int((p.y - r * 0.766) / sp))
+		var y1: int = mini(fog_size.y - 1, int((p.y + r * 0.766) / sp))
+		for y in range(y0, y1 + 1):
+			for x in range(x0, x1 + 1):
+				var i2: int = y * fog_size.x + x
+				if fog[i2] != 1:
+					continue
+				var dx: float = (x + 0.5) * sp - p.x
+				var dy: float = ((y + 0.5) * sp - p.y) / 0.766
+				if dx * dx + dy * dy <= r * r:
+					fog[i2] = 2
+					_vis.append(i2)
+
+
+## Line of sight over the sewer map (walls and water block).
+func map_los(a: Vector2, b: Vector2) -> bool:
+	if not walk_n.is_valid():
+		return true
+	var steps: int = maxi(1, int(a.distance_to(b) / 6.0))
+	for i in range(1, steps):
+		if not bool(walk_n.call(a.lerp(b, float(i) / steps))):
+			return false
+	return true
+
+
+## Long-range units only shoot what is seen, lit and in line of sight.
+func _nearest_enemy(f: Dictionary, at: Vector2, reach: float, exclude: int = -1) -> Dictionary:
+	if reach < float(SW["light"]["long_range_native"]) * 4.0:
+		return super._nearest_enemy(f, at, reach, exclude)
+	var keep: Array = f["enemies"]
+	var a: Vector2 = native_of(at)
+	f["enemies"] = keep.filter(func(e: Dictionary) -> bool:
+		var n: Vector2 = native_of(e["pos"])
+		return fog_at(n) == 2 and lit(n) and map_los(a, n))
+	var e2: Dictionary = super._nearest_enemy(f, at, reach, exclude)
+	f["enemies"] = keep
+	return e2
+
+
+## Light makes attacks land more often.
+func live_hit_chance(f: Dictionary, e: Dictionary, who: Variant) -> float:
+	var h: float = super.live_hit_chance(f, e, who)
+	if lit(native_of(e["pos"])):
+		h = minf(1.0, h + float(SW["light"]["accuracy_bonus"]))
+	return h
+
+
+## Plants in light: their own upgrades cost less.
+func micro_state(c: Dictionary, id: String) -> Dictionary:
+	var st: Dictionary = super.micro_state(c, id)
+	if st.has("cost") and lit(anchor_n(c)):
+		st["cost"] = int(ceil(float(st["cost"]) * (1.0 - float(SW["light"]["upgrade_discount"]))))
+		if st.get("kind", "") == "unaffordable" and food >= float(st["cost"]):
+			st["kind"] = "ok"
+			st["why"] = ""
+	return st
+
+
+var _light_regen_t := 0.0
+
+
+## Plants in light slowly regrow.
+func _light_regen(dt: float) -> void:
+	_light_regen_t += dt
+	if _light_regen_t < 0.5:
+		return
+	var step_t := _light_regen_t
+	_light_regen_t = 0.0
+	var rg: float = float(SW["light"]["plant_regen"]) * step_t
+	for c: Dictionary in fl()["plants"]:
+		if c.has("hp") and c.has("max_hp") and float(c["hp"]) < float(c["max_hp"]) and lit(anchor_n(c)):
+			c["hp"] = minf(float(c["max_hp"]), float(c["hp"]) + rg)
+
+
+
+# ======================= 77.115 (Will): Albi's bigger form is a toggle with upkeep =======================
+var big_form := false
+var _big_debt := 0.0
+
+
+func mukbang_on() -> bool:
+	return big_form
+
+
+func big_form_why() -> String:
+	if big_form:
+		return ""
+	var B: Dictionary = SW["big_form"]
+	if food < float(B["start_cost"]):
+		return "Transforming costs %d Morsels." % int(B["start_cost"])
+	return ""
+
+
+## Transform into the Split Maw, or revert to plain Albi.
+func start_mukbang() -> String:
+	if big_form:
+		big_form = false
+		muk_log.append({"t": t, "what": "revert"})
+		events.append({"fx": "mukbang_end"})
+		say("Albi shrinks back to himself.")
+		return ""
+	var why := big_form_why()
+	if why != "":
+		return why
+	_spend(int(SW["big_form"]["start_cost"]))
+	big_form = true
+	muk_log.append({"t": t, "what": "start"})
+	events.append({"fx": "mukbang_start", "time": 0.0})
+	say("Albi opens wide: Split Maw! (upkeep %.1f Morsels/s)" % float(SW["big_form"]["upkeep_per_s"]))
+	return ""
+
+
+func _big_form_tick(dt: float) -> void:
+	if not big_form:
+		return
+	_big_debt += float(SW["big_form"]["upkeep_per_s"]) * dt
+	if _big_debt >= 1.0:
+		var n: int = int(_big_debt)
+		_big_debt -= n
+		if food < n:
+			big_form = false
+			events.append({"fx": "mukbang_end"})
+			say("Out of Morsels: Albi shrinks back to himself.")
+			return
+		food -= n

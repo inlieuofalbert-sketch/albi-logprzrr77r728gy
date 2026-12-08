@@ -938,6 +938,25 @@ func _draw_act_extra(w: Node2D) -> void:
 		var k: float = minf(1.0, age / 0.08)
 		var tip: Vector2 = from.lerp(to, k)
 		var a: float = 1.0 - maxf(0.0, age - 0.08) / 0.14
-		w.draw_line(from, tip, Color(0.22, 0.16, 0.08, a), 3.0)
-		w.draw_line(from, tip, Color(0.55, 0.42, 0.22, a), 1.5)
-		w.draw_circle(tip, 1.6, Color(0.9, 0.85, 0.6, a))
+		var sh: Color = RootNetwork.ROOT_SHADOW
+		var fc: Color = RootNetwork.ROOT_FACE
+		w.draw_line(from, tip, Color(sh.r, sh.g, sh.b, a), 3.0)
+		w.draw_line(from, tip, Color(fc.r, fc.g, fc.b, a), 1.5)
+
+
+
+# ======================= 77.116 (Will): no Claude-made art =======================
+## Albi's rootvines use the supplied root pack's look (RootNetwork paint + its leaf cells), not a look I made up.
+func _draw_vine(w: Node2D, pts: PackedVector2Array) -> void:
+	if pts.size() < 2:
+		return
+	w.draw_polyline(pts, RootNetwork.ROOT_SHADOW, 5.0)
+	w.draw_polyline(pts, RootNetwork.ROOT_SIDE, 3.0)
+	w.draw_polyline(pts, RootNetwork.ROOT_FACE, 1.6)
+	var ridge := PackedVector2Array()
+	for q: Vector2 in pts:
+		ridge.append(q + Vector2(0, -1))
+	w.draw_polyline(ridge, RootNetwork.ROOT_LIGHT, 1.0)
+	# one leaf from the pack where the vine leaves Albi
+	var dx: Vector2i = RootNetwork.DECOR_XY[0]
+	w.draw_texture_rect_region(RootNetwork.ROOT_ATLAS, Rect2(pts[0] - Vector2(12, 16), Vector2(24, 24)), Rect2(Vector2(dx) * 24.0, Vector2(24, 24)))

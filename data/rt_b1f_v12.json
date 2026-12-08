@@ -1,0 +1,61 @@
+{
+ "_note": "77.92 B1F: Albi clones + the Rat King / Roach Queen war (Will 2026-12-07). PROVISIONAL numbers, read by RtSimB1F.",
+ "clone": {
+  "_note": "A grown Sprout can become an Albi Clone: expensive (Morsels + energy), no upkeep, no plant slot. Cost x growth for every clone already on this floor. A clone bites like a smaller Albi, spreads Albi-sized creep (a fallback point or a planned push forward) and draws vermin the way Albi does.",
+  "base_food": 40,
+  "base_energy": 6,
+  "growth": 1.6,
+  "hp": 30,
+  "damage_mult": 0.7,
+  "cooldown": 1.0,
+  "reach": 110,
+  "grow_time": 5.0,
+  "creep_radius_mult": 0.8
+ },
+ "lairs": {
+  "_note": "The Rat King (east) and the Roach Queen (west) breed every mob on B1F. Their broods wander and drift toward the middle. Opposite factions that meet fight (bodies are food for Albi) unless they are raiding together, or both are already close to Albi (they team up to eat him). Every raid_every seconds there is raid_chance that both lairs send a joint raid straight at Albi.",
+  "rat_king": {
+   "label": "Rat King",
+   "faction": "rat",
+   "pos_native": [
+    454,
+    178
+   ],
+   "every": 7.0,
+   "first": 2.0,
+   "kinds": [
+    "rat",
+    "rat",
+    "big_rat"
+   ],
+   "max_alive": 5
+  },
+  "roach_queen": {
+   "label": "Roach Queen",
+   "faction": "roach",
+   "pos_native": [
+    26,
+    178
+   ],
+   "every": 6.0,
+   "first": 3.0,
+   "kinds": [
+    "roach",
+    "roach",
+    "root_roach"
+   ],
+   "max_alive": 6
+  },
+  "war_radius": 46,
+  "war_damage": 1.0,
+  "war_cooldown": 1.1,
+  "truce_radius_native": 80,
+  "raid_every": 24.0,
+  "raid_chance": 0.6,
+  "raid_size": [
+   2,
+   2
+  ],
+  "first_raid": 14.0
+ }
+}

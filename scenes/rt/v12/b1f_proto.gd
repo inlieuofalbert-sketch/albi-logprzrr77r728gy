@@ -83,6 +83,7 @@ func _ready() -> void:
 	tex["pw"] = load(PWK + "pinwheel_atlas.png")
 	tex["ivy_tl"] = load(IVY + "ivy_top_left.png")
 	tex["ivy_br"] = load(IVY + "ivy_bottom_right.png")
+	tex["rat_king"] = load("res://art/lairs_v1/rat_king_native.png")
 	J["garden"] = JSON.parse_string(FileAccess.get_file_as_string("res://art/heartbloom_garden_v1/sprites.json"))
 	for k: String in J["garden"]:
 		tex[k] = load("res://art/heartbloom_garden_v1/%s.png" % k)
@@ -101,7 +102,9 @@ func _ready() -> void:
 	ui.draw.connect(_draw_ui)
 	layer.add_child(ui)
 	if script_on:
-		if OS.get_environment("B1F_SCRIPT") == "garden":
+		if OS.get_environment("B1F_SCRIPT") == "factions":
+			_build_factions_script()
+		elif OS.get_environment("B1F_SCRIPT") == "garden":
 			_build_garden_script()
 		else:
 			_build_script()
@@ -115,6 +118,10 @@ func gsim() -> RtSimGarden:
 	return sim as RtSimGarden
 
 
+func bsim() -> RtSimB1F:
+	return sim as RtSimB1F
+
+
 func _restart() -> void:
 	super._restart()
 	sim.force_lantern = 1          # the roach that walks to the Wide Maw is a lantern roach
@@ -126,6 +133,8 @@ func _restart() -> void:
 	sim.mage_mana = 8.0
 	sim.food = 60.0
 	waves_done = {}
+	var scr: String = OS.get_environment("B1F_SCRIPT")
+	bsim().lairs_on = scr == "" or scr == "factions"
 	mode = "combat"
 	sel_id = -1
 
@@ -265,6 +274,13 @@ func _draw_glow() -> void:
 
 func _draw_plant(w: Node2D, c: Dictionary) -> void:
 	var sp: String = c["species"]
+	if sp == "albi_clone":
+		var cp: Vector2 = sim.native_of(c["pos"]).round()
+		var g2: float = clampf(float(c["grow"]), 0.0, 1.0)
+		var k2: float = 0.5 * (0.5 + 0.5 * g2)
+		_shadow(w, cp, 22.0 * g2 + 6.0)
+		w.draw_texture_rect_region(tex["rat_body"], Rect2((cp - Vector2(61, 38) * k2).round(), (Vector2(80, 56) * k2).round()), Rect2(0, 0, 80, 56), Color(0.92, 1.0, 0.92) if g2 >= 1.0 else Color(0.7, 0.85, 0.7))
+		return
 	if J.has("garden") and J["garden"].has(sp):
 		var gp: Vector2 = sim.native_of(c["pos"]).round()
 		var gm: Dictionary = J["garden"][sp]
@@ -353,7 +369,36 @@ func _draw_top(w: Node2D) -> void:
 		w.draw_string(ThemeDB.fallback_font, q.round(), m["label"] + " lost", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.55, 0.45, 1.0 - age / 3.0))
 
 
+func _draw_lairs(w: Node2D) -> void:
+	var b: RtSimB1F = bsim()
+	if b == null or not b.lairs_on:
+		return
+	for lr: Dictionary in b.lairs:
+		var p: Vector2 = sim.native_of(lr["pos"]).round()
+		var pulse: float = clampf(1.0 - float(lr["spawn_left"]) / float(lr["every"]), 0.0, 1.0)
+		_shadow(w, p, 44)
+		if String(lr["id"]) == "rat_king":
+			var fr: int = int(t * 6.0) % 8
+			w.draw_texture_rect_region(tex["rat_king"], Rect2(p - Vector2(32, 52), Vector2(64, 55)), Rect2(fr * 64, 0, 64, 55))
+		else:
+			# Roach Queen stand-in: the roach sprite at 2x with a royal tint (no Queen sheet yet)
+			var d: Dictionary = anim["vermin"]["roach"]
+			var c: int = int(d["cell"][0])
+			var fr2: int = int(t * 8.0) % int(d["actions"]["walk"]["frames"])
+			w.draw_texture_rect_region(tex["walk_roach"], Rect2(p - Vector2(d["pivot"][0], d["pivot"][1]) * 2.0, Vector2(c, c) * 2.0), Rect2(fr2 * c, 2 * c, c, c), Color(1.0, 0.72, 1.05))
+			w.draw_line(p + Vector2(-6, -27), p + Vector2(6, -27), Color("e9b25e"), 2.0)
+			for k in 3:
+				w.draw_line(p + Vector2(-5 + k * 5, -27), p + Vector2(-5 + k * 5, -31), Color("e9b25e"), 1.0)
+		# breeding pulse
+		w.draw_arc(p + Vector2(0, -2), 10.0 + 8.0 * pulse, 0, TAU, 20, Color(1, 0.8, 0.5, 0.35 * pulse), 1.0)
+
+
+func _draw_floor_extra2(w: Node2D) -> void:
+	pass
+
+
 func _draw_act_extra(w: Node2D) -> void:
+	_draw_lairs(w)
 	for b0: Dictionary in blood.duplicate():
 		var k: int = int((t - float(b0["t0"])) * float(b0["fps"]))
 		if k >= (b0["frames"] as Array).size():
@@ -395,6 +440,14 @@ func _tick() -> void:
 					if String(c5["species"]) == "needle":
 						nd1 = c5
 				log_check("%s lost (affected %d) -> a Needle's cooldown back to %.2f s" % [String(e2["label"]), int(e2["affected"]), float(sim.unit_pc(nd1)["cooldown"]) if not nd1.is_empty() else -1.0])
+		elif String(e2["fx"]) == "war_bite":
+			_blood(sim.native_of(e2["pos"]), false, randf() < 0.3)
+		elif String(e2["fx"]) == "joint_raid":
+			_note("The Rat King and the Roach Queen raid together!")
+			if script_on:
+				log_check("joint raid: %d rats + roaches head for Albi" % sim.fl()["enemies"].filter(func(e3: Dictionary) -> bool: return bool(e3.get("raid", false))).size())
+		elif String(e2["fx"]) == "clone_lost":
+			_note("An Albi Clone was eaten")
 		elif String(e2["fx"]) == "flower_lost":
 			_note("A garden flower was eaten: its draw is gone")
 			if script_on:
@@ -577,6 +630,16 @@ func _do(a: String) -> void:
 			if not c.is_empty():
 				mode = "evolve"
 				evo_pick = _default_pick(c)
+		"clone":
+			if not c.is_empty():
+				var opt: Dictionary = {}
+				for o: Dictionary in sim.evolve_options(c):
+					if String(o["id"]) == "albi_clone":
+						opt = o
+				var why2: String = sim.evolve_option(int(c["id"]), opt) if not opt.is_empty() else "No clone option."
+				_note(why2 if why2 != "" else "Albi is cloning himself here (no upkeep).")
+				if script_on:
+					log_check("clone -> %s (next clone costs %s)" % [why2 if why2 != "" else "ok", str(bsim().clone_cost())])
 		"graft":
 			_note("Graft: pick a spot on creep (same flow as the field HUD).")
 		"compost":
@@ -1248,6 +1311,10 @@ func _side_panel(cv: Control, c: Dictionary, ids: Array, r: Rect2, can_evo: bool
 			txt(cv, Vector2(r.position.x + 14, y + 140), String(st["why"]), 14, C_BAD, true)
 	if can_evo:
 		button(cv, Rect2(r.position.x + 10, r.end.y - 92, r.size.x - 20, 32), "Evolution", "evolution", "", false, true, "evolve")
+	if String(c["species"]) == "sprout" and float(c["grow"]) >= 1.0 and bsim() != null:
+		var k: Dictionary = bsim().clone_cost()
+		var why_c: String = bsim().why_not_clone(c)
+		button(cv, Rect2(r.position.x + 10, r.end.y - 130, r.size.x - 20, 32), "Clone Albi · %d + %.0f⚡" % [int(k["food"]), float(k["energy"])], "clone", "", false, why_c == "", "heal")
 	# Graft / Compost only when this unit supports them
 	var graft_ok: bool = String(c["species"]) != "bulb" and (c.get("graft", {}) as Dictionary).is_empty()
 	var comp_why: String = sim.why_not_compost(c)
@@ -1510,6 +1577,20 @@ func _build_garden_script() -> void:
 	]
 
 
+func _build_factions_script() -> void:
+	steps = [
+		[1.0, "say", "Rat King (east) and Roach Queen (west) breed the floor's vermin"],
+		[6.0, "select_species", "sprout"],
+		[7.4, "click_ui", "clone"],
+		[9.0, "key", "ESC"],
+		[10.0, "say", "Their broods drift to the middle and fight each other"],
+		[13.6, "war_report", 0],
+		[20.0, "force_raid", 0],
+		[24.0, "war_report", 0],
+		[34.0, "war_report", 0],
+	]
+
+
 func _run_script() -> void:
 	while step_i < steps.size() and t >= float(steps[step_i][0]):
 		var s: Array = steps[step_i]
@@ -1594,6 +1675,18 @@ func _step(what: String, arg: Variant) -> void:
 			var a4: String = click(cursor)
 			log_check("click on the panel -> %s, plants %d -> %d, mode %s" % [a4, n0, f["plants"].size(), mode])
 			placing = ""
+		"force_raid":
+			# test: make the next raid roll succeed now (the rule itself is the data's raid_chance)
+			var keep: float = float(bsim().BD["lairs"]["raid_chance"])
+			bsim().BD["lairs"]["raid_chance"] = 1.0
+			bsim().raid_left = 0.0
+			sim.step(0.0)
+			bsim().BD["lairs"]["raid_chance"] = keep
+		"war_report":
+			var wl: Array = bsim().war_log
+			log_check("war so far: %d broods, %d war kills (%s), %d joint raids, clones %d" % [wl.filter(func(x): return x["what"] == "brood").size(),
+					wl.filter(func(x): return x["what"] == "war_kill").size(), str(wl.filter(func(x): return x["what"] == "war_kill").map(func(x): return x["killer"] + ">" + x["victim"])),
+					wl.filter(func(x): return x["what"] == "raid").size(), bsim().clones_on(f)])
 		"hover_ui":
 			var rh: Rect2 = _ui_rect(String(arg))
 			mouse = rh.get_center()

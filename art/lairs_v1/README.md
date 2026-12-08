@@ -1,0 +1,1 @@
+77.92 lairs. `rat_king_native.png`: the existing Rat King strip (`assets/sprites/vermin/rat_king.png`, 8 poses) box-downscaled 1/3.4 to native with hard alpha and mirrored to face west (he sits on the east edge). The Roach Queen has no art yet: the game draws the existing roach 8D sprite at 2x with a royal tint as a stand-in until her sheet exists.

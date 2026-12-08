@@ -1,0 +1,7 @@
+[b1f]   6.0  select sprout -> mode plant (id 2)
+[b1f]   7.4  clone -> ok (next clone costs { "food": 64, "energy": 9.6 })
+[b1f]   7.4  click clone -> mode plant, evo_pick 0, energy spent 6.0, morsels spent 40.0
+[b1f]   9.0  key ESC -> mode combat
+[b1f]  13.6  war so far: 4 broods, 1 war kills (["roach>rat"]), 0 joint raids, clones 1
+[b1f]  24.0  war so far: 12 broods, 1 war kills (["roach>rat"]), 1 joint raids, clones 1
+[b1f]  34.0  war so far: 13 broods, 2 war kills (["roach>rat", "rat>roach"]), 1 joint raids, clones 1

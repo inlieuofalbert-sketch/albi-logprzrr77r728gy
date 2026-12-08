@@ -1,0 +1,18 @@
+[b1f]   1.2  key F -> mode feeding
+[b1f]   2.0  click unlockfruit -> mode feeding, evo_pick 0, energy spent 0.0, morsels spent 12.0
+[b1f]   3.0  slider:fund -> earmark 38, focus 0.50
+[b1f]   3.6  click lock -> mode feeding, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]   4.2  Lock on (budget 38 of 48): Root Node purchase -> 'Needs 14 Morsels.', Morsels 48 -> 48
+[b1f]   4.8  click mark -> mode feeding, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]   5.4  mark (218.0, 174.0) -> mark; marked 1
+[b1f]   6.0  click autoplant -> mode feeding, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]   6.6  click mark -> mode feeding, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]   7.2  click lock -> mode feeding, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]   8.0  slider:focus -> earmark 32, focus 0.80
+[b1f]  19.6  upkeep bills []; next: bill 4, fruit covers 0, due 4; reserve 0.0; credited ids []; log tail ["fruiting_unlocked", "fruit_planted", "picked"]
+[b1f]  20.6  upkeep bills [[4, 4, 0]]; next: bill 4, fruit covers 0, due 4; reserve 0.0; credited ids [34]; log tail ["fruiting_unlocked", "fruit_planted", "picked", "credited", "ant_upkeep"]
+[b1f]  21.0  the road will be hit during the medic's next fruit delivery
+[b1f]  27.0  road hit to 3 hp while the medic carries item 45
+[b1f]  30.0  upkeep bills [[4, 4, 0]]; next: bill 4, fruit covers 0, due 4; reserve 0.0; credited ids [34]; log tail ["picked", "interrupted", "dropped", "repaired", "picked"]
+[b1f]  34.0  direct order on a Sprout with focus 0.80 (Harvest-leaning) -> order:plant; medic job heal
+[b1f]  40.6  upkeep bills [[4, 4, 0], [4, 4, 0]]; next: bill 4, fruit covers 4, due 0; reserve 4.0; credited ids [34, 45, 57]; log tail ["credited", "direct_order", "picked", "credited", "ant_upkeep"]

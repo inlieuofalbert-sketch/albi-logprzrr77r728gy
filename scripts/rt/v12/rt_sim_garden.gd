@@ -218,7 +218,7 @@ func garden_draw() -> Dictionary:
 	var hn: Vector2 = native_of(f["heart"])
 	var seen: Dictionary = {}
 	var out: Dictionary = {"strength": 0.0, "range": 0.0, "persist": 0.0, "flowers": []}
-	var list: Array = f["plants"].filter(func(c: Dictionary) -> bool: return is_flower(String(c["species"])) and float(c["grow"]) >= 1.0)
+	var list: Array = f["plants"].filter(func(c: Dictionary) -> bool: return is_flower(String(c["species"])) and G["kinds"].has(String(c["species"])) and float(c["grow"]) >= 1.0)
 	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["id"]) < int(b["id"]))
 	for c: Dictionary in list:
 		if native_of(c["pos"]).distance_to(hn) > float(G["count_radius_native"]):

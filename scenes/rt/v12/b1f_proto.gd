@@ -104,7 +104,9 @@ func _ready() -> void:
 	ui.draw.connect(_draw_ui)
 	layer.add_child(ui)
 	if script_on:
-		if OS.get_environment("B1F_SCRIPT") == "roots":
+		if OS.get_environment("B1F_SCRIPT") == "ants":
+			_build_ants_script()
+		elif OS.get_environment("B1F_SCRIPT") == "roots":
 			_build_roots_script()
 		elif OS.get_environment("B1F_SCRIPT") == "factions":
 			_build_factions_script()
@@ -128,6 +130,13 @@ func bsim() -> RtSimB1F:
 
 func rsim() -> RtSimRoots:
 	return sim as RtSimRoots
+
+
+func asim() -> RtSimAnts:
+	return sim as RtSimAnts
+
+
+var logi_mode: String = ""   # "" | "mark" | "order"
 
 
 var fog_node: RootFog
@@ -186,6 +195,8 @@ func _restart() -> void:
 	var scr: String = OS.get_environment("B1F_SCRIPT")
 	bsim().lairs_on = scr == "" or scr == "factions" or scr == "roots"
 	rsim().fog_on = scr == "" or scr == "roots"
+	if scr == "ants":
+		_setup_ants_test()
 	if vp != null:
 		_attach_roots()
 	mode = "combat"
@@ -351,6 +362,14 @@ func _draw_plant(w: Node2D, c: Dictionary) -> void:
 			w.draw_texture_rect_region(SA, Rect2(rp - Vector2(16, 24), Vector2(24, 24)), Rect2(0, 24, 24, 24))
 			w.draw_texture_rect_region(SA, Rect2(rp - Vector2(6, 22), Vector2(24, 24)), Rect2(24, 24, 24, 24))
 		return
+	if sp == "flower_fruit":
+		var fp: Vector2 = sim.native_of(c["pos"]).round()
+		var fm2: Dictionary = J["garden"]["flower_puffs"]
+		var gk: float = 0.5 + 0.5 * clampf(float(c["grow"]), 0.0, 1.0)
+		var fsz: Vector2 = Vector2(fm2["size"][0], fm2["size"][1]) * gk
+		_shadow(w, fp, fsz.x * 0.8)
+		w.draw_texture_rect(tex["flower_puffs"], Rect2((fp - Vector2(fm2["pivot"][0], fm2["pivot"][1]) * gk).round(), fsz.round()), false, Color(1.0, 0.85, 0.75))
+		return
 	if sp == "bloom_ant":
 		var ap: Vector2 = sim.native_of(c["pos"]).round()
 		if not tex.has("ant_bloom"):
@@ -488,8 +507,49 @@ func _draw_floor_extra2(w: Node2D) -> void:
 	pass
 
 
+func _draw_logistics(w: Node2D) -> void:
+	var a: RtSimAnts = asim()
+	if a == null:
+		return
+	var SA: Texture2D = a.rn.SURFACE_ATLAS
+	var LR: Dictionary = {"leaf_ivy_lobed": Rect2(0, 24, 24, 24), "leaf_heart": Rect2(24, 24, 24, 24), "leaf_oak": Rect2(48, 24, 24, 24), "leaf_willow": Rect2(72, 24, 24, 24)}
+	for it: Dictionary in a.items:
+		if not String(it["state"]) in ["ripe", "dropped", "carried"] or not seen(it["pos"]):
+			continue
+		var p: Vector2 = (it["pos"] as Vector2).round()
+		if String(it["kind"]) == "fruit":
+			w.draw_circle(p + Vector2(0, 1), 2.6, Color(0, 0, 0, 0.5))
+			w.draw_circle(p, 2.2, Color("e2702f"))
+			w.draw_rect(Rect2(p + Vector2(-1, -1), Vector2(1, 1)), Color("ffd08a"))
+			w.draw_rect(Rect2(p + Vector2(0, -3), Vector2(1, 1)), Color("4f7a2a"))
+		else:
+			w.draw_texture_rect_region(SA, Rect2(p - Vector2(6, 7), Vector2(12, 12)), LR.get(String(it["type"]), Rect2(0, 24, 24, 24)))
+		if String(it["state"]) == "dropped":
+			w.draw_arc(p, 4.0, 0, TAU, 10, Color(1, 0.85, 0.4, 0.6 + 0.4 * sin(t * 6.0)), 1.0)
+	var aw: Dictionary = J["ant_walk"]
+	for m: Dictionary in a.medics:
+		var p2: Vector2 = sim.native_of(m["pos"]).round()
+		var dn: String = String(RtSimMeals.DIRS[int(m.get("face", 0))]).to_lower()
+		var frames: Array = aw["animations"]["walk_" + dn]
+		var moving: bool = String(m["state"]) in ["go", "carry"]
+		var rr: Array = frames[int(float(m["t"]) * 10.0) % frames.size()] if moving else frames[0]
+		w.draw_texture_rect_region(tex["ant_walk"], Rect2(p2 - Vector2(8, 10), Vector2(16, 16)), Rect2(rr[0], rr[1], rr[2], rr[3]), Color(1.25, 1.2, 1.15))
+		# medic mark: a tiny white cross on a red dot
+		w.draw_rect(Rect2(p2 + Vector2(-1, -10), Vector2(3, 3)), Color("c83b3b"))
+		w.draw_rect(Rect2(p2 + Vector2(0, -10), Vector2(1, 3)), Color.WHITE)
+		w.draw_rect(Rect2(p2 + Vector2(-1, -9), Vector2(3, 1)), Color.WHITE)
+		if String(m["state"]) == "work":
+			var a0: float = 0.5 + 0.5 * sin(t * 10.0)
+			w.draw_circle(p2 + Vector2(0, -14), 1.5, Color(0.6, 1.0, 0.7, a0))
+	for n: Vector2 in a.designated:
+		w.draw_arc(n, 5.0, 0, TAU, 12, Color(0.95, 0.75, 0.35, 0.8), 1.0)
+		w.draw_line(n + Vector2(-2, 0), n + Vector2(2, 0), Color(0.95, 0.75, 0.35), 1.0)
+		w.draw_line(n + Vector2(0, -2), n + Vector2(0, 2), Color(0.95, 0.75, 0.35), 1.0)
+
+
 func _draw_act_extra(w: Node2D) -> void:
 	_draw_lairs(w)
+	_draw_logistics(w)
 	for b0: Dictionary in blood.duplicate():
 		var k: int = int((t - float(b0["t0"])) * float(b0["fps"]))
 		if k >= (b0["frames"] as Array).size():
@@ -549,6 +609,13 @@ func _tick() -> void:
 	# the rootvine's grip on the prey (close-up frame 26) draws blood at the grip
 	if not sim.meal.is_empty() and String(sim.meal["phase"]) == "local" and int(sim.meal["tick"]) == 26:
 		_blood(sim.stage_native(String(sim.meal["sock"])) + Vector2(0, -2), false, true)
+	if script_on and dmg_on_carry and asim() != null and not asim().medics.is_empty() and String(asim().medics[0]["state"]) == "carry":
+		dmg_on_carry = false
+		var a9: RtSimAnts = asim()
+		var rid9: StringName = a9.roads.keys()[0]
+		a9.damage_road(rid9, float(a9.RD["roads"]["hp"]) * 0.7, "rat")
+		log_check("road hit to %.0f hp while the medic carries item %d" % [float(a9.roads[rid9]["hp"]), int(a9.medics[0]["carry"])])
+		_note("The root road is hit during the delivery!")
 	if script_on:
 		_run_script()
 		for a: Dictionary in sim.ants:
@@ -644,9 +711,44 @@ func click(at: Vector2) -> String:
 			mode = "combat"
 			sel_id = -1
 			return "outside"
-		"evolve", "feeding":
+		"feeding":
+			if asim() != null and logi_mode != "":
+				return _logi_click(N(at))
+			return "blocked"
+		"evolve":
 			return "blocked"
 	return _map_click(N(at))
+
+
+func _logi_click(n: Vector2) -> String:
+	var a: RtSimAnts = asim()
+	if logi_mode == "mark":
+		if not a.near_live_road(n):
+			_note("Mark spots beside a live root road")
+			return "mark:refused"
+		a.designate(n.round())
+		_note("Spot marked for a Fruit Flower (%d marked)" % a.designated.size())
+		return "mark"
+	# order: nearest item, then plant, then road
+	for it: Dictionary in a.items:
+		if String(it["state"]) in ["ripe", "dropped"] and (it["pos"] as Vector2).distance_to(n) < 8.0:
+			var w0: String = a.order("item", int(it["id"]))
+			_note(w0 if w0 != "" else "A medic will fetch that %s" % String(it["kind"]))
+			logi_mode = ""
+			return "order:item"
+	for c: Dictionary in sim.fl()["plants"]:
+		if (a.anchor_n(c) + Vector2(0, -6)).distance_to(n) < 12.0:
+			var w1: String = a.order("plant", int(c["id"]))
+			_note(w1 if w1 != "" else "A medic will tend the %s" % _label(String(c["species"])))
+			logi_mode = ""
+			return "order:plant"
+	for id: StringName in a.roads:
+		if a.rn.on_exposed(id, n, 6.0):
+			var w2: String = a.order("road", String(id))
+			_note(w2 if w2 != "" else "A medic will repair that road")
+			logi_mode = ""
+			return "order:road"
+	return "order:none"
 
 
 func _map_click(n: Vector2) -> String:
@@ -753,6 +855,30 @@ func _do(a: String) -> void:
 			_evolve()
 		"ui":
 			pass
+		"lock":
+			asim().lock_on = not asim().lock_on
+		"autoplant":
+			asim().auto_plant = not asim().auto_plant
+		"mark":
+			logi_mode = "" if logi_mode == "mark" else "mark"
+		"ordermode":
+			logi_mode = "" if logi_mode == "order" else "order"
+		"unlockfruit":
+			var w0: String = asim().unlock_fruiting()
+			_note(w0 if w0 != "" else "Fruiting Gardens unlocked: Fruit Flowers can grow along root roads")
+		"leafy":
+			var w1: String = asim().buy_leafy()
+			_note(w1 if w1 != "" else "Leafy Roots rank %d: more and richer leaves" % asim().leafy_rank)
+		"slider:fund", "slider:focus":
+			var rs: Rect2 = Rect2()
+			for h: Array in hit:
+				if String(h[1]) == a:
+					rs = (h[0] as Rect2).grow(-4)
+			var fr: float = clampf((mouse.x - rs.position.x) / maxf(1.0, rs.size.x), 0.0, 1.0)
+			if a == "slider:fund":
+				asim().earmark = round(fr * asim().food)
+			else:
+				asim().medic_focus = fr
 		_:
 			if a.begins_with("pick:"):
 				placing = a.substr(5)
@@ -1013,6 +1139,8 @@ func _ui_combat(cv: Control, W: Vector2) -> void:
 
 func _picker(cv: Control, W: Vector2) -> void:
 	var items: Array = ["sprout", "root_node"] + BLOOMS + ["bloom_ant", FLOWERS[flower_i]]
+	if asim() != null and asim().fruiting:
+		items.append("flower_fruit")
 	var r := Rect2(28, W.y - 70 - 12 - 84, 6 + 76 * items.size(), 84)
 	hit.append([r, "ui"])
 	box(cv, r)
@@ -1021,12 +1149,12 @@ func _picker(cv: Control, W: Vector2) -> void:
 		var sp: String = items[i]
 		var cell := Rect2(r.position + Vector2(6 + 76 * i, 6), Vector2(70, 72))
 		hit.append([cell, "pick:" + sp])
-		var cost: int = sim.price("sprout") if sp == "sprout" else g.special_cost(sp)
-		var why: String = "" if sp == "sprout" else g.why_not_special(sp, sim.fl()["heart"] + Vector2(0, 160))
+		var cost: int = sim.price("sprout") if sp == "sprout" else (int(asim().AD["fruit"]["plant_cost"]) if sp == "flower_fruit" else g.special_cost(sp))
+		var why: String = "" if sp in ["sprout", "flower_fruit"] else g.why_not_special(sp, sim.fl()["heart"] + Vector2(0, 160))
 		var blocked: bool = why.begins_with("Only") or why.begins_with("Needs")
 		if cv != null:
 			box(cv, cell, C_PANEL_HI if cell.has_point(mouse) else C_PANEL, C_LEAF if cell.has_point(mouse) else C_RIM, 6)
-			var key: String = sp if J["garden"].has(sp) else ""
+			var key: String = sp if J["garden"].has(sp) else ("flower_puffs" if sp == "flower_fruit" else "")
 			if sp == "root_node" or sp == "bloom_ant":
 				var tx: Texture2D = rsim().rn.SURFACE_ATLAS if sp == "root_node" else load("res://art/root_surface_v1/Ant_Bloom.png")
 				var src: Rect2 = Rect2(120, 0, 24, 24) if sp == "root_node" else Rect2(0, 0, 32, 32)
@@ -1464,12 +1592,78 @@ func _ui_feeding(cv: Control, W: Vector2) -> void:
 	hit.append([lg, "ui"])
 	box(cv, lg)
 	var st: String = sim.link["state"]
-	var conn: String = {"linked": "Connected", "severing": "Severed", "cut": "Cut  ·  backup mouth eats locally", "reconnecting": "Regrowing"}[st]
+	var conn: String = {"linked": "Connected", "severing": "Severed", "cut": "Cut (backup eats)", "reconnecting": "Regrowing"}[st]
 	if cv != null:
 		cv.draw_circle(lg.position + Vector2(22, 20), 5, C_LEAF if st == "linked" else C_BAD)
 		cv.draw_circle(lg.position + Vector2(262, 20), 5, C_GOLD)
 	txt(cv, lg.position + Vector2(34, 26), "Root link: " + conn, 15, C_TEXT, true)
 	txt(cv, lg.position + Vector2(274, 26), "Ant routes  ·  Alternate digestion", 15, C_TEXT, false)
+	if asim() != null:
+		_logistics(cv, W)
+
+
+func _slider(cv: Control, r: Rect2, frac: float, action: String, left: String, right: String) -> void:
+	hit.append([r.grow(4), action])
+	if cv == null:
+		return
+	cv.draw_rect(Rect2(r.position + Vector2(0, r.size.y / 2.0 - 2), Vector2(r.size.x, 4)), Color(0.05, 0.08, 0.07))
+	cv.draw_rect(Rect2(r.position + Vector2(0, r.size.y / 2.0 - 2), Vector2(r.size.x * frac, 4)), C_LEAF)
+	cv.draw_circle(r.position + Vector2(r.size.x * frac, r.size.y / 2.0), 7, C_GOLD)
+	cv.draw_arc(r.position + Vector2(r.size.x * frac, r.size.y / 2.0), 7, 0, TAU, 16, C_EDGE, 1.5)
+	if left != "":
+		txt(cv, r.position + Vector2(0, r.size.y + 14), left, 12, C_DIM, true)
+		txt(cv, Vector2(r.end.x, r.end.y + 14), right, 12, C_DIM, true, HORIZONTAL_ALIGNMENT_RIGHT, -1)
+
+
+func _toggle(cv: Control, r: Rect2, label: String, on: bool, action: String) -> void:
+	hit.append([r, action])
+	if cv == null:
+		return
+	box(cv, r, Color("3d5a3e") if on else C_PANEL, C_GOLD if on else C_RIM, 6)
+	txt(cv, r.position + Vector2(r.size.x / 2.0, r.size.y / 2.0 + 5), label, 13, C_GOLD if on else C_TEXT, true, HORIZONTAL_ALIGNMENT_CENTER, -1)
+
+
+## Ant logistics: upkeep readout, flower funding (slider + Lock + Auto-plant + marked spots), medic focus, orders.
+func _logistics(cv: Control, W: Vector2) -> void:
+	var a: RtSimAnts = asim()
+	var r := Rect2(W.x - 300, 64, 288, 368)
+	hit.append([r, "ui"])
+	box(cv, r)
+	txt(cv, r.position + Vector2(14, 28), "Ant logistics", 20, C_TEXT, true)
+	txt(cv, Vector2(r.end.x - 14, r.position.y + 28), "%d porter%s · %d medic%s" % [a.ants.size(), "" if a.ants.size() == 1 else "s", a.medics.size(), "" if a.medics.size() == 1 else "s"], 12, C_DIM, true, HORIZONTAL_ALIGNMENT_RIGHT, -1)
+	var b: Dictionary = a.ant_bill()
+	var y: float = r.position.y + 54
+	txt(cv, Vector2(r.position.x + 14, y), "Next ant upkeep: %d · Fruit covers %d · Morsels due: %d" % [int(b["bill"]), int(floor(float(b["cover"]))), int(b["due"])], 13, C_GOLD, true, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28)
+	y += 18
+	txt(cv, Vector2(r.position.x + 14, y), "in %.0f s  ·  delivered credit %.1f  ·  ripe waiting %.1f" % [a.ant_bill_left, a.reserve, float(b["ripe"])], 12, C_DIM, false, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28)
+	y += 26
+	txt(cv, Vector2(r.position.x + 14, y), "Flower budget  %d / %d" % [int(a.earmark), floori(a.food)], 14, C_TEXT, true)
+	y += 8
+	_slider(cv, Rect2(r.position.x + 16, y, r.size.x - 32, 16), clampf(a.earmark / maxf(1.0, a.food), 0.0, 1.0), "slider:fund", "0", str(floori(a.food)))
+	y += 38
+	_toggle(cv, Rect2(r.position.x + 14, y, 80, 26), "Lock", a.lock_on, "lock")
+	_toggle(cv, Rect2(r.position.x + 102, y, 96, 26), "Auto-plant", a.auto_plant, "autoplant")
+	_toggle(cv, Rect2(r.position.x + 206, y, 68, 26), "Mark", logi_mode == "mark", "mark")
+	y += 40
+	txt(cv, Vector2(r.position.x + 14, y), "Medic focus", 14, C_TEXT, true)
+	y += 8
+	_slider(cv, Rect2(r.position.x + 16, y, r.size.x - 32, 16), a.medic_focus, "slider:focus", "Care", "Harvest")
+	y += 40
+	_toggle(cv, Rect2(r.position.x + 14, y, 128, 26), "Order a medic", logi_mode == "order", "ordermode")
+	if not a.fruiting:
+		_toggle(cv, Rect2(r.position.x + 150, y, 124, 26), "Fruiting · %d" % int(a.AD["fruit"]["unlock_cost"]), false, "unlockfruit")
+	else:
+		var costs: Array = a.AD["leaves"]["rank_costs"]
+		_toggle(cv, Rect2(r.position.x + 150, y, 124, 26), ("Leafy %d · %d" % [a.leafy_rank + 1, int(costs[a.leafy_rank])]) if a.leafy_rank < costs.size() else "Leafy max", false, "leafy")
+	y += 36
+	var hint: String = {"mark": "Click road-side spots for Fruit Flowers", "order": "Click a plant, a root road or a fruit / leaf"}.get(logi_mode, "Fruit Flowers grow along live root roads")
+	txt(cv, Vector2(r.position.x + 14, y), hint, 12, C_DIM, false, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28)
+	y += 18
+	for m: Dictionary in a.medics:
+		var j: Dictionary = m["job"]
+		var what: String = "idle" if j.is_empty() else ("%s %s" % [String(j["kind"]), "(direct)" if bool(m["direct"]) else ("(urgent)" if int(j.get("prio", 9)) <= 2 else "")])
+		txt(cv, Vector2(r.position.x + 14, y), "Medic %d: %s%s" % [int(m["id"]), what, "  · carrying" if int(m["carry"]) >= 0 else ""], 12, C_TEXT, false, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28)
+		y += 16
 
 
 ## [icon, title, subtitle, highlighted] per meal on the floor, read from the simulation.
@@ -1708,6 +1902,51 @@ func _build_roots_script() -> void:
 	]
 
 
+var dmg_on_carry: bool = false
+
+
+## B1F ant test: one porter, one medic, one vulnerable root road (Albi -> a Root Node by the nursery).
+func _setup_ants_test() -> void:
+	var a: RtSimAnts = asim()
+	var f: Dictionary = sim.fl()
+	sim.cfg["plants"]["ant_nursery"]["ants"] = 1
+	var why_n: String = a.plant_special("root_node", sim.native_to_ground(Vector2(170, 160)))
+	if why_n != "":
+		push_warning("ants test node: " + why_n)
+	f["plants"][-1]["grow"] = 1.0
+	var nest: Dictionary = {}
+	for c: Dictionary in f["plants"]:
+		if String(c["species"]) == "ant_nursery":
+			nest = c
+	while sim.ants.size() > 1:
+		sim.ants.pop_back()
+	a.add_medic(nest, Vector2(156, 196))
+	sim.food = 60.0
+
+
+func _build_ants_script() -> void:
+	steps = [
+		[0.4, "say", "One porter, one medic, one root road. Feeding Routes holds the ant logistics."],
+		[1.2, "key", "F"],
+		[2.0, "click_ui", "unlockfruit"],
+		[3.0, "slider_to", ["slider:fund", 0.8]],
+		[3.6, "click_ui", "lock"],
+		[4.2, "lock_test", 0],
+		[4.8, "click_ui", "mark"],
+		[5.4, "mark_road", 0],
+		[6.0, "click_ui", "autoplant"],
+		[6.6, "click_ui", "mark"],
+		[7.2, "click_ui", "lock"],
+		[8.0, "slider_to", ["slider:focus", 0.8]],
+		[19.6, "logi_report", 0],
+		[20.6, "logi_report", 0],
+		[21.0, "arm_damage", 0],
+		[30.0, "logi_report", 0],
+		[34.0, "order_test", 0],
+		[40.6, "logi_report", 0],
+	]
+
+
 func _build_factions_script() -> void:
 	steps = [
 		[1.0, "say", "Rat King (east) and Roach Queen (west) breed the floor's vermin"],
@@ -1813,6 +2052,44 @@ func _step(what: String, arg: Variant) -> void:
 			bsim().raid_left = 0.0
 			sim.step(0.0)
 			bsim().BD["lairs"]["raid_chance"] = keep
+		"slider_to":
+			var rs: Rect2 = _ui_rect(String(arg[0])).grow(-4)
+			cursor = Vector2(rs.position.x + rs.size.x * float(arg[1]), rs.get_center().y)
+			mouse = cursor
+			click(cursor)
+			log_check("%s -> earmark %d, focus %.2f" % [String(arg[0]), int(asim().earmark), asim().medic_focus])
+		"mark_road":
+			var a5: RtSimAnts = asim()
+			var rid5: StringName = a5.roads.keys()[0]
+			var pt: Vector2 = a5._road_point(rid5) + Vector2(-6, 10)
+			cursor = S(pt)
+			var r5: String = click(cursor)
+			log_check("mark %s -> %s; marked %d" % [str(pt), r5, a5.designated.size()])
+		"lock_test":
+			var a6: RtSimAnts = asim()
+			var f0: float = sim.food
+			var w6: String = a6.plant_special("root_node", sim.native_to_ground(Vector2(226, 214)))
+			log_check("Lock on (budget %d of %d): Root Node purchase -> '%s', Morsels %d -> %d" % [int(a6.earmark), int(f0), w6, int(f0), int(sim.food)])
+			_note("Locked: " + (w6 if w6 != "" else "bought"))
+		"arm_damage":
+			dmg_on_carry = true
+			log_check("the road will be hit during the medic's next fruit delivery")
+		"order_test":
+			var a7: RtSimAnts = asim()
+			var tgt: Dictionary = {}
+			for c7: Dictionary in f["plants"]:
+				if String(c7["species"]) == "sprout":
+					tgt = c7
+			tgt["hp"] = float(tgt["max_hp"]) * 0.8
+			logi_mode = "order"
+			cursor = S(a7.anchor_n(tgt) + Vector2(0, -6))
+			var r7: String = click(cursor)
+			log_check("direct order on a Sprout with focus %.2f (Harvest-leaning) -> %s; medic job %s" % [a7.medic_focus, r7, str(a7.medics[0]["job"].get("kind", ""))])
+		"logi_report":
+			var a8: RtSimAnts = asim()
+			var b8: Dictionary = a8.ant_bill()
+			var ups: Array = a8.logi_log.filter(func(x): return x["what"] == "ant_upkeep")
+			log_check("upkeep bills %s; next: bill %d, fruit covers %d, due %d; reserve %.1f; credited ids %s; log tail %s" % [str(ups.map(func(x): return [x["bill"], x["fruit"], x["morsels"]])), int(b8["bill"]), int(floor(float(b8["cover"]))), int(b8["due"]), a8.reserve, str(a8.credited.keys()), str(a8.logi_log.slice(-5).map(func(x): return x["what"]))])
 		"roads_report":
 			var r: RtSimRoots = rsim()
 			var rows: Array = []

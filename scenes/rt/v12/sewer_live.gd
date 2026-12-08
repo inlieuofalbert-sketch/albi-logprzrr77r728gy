@@ -34,6 +34,7 @@ var dragging := false
 var press_down := false
 var stats := {"kills": 0, "war_kills": 0, "broods": 0, "plants_lost": 0, "placed": 0, "lairs_down": 0}
 var bot_t := 0.0
+var albi_unit: Dictionary = {}   # 77.102 Albi's own pinwheel (ranks); stats applied by _apply_albi()
 var _bot_n := 0
 
 
@@ -41,7 +42,9 @@ func _ready() -> void:
 	L = JSON.parse_string(FileAccess.get_file_as_string(LIVE))
 	super._ready()
 	food = int(L["start_food"])
-	P["albi"]["kill_food_share"] = float(L["albi"]["kill_food_share"])
+	albi_unit = {"kind": "albi", "holder": albi_holder, "ranks": {}, "spent": 0, "hp": hp, "max_hp": hp}
+	_apply_albi()
+	hp = float(P["albi"]["hp"])
 	cam.zoom = Vector2.ONE * float(OS.get_environment("MAP_ZOOM") if OS.get_environment("MAP_ZOOM") != "" else L["camera"]["zoom_start"])
 	cam_target = heart + Vector2(0, -12)
 	var ce := OS.get_environment("MAP_CAM")
@@ -267,6 +270,24 @@ func petal_state(d: Dictionary, id: String) -> Dictionary:
 	return out
 
 
+## Albi's pinwheel ranks -> the numbers the map scene reads (P["albi"]) and the heart's creep.
+func _apply_albi() -> void:
+	var old := float(P["albi"]["hp"])
+	P["albi"]["hp"] = pstat(albi_unit, "hp")
+	P["albi"]["creep_regen"] = pstat(albi_unit, "regen")
+	P["albi"]["bite_reach"] = pstat(albi_unit, "reach")
+	P["albi"]["kill_food_share"] = pstat(albi_unit, "share")
+	L["albi"]["bite_damage"] = pstat(albi_unit, "damage")
+	if hp > 0.0:
+		hp += float(P["albi"]["hp"]) - old
+	albi_unit["max_hp"] = P["albi"]["hp"]
+	albi_unit["hp"] = hp
+
+
+func heart_r() -> float:
+	return pstat(albi_unit, "radius") if not albi_unit.is_empty() else 92.0
+
+
 func buy_petal(d: Dictionary, id: String) -> String:
 	var st := petal_state(d, id)
 	if st["kind"] != "ok":
@@ -275,6 +296,9 @@ func buy_petal(d: Dictionary, id: String) -> String:
 	d["spent"] = int(d.get("spent", 0)) + int(st["cost"])
 	var old_hp := pstat(d, "hp")
 	d["ranks"][id] = int(st["rank"]) + 1
+	if d["kind"] == "albi":
+		_apply_albi()
+		return ""
 	var nh := pstat(d, "hp")
 	d["max_hp"] = nh
 	d["hp"] = float(d["hp"]) + (nh - old_hp)
@@ -426,7 +450,7 @@ func compost(d: Dictionary) -> int:
 ## Creep: the heart, conquered rooms, Sprouts, and every evolved plant that kept its Sprout's creep.
 ## `skip` leaves one plant's own creep out (a graft must land on creep that stays when the plant moves).
 func _on_creep(p: Vector2, skip: Dictionary = {}) -> bool:
-	if p.distance_to(heart) < 92.0:
+	if p.distance_to(heart) < heart_r():
 		return true
 	for cv: Vector4 in conquered.values():
 		if p.distance_to(Vector2(cv.x, cv.y)) < cv.z * 0.9:
@@ -807,7 +831,10 @@ func _kill_mob(m: Dictionary) -> void:
 	stats["kills"] += 1
 	if m.has("lair"):
 		m["lair"]["alive"] = int(m["lair"]["alive"]) - 1
+	var n0 := meals.size()
 	_kill(m)   # meal for the ants + room bookkeeping (garrisons) + win check
+	if meals.size() > n0:
+		meals[-1]["kind"] = "roach" if String(m["kind"]).contains("roach") else "rat"
 
 
 # ------------------------------------------------------------------ lairs (Rat King east, Roach Queen west)
@@ -1091,10 +1118,9 @@ func _process(dt: float) -> void:
 	t += dt
 	frames += 1
 	_camera(dt)
-	var af: int = int(t / albi_anim["dur"] * albi_anim["frames"]) % int(albi_anim["frames"])
-	var ac: int = int(albi_anim["first"]) + af
-	albi.region_rect = Rect2(Vector2(ac % int(albi_anim["cols"]), ac / int(albi_anim["cols"])) * albi_anim["cell"], albi_anim["cell"])
-	var creep: Array = [Vector4(heart.x, heart.y, float(eng.rig.get("creep", {}).get("heart_radius", 92.0)), 0.0)]
+	_tick_feeders(dt)
+	var creep: Array = [Vector4(heart.x, heart.y, heart_r(), 0.0)]
+	albi_unit["hp"] = hp
 	for s: Dictionary in sprouts:
 		s["t"] += dt
 		var k: float = clampf(s["t"] / s["grow"], 0.0, 1.0)
@@ -1159,14 +1185,20 @@ func _albi_bite(dt: float) -> void:
 	best["hp"] -= float(L["albi"]["bite_damage"])
 	best["flash"] = 0.12
 	_blood_hit((best["holder"] as Node2D).position + Vector2(0, -8))
-	albi.flip_h = (best["holder"] as Node2D).position.x < heart.x
-	albi.position = ((best["holder"] as Node2D).position - heart).normalized() * 3.0
-	get_tree().create_timer(0.08).timeout.connect(func(): albi.position = Vector2.ZERO)
+	if eat.is_empty():
+		albi.flip_h = (best["holder"] as Node2D).position.x < heart.x
+	bite_f = 0.0   # the defensive bite body clip (24 frames at 60 fps)
 	if best["hp"] <= 0.0:
 		_kill_mob(best)
 
 
-func _camera(dt: float) -> void:
+var _cam_ms := 0
+
+
+func _camera(_dt: float) -> void:
+	var now := Time.get_ticks_msec()   # real time: panning works while paused or sped up
+	var dt := clampf((now - _cam_ms) / 1000.0, 0.0, 0.1) if _cam_ms > 0 else 0.016
+	_cam_ms = now
 	var v := Vector2.ZERO
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): v.x -= 1
 	if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT): v.x += 1
@@ -1381,3 +1413,222 @@ func _bot(dt: float) -> void:
 			why = place("sprout", best)
 	if why != "" and OS.get_environment("LIVE_LOG") == "1":
 		print("bot: ", kind, " ", why, " at ", best)
+
+
+# ------------------------------------------------------------------ 77.103 Albi's bite + the three rootvine feeders
+const RV := "res://art/rootvine_v1/"
+const SOCKETS := ["left", "right", "front"]
+var RVM: Dictionary = {}
+var feed_tex: Dictionary = {}
+var feeders: Dictionary = {}      # side -> {meal, state: idle|reach|drag|staged, len, stem: Line2D}
+var eat: Dictionary = {}          # {side, kind, f (frame, 60 fps), phase: feed|chew|gulp|settle, paid}
+var bite_f := -1.0
+var lay: Dictionary = {}          # rear / prey / front / mouth sprites under Albi
+
+
+func _feed_setup() -> void:
+	RVM = JSON.parse_string(FileAccess.get_file_as_string(RV + "manifest.json"))
+	for sp in ["rat", "roach"]:
+		for sd: String in SOCKETS:
+			for layer in ["rear", "prey", "front"]:
+				feed_tex["%s_%s_%s" % [sp, sd, layer]] = load(RV + "%s/%s/%s.png" % [sp, sd, layer])
+		feed_tex[sp + "_body"] = load(RV + "shared/%s_body.png" % sp)
+		feed_tex[sp + "_mouth"] = load(RV + "shared/%s_mouth.png" % sp)
+	for k in ["normal_chew", "quick_chew", "gulp", "settle"]:
+		feed_tex[k] = load(RV + "shared/%s.png" % k)
+	feed_tex["bite"] = load("res://art/albi_defensive_bite_v1/body_bite_atlas.png")
+	feed_tex["idle"] = albi.texture
+	for n in ["rear", "prey", "front", "mouth"]:
+		var s2 := Sprite2D.new()
+		s2.centered = false
+		s2.region_enabled = true
+		s2.light_mask = LightEngine.RAISED_MASK
+		s2.visible = false
+		albi_holder.add_child(s2)
+		lay[n] = s2
+	for sd2: String in SOCKETS:
+		var ln := Line2D.new()
+		ln.width = 3.0
+		ln.default_color = Color("5f7d2c")
+		ln.joint_mode = Line2D.LINE_JOINT_ROUND
+		ln.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		ln.end_cap_mode = Line2D.LINE_CAP_ROUND
+		ln.light_mask = LightEngine.RAISED_MASK
+		ln.z_index = 1
+		ys.add_child(ln)
+		feeders[sd2] = {"meal": {}, "state": "idle", "len": 0.0, "stem": ln, "queue": []}
+
+
+## Native close-up point (junction coords) -> world, through Albi's sprite (the body cell's origin = shared_origin).
+func _nat(v: Array) -> Vector2:
+	var so: Array = RVM["shared_origin_native"]
+	return albi_holder.position + albi.offset + Vector2(float(v[0]) - float(so[0]), float(v[1]) - float(so[1]))
+
+
+func _cell(f: int, cell: Vector2) -> Rect2:
+	return Rect2((f % 8) * cell.x, (f / 8) * cell.y, cell.x, cell.y)
+
+
+func _tick_feeders(dt: float) -> void:
+	if feeders.is_empty():
+		_feed_setup()
+	var FD: Dictionary = L["feeders"]
+	# 1. free vines reach for the nearest unclaimed body in range
+	for sd: String in SOCKETS:
+		var fv: Dictionary = feeders[sd]
+		var sock := _nat(RVM["socket_native"][sd])
+		var stem: Line2D = fv["stem"]
+		match String(fv["state"]):
+			"idle":
+				stem.visible = false
+				var best: Dictionary = {}
+				var bd := float(FD["vine_reach"])
+				for m: Dictionary in meals:
+					if m["claimed"] or not (m["holder"] as Node2D).visible:
+						continue
+					var dd := (m["holder"] as Node2D).position.distance_to(sock)
+					if dd < bd:
+						bd = dd
+						best = m
+				if not best.is_empty():
+					best["claimed"] = true
+					fv["meal"] = best
+					fv["state"] = "reach"
+					fv["len"] = 0.0
+			"reach":
+				var mp: Vector2 = (fv["meal"]["holder"] as Node2D).position
+				var full := sock.distance_to(mp)
+				fv["len"] = minf(full, float(fv["len"]) + float(FD["reach_speed"]) * dt)
+				_stem(stem, sock, sock.lerp(mp, float(fv["len"]) / maxf(1.0, full)))
+				if float(fv["len"]) >= full - 0.5:
+					fv["state"] = "drag"
+			"drag":
+				var mh: Node2D = fv["meal"]["holder"]
+				var grip := _nat(RVM["staged_grip_native"][sd])
+				var to := grip - mh.position
+				var stepl := float(FD["drag_speed"]) * dt
+				if to.length() <= stepl:
+					mh.position = grip
+					mh.visible = false
+					fv["state"] = "staged"
+					stem.visible = false
+				else:
+					mh.position += to.normalized() * stepl
+					_stem(stem, sock, mh.position)
+			"staged":
+				stem.visible = false
+				if eat.is_empty():
+					eat = {"side": sd, "kind": String(fv["meal"].get("kind", "rat")), "f": 0.0, "phase": "feed", "paid": false}
+	# 2. Albi eats one staged body at a time; waiting ones hold the staged pose (route frames 0-28 are identical)
+	for sd2: String in SOCKETS:
+		var fv2: Dictionary = feeders[sd2]
+		if fv2["state"] == "staged" and (eat.is_empty() or eat["side"] != sd2):
+			pass
+	_draw_albi_layers(dt)
+
+
+func _stem(ln: Line2D, a: Vector2, b: Vector2) -> void:
+	ln.visible = true
+	var mid := a.lerp(b, 0.5) + Vector2(0, 6 + a.distance_to(b) * 0.08)   # a slack curve
+	var pts := PackedVector2Array()
+	for i in 9:
+		var u := i / 8.0
+		pts.append(a.lerp(mid, u).lerp(mid.lerp(b, u), u))
+	ln.points = pts
+
+
+func _draw_albi_layers(dt: float) -> void:
+	var fps := 60.0
+	var ph: Dictionary = RVM["phase_frames"]
+	var cellb := Vector2(RVM["shared_cell"][0], RVM["shared_cell"][1])
+	var cellr := Vector2(RVM["route_cell"][0], RVM["route_cell"][1])
+	var ro: Array = RVM["route_origin_native"]
+	var so: Array = RVM["shared_origin_native"]
+	var route_off: Vector2 = albi.offset + Vector2(float(ro[0]) - float(so[0]), float(ro[1]) - float(so[1]))
+	# route layers: the side being eaten plays its clip; other staged sides hold frame 0
+	var shown_side := ""
+	var rf := 0
+	if not eat.is_empty() and eat["phase"] == "feed":
+		shown_side = eat["side"]
+		rf = mini(int(eat["f"]), int(ph["feed"]) - 1)
+	else:
+		for sd: String in SOCKETS:
+			if feeders[sd]["state"] == "staged":
+				shown_side = sd
+				rf = 0
+				break
+	var kind := "rat"
+	if shown_side != "":
+		kind = String(feeders[shown_side]["meal"].get("kind", "rat"))
+	if OS.get_environment("FEED_LOG") == "1" and frames % 10 == 0:
+		print("feed t=%.2f side=%s eat=%s states=%s" % [t, shown_side, str(eat.get("phase", "")) + str(int(eat.get("f", 0))), str(SOCKETS.map(func(x): return feeders[x]["state"]))])
+	for n in ["rear", "prey", "front"]:
+		var s: Sprite2D = lay[n]
+		s.visible = shown_side != ""
+		if s.visible:
+			s.texture = feed_tex["%s_%s_%s" % [kind, shown_side, n]]
+			s.region_rect = _cell(rf, cellr)
+			s.offset = route_off
+			if n == "prey" and not eat.is_empty() and eat["phase"] == "feed" and int(eat["f"]) >= int(ph["prey_clear"]):
+				s.visible = true   # the clip itself clears the prey after frame 55
+	# body track: bite > eating > idle
+	var mouth: Sprite2D = lay["mouth"]
+	mouth.visible = false
+	if bite_f >= 0.0:
+		bite_f += dt * fps
+		if bite_f >= 24.0:
+			bite_f = -1.0
+	if not eat.is_empty():
+		eat["f"] = float(eat["f"]) + dt * fps
+		var f := int(eat["f"])
+		match String(eat["phase"]):
+			"feed":
+				albi.flip_h = false
+				albi.texture = feed_tex[String(eat["kind"]) + "_body"]
+				albi.region_rect = _cell(mini(f, 95), cellb)
+				mouth.visible = true
+				mouth.texture = feed_tex[String(eat["kind"]) + "_mouth"]
+				mouth.region_rect = _cell(mini(f, 95), cellb)
+				mouth.offset = albi.offset
+				if f >= int(ph["prey_clear"]) and not eat["paid"]:
+					eat["paid"] = true
+					var fv: Dictionary = feeders[eat["side"]]
+					var meal: Dictionary = fv["meal"]
+					if meals.has(meal):
+						food += int(meal["food"])
+						meals.erase(meal)
+					stats["vine_meals"] = int(stats.get("vine_meals", 0)) + 1
+					_blood_hit(_nat(RVM["mouth_native"]))
+				if f >= int(ph["feed"]):
+					var fv3: Dictionary = feeders[eat["side"]]
+					fv3["state"] = "idle"
+					fv3["meal"] = {}
+					eat["phase"] = "chew"
+					eat["f"] = 0.0
+			"chew":
+				var n_ch: int = int(ph[L["feeders"]["chew"]])
+				albi.texture = feed_tex[L["feeders"]["chew"]]
+				albi.region_rect = _cell(mini(f, n_ch - 1), cellb)
+				if f >= n_ch:
+					eat["phase"] = "gulp"
+					eat["f"] = 0.0
+			"gulp", "settle":
+				var poses: int = int(ph["gulp_poses" if eat["phase"] == "gulp" else "settle_poses"])
+				var tk: int = int(ph["ticks_per_gulp_or_settle_pose"])
+				albi.texture = feed_tex[String(eat["phase"])]
+				albi.region_rect = _cell(mini(f / tk, poses - 1), cellb)
+				if f >= poses * tk:
+					if eat["phase"] == "gulp":
+						eat["phase"] = "settle"
+						eat["f"] = 0.0
+					else:
+						eat = {}
+		return
+	if bite_f >= 0.0:
+		albi.texture = feed_tex["bite"]
+		albi.region_rect = _cell(int(bite_f), cellb)
+		return
+	albi.texture = feed_tex["idle"]
+	var af: int = int(t / albi_anim["dur"] * albi_anim["frames"]) % int(albi_anim["frames"])
+	var ac: int = int(albi_anim["first"]) + af
+	albi.region_rect = Rect2(Vector2(ac % int(albi_anim["cols"]), ac / int(albi_anim["cols"])) * albi_anim["cell"], albi_anim["cell"])

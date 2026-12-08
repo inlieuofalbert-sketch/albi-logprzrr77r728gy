@@ -52,6 +52,16 @@
    "label": "Ant Nursery",
    "cost": 10,
    "hp": 45
+  },
+  "albi": {
+   "label": "Albi",
+   "cost": 0,
+   "hp": 100,
+   "damage": 14,
+   "reach": 28,
+   "regen": 4.0,
+   "radius": 92,
+   "share": 0.6
   }
  },
  "garrison": {
@@ -93,7 +103,8 @@
  },
  "albi": {
   "bite_damage": 14,
-  "kill_food_share": 0.6
+  "kill_food_share": 0.6,
+  "_note": "77.102 (Will: Albie should have its own pinwheel): Albi's stats live in plants.albi and grow through pinwheel.albi; click Albi to open it."
  },
  "waves": {
   "lane_first": 30,
@@ -476,6 +487,93 @@
      }
     ]
    }
+  ],
+  "albi": [
+   {
+    "id": "a_bite",
+    "label": "Bigger Bite",
+    "icon": "maw",
+    "stat": "damage",
+    "op": "add",
+    "per": 2,
+    "max": 20,
+    "cost_base": 5,
+    "fmt": "Bite %d",
+    "description": "Albi's bite tears harder."
+   },
+   {
+    "id": "a_reach",
+    "label": "Long Neck",
+    "icon": "up",
+    "stat": "reach",
+    "op": "add",
+    "per": 3,
+    "max": 10,
+    "cost_base": 5,
+    "fmt": "Bite reach %d",
+    "description": "Albi snaps at vermin further away."
+   },
+   {
+    "id": "a_hide",
+    "label": "Thick Hide",
+    "icon": "armor",
+    "stat": "hp",
+    "op": "add",
+    "per": 15,
+    "max": 20,
+    "cost_base": 4,
+    "fmt": "Max HP %d",
+    "description": "More bites before Albi is eaten."
+   },
+   {
+    "id": "a_mend",
+    "label": "Creep Mend",
+    "icon": "heal",
+    "stat": "regen",
+    "op": "add",
+    "per": 0.5,
+    "max": 10,
+    "cost_base": 4,
+    "fmt": "Heals %.1f HP/s on creep",
+    "description": "Albi regrows faster.",
+    "requires": [
+     {
+      "id": "a_hide",
+      "rank": 3
+     }
+    ]
+   },
+   {
+    "id": "a_heart",
+    "label": "Heart Creep",
+    "icon": "sun",
+    "stat": "radius",
+    "op": "add",
+    "per": 8,
+    "max": 10,
+    "cost_base": 6,
+    "fmt": "Heart creep %d",
+    "description": "The creep around Albi spreads further."
+   },
+   {
+    "id": "a_greed",
+    "label": "Greedy Gut",
+    "icon": "seed",
+    "stat": "share",
+    "op": "add",
+    "per": 0.04,
+    "max": 10,
+    "cost_base": 6,
+    "fmt": "Keeps %d%% of each kill",
+    "pct": true,
+    "description": "More food from every kill.",
+    "requires": [
+     {
+      "id": "a_bite",
+      "rank": 5
+     }
+    ]
+   }
   ]
  },
  "evolution": {
@@ -507,5 +605,12 @@
    ],
    "day_only": true
   }
+ },
+ "feeders": {
+  "_note": "77.103 (Will: Albi's bite + the 3 rootvine feeders): Albi's three rootvines (left, right, front sockets, art/rootvine_v1) reach out for bodies near him, drag them to their staging grips and Albi eats them one at a time with the close-up feed clip (food paid at the prey-clear frame). His bites play the defensive bite body clip (art/albi_defensive_bite_v1).",
+  "vine_reach": 130,
+  "reach_speed": 240,
+  "drag_speed": 55,
+  "chew": "normal_chew"
  }
 }

@@ -90,7 +90,7 @@ func _process(dt: float) -> void:
 
 
 func _exists(d: Dictionary) -> bool:
-	return not d.is_empty() and (sprouts.has(d) or defenders.has(d) or nurseries.has(d))
+	return not d.is_empty() and (sprouts.has(d) or defenders.has(d) or nurseries.has(d) or d == albi_unit)
 
 
 func LW() -> Vector2:
@@ -165,6 +165,12 @@ func _click(p: Vector2) -> void:
 		if why2 != "":
 			_say(why2)
 		return
+	if p.distance_to(heart + Vector2(0, -14)) < 28.0:   # Albi: his own pinwheel
+		sel = albi_unit
+		mode = "upgrade"
+		sel_petal = 0
+		tool = ""
+		return
 	var best: Dictionary = {}
 	var bd := 20.0
 	for list: Array in [sprouts, defenders, nurseries]:
@@ -174,8 +180,8 @@ func _click(p: Vector2) -> void:
 				bd = dd
 				best = d
 	if best.is_empty():
-		if mode != "combat":
-			mode = "combat"
+		mode = "combat"
+		sel = {}
 		return
 	sel = best
 	mode = "pinwheel"
@@ -195,6 +201,9 @@ func _do(a: String) -> void:
 		"back":
 			if grafting:
 				grafting = false
+			elif sel == albi_unit:
+				mode = "combat"
+				sel = {}
 			elif mode == "upgrade" or mode == "evolve":
 				mode = "pinwheel"
 			elif mode == "pinwheel":
@@ -203,6 +212,8 @@ func _do(a: String) -> void:
 				tool = ""
 		"close":
 			mode = "combat"
+			if sel == albi_unit:
+				sel = {}
 		"act:upgrade":
 			if petals_of(sel).is_empty():
 				_say("%s has no upgrades yet" % plabel(sel))
@@ -755,6 +766,17 @@ func _ui_test(v: String) -> void:
 			mouse = Vector2(-99, -99)
 		"combat":
 			tool = "sprout"
+		"feed":   # two bodies near Albi for the rootvines + one live rat for the bite
+			sel = {}
+			for k2 in [["rat", Vector2(-90, 30)], ["roach", Vector2(80, 50)]]:
+				var mm := _make_mob(String(k2[0]), heart + (k2[1] as Vector2), 1, -1, [])
+				_kill_mob(mm)
+		"albi":
+			sel = albi_unit
+			albi_unit["ranks"] = {"a_bite": 6, "a_hide": 2}
+			_apply_albi()
+			mode = "upgrade"
+			sel_petal = 0
 		"graft":
 			grafting = true
 			mode = "combat"

@@ -274,5 +274,46 @@ func _initialize() -> void:
 	check(String(s._choose_target(s.fl(), roach2).get("kind", "")) == "heart", "Cuteness 12: Albi out-pulls that plant")
 	check(s.attraction_radius() > r0 + 200.0, "Cuteness widens Albi's lure range (%.0f -> %.0f)" % [r0, s.attraction_radius()])
 	check(costs[-1] > costs[0] * 10 and s.cuteness == 12, "Cuteness has no max rank; its cost keeps growing (%s)" % str(costs))
+	# ---- 77.83 Mukbang Mode
+	s = quiet(31)
+	s.albi["hp"] = 1e9
+	s.albi["max_hp"] = 1e9
+	s.fl()["bulb_slots"] = int(s.fl()["bulb_slots"]) + 6
+	var nest: Dictionary = put(s, "ant_nursery", Vector2(205, 150))   # its creep reaches the west clump
+	put(s, "anchor", Vector2(285, 150))                                # its creep reaches the east clump
+	check(s.start_mukbang() != "", "Mukbang refused while the meter is empty")
+	var spots: Array = []
+	for cpos: Vector2 in [Vector2(176, 168), Vector2(306, 168), Vector2(240, 224)]:   # one clump at the edge of each vine's reach
+		for k in 4:
+			spots.append(cpos + Vector2((k % 2) * 14 - 7, (k / 2) * 10 - 5))
+	for k in 12:
+		var ek: Dictionary = mob(s, "rat", spots[k])
+		s._hurt(s.fl(), ek, 999.0, "test")
+	for k in 3:   # far bodies on the nursery's creep, out of vine reach: the ants' job
+		s._kill(s.fl(), mob(s, "rat", Vector2(150 + k * 6, 118)), "test")
+	run(s, 0.1)
+	check(s.muk_meter >= 0.95, "12 kills fill the Mukbang meter (%.0f%%)" % (s.muk_meter * 100.0))
+	s.muk_meter = 1.0
+	var vc0: int = s.vine_capacity()
+	check(s.start_mukbang() == "" and s.mukbang_on(), "M triggers Mukbang Mode when the meter is full")
+	check(s.vine_capacity() == 3 and vc0 < 3, "all 3 root vines work in Mukbang Mode (normally %d)" % vc0)
+	var max_flight := 0
+	var max_stack := 0
+	for i in int(14.0 / DT):
+		s.step(DT)
+		max_flight = maxi(max_flight, s.bundle_count())
+		for fe: Dictionary in s.fetches:
+			max_stack = maxi(max_stack, 1 + (fe.get("riders", []) as Array).size())
+	print("  mukbang: max bodies on the vines %d, max per vine %d, bodies left %d, sweeps %s" % [max_flight, max_stack, s.fl()["bodies"].size(), str(s.muk_log.filter(func(r): return r["what"] == "sweep").map(func(r): return r["bundle"]))])
+	check(max_stack == 3, "each vine drags up to 3 bodies at once")
+	check(max_flight >= 8, "up to 9 bodies on the three vines together (peak %d)" % max_flight)
+	run(s, 10.0)
+	run(s, 20.0)
+	check(s.fl()["bodies"].is_empty(), "every body gets eaten, the far ones after the ants bring them in")
+	check(not s.mukbang_on() and s.vine_capacity() == vc0, "the mode ends and vine capacity returns to normal")
+	var drops: Array = s.ant_log.filter(func(r): return r["what"] == "drop")
+	print("  ants: %d bred, %d bodies dropped at the vines' edge" % [s.ants.size(), drops.size()])
+	check(s.ants.size() == 3 and drops.size() >= 1, "Ant Nursery ants haul far bodies in over creep and drop them at the edge of vine reach")
+	check(s.vine_range() < 1e9, "Mukbang keeps the vines' normal reach (not map-wide)")
 	print("forms_checks: %d ok, %d failed" % [ok, bad])
 	quit(1 if bad > 0 else 0)

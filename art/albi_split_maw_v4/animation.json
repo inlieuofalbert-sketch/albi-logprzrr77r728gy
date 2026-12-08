@@ -1,0 +1,2573 @@
+{
+  "fps": 30,
+  "frame_size": [
+    160,
+    116
+  ],
+  "columns": 12,
+  "root_contact": [
+    80,
+    83
+  ],
+  "mouth_target": [
+    80,
+    51
+  ],
+  "clean_animation_cells": 144,
+  "review_frames": 144,
+  "draw_order": [
+    "foundation",
+    "inner_mouth",
+    "lower_jaw",
+    "rootvine_rear",
+    "prey",
+    "rootvine_front",
+    "upper_jaw"
+  ],
+  "clips": [
+    {
+      "name": "bite_chew_left_standard",
+      "start": 0,
+      "frames": 24
+    },
+    {
+      "name": "bite_chew_right_full",
+      "start": 24,
+      "frames": 24
+    },
+    {
+      "name": "bite_chew_left_quick",
+      "start": 48,
+      "frames": 24
+    },
+    {
+      "name": "bite_chew_right_standard",
+      "start": 72,
+      "frames": 24
+    },
+    {
+      "name": "bite_chew_left_full",
+      "start": 96,
+      "frames": 24
+    },
+    {
+      "name": "bite_chew_right_quick",
+      "start": 120,
+      "frames": 24
+    }
+  ],
+  "relative_pose_cues": {
+    "open_max": 9,
+    "latch": 13,
+    "swallow_alignment": 14,
+    "rip_follow_through": 16,
+    "first_chew_reopen": 18,
+    "second_chew_contact": 20,
+    "ready": 23
+  },
+  "rootvine_reference": {
+    "asset": "Albi_Rootvine_Feed_Handoff_v1.zip",
+    "source_fps": 60,
+    "art_clear_frame": 55,
+    "route_alignment_preview": [
+      16,
+      15
+    ]
+  },
+  "preview_swallow_cues": [
+    14,
+    38,
+    62,
+    86,
+    110,
+    134
+  ],
+  "preview_track_observations": [
+    {
+      "frame": 0,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          5,
+          76
+        ]
+      ],
+      "mouth_cell": 0
+    },
+    {
+      "frame": 1,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          5,
+          78
+        ]
+      ],
+      "mouth_cell": 1
+    },
+    {
+      "frame": 2,
+      "source_clips": [
+        [
+          0,
+          31
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          5,
+          80
+        ]
+      ],
+      "mouth_cell": 2
+    },
+    {
+      "frame": 3,
+      "source_clips": [
+        [
+          0,
+          33
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          5,
+          82
+        ]
+      ],
+      "mouth_cell": 3
+    },
+    {
+      "frame": 4,
+      "source_clips": [
+        [
+          0,
+          35
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          5,
+          84
+        ]
+      ],
+      "mouth_cell": 4
+    },
+    {
+      "frame": 5,
+      "source_clips": [
+        [
+          0,
+          37
+        ],
+        [
+          1,
+          29
+        ]
+      ],
+      "mouth_cell": 5
+    },
+    {
+      "frame": 6,
+      "source_clips": [
+        [
+          0,
+          39
+        ],
+        [
+          1,
+          29
+        ]
+      ],
+      "mouth_cell": 6
+    },
+    {
+      "frame": 7,
+      "source_clips": [
+        [
+          0,
+          41
+        ],
+        [
+          1,
+          29
+        ]
+      ],
+      "mouth_cell": 7
+    },
+    {
+      "frame": 8,
+      "source_clips": [
+        [
+          0,
+          44
+        ],
+        [
+          1,
+          29
+        ]
+      ],
+      "mouth_cell": 8
+    },
+    {
+      "frame": 9,
+      "source_clips": [
+        [
+          0,
+          46
+        ],
+        [
+          1,
+          29
+        ]
+      ],
+      "mouth_cell": 9
+    },
+    {
+      "frame": 10,
+      "source_clips": [
+        [
+          0,
+          48
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "mouth_cell": 10
+    },
+    {
+      "frame": 11,
+      "source_clips": [
+        [
+          0,
+          50
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "mouth_cell": 11
+    },
+    {
+      "frame": 12,
+      "source_clips": [
+        [
+          0,
+          52
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "mouth_cell": 12
+    },
+    {
+      "frame": 13,
+      "source_clips": [
+        [
+          0,
+          54
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          7
+        ]
+      ],
+      "mouth_cell": 13
+    },
+    {
+      "frame": 14,
+      "source_clips": [
+        [
+          0,
+          55
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          9
+        ]
+      ],
+      "mouth_cell": 14
+    },
+    {
+      "frame": 15,
+      "source_clips": [
+        [
+          0,
+          57
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          11
+        ]
+      ],
+      "mouth_cell": 15
+    },
+    {
+      "frame": 16,
+      "source_clips": [
+        [
+          0,
+          59
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          13
+        ]
+      ],
+      "mouth_cell": 16
+    },
+    {
+      "frame": 17,
+      "source_clips": [
+        [
+          0,
+          61
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          16
+        ]
+      ],
+      "mouth_cell": 17
+    },
+    {
+      "frame": 18,
+      "source_clips": [
+        [
+          0,
+          63
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          18
+        ]
+      ],
+      "mouth_cell": 18
+    },
+    {
+      "frame": 19,
+      "source_clips": [
+        [
+          0,
+          65
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          20
+        ]
+      ],
+      "mouth_cell": 19
+    },
+    {
+      "frame": 20,
+      "source_clips": [
+        [
+          0,
+          68
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          22
+        ]
+      ],
+      "mouth_cell": 20
+    },
+    {
+      "frame": 21,
+      "source_clips": [
+        [
+          0,
+          70
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          25
+        ]
+      ],
+      "mouth_cell": 21
+    },
+    {
+      "frame": 22,
+      "source_clips": [
+        [
+          0,
+          72
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          27
+        ]
+      ],
+      "mouth_cell": 22
+    },
+    {
+      "frame": 23,
+      "source_clips": [
+        [
+          0,
+          74
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          29
+        ]
+      ],
+      "mouth_cell": 23
+    },
+    {
+      "frame": 24,
+      "source_clips": [
+        [
+          0,
+          76
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          29
+        ]
+      ],
+      "mouth_cell": 24
+    },
+    {
+      "frame": 25,
+      "source_clips": [
+        [
+          0,
+          78
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          29
+        ]
+      ],
+      "mouth_cell": 25
+    },
+    {
+      "frame": 26,
+      "source_clips": [
+        [
+          0,
+          80
+        ],
+        [
+          1,
+          31
+        ],
+        [
+          2,
+          29
+        ]
+      ],
+      "mouth_cell": 26
+    },
+    {
+      "frame": 27,
+      "source_clips": [
+        [
+          0,
+          82
+        ],
+        [
+          1,
+          33
+        ],
+        [
+          2,
+          29
+        ]
+      ],
+      "mouth_cell": 27
+    },
+    {
+      "frame": 28,
+      "source_clips": [
+        [
+          0,
+          84
+        ],
+        [
+          1,
+          35
+        ],
+        [
+          2,
+          29
+        ]
+      ],
+      "mouth_cell": 28
+    },
+    {
+      "frame": 29,
+      "source_clips": [
+        [
+          1,
+          37
+        ],
+        [
+          2,
+          29
+        ]
+      ],
+      "mouth_cell": 29
+    },
+    {
+      "frame": 30,
+      "source_clips": [
+        [
+          1,
+          39
+        ],
+        [
+          2,
+          29
+        ]
+      ],
+      "mouth_cell": 30
+    },
+    {
+      "frame": 31,
+      "source_clips": [
+        [
+          1,
+          41
+        ],
+        [
+          2,
+          29
+        ]
+      ],
+      "mouth_cell": 31
+    },
+    {
+      "frame": 32,
+      "source_clips": [
+        [
+          1,
+          44
+        ],
+        [
+          2,
+          29
+        ]
+      ],
+      "mouth_cell": 32
+    },
+    {
+      "frame": 33,
+      "source_clips": [
+        [
+          1,
+          46
+        ],
+        [
+          2,
+          29
+        ]
+      ],
+      "mouth_cell": 33
+    },
+    {
+      "frame": 34,
+      "source_clips": [
+        [
+          1,
+          48
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      "mouth_cell": 34
+    },
+    {
+      "frame": 35,
+      "source_clips": [
+        [
+          1,
+          50
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "mouth_cell": 35
+    },
+    {
+      "frame": 36,
+      "source_clips": [
+        [
+          1,
+          52
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "mouth_cell": 36
+    },
+    {
+      "frame": 37,
+      "source_clips": [
+        [
+          1,
+          54
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          7
+        ]
+      ],
+      "mouth_cell": 37
+    },
+    {
+      "frame": 38,
+      "source_clips": [
+        [
+          1,
+          55
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          9
+        ]
+      ],
+      "mouth_cell": 38
+    },
+    {
+      "frame": 39,
+      "source_clips": [
+        [
+          1,
+          57
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          11
+        ]
+      ],
+      "mouth_cell": 39
+    },
+    {
+      "frame": 40,
+      "source_clips": [
+        [
+          1,
+          59
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          13
+        ]
+      ],
+      "mouth_cell": 40
+    },
+    {
+      "frame": 41,
+      "source_clips": [
+        [
+          1,
+          61
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          16
+        ]
+      ],
+      "mouth_cell": 41
+    },
+    {
+      "frame": 42,
+      "source_clips": [
+        [
+          1,
+          63
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          18
+        ]
+      ],
+      "mouth_cell": 42
+    },
+    {
+      "frame": 43,
+      "source_clips": [
+        [
+          1,
+          65
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          20
+        ]
+      ],
+      "mouth_cell": 43
+    },
+    {
+      "frame": 44,
+      "source_clips": [
+        [
+          1,
+          68
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          22
+        ]
+      ],
+      "mouth_cell": 44
+    },
+    {
+      "frame": 45,
+      "source_clips": [
+        [
+          1,
+          70
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          25
+        ]
+      ],
+      "mouth_cell": 45
+    },
+    {
+      "frame": 46,
+      "source_clips": [
+        [
+          1,
+          72
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          27
+        ]
+      ],
+      "mouth_cell": 46
+    },
+    {
+      "frame": 47,
+      "source_clips": [
+        [
+          1,
+          74
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          29
+        ]
+      ],
+      "mouth_cell": 47
+    },
+    {
+      "frame": 48,
+      "source_clips": [
+        [
+          1,
+          76
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          29
+        ]
+      ],
+      "mouth_cell": 48
+    },
+    {
+      "frame": 49,
+      "source_clips": [
+        [
+          1,
+          78
+        ],
+        [
+          2,
+          29
+        ],
+        [
+          3,
+          29
+        ]
+      ],
+      "mouth_cell": 49
+    },
+    {
+      "frame": 50,
+      "source_clips": [
+        [
+          1,
+          80
+        ],
+        [
+          2,
+          31
+        ],
+        [
+          3,
+          29
+        ]
+      ],
+      "mouth_cell": 50
+    },
+    {
+      "frame": 51,
+      "source_clips": [
+        [
+          1,
+          82
+        ],
+        [
+          2,
+          33
+        ],
+        [
+          3,
+          29
+        ]
+      ],
+      "mouth_cell": 51
+    },
+    {
+      "frame": 52,
+      "source_clips": [
+        [
+          1,
+          84
+        ],
+        [
+          2,
+          35
+        ],
+        [
+          3,
+          29
+        ]
+      ],
+      "mouth_cell": 52
+    },
+    {
+      "frame": 53,
+      "source_clips": [
+        [
+          2,
+          37
+        ],
+        [
+          3,
+          29
+        ]
+      ],
+      "mouth_cell": 53
+    },
+    {
+      "frame": 54,
+      "source_clips": [
+        [
+          2,
+          39
+        ],
+        [
+          3,
+          29
+        ]
+      ],
+      "mouth_cell": 54
+    },
+    {
+      "frame": 55,
+      "source_clips": [
+        [
+          2,
+          41
+        ],
+        [
+          3,
+          29
+        ]
+      ],
+      "mouth_cell": 55
+    },
+    {
+      "frame": 56,
+      "source_clips": [
+        [
+          2,
+          44
+        ],
+        [
+          3,
+          29
+        ]
+      ],
+      "mouth_cell": 56
+    },
+    {
+      "frame": 57,
+      "source_clips": [
+        [
+          2,
+          46
+        ],
+        [
+          3,
+          29
+        ]
+      ],
+      "mouth_cell": 57
+    },
+    {
+      "frame": 58,
+      "source_clips": [
+        [
+          2,
+          48
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          0
+        ]
+      ],
+      "mouth_cell": 58
+    },
+    {
+      "frame": 59,
+      "source_clips": [
+        [
+          2,
+          50
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "mouth_cell": 59
+    },
+    {
+      "frame": 60,
+      "source_clips": [
+        [
+          2,
+          52
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "mouth_cell": 60
+    },
+    {
+      "frame": 61,
+      "source_clips": [
+        [
+          2,
+          54
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "mouth_cell": 61
+    },
+    {
+      "frame": 62,
+      "source_clips": [
+        [
+          2,
+          55
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          9
+        ]
+      ],
+      "mouth_cell": 62
+    },
+    {
+      "frame": 63,
+      "source_clips": [
+        [
+          2,
+          57
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          11
+        ]
+      ],
+      "mouth_cell": 63
+    },
+    {
+      "frame": 64,
+      "source_clips": [
+        [
+          2,
+          59
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          13
+        ]
+      ],
+      "mouth_cell": 64
+    },
+    {
+      "frame": 65,
+      "source_clips": [
+        [
+          2,
+          61
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          16
+        ]
+      ],
+      "mouth_cell": 65
+    },
+    {
+      "frame": 66,
+      "source_clips": [
+        [
+          2,
+          63
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          18
+        ]
+      ],
+      "mouth_cell": 66
+    },
+    {
+      "frame": 67,
+      "source_clips": [
+        [
+          2,
+          65
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          20
+        ]
+      ],
+      "mouth_cell": 67
+    },
+    {
+      "frame": 68,
+      "source_clips": [
+        [
+          2,
+          68
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          22
+        ]
+      ],
+      "mouth_cell": 68
+    },
+    {
+      "frame": 69,
+      "source_clips": [
+        [
+          2,
+          70
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          25
+        ]
+      ],
+      "mouth_cell": 69
+    },
+    {
+      "frame": 70,
+      "source_clips": [
+        [
+          2,
+          72
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          27
+        ]
+      ],
+      "mouth_cell": 70
+    },
+    {
+      "frame": 71,
+      "source_clips": [
+        [
+          2,
+          74
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          29
+        ]
+      ],
+      "mouth_cell": 71
+    },
+    {
+      "frame": 72,
+      "source_clips": [
+        [
+          2,
+          76
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          29
+        ]
+      ],
+      "mouth_cell": 72
+    },
+    {
+      "frame": 73,
+      "source_clips": [
+        [
+          2,
+          78
+        ],
+        [
+          3,
+          29
+        ],
+        [
+          4,
+          29
+        ]
+      ],
+      "mouth_cell": 73
+    },
+    {
+      "frame": 74,
+      "source_clips": [
+        [
+          2,
+          80
+        ],
+        [
+          3,
+          31
+        ],
+        [
+          4,
+          29
+        ]
+      ],
+      "mouth_cell": 74
+    },
+    {
+      "frame": 75,
+      "source_clips": [
+        [
+          2,
+          82
+        ],
+        [
+          3,
+          33
+        ],
+        [
+          4,
+          29
+        ]
+      ],
+      "mouth_cell": 75
+    },
+    {
+      "frame": 76,
+      "source_clips": [
+        [
+          2,
+          84
+        ],
+        [
+          3,
+          35
+        ],
+        [
+          4,
+          29
+        ]
+      ],
+      "mouth_cell": 76
+    },
+    {
+      "frame": 77,
+      "source_clips": [
+        [
+          3,
+          37
+        ],
+        [
+          4,
+          29
+        ]
+      ],
+      "mouth_cell": 77
+    },
+    {
+      "frame": 78,
+      "source_clips": [
+        [
+          3,
+          39
+        ],
+        [
+          4,
+          29
+        ]
+      ],
+      "mouth_cell": 78
+    },
+    {
+      "frame": 79,
+      "source_clips": [
+        [
+          3,
+          41
+        ],
+        [
+          4,
+          29
+        ]
+      ],
+      "mouth_cell": 79
+    },
+    {
+      "frame": 80,
+      "source_clips": [
+        [
+          3,
+          44
+        ],
+        [
+          4,
+          29
+        ]
+      ],
+      "mouth_cell": 80
+    },
+    {
+      "frame": 81,
+      "source_clips": [
+        [
+          3,
+          46
+        ],
+        [
+          4,
+          29
+        ]
+      ],
+      "mouth_cell": 81
+    },
+    {
+      "frame": 82,
+      "source_clips": [
+        [
+          3,
+          48
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "mouth_cell": 82
+    },
+    {
+      "frame": 83,
+      "source_clips": [
+        [
+          3,
+          50
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          2
+        ]
+      ],
+      "mouth_cell": 83
+    },
+    {
+      "frame": 84,
+      "source_clips": [
+        [
+          3,
+          52
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          4
+        ]
+      ],
+      "mouth_cell": 84
+    },
+    {
+      "frame": 85,
+      "source_clips": [
+        [
+          3,
+          54
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          7
+        ]
+      ],
+      "mouth_cell": 85
+    },
+    {
+      "frame": 86,
+      "source_clips": [
+        [
+          3,
+          55
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          9
+        ]
+      ],
+      "mouth_cell": 86
+    },
+    {
+      "frame": 87,
+      "source_clips": [
+        [
+          3,
+          57
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "mouth_cell": 87
+    },
+    {
+      "frame": 88,
+      "source_clips": [
+        [
+          3,
+          59
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          13
+        ]
+      ],
+      "mouth_cell": 88
+    },
+    {
+      "frame": 89,
+      "source_clips": [
+        [
+          3,
+          61
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          16
+        ]
+      ],
+      "mouth_cell": 89
+    },
+    {
+      "frame": 90,
+      "source_clips": [
+        [
+          3,
+          63
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          18
+        ]
+      ],
+      "mouth_cell": 90
+    },
+    {
+      "frame": 91,
+      "source_clips": [
+        [
+          3,
+          65
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          20
+        ]
+      ],
+      "mouth_cell": 91
+    },
+    {
+      "frame": 92,
+      "source_clips": [
+        [
+          3,
+          68
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          22
+        ]
+      ],
+      "mouth_cell": 92
+    },
+    {
+      "frame": 93,
+      "source_clips": [
+        [
+          3,
+          70
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          25
+        ]
+      ],
+      "mouth_cell": 93
+    },
+    {
+      "frame": 94,
+      "source_clips": [
+        [
+          3,
+          72
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          27
+        ]
+      ],
+      "mouth_cell": 94
+    },
+    {
+      "frame": 95,
+      "source_clips": [
+        [
+          3,
+          74
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 95
+    },
+    {
+      "frame": 96,
+      "source_clips": [
+        [
+          3,
+          76
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 96
+    },
+    {
+      "frame": 97,
+      "source_clips": [
+        [
+          3,
+          78
+        ],
+        [
+          4,
+          29
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 97
+    },
+    {
+      "frame": 98,
+      "source_clips": [
+        [
+          3,
+          80
+        ],
+        [
+          4,
+          31
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 98
+    },
+    {
+      "frame": 99,
+      "source_clips": [
+        [
+          3,
+          82
+        ],
+        [
+          4,
+          33
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 99
+    },
+    {
+      "frame": 100,
+      "source_clips": [
+        [
+          3,
+          84
+        ],
+        [
+          4,
+          35
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 100
+    },
+    {
+      "frame": 101,
+      "source_clips": [
+        [
+          4,
+          37
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 101
+    },
+    {
+      "frame": 102,
+      "source_clips": [
+        [
+          4,
+          39
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 102
+    },
+    {
+      "frame": 103,
+      "source_clips": [
+        [
+          4,
+          41
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 103
+    },
+    {
+      "frame": 104,
+      "source_clips": [
+        [
+          4,
+          44
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 104
+    },
+    {
+      "frame": 105,
+      "source_clips": [
+        [
+          4,
+          46
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 105
+    },
+    {
+      "frame": 106,
+      "source_clips": [
+        [
+          0,
+          0
+        ],
+        [
+          4,
+          48
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 106
+    },
+    {
+      "frame": 107,
+      "source_clips": [
+        [
+          0,
+          2
+        ],
+        [
+          4,
+          50
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 107
+    },
+    {
+      "frame": 108,
+      "source_clips": [
+        [
+          0,
+          4
+        ],
+        [
+          4,
+          52
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 108
+    },
+    {
+      "frame": 109,
+      "source_clips": [
+        [
+          0,
+          7
+        ],
+        [
+          4,
+          54
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 109
+    },
+    {
+      "frame": 110,
+      "source_clips": [
+        [
+          0,
+          9
+        ],
+        [
+          4,
+          55
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 110
+    },
+    {
+      "frame": 111,
+      "source_clips": [
+        [
+          0,
+          11
+        ],
+        [
+          4,
+          57
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 111
+    },
+    {
+      "frame": 112,
+      "source_clips": [
+        [
+          0,
+          13
+        ],
+        [
+          4,
+          59
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 112
+    },
+    {
+      "frame": 113,
+      "source_clips": [
+        [
+          0,
+          16
+        ],
+        [
+          4,
+          61
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 113
+    },
+    {
+      "frame": 114,
+      "source_clips": [
+        [
+          0,
+          18
+        ],
+        [
+          4,
+          63
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 114
+    },
+    {
+      "frame": 115,
+      "source_clips": [
+        [
+          0,
+          20
+        ],
+        [
+          4,
+          65
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 115
+    },
+    {
+      "frame": 116,
+      "source_clips": [
+        [
+          0,
+          22
+        ],
+        [
+          4,
+          68
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 116
+    },
+    {
+      "frame": 117,
+      "source_clips": [
+        [
+          0,
+          25
+        ],
+        [
+          4,
+          70
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 117
+    },
+    {
+      "frame": 118,
+      "source_clips": [
+        [
+          0,
+          27
+        ],
+        [
+          4,
+          72
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 118
+    },
+    {
+      "frame": 119,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          4,
+          74
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 119
+    },
+    {
+      "frame": 120,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          4,
+          76
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 120
+    },
+    {
+      "frame": 121,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          4,
+          78
+        ],
+        [
+          5,
+          29
+        ]
+      ],
+      "mouth_cell": 121
+    },
+    {
+      "frame": 122,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          4,
+          80
+        ],
+        [
+          5,
+          31
+        ]
+      ],
+      "mouth_cell": 122
+    },
+    {
+      "frame": 123,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          4,
+          82
+        ],
+        [
+          5,
+          33
+        ]
+      ],
+      "mouth_cell": 123
+    },
+    {
+      "frame": 124,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          4,
+          84
+        ],
+        [
+          5,
+          35
+        ]
+      ],
+      "mouth_cell": 124
+    },
+    {
+      "frame": 125,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          5,
+          37
+        ]
+      ],
+      "mouth_cell": 125
+    },
+    {
+      "frame": 126,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          5,
+          39
+        ]
+      ],
+      "mouth_cell": 126
+    },
+    {
+      "frame": 127,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          5,
+          41
+        ]
+      ],
+      "mouth_cell": 127
+    },
+    {
+      "frame": 128,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          5,
+          44
+        ]
+      ],
+      "mouth_cell": 128
+    },
+    {
+      "frame": 129,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          5,
+          46
+        ]
+      ],
+      "mouth_cell": 129
+    },
+    {
+      "frame": 130,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          5,
+          48
+        ]
+      ],
+      "mouth_cell": 130
+    },
+    {
+      "frame": 131,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          5,
+          50
+        ]
+      ],
+      "mouth_cell": 131
+    },
+    {
+      "frame": 132,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          4
+        ],
+        [
+          5,
+          52
+        ]
+      ],
+      "mouth_cell": 132
+    },
+    {
+      "frame": 133,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          5,
+          54
+        ]
+      ],
+      "mouth_cell": 133
+    },
+    {
+      "frame": 134,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          9
+        ],
+        [
+          5,
+          55
+        ]
+      ],
+      "mouth_cell": 134
+    },
+    {
+      "frame": 135,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          11
+        ],
+        [
+          5,
+          57
+        ]
+      ],
+      "mouth_cell": 135
+    },
+    {
+      "frame": 136,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          13
+        ],
+        [
+          5,
+          59
+        ]
+      ],
+      "mouth_cell": 136
+    },
+    {
+      "frame": 137,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          16
+        ],
+        [
+          5,
+          61
+        ]
+      ],
+      "mouth_cell": 137
+    },
+    {
+      "frame": 138,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          18
+        ],
+        [
+          5,
+          63
+        ]
+      ],
+      "mouth_cell": 138
+    },
+    {
+      "frame": 139,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          20
+        ],
+        [
+          5,
+          65
+        ]
+      ],
+      "mouth_cell": 139
+    },
+    {
+      "frame": 140,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          22
+        ],
+        [
+          5,
+          68
+        ]
+      ],
+      "mouth_cell": 140
+    },
+    {
+      "frame": 141,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          25
+        ],
+        [
+          5,
+          70
+        ]
+      ],
+      "mouth_cell": 141
+    },
+    {
+      "frame": 142,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          27
+        ],
+        [
+          5,
+          72
+        ]
+      ],
+      "mouth_cell": 142
+    },
+    {
+      "frame": 143,
+      "source_clips": [
+        [
+          0,
+          29
+        ],
+        [
+          1,
+          29
+        ],
+        [
+          5,
+          74
+        ]
+      ],
+      "mouth_cell": 143
+    }
+  ],
+  "inner_mouth": {
+    "path": "Albi_Split_Maw_v4_inner_mouth.png",
+    "includes": [
+      "recessed upper teeth",
+      "small lower teeth",
+      "keyed tongue flex"
+    ],
+    "sync": "Same frame index as all three v2 jaw and foundation tracks. Alpha is clipped to the cavity.",
+    "runtime": "Optional visual track. It has no physics or gameplay event."
+  },
+  "outer_rim": {
+    "path": "Albi_Split_Maw_v4_foundation.png",
+    "change": "Olive cactus cheek tissue at both outer cavity edges."
+  }
+}

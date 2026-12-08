@@ -29,6 +29,7 @@ var heal_text: Array = []
 var hud: Label
 var log_label: Label
 var shots_dir := ""
+var end_t := 40.0
 var plants_by: Dictionary = {}
 var walk_ft: Dictionary = {}
 
@@ -123,12 +124,12 @@ func _process(_d: float) -> void:
 	_hud()
 	if shots_dir != "" and frames % 2 == 0:
 		get_viewport().get_texture().get_image().save_png("%s/f_%04d.png" % [shots_dir, frames / 2])
-	if t >= 40.0 and shots_dir != "":
+	if t >= end_t and shots_dir != "":
 		var lf := OS.get_environment("FORMS_LOG")
 		if lf != "":
 			var fh := FileAccess.open(lf, FileAccess.WRITE)
 			fh.store_string(JSON.stringify({"heal_log": sim.heal_log, "shots": sim.shot_log.size(), "stats": sim.stats,
-				"plants": sim.fl()["plants"].map(func(c): return [c["species"], c["hp"], c["max_hp"]]), "albi": sim.albi["hp"]}))
+				"plants": sim.fl()["plants"].map(func(c): return [c["species"], c["hp"], c["max_hp"]]), "albi": sim.albi["hp"], "ants": sim.get("ants").size() if sim.get("ants") != null else 0, "ant_log": sim.get("ant_log"), "muk_log": sim.get("muk_log")}))
 		get_tree().quit()
 
 

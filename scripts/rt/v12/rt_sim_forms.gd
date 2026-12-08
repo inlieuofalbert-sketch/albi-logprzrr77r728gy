@@ -49,6 +49,8 @@ static func _merge_forms(c: Dictionary) -> void:
 	c["forms"] = fd["forms"]
 	c["calm"] = fd["calm"]
 	c["cuteness"] = fd["cuteness"]
+	c["mukbang"] = fd["mukbang"]
+	c["ants"] = fd["ants"]
 	for k2: String in fd["strike8d"]:
 		if k2 != "_note":
 			c["strike8d"][k2] = fd["strike8d"][k2]
@@ -100,6 +102,9 @@ func evolve_options(c: Dictionary) -> Array:
 	if c.is_empty() or float(c["grow"]) < 1.0:
 		return out
 	var sp: String = String(c["species"])
+	if sp == "sprout" and cfg["branches"].has("ant_nursery"):
+		out.append({"id": "ant_nursery", "label": String(pc_of("ant_nursery")["label"]), "cost": "%d ENERGY" % int(cfg["branches"]["ant_nursery"]["cost"]),
+				"sub": "HAULERS", "why": why_not_branch(c, "ant_nursery"), "kind": "branch"})
 	if sp == "sprout" and cfg["branches"].has("mender"):
 		out.append({"id": "mender", "label": String(pc_of("mender")["label"]), "cost": "%d ENERGY" % int(cfg["branches"]["mender"]["cost"]),
 				"sub": "HEALER", "why": why_not_branch(c, "mender"), "kind": "branch"})
@@ -116,7 +121,7 @@ func evolve_option(id: int, opt: Dictionary) -> String:
 
 
 func _relevant_branch(c: Dictionary, br: String) -> bool:
-	return true if br == "mender" else super._relevant_branch(c, br)
+	return true if br == "mender" or br == "ant_nursery" else super._relevant_branch(c, br)
 
 
 func _become(f: Dictionary, c: Dictionary, species: String) -> void:
@@ -430,6 +435,7 @@ func _mender(f: Dictionary, m: Dictionary, dt: float) -> void:
 func _plants_act2_live(f: Dictionary, dt: float) -> void:
 	super._plants_act2_live(f, dt)
 	_form_tick(f, dt)
+	_ants_tick(f, dt)
 
 
 # ======================= 77.82 aggro control: Calm Leaves (per plant), Cuteness (Albi, never-ending) =======================
@@ -512,3 +518,260 @@ func _choose_target(f: Dictionary, e: Dictionary) -> Dictionary:
 				bs = s2
 				best = {"kind": "plant", "pos": end["pos"], "radius": float(cfg["creep"]["footprint"]), "id": c["id"], "end": end["end"]}
 	return best
+
+
+# ======================= 77.83 Mukbang Mode (Albi's limit break) =======================
+var muk_meter := 0.0
+var muk_left := 0.0
+var _kills_seen := 0
+var muk_log: Array = []   # tests: {t, what, ...}
+
+
+func mukbang_on() -> bool:
+	return muk_left > 0.0
+
+
+func mk() -> Dictionary:
+	return cfg["mukbang"]
+
+
+func start_mukbang() -> String:
+	if mukbang_on():
+		return "Already in Mukbang Mode."
+	if muk_meter < 0.999:
+		return "Mukbang meter %d%%." % int(muk_meter * 100.0)
+	muk_meter = 0.0
+	muk_left = float(mk()["duration"])
+	muk_log.append({"t": t, "what": "start"})
+	events.append({"fx": "mukbang_start", "time": muk_left})
+	say("MUKBANG MODE! Albi opens wide.")
+	return ""
+
+
+func vine_range() -> float:
+	return INF if mukbang_on() and bool(mk().get("map_wide", true)) else super.vine_range()
+
+
+func drag_speed() -> float:
+	return super.drag_speed() * (float(mk().get("drag_mult", 1.0)) if mukbang_on() else 1.0)
+
+
+func vine_capacity() -> int:
+	return SOCKETS.size() if mukbang_on() else super.vine_capacity()
+
+
+func step(dt: float) -> void:
+	var k: int = int(stats["kills"])
+	if k > _kills_seen and not mukbang_on():
+		muk_meter = minf(1.0, muk_meter + float(mk()["fill_per_kill"]) * (k - _kills_seen))
+	_kills_seen = k
+	if mukbang_on():
+		muk_left = maxf(0.0, muk_left - dt)
+		if muk_left <= 0.0:
+			muk_log.append({"t": t, "what": "end"})
+			events.append({"fx": "mukbang_end"})
+	super.step(dt)
+
+
+func _albi_act(f: Dictionary, dt: float) -> void:
+	if mukbang_on():
+		digest_left = minf(digest_left, float(mk()["digest_cap"]))
+	super._albi_act(f, dt)
+	if not mukbang_on() or int(albi["target"]) >= 0:
+		return
+	# every vine fetches, mouth busy or not (the mouth eats from the parked stacks)
+	if _socks_in_use().size() < SOCKETS.size():
+		_claim_fetch(f)
+		_advance_fetches(f, 0.0)  # sweep the new vine's bundle now, before the next vine claims
+	# chew faster: the local / chew / gulp ticks run chew_speed x
+	for i in int(mk()["chew_speed"]) - 1:
+		if not meal.is_empty() and String(meal["phase"]) in ["local", "chew", "gulp"]:
+			_advance_meal(f, dt)
+
+
+func _try_claim(f: Dictionary) -> void:
+	if mukbang_on():
+		for fe: Dictionary in fetches:
+			if String(fe["phase"]) == "wait":
+				_promote(f, fe)
+				return
+		return  # in Mukbang Mode the mouth does not send its own vine: all three fetch stacks
+	super._try_claim(f)
+
+
+## A vine that starts dragging in Mukbang Mode sweeps up to per_vine - 1 more bodies near its grip.
+func _advance_fetches(f: Dictionary, dt: float) -> void:
+	var before: Array = fetches.duplicate()
+	super._advance_fetches(f, dt)
+	for fe0: Dictionary in before:
+		if not fetches.has(fe0):
+			for rid in fe0.get("riders", []):
+				var rb: Dictionary = _body_by_id(f, int(rid))
+				if not rb.is_empty() and fe0.get("promoted", false) == false:
+					rb["claimed"] = false
+	for fe: Dictionary in fetches:
+		var ph: String = String(fe["phase"])
+		if mukbang_on() and not fe.has("riders"):
+			fe["riders"] = []
+			var head: Dictionary = _body_by_id(f, int(fe["id"]))
+			var cand: Array = []
+			for b: Dictionary in f["bodies"]:
+				if b["claimed"] or head.is_empty():
+					continue
+				var d: float = (b["pos"] as Vector2).distance_to(head["pos"])
+				if d <= float(mk()["sweep_radius"]):
+					cand.append([d, b])
+			cand.sort_custom(func(a: Array, b2: Array) -> bool: return a[0] < b2[0])
+			for i in mini(int(mk()["per_vine"]) - 1, cand.size()):
+				var rb2: Dictionary = cand[i][1]
+				rb2["claimed"] = true
+				fe["riders"].append(int(rb2["id"]))
+			muk_log.append({"t": t, "what": "sweep", "sock": fe["sock"], "bundle": 1 + fe["riders"].size()})
+			events.append({"fx": "mukbang_sweep", "sock": fe["sock"], "bundle": 1 + fe["riders"].size()})
+		# riders trail the gripped body along the vine, then stack at the socket
+		var head2: Dictionary = _body_by_id(f, int(fe["id"]))
+		if head2.is_empty():
+			continue
+		var k: int = 0
+		for rid2 in fe.get("riders", []):
+			k += 1
+			var r3: Dictionary = _body_by_id(f, int(rid2))
+			if r3.is_empty():
+				continue
+			if ph == "drag" or ph == "wait":
+				var off := Vector2(-18.0 * k if String(fe["sock"]) != "left" else 18.0 * k, 10.0 * (k % 2))
+				r3["pos"] = (r3["pos"] as Vector2).lerp(Vector2(head2["pos"]) + off, 0.25 if ph == "drag" else 1.0)
+
+
+func bundle_count() -> int:
+	var n: int = 0
+	for fe: Dictionary in fetches:
+		n += 1 + (fe.get("riders", []) as Array).size()
+	return n
+
+
+## The mouth takes the head of a parked stack; the next rider becomes that vine's new head, still parked.
+func _promote(f: Dictionary, fe: Dictionary) -> void:
+	var riders: Array = (fe.get("riders", []) as Array).duplicate()
+	fe["promoted"] = true
+	super._promote(f, fe)
+	if riders.is_empty():
+		return
+	var nfe: Dictionary = fe.duplicate(true)
+	nfe.erase("promoted")
+	nfe["id"] = int(riders[0])
+	var nb: Dictionary = _body_by_id(f, int(riders[0]))
+	nfe["kind"] = nb.get("kind", fe["kind"])
+	nfe["riders"] = riders.slice(1)
+	nfe["phase"] = "wait"
+	if not nb.is_empty():
+		nb["pos"] = native_to_ground(stage_native(String(fe["sock"])))
+	fetches.append(nfe)
+
+
+func release_fetches(why: String) -> int:
+	for fe: Dictionary in fetches:
+		for rid in fe.get("riders", []):
+			var rb: Dictionary = _body_by_id(fl(), int(rid))
+			if not rb.is_empty():
+				rb["claimed"] = false
+	return super.release_fetches(why)
+
+
+# ======================= 77.83 ant workers =======================
+var ants: Array = []   # {id, home, pos, state idle|to|drag, body, think}
+var ant_log: Array = []
+
+
+func _vine_reaches(f: Dictionary, b: Dictionary) -> bool:
+	var keep: Array = _busy_socks
+	_busy_socks = []
+	var r: Dictionary = best_route(f, b)
+	_busy_socks = keep
+	return not r.is_empty()
+
+
+func _ants_tick(f: Dictionary, dt: float) -> void:
+	if f != fl():
+		return
+	var A: Dictionary = cfg["ants"]
+	for c: Dictionary in f["plants"]:
+		if String(c["species"]) != "ant_nursery" or float(c["grow"]) < 1.0 or is_dormant(c):
+			continue
+		c["breed_t"] = float(c.get("breed_t", 0.0)) + dt
+		var mine: int = ants.filter(func(a: Dictionary) -> bool: return int(a["home"]) == int(c["id"])).size()
+		if mine < int(pc_of("ant_nursery")["ants"]) and float(c["breed_t"]) >= float(pc_of("ant_nursery")["breed_every"]):
+			c["breed_t"] = 0.0
+			ants.append({"id": _id(), "home": int(c["id"]), "pos": c["pos"], "state": "idle", "body": -1, "think": 0.0})
+	for a: Dictionary in ants.duplicate():
+		var home: Dictionary = plant_by_id(f, int(a["home"]))
+		if home.is_empty():
+			var b0: Dictionary = _body_by_id(f, int(a["body"]))
+			if not b0.is_empty():
+				b0["claimed"] = false
+			ants.erase(a)
+			continue
+		match String(a["state"]):
+			"idle":
+				a["think"] = float(a["think"]) - dt
+				if float(a["think"]) > 0.0:
+					continue
+				a["think"] = float(A["think_every"])
+				var best: Dictionary = {}
+				var bd: float = INF
+				for b: Dictionary in f["bodies"]:
+					if b["claimed"] or not in_creep(f, b["pos"]):
+						continue
+					var d: float = (b["pos"] as Vector2).distance_to(a["pos"])
+					if d < bd and not _vine_reaches(f, b):
+						bd = d
+						best = b
+				if not best.is_empty():
+					best["claimed"] = true
+					a["body"] = int(best["id"])
+					a["state"] = "to"
+			"to":
+				var b1: Dictionary = _body_by_id(f, int(a["body"]))
+				if b1.is_empty():
+					a["state"] = "idle"
+					continue
+				if _ant_step(f, a, b1["pos"], float(A["speed"]) * dt):
+					a["state"] = "drag"
+					ant_log.append({"t": t, "what": "grab", "ant": a["id"], "body": a["body"]})
+			"drag":
+				var b2: Dictionary = _body_by_id(f, int(a["body"]))
+				if b2.is_empty():
+					a["state"] = "idle"
+					continue
+				_ant_step(f, a, f["heart"], float(A["drag_speed"]) * dt)
+				b2["pos"] = (a["pos"] as Vector2) + ((f["heart"] as Vector2) - (a["pos"] as Vector2)).normalized() * -10.0
+				b2["claimed"] = false
+				var ok: bool = _vine_reaches(f, b2)
+				b2["claimed"] = true
+				if ok or (a["pos"] as Vector2).distance_to(f["heart"]) < 140.0:
+					b2["claimed"] = false   # dropped at the edge of vine reach: the vines take it from here
+					a["state"] = "idle"
+					a["body"] = -1
+					ant_log.append({"t": t, "what": "drop", "ant": a["id"], "body": int(b2["id"]), "reach": ok})
+					events.append({"fx": "ant_drop", "pos": b2["pos"], "floor": f["id"]})
+
+
+## One step toward `to`, only while the next spot is on creep. True when it arrived.
+func _ant_step(f: Dictionary, a: Dictionary, to: Vector2, step_len: float) -> bool:
+	var p: Vector2 = a["pos"]
+	var d: Vector2 = to - p
+	if d.length() <= step_len + float(cfg["ants"]["radius"]):
+		if in_creep(f, to):
+			a["pos"] = to
+		return true
+	var np: Vector2 = p + d.normalized() * step_len
+	if in_creep(f, np):
+		a["pos"] = np
+	else:
+		# slide along the creep edge
+		for ang: float in [0.6, -0.6, 1.2, -1.2]:
+			var np2: Vector2 = p + d.normalized().rotated(ang) * step_len
+			if in_creep(f, np2):
+				a["pos"] = np2
+				break
+	return false

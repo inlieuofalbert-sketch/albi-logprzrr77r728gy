@@ -131,6 +131,14 @@
    "wounded_below": 0.999,
    "heal_albi": true,
    "role": "one charge: heals the lowest-% wounded ally nearby, then recharges"
+  },
+  "ant_nursery": {
+   "label": "Ant Nursery",
+   "hp": 10,
+   "kind": "support",
+   "ants": 3,
+   "breed_every": 5.0,
+   "role": "breeds ant workers that drag bodies over creep to the edge of Albi's vine reach"
   }
  },
  "branches": {
@@ -138,6 +146,11 @@
    "cost": 5,
    "role": "support",
    "text": "Holds one healing charge for the lowest-% wounded ally nearby."
+  },
+  "ant_nursery": {
+   "cost": 5,
+   "role": "support",
+   "text": "Breeds ants that haul bodies in to the vines' reach."
   }
  },
  "forms": {
@@ -266,5 +279,23 @@
   "falloff": 0.97,
   "base_cost": 6,
   "cost_growth": 1.3
+ },
+ "mukbang": {
+  "_note": "77.83 Mukbang Mode (Albi's limit break, Will 2026-12-07). The meter fills per kill; when full the player triggers it (M). For `duration` s Albi becomes the Split Maw (art/albi_split_maw_v4): all 3 root vines fetch whatever his Vine Capacity rank, each vine sweeps up to `per_vine` bodies (the gripped one plus the nearest unclaimed bodies within `sweep_radius` ground units), so up to 9 are in flight. The mouth only eats from the parked stacks, chews `chew_speed`x faster, and its post-meal digest is capped at `digest_cap` s. Bundles already in flight finish after the mode ends. map_wide false (Will): the vines keep their normal reach, ants haul far bodies in to its edge; drag_mult: they reel 1.5x faster.",
+  "fill_per_kill": 0.08,
+  "duration": 15.0,
+  "per_vine": 3,
+  "sweep_radius": 300,
+  "chew_speed": 2,
+  "digest_cap": 0.25,
+  "map_wide": false,
+  "drag_mult": 1.5
+ },
+ "ants": {
+  "_note": "77.83 ant workers (from Ant Nurseries). They walk only on creep, pick the nearest body no vine can reach yet (on creep), and drag it toward Albi; the moment a vine route reaches it they drop it there (the edge of vine reach) and go back for more. Ground units / s.",
+  "speed": 130,
+  "drag_speed": 80,
+  "think_every": 0.5,
+  "radius": 8
  }
 }

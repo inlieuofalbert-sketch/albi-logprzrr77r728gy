@@ -545,5 +545,61 @@
    "flexible_stalk": ""
   },
   "aggro_px_per_rating": 25
+ },
+ "albi_plus": {
+  "_note": "77.121 (Will, carry-over onto 77.105): Albi's own pinwheel. Six petals: four journal tracks (Sight = long_vine root reach, Rootvines = vine_capacity, Quick Pull, Digestion) and two of his own (Threat ring, Rootvine Pierce). World px.",
+  "petals": [
+   [
+    "albi_threat",
+    "Albi's Threat",
+    "shield"
+   ],
+   [
+    "long_vine",
+    "Albi's Sight",
+    "sun"
+   ],
+   [
+    "vine_pierce",
+    "Rootvine Pierce",
+    "needle"
+   ],
+   [
+    "vine_capacity",
+    "Rootvines",
+    "up"
+   ],
+   [
+    "quick_pull",
+    "Quick Pull",
+    "ant"
+   ],
+   [
+    "digestion_speed",
+    "Digestion",
+    "maw"
+   ]
+  ],
+  "albi_threat": {
+   "label": "Albi's Threat",
+   "description": "Mobs inside this ring always go for Albi. Beyond it they are less and less sure. Each rank widens the ring.",
+   "base": 120,
+   "per_rank": 14,
+   "max": 25,
+   "cost_base": 4,
+   "cost_growth": 1.12,
+   "fmt": "Ring %d px"
+  },
+  "vine_pierce": {
+   "label": "Rootvine Pierce",
+   "description": "Rootvines that are not feeding stab the nearest mob within Albi's root reach. Each rank hits harder.",
+   "base": 1.5,
+   "per_rank": 0.6,
+   "max": 20,
+   "cost_base": 5,
+   "cost_growth": 1.12,
+   "cooldown": 0.8,
+   "fmt": "Pierce %.1f"
+  }
  }
 }

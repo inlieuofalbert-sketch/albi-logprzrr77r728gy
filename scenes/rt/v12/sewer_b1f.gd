@@ -38,6 +38,9 @@ func _ready() -> void:
 	_setup_map_fog()
 	if OS.get_environment("SEWER_DEMO") == "1":
 		_demo()
+	if OS.get_environment("SEWER_PAN") != "":
+		var pp := OS.get_environment("SEWER_PAN").split(",")
+		cam += Vector2(float(pp[0]), float(pp[1]))
 	if OS.get_environment("SEWER_DEMO") in ["book", "floor"]:
 		sim.food = 80.0
 		mode = OS.get_environment("SEWER_DEMO")
@@ -107,13 +110,58 @@ func _restart() -> void:
 var fog_spr: Sprite2D
 var fog_img: Image
 var fog_itex: ImageTexture
+## 77.113 (Will): the fog is a soft, drifting mist, not pixel cells: the 3-state grid is blurred and shaped by
+## world-anchored animated noise (dense dark mist where undiscovered, a thin haze where explored, clear where seen).
+## Every light pierces it: the street-grate pools and the torches, lanterns and glowing fungi of the map, each a
+## soft hole sized by its light (native px, so the holes stay put while the camera pans).
 const FOG_SHADER := """
 shader_type canvas_item;
+uniform vec4 holes[192];
+uniform int hole_count = 0;
+uniform vec2 size_n = vec2(1.0);
+uniform vec2 origin_n = vec2(0.0);
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+float fbm(vec2 p) {
+	float v = 0.0; float a = 0.5;
+	for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+	return v;
+}
 void fragment() {
-	float s = texture(TEXTURE, UV).r;
-	vec3 shade = vec3(0.047, 0.098, 0.102);
-	float a = s < 0.25 ? 0.97 : (s < 0.75 ? 0.62 : 0.0);
-	COLOR = vec4(shade, a);
+	vec2 px = TEXTURE_PIXEL_SIZE;
+	float s = 0.0; float wsum = 0.0;
+	for (int y = -2; y <= 2; y++) {
+		for (int x = -2; x <= 2; x++) {
+			float w = exp(-float(x * x + y * y) / 3.0);
+			s += texture(TEXTURE, UV + vec2(float(x), float(y)) * px * 0.9).r * w;
+			wsum += w;
+		}
+	}
+	s /= wsum;
+	vec2 wp = origin_n + UV * size_n;
+	float t = TIME;
+	float n1 = fbm(wp * 0.010 + vec2(t * 0.020, t * 0.006));
+	float n2 = fbm(wp * 0.028 + vec2(-t * 0.035, t * 0.018));
+	float deep = clamp(0.74 + 0.24 * n1 - 0.08 * n2, 0.0, 0.97);
+	float haze = clamp(0.30 + 0.32 * n2 * n1 + 0.10 * n1, 0.0, 0.8);
+	float a = mix(deep, haze, smoothstep(0.08, 0.5, s));
+	a = mix(a, 0.0, smoothstep(0.55, 0.97, s));
+	a += (1.0 - smoothstep(0.75, 1.0, s)) * smoothstep(0.45, 0.8, s) * 0.10 * n2;
+	for (int i = 0; i < 192; i++) {
+		if (i >= hole_count) { break; }
+		vec2 d = (wp - holes[i].xy) / holes[i].zw;
+		float e = length(d) + 0.18 * (n2 - 0.5);
+		a *= smoothstep(0.30, 1.0, e);
+	}
+	vec3 dark = vec3(0.018, 0.034, 0.040);
+	vec3 mist = vec3(0.150, 0.190, 0.195);
+	float m = smoothstep(0.35, 0.85, n1) * 0.55 + smoothstep(0.4, 0.9, n2) * 0.30;
+	COLOR = vec4(mix(dark, mist, m), clamp(a, 0.0, 1.0));
 }
 """
 
@@ -140,6 +188,32 @@ func _setup_map_fog() -> void:
 	fog_spr.position = ss.fog_origin
 	fog_spr.scale = Vector2(ss.fog_px, ss.fog_px)
 	fog_img = null
+	_fog_holes()
+
+
+## Light holes in native px: the grate pools (sunlight / moonlight) and every map light (torches, lanterns, fungi).
+func _fog_holes() -> void:
+	var ss := sim as RtSimSewer
+	if fog_spr == null:
+		return
+	var hs: Array = []
+	for c: Vector2 in ss.sun_spots:
+		hs.append(Vector4(c.x, c.y, ss.sun_radius.x * 1.3, ss.sun_radius.y * 1.3))
+	for l in bd.find_children("*", "PointLight2D", true, false):
+		var lt := l as PointLight2D
+		if lt == null or not lt.enabled or (bd.albi_holder and bd.albi_holder.is_ancestor_of(lt)):
+			continue
+		if lt.texture == null:
+			continue
+		var r: float = clampf(float(lt.texture.get_width()) * lt.texture_scale * 0.22, 10.0, 70.0)
+		var p: Vector2 = lt.global_position
+		hs.append(Vector4(p.x, p.y, r, r * 0.8))
+	hs = hs.slice(0, 192)
+	var m := fog_spr.material as ShaderMaterial
+	m.set_shader_parameter("holes", hs)
+	m.set_shader_parameter("hole_count", hs.size())
+	m.set_shader_parameter("size_n", Vector2(ss.fog_size) * float(ss.fog_px))
+	m.set_shader_parameter("origin_n", ss.fog_origin)
 
 
 func _update_fog() -> void:
@@ -186,6 +260,7 @@ func move_albi(to_n: Vector2) -> String:
 	cam -= d
 	if fog_spr:
 		fog_spr.position = ss.fog_origin
+		_fog_holes()
 	return ""
 
 

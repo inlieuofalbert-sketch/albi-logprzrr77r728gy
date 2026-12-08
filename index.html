@@ -3,7 +3,7 @@
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Albi Must Eat Deep Floors</title>
+		<title>Magical Gardener</title>
 		<style>
 html, body, #canvas {
 	margin: 0;
@@ -93,7 +93,37 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><style>html,body{touch-action:none;overscroll-behavior:none;}</style>
-	</head>
+	<style>
+#albi-rotate{display:none;position:fixed;inset:0;z-index:99999;background:#14201c;color:#f3e6c8;font:600 22px/1.4 system-ui,sans-serif;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:14px;padding:24px}
+#albi-rotate .ico{font-size:72px;animation:albiTurn 1.6s ease-in-out infinite}
+#albi-rotate small{font-weight:400;font-size:15px;opacity:.75}
+@keyframes albiTurn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (pointer:coarse){#albi-rotate{display:flex}}
+</style>
+<script>
+(function(){
+  var touch = matchMedia('(pointer:coarse)').matches;
+  function goLandscape(){
+    var el = document.documentElement;
+    var p = (el.requestFullscreen && !document.fullscreenElement)
+      ? el.requestFullscreen({navigationUI:'hide'}).catch(function(){})
+      : Promise.resolve();
+    p.then(function(){
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){});
+    });
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    var d = document.createElement('div');
+    d.id = 'albi-rotate';
+    d.innerHTML = '<div class="ico">📱</div><div>Turn your phone sideways to play</div><small>Tap here to switch to full-screen landscape</small>';
+    d.addEventListener('click', goLandscape);
+    document.body.appendChild(d);
+  });
+  if (touch) addEventListener('pointerup', goLandscape);
+})();
+</script>
+
+</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
@@ -111,7 +141,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":12512900,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":19429572,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

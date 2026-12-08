@@ -96,8 +96,11 @@ func _ready() -> void:
 	_mobs()
 	heart = Vector2(M["start"][0], M["start"][1])
 	_albi(heart)
-	for off: Vector2 in [Vector2(-46, 18), Vector2(44, 24), Vector2(4, -30)]:
-		_plant(heart + off, 2.0 + off.x * 0.02)
+	if OS.get_environment("MAP_CONCEPTS") == "1":
+		_concept_row()
+	else:
+		for off: Vector2 in [Vector2(-46, 18), Vector2(44, 24), Vector2(4, -30)]:
+			_plant(heart + off, 2.0 + off.x * 0.02)
 	eng.add_post(self)
 	_hud()
 	cam = Camera2D.new()
@@ -790,6 +793,20 @@ func set_time(night: bool) -> void:
 	if ambient_node:
 		var a: Array = d["ambient"]
 		ambient_node.color = Color(a[0], a[1], a[2])
+
+
+## 77.79 concept check (MAP_CONCEPTS=1): Will's new plant forms at gameplay size beside Albi, lit by the scene.
+## Test sprites only (art/plant_concepts_v1/*_gameplay_test.png = the concept sheet downscaled), not game art.
+func _concept_row() -> void:
+	var names := ["ant_nursery", "ant_nursery_evolved", "ice_branch", "ice_branch_evolved", "wide_maw", "compost"]
+	var x := heart.x - 150.0
+	for i in names.size():
+		var path := "res://art/plant_concepts_v1/%s_gameplay_test.png" % names[i]
+		var tx: Texture2D = load(path)
+		var foot := Vector2(x + tx.get_width() / 2.0, heart.y + (36.0 if i % 2 == 0 else 62.0))
+		var spr := _raised(path, foot - Vector2(tx.get_width() / 2.0, tx.get_height() - 3), foot.y)
+		eng.add_caster(spr.get_parent(), spr, tx.get_width() * 0.8)
+		x += tx.get_width() + 14.0
 
 
 # ------------------------------------------------------------------ tick

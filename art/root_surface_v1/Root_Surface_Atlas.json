@@ -1,0 +1,296 @@
+{
+  "cell": [
+    24,
+    24
+  ],
+  "sprites": {
+    "surface_runner": {
+      "rect": [
+        0,
+        0,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "surface_braid": {
+      "rect": [
+        24,
+        0,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "surface_fan": {
+      "rect": [
+        48,
+        0,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "surface_flattened": {
+      "rect": [
+        72,
+        0,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "surface_rootlet": {
+      "rect": [
+        96,
+        0,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "surface_knot": {
+      "rect": [
+        120,
+        0,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "leaf_ivy_lobed": {
+      "rect": [
+        0,
+        24,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "leaf_heart": {
+      "rect": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "leaf_oak": {
+      "rect": [
+        48,
+        24,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "leaf_willow": {
+      "rect": [
+        72,
+        24,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "leaf_fern": {
+      "rect": [
+        96,
+        24,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "leaf_clover": {
+      "rect": [
+        120,
+        24,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "leaf_trailing_pair": {
+      "rect": [
+        0,
+        48,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "leaf_succulent": {
+      "rect": [
+        24,
+        48,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "ivy_hanging": {
+      "rect": [
+        48,
+        48,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "ivy_climb_left": {
+      "rect": [
+        72,
+        48,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "ivy_climb_right": {
+      "rect": [
+        96,
+        48,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "ivy_wall_corner": {
+      "rect": [
+        120,
+        48,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "moss_rounded": {
+      "rect": [
+        0,
+        72,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "moss_low_strip": {
+      "rect": [
+        24,
+        72,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "moss_crack_edge": {
+      "rect": [
+        48,
+        72,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "moss_spotted": {
+      "rect": [
+        72,
+        72,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "stone_dive": {
+      "rect": [
+        96,
+        72,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    },
+    "stone_emerge": {
+      "rect": [
+        120,
+        72,
+        24,
+        24
+      ],
+      "pivot": [
+        12,
+        14
+      ]
+    }
+  }
+}

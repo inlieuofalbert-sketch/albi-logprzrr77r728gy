@@ -1,0 +1,41 @@
+{
+ "_note": "77.93 surface roots (Will's package, art/root_surface_v1 + scripts/rt/roots). PROVISIONAL numbers read by RtSimRoots. Native px = the 480x270 B1F grid.",
+ "grid_px": 8,
+ "root_node": {
+  "label": "Root Node",
+  "cost": 14,
+  "hp": 12,
+  "grow_time": 5.0,
+  "creep_radius": 260,
+  "aoe_native": 62,
+  "vision_native": 80,
+  "_note": "Territory plant: no damage, spreads creep, ends root roads, and serves moss attachments to ordinary units inside aoe_native (route validity can be tighter)."
+ },
+ "roads": {
+  "_note": "Primary root roads only join Albi, Mage Healer Plants (the Mender Bloom) and Root Nodes. Each grown eligible unit links to the nearest already-connected eligible unit within range_native (a tree from Albi). Stable seed per link from the two unit ids. A road has hp; enemies standing on its exposed stretch gnaw it; at 0 it is severed and stays broken until reconnected (cost below).",
+  "range_native": 130,
+  "hp": 10,
+  "gnaw_radius_native": 6,
+  "gnaw_damage": 1.0,
+  "gnaw_cooldown": 1.2,
+  "reconnect_cost": 3
+ },
+ "ant_bloom": {
+  "label": "Ant Bloom",
+  "cost": 16,
+  "hp": 10,
+  "grow_time": 5.0,
+  "road_bonus": 0.25,
+  "_note": "Ant-support Heartbloom: zero upkeep, can be attacked, one active; while grown and alive, ants move x(1+road_bonus) on grown, exposed root-road stretches only (RootNetwork.ant_road_multiplier)."
+ },
+ "fog": {
+  "_note": "0 undiscovered, 1 explored, 2 visible; samples of sample_px native px. Vision radii (native px) per source; explored ground stays explored.",
+  "sample_px": 4,
+  "albi": 96,
+  "clone": 80,
+  "root_node": 80,
+  "plant": 34,
+  "bloom": 28,
+  "ant": 14
+ }
+}

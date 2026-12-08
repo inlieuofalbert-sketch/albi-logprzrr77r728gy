@@ -1,0 +1,20 @@
+[b1f]   1.4  click plant -> mode combat, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]   2.0  click pick:root_node -> mode combat, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]   2.6  map click (170.0, 160.0) -> plant: (Root Node planted.)
+[b1f]   8.6  roads: ["road_0_13 live hp 10 grown 78/78 dips 1", "road_0_19 live hp 10 grown 67/83 dips 1"]; moss [2, 3, 12]; fog undiscovered 6379 explored 0 visible 1781
+[b1f]   9.0  click plant -> mode combat, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]   9.4  click pick:bloom_ant -> mode combat, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]   9.8  map click (206.0, 208.0) -> plant: (Ant Bloom planted.)
+[b1f]  10.4  two rat bodies fall in the west: ants will haul them along the root road
+[b1f]  16.5  Ant Bloom alive: ["ant 6 pickup on stone x1.00", "ant 7 home on stone x1.00", "ant 24 home on stone x1.00"]; ant-ticks on a boosted road so far 0
+[b1f]  19.0  Ant Bloom alive: ["ant 6 carry on stone x1.00", "ant 7 idle on stone x1.00", "ant 24 to on stone x1.00"]; ant-ticks on a boosted road so far 0
+[b1f]  21.5  Ant Bloom alive: ["ant 6 carry on exposed road x1.25", "ant 7 idle on stone x1.00", "ant 24 carry on stone x1.00"]; ant-ticks on a boosted road so far 99
+[b1f]  21.5  click plant -> mode combat, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]  21.5  click pick:root_node -> mode combat, evo_pick 0, energy spent 0.0, morsels spent 0.0
+[b1f]  21.5  map click (122.0, 170.0) -> plant: (Root Node planted.)
+[b1f]  25.0  roads: ["road_0_19 live hp 10 grown 83/83 dips 1"]; moss [2, 3, 12, 32]; fog undiscovered 6201 explored 2 visible 1957
+[b1f]  25.4  Ant Bloom alive: ["ant 6 carry on stone x1.00", "ant 7 idle on stone x1.00", "ant 24 carry on stone x1.00"]; ant-ticks on a boosted road so far 180
+[b1f]  26.0  roaches go for the Ant Bloom
+[b1f]  28.7  Ant Bloom lost -> ant road bonus now 0.00
+[b1f]  33.0  Ant Bloom absent: []; ant-ticks on a boosted road so far 180
+[b1f]  33.2  roads: ["road_0_19 live hp 10 grown 83/83 dips 1"]; moss [2, 12]; fog undiscovered 5936 explored 382 visible 1842

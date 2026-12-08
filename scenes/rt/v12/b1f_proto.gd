@@ -56,6 +56,7 @@ var step_t := 0.0
 var cursor := Vector2(-99, -99)
 var spent_log: Array = []
 var lost_marks: Array = []
+var road_ticks: int = 0
 var picker := false
 var flower_i := 0
 const FLOWERS := ["flower_pink", "flower_hearts", "flower_sun", "flower_puffs", "flower_bells", "flower_stars", "flower_trumpets", "flower_roses"]
@@ -92,6 +93,7 @@ func _ready() -> void:
 		fx_tex[n] = load(FX + n + ".png")
 	hud.visible = false
 	_setup_lighting()
+	_attach_roots()
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
@@ -102,7 +104,9 @@ func _ready() -> void:
 	ui.draw.connect(_draw_ui)
 	layer.add_child(ui)
 	if script_on:
-		if OS.get_environment("B1F_SCRIPT") == "factions":
+		if OS.get_environment("B1F_SCRIPT") == "roots":
+			_build_roots_script()
+		elif OS.get_environment("B1F_SCRIPT") == "factions":
 			_build_factions_script()
 		elif OS.get_environment("B1F_SCRIPT") == "garden":
 			_build_garden_script()
@@ -122,6 +126,52 @@ func bsim() -> RtSimB1F:
 	return sim as RtSimB1F
 
 
+func rsim() -> RtSimRoots:
+	return sim as RtSimRoots
+
+
+var fog_node: RootFog
+var fog_layer: CanvasLayer
+var rn_host: Node2D
+
+
+## Put the sim's root network (routes + growth, owned by the simulation) under the plants, and the fog above
+## the world art and below every HUD layer. Called after every restart (a new sim has a new network).
+func _attach_roots() -> void:
+	if rn_host == null:
+		rn_host = Node2D.new()
+		rn_host.light_mask = 1
+		vp.add_child(rn_host)
+		vp.move_child(rn_host, world.get_index() + 1)
+		fog_layer = CanvasLayer.new()
+		fog_layer.layer = 2
+		vp.add_child(fog_layer)
+		fog_node = RootFog.new()
+		fog_layer.add_child(fog_node)
+	for ch in rn_host.get_children():
+		rn_host.remove_child(ch)
+	var r: RtSimRoots = rsim()
+	if r != null:
+		r.rn.light_mask = 1
+		r.rn.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		rn_host.add_child(r.rn)
+	fog_layer.visible = r != null and r.fog_on
+
+
+func _update_fog() -> void:
+	var r: RtSimRoots = rsim()
+	if r == null or not r.fog_on:
+		return
+	if r.fog_dirty:
+		r.fog_dirty = false
+		fog_node.set_mask(r.fog_size, r.fog, int(r.RD["fog"]["sample_px"]))
+
+
+func seen(n: Vector2) -> bool:
+	var r: RtSimRoots = rsim()
+	return r == null or r.fog_at(n) == 2
+
+
 func _restart() -> void:
 	super._restart()
 	sim.force_lantern = 1          # the roach that walks to the Wide Maw is a lantern roach
@@ -134,7 +184,10 @@ func _restart() -> void:
 	sim.food = 60.0
 	waves_done = {}
 	var scr: String = OS.get_environment("B1F_SCRIPT")
-	bsim().lairs_on = scr == "" or scr == "factions"
+	bsim().lairs_on = scr == "" or scr == "factions" or scr == "roots"
+	rsim().fog_on = scr == "" or scr == "roots"
+	if vp != null:
+		_attach_roots()
 	mode = "combat"
 	sel_id = -1
 
@@ -215,7 +268,7 @@ func _update_lights() -> void:
 	var col: Color = Color(L["color"][0], L["color"][1], L["color"][2])
 	var srcs: Array = []
 	for e: Dictionary in f["enemies"]:
-		if sim.lantern_glow(e) > 0.0:
+		if sim.lantern_glow(e) > 0.0 and seen(sim.native_of(e["pos"])):
 			srcs.append([sim.native_of(e["pos"]) + Vector2(0, -5), 1.0, int(e["id"])])
 	for b: Dictionary in f["bodies"]:
 		var g: float = sim.lantern_glow(b)
@@ -258,7 +311,7 @@ func _draw_glow() -> void:
 	var col: Color = Color(L["color"][0], L["color"][1], L["color"][2])
 	var list: Array = []
 	for e: Dictionary in f["enemies"]:
-		if sim.lantern_glow(e) > 0.0:
+		if sim.lantern_glow(e) > 0.0 and seen(sim.native_of(e["pos"])):
 			list.append([sim.native_of(e["pos"]) + Vector2(0, -4), 1.0, int(e["id"])])
 	for b: Dictionary in f["bodies"]:
 		if sim.lantern_glow(b) > 0.0 and int(sim.backup["body"]) != int(b["id"]):
@@ -272,8 +325,39 @@ func _draw_glow() -> void:
 		glow_n.draw_texture_rect(tex["light"], Rect2(p - Vector2(3, 2.5), Vector2(6, 5)), false, Color(1, 1, 0.9, k))
 
 
+func _draw_mob(w: Node2D, e: Dictionary) -> void:
+	if not seen(sim.native_of(e["pos"])):
+		return   # unknown units stay hidden (fog of war)
+	super._draw_mob(w, e)
+
+
+func _draw_icon(w: Node2D, f: Dictionary, b: Dictionary) -> void:
+	if not seen(sim.native_of(b["pos"])):
+		return
+	super._draw_icon(w, f, b)
+
+
 func _draw_plant(w: Node2D, c: Dictionary) -> void:
 	var sp: String = c["species"]
+	if sp == "root_node":
+		var rp: Vector2 = sim.native_of(c["pos"]).round()
+		var g3: float = clampf(float(c["grow"]), 0.0, 1.0)
+		var SA: Texture2D = rsim().rn.SURFACE_ATLAS
+		_shadow(w, rp, 18)
+		# stand-in body from the surface atlas: moss bed, a root knot and two leaves (Lantern Tree art replaces it)
+		w.draw_texture_rect_region(SA, Rect2(rp - Vector2(12, 14), Vector2(24, 24)), Rect2(0, 72, 24, 24))
+		w.draw_texture_rect_region(SA, Rect2(rp - Vector2(12, 14 + 4 * g3), Vector2(24, 24)), Rect2(120, 0, 24, 24))
+		if g3 >= 1.0:
+			w.draw_texture_rect_region(SA, Rect2(rp - Vector2(16, 24), Vector2(24, 24)), Rect2(0, 24, 24, 24))
+			w.draw_texture_rect_region(SA, Rect2(rp - Vector2(6, 22), Vector2(24, 24)), Rect2(24, 24, 24, 24))
+		return
+	if sp == "bloom_ant":
+		var ap: Vector2 = sim.native_of(c["pos"]).round()
+		if not tex.has("ant_bloom"):
+			tex["ant_bloom"] = load("res://art/root_surface_v1/Ant_Bloom.png")
+		_shadow(w, ap, 16)
+		w.draw_texture(tex["ant_bloom"], ap - Vector2(16, 24), Color(1, 1, 1) if float(c["grow"]) >= 1.0 else Color(0.75, 0.85, 0.75))
+		return
 	if sp == "albi_clone":
 		var cp: Vector2 = sim.native_of(c["pos"]).round()
 		var g2: float = clampf(float(c["grow"]), 0.0, 1.0)
@@ -359,6 +443,13 @@ func _draw_top(w: Node2D) -> void:
 			var col: Color = {"bloom_needle": Color("d8f070"), "bloom_thorn": Color("ff8a6a"), "bloom_seed": Color("ffd050"), "bloom_bark": Color("c89a62")}[bk]
 			w.draw_line(p + Vector2(-2, 0), p + Vector2(2, 0), Color(col.r, col.g, col.b, a), 1.0)
 			w.draw_line(p + Vector2(0, -2), p + Vector2(0, 2), Color(col.r, col.g, col.b, a), 1.0)
+	var rr: RtSimRoots = rsim()
+	if rr != null and rr.ant_bonus() > 0.0:
+		for a: Dictionary in sim.ants:
+			if float(a.get("road_mult", 1.0)) > 1.0:
+				var ap: Vector2 = sim.native_of(a["pos"]).round() + Vector2(-6, -14)
+				w.draw_string_outline(ThemeDB.fallback_font, ap, "+%d%%" % int(round((float(a["road_mult"]) - 1.0) * 100.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, 2, Color(0, 0, 0))
+				w.draw_string(ThemeDB.fallback_font, ap, "+%d%%" % int(round((float(a["road_mult"]) - 1.0) * 100.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, 7, Color("e9b25e"))
 	for m: Dictionary in lost_marks.duplicate():
 		var age: float = t - float(m["t0"])
 		if age > 3.0:
@@ -439,7 +530,10 @@ func _tick() -> void:
 				for c5: Dictionary in sim.fl()["plants"]:
 					if String(c5["species"]) == "needle":
 						nd1 = c5
-				log_check("%s lost (affected %d) -> a Needle's cooldown back to %.2f s" % [String(e2["label"]), int(e2["affected"]), float(sim.unit_pc(nd1)["cooldown"]) if not nd1.is_empty() else -1.0])
+				if String(e2["species"]) == "bloom_ant":
+					log_check("Ant Bloom lost -> ant road bonus now %.2f" % rsim().ant_bonus())
+				else:
+					log_check("%s lost (affected %d) -> a Needle's cooldown back to %.2f s" % [String(e2["label"]), int(e2["affected"]), float(sim.unit_pc(nd1)["cooldown"]) if not nd1.is_empty() else -1.0])
 		elif String(e2["fx"]) == "war_bite":
 			_blood(sim.native_of(e2["pos"]), false, randf() < 0.3)
 		elif String(e2["fx"]) == "joint_raid":
@@ -457,10 +551,14 @@ func _tick() -> void:
 		_blood(sim.stage_native(String(sim.meal["sock"])) + Vector2(0, -2), false, true)
 	if script_on:
 		_run_script()
+		for a: Dictionary in sim.ants:
+			if float(a.get("road_mult", 1.0)) > 1.0:
+				road_ticks += 1
 
 
 func _process(d: float) -> void:
 	super._process(d)
+	_update_fog()
 	_update_lights()
 	glow_n.queue_redraw()
 	if note != "" and t - note_t > 3.0:
@@ -914,7 +1012,7 @@ func _ui_combat(cv: Control, W: Vector2) -> void:
 
 
 func _picker(cv: Control, W: Vector2) -> void:
-	var items: Array = ["sprout"] + BLOOMS + [FLOWERS[flower_i]]
+	var items: Array = ["sprout", "root_node"] + BLOOMS + ["bloom_ant", FLOWERS[flower_i]]
 	var r := Rect2(28, W.y - 70 - 12 - 84, 6 + 76 * items.size(), 84)
 	hit.append([r, "ui"])
 	box(cv, r)
@@ -929,7 +1027,14 @@ func _picker(cv: Control, W: Vector2) -> void:
 		if cv != null:
 			box(cv, cell, C_PANEL_HI if cell.has_point(mouse) else C_PANEL, C_LEAF if cell.has_point(mouse) else C_RIM, 6)
 			var key: String = sp if J["garden"].has(sp) else ""
-			if key != "":
+			if sp == "root_node" or sp == "bloom_ant":
+				var tx: Texture2D = rsim().rn.SURFACE_ATLAS if sp == "root_node" else load("res://art/root_surface_v1/Ant_Bloom.png")
+				var src: Rect2 = Rect2(120, 0, 24, 24) if sp == "root_node" else Rect2(0, 0, 32, 32)
+				cv.draw_texture_rect_region(tx, Rect2(cell.get_center() - src.size + Vector2(0, -4), src.size * 2.0), src)
+				key = "-"
+			if key == "-":
+				pass
+			elif key != "":
 				var gm: Dictionary = J["garden"][key]
 				var sz: Vector2 = Vector2(gm["size"][0], gm["size"][1]) * 2.0
 				cv.draw_texture_rect(tex[key], Rect2((cell.get_center() - Vector2(sz.x / 2.0, sz.y - 4) + Vector2(0, -2)).round(), sz), false, Color(1, 1, 1) if not blocked else Color(0.5, 0.5, 0.5))
@@ -1577,6 +1682,32 @@ func _build_garden_script() -> void:
 	]
 
 
+func _build_roots_script() -> void:
+	var mn: Dictionary = MealScenario.put(sim, "mender", Vector2(300, 150))   # a Mage Healer the player grew earlier
+	steps = [
+		[0.6, "say", "Fog of war: only what Albi and his plants can see is clear"],
+		[1.4, "click_ui", "plant"],
+		[2.0, "click_ui", "pick:root_node"],
+		[2.6, "click_map", Vector2(170, 160)],
+		[8.6, "roads_report", 0],
+		[9.0, "click_ui", "plant"],
+		[9.4, "click_ui", "pick:bloom_ant"],
+		[9.8, "click_map", Vector2(206, 208)],
+		[10.4, "west_meals", 0],
+		[16.5, "ant_report", 0],
+		[19.0, "ant_report", 0],
+		[21.5, "ant_report", 0],
+		[17.0, "click_ui", "plant"],
+		[17.4, "click_ui", "pick:root_node"],
+		[17.8, "click_map", Vector2(122, 170)],
+		[25.0, "roads_report", 0],
+		[25.4, "ant_report", 0],
+		[26.0, "bloom_raid_ant", 0],
+		[33.0, "ant_report", 0],
+		[33.2, "roads_report", 0],
+	]
+
+
 func _build_factions_script() -> void:
 	steps = [
 		[1.0, "say", "Rat King (east) and Roach Queen (west) breed the floor's vermin"],
@@ -1682,6 +1813,37 @@ func _step(what: String, arg: Variant) -> void:
 			bsim().raid_left = 0.0
 			sim.step(0.0)
 			bsim().BD["lairs"]["raid_chance"] = keep
+		"roads_report":
+			var r: RtSimRoots = rsim()
+			var rows: Array = []
+			for id: StringName in r.roads:
+				var rd: Dictionary = r.roads[id]
+				rows.append("%s %s hp %.0f grown %.0f/%.0f dips %d" % [String(id), String(rd["state"]), float(rd["hp"]), float(r.rn.links[id].grown), float(r.rn.links[id].length), (r.rn.links[id].dips as Array).size()])
+			var fc: Array = r.fog_counts()
+			log_check("roads: %s; moss %s; fog undiscovered %d explored %d visible %d" % [str(rows), str(r.moss.keys()), fc[0], fc[1], fc[2]])
+		"ant_report":
+			var r2: RtSimRoots = rsim()
+			var rows2: Array = []
+			for a: Dictionary in sim.ants:
+				var n: Vector2 = sim.native_of(a["pos"])
+				var where: String = "stone"
+				for id2: StringName in r2.roads:
+					if r2.rn.on_exposed(id2, n, 4.0):
+						where = "exposed road"
+				rows2.append("ant %d %s on %s x%.2f" % [int(a["id"]), String(a["state"]), where, r2.ant_speed_mult(n)])
+			log_check("Ant Bloom %s: %s; ant-ticks on a boosted road so far %d" % ["alive" if r2.ant_bonus() > 0.0 else "absent", str(rows2), road_ticks])
+		"west_meals":
+			for q: Vector2 in [Vector2(112, 166), Vector2(104, 178)]:
+				sim.add_body("rat", q)
+			log_check("two rat bodies fall in the west: ants will haul them along the root road")
+		"bloom_raid_ant":
+			for c6: Dictionary in f["plants"]:
+				if String(c6["species"]) == "bloom_ant":
+					for k6 in 6:
+						var ra6: Dictionary = sim.spawn_at("roach", c6["pos"] + Vector2(46 + k6 * 12, -30 + k6 * 20))
+						ra6["path_to"] = c6["pos"] + Vector2(10 + k6 * 4, 4)
+						ra6["wander"] = false
+					log_check("roaches go for the Ant Bloom")
 		"war_report":
 			var wl: Array = bsim().war_log
 			log_check("war so far: %d broods, %d war kills (%s), %d joint raids, clones %d" % [wl.filter(func(x): return x["what"] == "brood").size(),

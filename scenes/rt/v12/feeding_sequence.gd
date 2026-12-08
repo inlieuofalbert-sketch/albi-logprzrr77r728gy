@@ -71,7 +71,7 @@ func _ready() -> void:
 	act.draw.connect(func() -> void: _draw_act(act))
 	vp.add_child(act)
 	var over := CanvasLayer.new()
-	over.layer = 1
+	over.layer = 3
 	vp.add_child(over)
 	top = Node2D.new()
 	top.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST

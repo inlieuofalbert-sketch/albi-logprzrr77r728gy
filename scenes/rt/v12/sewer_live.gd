@@ -364,6 +364,8 @@ func why_not_graft(d: Dictionary, p: Vector2) -> String:
 		return "Grafting costs %d food" % cost
 	if not walkable_at(p) or not _on_creep(p, d):
 		return "Graft onto creep only"
+	if not in_sun(p):
+		return "No sunlight at night" if is_night and bool(L["evolution"]["graft_sun"]["day_only"]) else "Graft into sunlight only (a lit grate pool)"
 	var me: Vector2 = (d["holder"] as Node2D).position if d.has("holder") else d["pos"]
 	for q: Vector2 in _plant_positions():
 		if q != me and q.distance_to(p) < 16.0:
@@ -371,6 +373,20 @@ func why_not_graft(d: Dictionary, p: Vector2) -> String:
 	if p.distance_to(heart) < 26.0:
 		return "Too close to Albi"
 	return ""
+
+
+## Sunlight: the daylight pool under a street grate (data: evolution.graft_sun).
+func in_sun(p: Vector2) -> bool:
+	var gs: Dictionary = L["evolution"]["graft_sun"]
+	if is_night and bool(gs["day_only"]):
+		return false
+	var rx := float(gs["radius"][0])
+	var ry := float(gs["radius"][1])
+	for sk: Dictionary in M.get("skylights", []):
+		var dv := p - Vector2(sk["pos"][0], sk["pos"][1])
+		if pow(dv.x / rx, 2.0) + pow(dv.y / ry, 2.0) <= 1.0:
+			return true
+	return false
 
 
 func graft(d: Dictionary, p: Vector2) -> String:

@@ -498,6 +498,14 @@
   },
   "refund": 0.5,
   "graft_cost": 4,
-  "max_plants": 90
+  "max_plants": 90,
+  "graft_sun": {
+   "_note": "77.100 (Will): a graft must land on creep AND in sunlight: a daylight pool under a street grate (none at night). radius = the lit pool's half-size in world px.",
+   "radius": [
+    38,
+    30
+   ],
+   "day_only": true
+  }
  }
 }

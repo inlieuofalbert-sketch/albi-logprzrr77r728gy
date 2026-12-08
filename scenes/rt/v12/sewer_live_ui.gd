@@ -223,7 +223,7 @@ func _do(a: String) -> void:
 		"act:graft":
 			grafting = true
 			mode = "combat"
-			_say("Click a creep spot to graft %s there (%d food)  ·  right-click cancels" % [plabel(sel), int(L["evolution"]["graft_cost"])])
+			_say("Graft %s into sunlight on the creep (%d food)  ·  right-click cancels" % [plabel(sel), int(L["evolution"]["graft_cost"])])
 		"act:compost":
 			var name := plabel(sel)
 			var back := compost(sel)
@@ -485,10 +485,24 @@ func _ui_combat(W: Vector2, quiet: bool = false) -> void:
 		ui.draw_rect(gr.grow(3), C_GOLD, false, 2)
 		txt(Vector2(W.x / 2.0, W.y - 128), "Click a spot on Albi's creep to grow a Sprout  ·  right-click cancels", 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_CENTER)
 	elif grafting and _exists(sel):
+		# sunlit pools: green where they touch creep (graftable), gold where they don't
+		var gs: Dictionary = L["evolution"]["graft_sun"]
+		if not (is_night and bool(gs["day_only"])):
+			var z := get_canvas_transform().get_scale().x / US
+			for sk: Dictionary in M.get("skylights", []):
+				var sp := Vector2(sk["pos"][0], sk["pos"][1])
+				var at := toui(sp)
+				if at.x < -60 or at.y < -60 or at.x > W.x + 60 or at.y > W.y + 60:
+					continue
+				var ok2 := _on_creep(sp, sel)
+				var col := Color(C_LEAF.r, C_LEAF.g, C_LEAF.b, 0.9) if ok2 else Color(C_GOLD.r, C_GOLD.g, C_GOLD.b, 0.6)
+				ui.draw_set_transform(at, 0.0, Vector2(1.0, float(gs["radius"][1]) / float(gs["radius"][0])))
+				ui.draw_arc(Vector2.ZERO, float(gs["radius"][0]) * z, 0, TAU, 40, col, 2.0)
+				ui.draw_set_transform(Vector2.ZERO)
 		ui.draw_dashed_line(toui(ppos(sel)), mouse, C_GOLD, 2.0, 5.0)
 		var ok := why_not_graft(sel, get_global_mouse_position()) == ""
 		ui.draw_arc(mouse, 8, 0, TAU, 20, C_LEAF if ok else C_BAD, 2.0)
-		txt(Vector2(W.x / 2.0, W.y - 128), "Graft %s: click a creep spot (%d food)  ·  right-click cancels" % [plabel(sel), int(L["evolution"]["graft_cost"])], 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_CENTER)
+		txt(Vector2(W.x / 2.0, W.y - 128), "Graft %s: click a sunlit spot on the creep (%d food)  ·  right-click cancels" % [plabel(sel), int(L["evolution"]["graft_cost"])], 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_CENTER)
 	else:
 		txt(Vector2(W.x - 18, W.y - 38), "Click a plant for its pinwheel  ·  drag / WASD pan  ·  wheel zoom  ·  Space: Albi", 13, C_DIM, false, HORIZONTAL_ALIGNMENT_RIGHT)
 
@@ -539,7 +553,7 @@ func _act_ok(k: String) -> bool:
 		"evolve":
 			return can_evolve(sel)
 		"graft":
-			return food >= int(L["evolution"]["graft_cost"])
+			return food >= int(L["evolution"]["graft_cost"]) and not (is_night and bool(L["evolution"]["graft_sun"]["day_only"]))
 	return true
 
 
@@ -555,7 +569,8 @@ func _act_tip(k: String) -> Array:
 			var names: Array = (L["evolution"][sel["kind"]] as Array).map(func(x): return String(L["plants"][x]["label"]))
 			return [["Evolve", 17, C_TEXT, true], ["Into " + ", ".join(names), 14, C_DIM, false]]
 		"graft":
-			return [["Graft", 17, C_TEXT, true], ["Move it to another creep spot", 14, C_DIM, false],
+			return [["Graft", 17, C_TEXT, true], ["Move it to a sunlit spot on the creep", 14, C_DIM, false],
+				["Sunlight = a daylight pool under a street grate" if not is_night else "No sunlight at night", 14, C_DIM if not is_night else C_BAD, false],
 				["Cost %d food" % int(L["evolution"]["graft_cost"]), 14, C_GOLD if _act_ok("graft") else C_BAD, true]]
 	return [["Compost", 17, C_TEXT, true], ["Remove it and get back %d food" % int(float(sel.get("spent", 0)) * float(L["evolution"]["refund"])), 14, C_GOLD, true]]
 
@@ -740,3 +755,16 @@ func _ui_test(v: String) -> void:
 			mouse = Vector2(-99, -99)
 		"combat":
 			tool = "sprout"
+		"graft":
+			grafting = true
+			mode = "combat"
+			for k in 3:
+				place("sprout", heart + Vector2(-60 - k * 40, -60))
+				sprouts[-1]["t"] = 99.0
+			mouse = toui(Vector2(M["skylights"][0]["pos"][0], M["skylights"][0]["pos"][1]))
+			if OS.get_environment("LIVE_LOG") == "1":
+				print("graft check: plain creep -> '%s'" % why_not_graft(sel, heart + Vector2(40, 50)))
+				print("graft check: sunlit pool on creep -> '%s'" % why_not_graft(sel, Vector2(3216, 1580)))
+				set_time(true)
+				print("graft check: same pool at night -> '%s'" % why_not_graft(sel, Vector2(3216, 1580)))
+				set_time(false)

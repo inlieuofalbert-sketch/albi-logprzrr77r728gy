@@ -17,6 +17,9 @@ func _ready() -> void:
 	plus_ov.z_index = 5
 	plus_ov.draw.connect(_draw_plus)
 	ys.add_child(plus_ov)
+	if OS.get_environment("LIVE_MAW") == "1":
+		food += 40
+		toggle_maw.call_deferred()
 
 
 func _process(dt: float) -> void:
@@ -186,12 +189,18 @@ func _ui_actions(W: Vector2) -> void:
 		_tip(c + Vector2(cos(ang3), sin(ang3)) * (PETAL_R + 110.0), lines)
 
 
-## Hook for the Split Maw button (filled in by the transform step).
-func _albi_extra_buttons(_c: Vector2, _W: Vector2) -> void:
-	pass
+func _albi_extra_buttons(c: Vector2, W: Vector2) -> void:
+	_round_btn(c + Vector2(cos(deg_to_rad(140)), sin(deg_to_rad(140))) * (PETAL_R + 58.0), "maw", "maw")
+	var SM: Dictionary = AP["split_maw"]
+	var lab := "T  ·  revert to Albi" if maw_on else "T  ·  Split Maw (%d food, %.1f/s)" % [int(SM["start_cost"]), float(SM["upkeep_per_s"])]
+	txt(c + Vector2(0, PETAL_R + 96), lab, 14, C_GOLD, true, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _do(a: String) -> void:
+	if a == "maw":
+		var why := toggle_maw()
+		_say(why if why != "" else ("Split Maw!" if maw_on else "Albi shrinks back to himself"))
+		return
 	if a.begins_with("apetal:"):
 		var pets: Array = AP["petals"]
 		var i := int(a.substr(7))
@@ -200,3 +209,123 @@ func _do(a: String) -> void:
 			_say(why if why != "" else "%s rank %d" % [String(pets[i][1]), int(albi_petal_state(String(pets[i][0]))["rank"])])
 		return
 	super._do(a)
+
+
+
+# ---------------- 77.122 Split Maw transform (food upkeep) + Albi's six idles ----------------
+const MAWP := "res://art/albi_split_maw_v4/"
+var maw_on := false
+var maw_debt := 0.0
+var maw_spr: Dictionary = {}
+var maw_meta: Dictionary = {}
+var idle_list: Array = []
+var idle_now := -1
+var idle_t0 := 0.0
+var idle_next := 2.0
+
+
+func toggle_maw() -> String:
+	var SM: Dictionary = AP["split_maw"]
+	if maw_on:
+		maw_on = false
+		_apply_albi()
+		return ""
+	if food < int(SM["start_cost"]):
+		return "Transforming costs %d food" % int(SM["start_cost"])
+	food -= int(SM["start_cost"])
+	maw_on = true
+	maw_debt = 0.0
+	return ""
+
+
+func _maw_tick(dt: float) -> void:
+	if not maw_on:
+		return
+	J["vines"] = 3
+	J["quick_chew"] = true
+	maw_debt += float(AP["split_maw"]["upkeep_per_s"]) * dt
+	if maw_debt >= 1.0:
+		var n := int(maw_debt)
+		maw_debt -= n
+		if food < n:
+			maw_on = false
+			_apply_albi()
+			_say("Out of food: Albi shrinks back to himself")
+			return
+		food -= n
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_T and mode != "journal":
+		_do("maw")
+		return
+	super._unhandled_input(e)
+
+
+func _draw_albi_layers(dt: float) -> void:
+	_maw_tick(dt)
+	super._draw_albi_layers(dt)
+	if maw_spr.is_empty():
+		maw_meta = JSON.parse_string(FileAccess.get_file_as_string(MAWP + "animation.json"))
+		for n: String in ["foundation", "inner_mouth", "lower_jaw", "upper_jaw"]:
+			var sp := Sprite2D.new()
+			sp.texture = load(MAWP + "Albi_Split_Maw_v4_%s.png" % n)
+			sp.centered = false
+			sp.region_enabled = true
+			sp.offset = -Vector2(maw_meta["root_contact"][0], maw_meta["root_contact"][1])
+			sp.light_mask = LightEngine.RAISED_MASK
+			sp.visible = false
+			albi_holder.add_child(sp)
+			maw_spr[n] = sp
+		var add: Array = []
+		for pk: Array in [["res://art/albi_idles_v1/", "albi_cute_idles_atlas.png"], ["res://art/albi_idles_v2/", "albi_cute_idles_v2_atlas.png"]]:
+			var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(pk[0] + "manifest.json"))
+			var tx2: Texture2D = load(pk[0] + pk[1])
+			for a: Dictionary in man["animations"]:
+				add.append({"tex": tx2, "first": int(a["first_atlas_cell"]), "times": a["per_frame_seconds"]})
+		idle_list = add
+	for n2: String in maw_spr:
+		(maw_spr[n2] as Sprite2D).visible = maw_on
+	if maw_on:
+		albi.visible = false
+		for k: String in ["rear", "prey", "front", "mouth"]:
+			(lay[k] as Sprite2D).visible = false
+		var fsz := Vector2(maw_meta["frame_size"][0], maw_meta["frame_size"][1])
+		var cols: int = int(maw_meta["columns"])
+		var idx := 23   # ready pose
+		if not eat.is_empty():
+			var clip: int = 0 if String(eat.get("side", "left")) != "right" else 24
+			idx = clip + mini(23, int(float(eat["f"]) * 0.5) % 24)
+		for n3: String in maw_spr:
+			(maw_spr[n3] as Sprite2D).region_rect = Rect2(Vector2(idx % cols, idx / cols) * fsz, fsz)
+		return
+	albi.visible = true
+	# Albi's six idles between meals and bites
+	if not eat.is_empty() or bite_f >= 0.0:
+		idle_now = -1
+		return
+	if idle_now < 0:
+		albi.region_rect = Rect2(Vector2.ZERO, albi_anim["cell"])   # neutral pose
+		if t >= idle_next and not idle_list.is_empty():
+			idle_now = rnd.randi() % idle_list.size()
+			idle_t0 = t
+		return
+	var A: Dictionary = idle_list[idle_now]
+	var el := t - idle_t0
+	var acc := 0.0
+	var fr := -1
+	var times: Array = A["times"]
+	for i in times.size():
+		acc += float(times[i])
+		if el < acc:
+			fr = i
+			break
+	if fr < 0:
+		idle_now = -1
+		idle_next = t + rnd.randf_range(float(AP["idles"]["gap_min"]), float(AP["idles"]["gap_max"]))
+		albi.region_rect = Rect2(Vector2.ZERO, albi_anim["cell"])
+		return
+	albi.texture = A["tex"]
+	var cell: Vector2 = albi_anim["cell"]
+	var ci: int = int(A["first"]) + fr
+	albi.region_rect = Rect2(Vector2(ci % 8, ci / 8) * cell, cell)

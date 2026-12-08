@@ -600,6 +600,16 @@
    "cost_growth": 1.12,
    "cooldown": 0.8,
    "fmt": "Pierce %.1f"
+  },
+  "split_maw": {
+   "_note": "77.122 (Will): Albi can transform into his bigger form (the Split Maw: all three rootvines, quick chew) any time and revert to plain Albi to save food, because the transformation costs upkeep.",
+   "start_cost": 15,
+   "upkeep_per_s": 0.6
+  },
+  "idles": {
+   "_note": "77.122: Albi rests on his neutral pose and plays one of his six cute idles (albi_idles_v1 + v2) every few seconds.",
+   "gap_min": 2.5,
+   "gap_max": 6.0
   }
  }
 }

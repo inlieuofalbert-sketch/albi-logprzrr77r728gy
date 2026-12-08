@@ -1,0 +1,1663 @@
+{
+ "floor_plain": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   16,
+   16
+  ],
+  "water": false
+ },
+ "floor_cracked": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   96,
+   16
+  ],
+  "water": false
+ },
+ "floor_split": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   176,
+   16
+  ],
+  "water": false
+ },
+ "floor_mossy": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   256,
+   16
+  ],
+  "water": false
+ },
+ "floor_grime": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   16,
+   85
+  ],
+  "water": false
+ },
+ "floor_rubble": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   96,
+   85
+  ],
+  "water": false
+ },
+ "floor_ring": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   176,
+   85
+  ],
+  "water": false
+ },
+ "floor_scratch": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   256,
+   85
+  ],
+  "water": false
+ },
+ "nwall_mid": {
+  "size": [
+   64,
+   56
+  ],
+  "sheet_xy": [
+   16,
+   16
+  ],
+  "water": false
+ },
+ "nwall_end_left": {
+  "size": [
+   64,
+   56
+  ],
+  "sheet_xy": [
+   96,
+   16
+  ],
+  "water": false
+ },
+ "nwall_end_right": {
+  "size": [
+   64,
+   56
+  ],
+  "sheet_xy": [
+   176,
+   16
+  ],
+  "water": false
+ },
+ "nwall_corner_left": {
+  "size": [
+   64,
+   72
+  ],
+  "sheet_xy": [
+   256,
+   16
+  ],
+  "water": false
+ },
+ "nwall_corner_right": {
+  "size": [
+   64,
+   72
+  ],
+  "sheet_xy": [
+   16,
+   104
+  ],
+  "water": false
+ },
+ "nwall_pipe": {
+  "size": [
+   64,
+   56
+  ],
+  "sheet_xy": [
+   96,
+   104
+  ],
+  "water": false
+ },
+ "nwall_ivy": {
+  "size": [
+   64,
+   56
+  ],
+  "sheet_xy": [
+   176,
+   104
+  ],
+  "water": false
+ },
+ "nwall_vent": {
+  "size": [
+   64,
+   56
+  ],
+  "sheet_xy": [
+   256,
+   104
+  ],
+  "water": false
+ },
+ "swall_mid": {
+  "size": [
+   16,
+   53
+  ],
+  "sheet_xy": [
+   16,
+   16
+  ],
+  "water": false
+ },
+ "swall_north_end": {
+  "size": [
+   16,
+   53
+  ],
+  "sheet_xy": [
+   48,
+   16
+  ],
+  "water": false
+ },
+ "swall_south_end": {
+  "size": [
+   16,
+   93
+  ],
+  "sheet_xy": [
+   80,
+   16
+  ],
+  "water": false
+ },
+ "swall_gap_top": {
+  "size": [
+   16,
+   10
+  ],
+  "sheet_xy": [
+   112,
+   16
+  ],
+  "water": false
+ },
+ "swall_gap_bottom": {
+  "size": [
+   16,
+   10
+  ],
+  "sheet_xy": [
+   112,
+   59
+  ],
+  "water": false
+ },
+ "cut_mid": {
+  "size": [
+   64,
+   16
+  ],
+  "sheet_xy": [
+   16,
+   16
+  ],
+  "water": false
+ },
+ "cut_end_left": {
+  "size": [
+   64,
+   16
+  ],
+  "sheet_xy": [
+   96,
+   16
+  ],
+  "water": false
+ },
+ "cut_end_right": {
+  "size": [
+   64,
+   16
+  ],
+  "sheet_xy": [
+   176,
+   16
+  ],
+  "water": false
+ },
+ "cut_door_left": {
+  "size": [
+   16,
+   16
+  ],
+  "sheet_xy": [
+   256,
+   16
+  ],
+  "water": false
+ },
+ "cut_door_right": {
+  "size": [
+   16,
+   16
+  ],
+  "sheet_xy": [
+   336,
+   16
+  ],
+  "water": false
+ },
+ "canal_outfall": {
+  "size": [
+   64,
+   109
+  ],
+  "sheet_xy": [
+   256,
+   154
+  ],
+  "water": true
+ },
+ "canal_mouth": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   336,
+   154
+  ],
+  "water": true
+ },
+ "gate_ew_closed": {
+  "size": [
+   88,
+   65
+  ],
+  "sheet_xy": [
+   16,
+   21
+  ],
+  "water": false
+ },
+ "gate_ew_half": {
+  "size": [
+   88,
+   65
+  ],
+  "sheet_xy": [
+   120,
+   21
+  ],
+  "water": false
+ },
+ "gate_ew_broken": {
+  "size": [
+   88,
+   65
+  ],
+  "sheet_xy": [
+   224,
+   21
+  ],
+  "water": false
+ },
+ "gate_ns_closed": {
+  "size": [
+   14,
+   117
+  ],
+  "sheet_xy": [
+   53,
+   112
+  ],
+  "water": false
+ },
+ "gate_ns_half": {
+  "size": [
+   14,
+   117
+  ],
+  "sheet_xy": [
+   157,
+   112
+  ],
+  "water": false
+ },
+ "gate_ns_broken": {
+  "size": [
+   37,
+   117
+  ],
+  "sheet_xy": [
+   250,
+   112
+  ],
+  "water": false
+ },
+ "cor_deadend": {
+  "size": [
+   62,
+   53
+  ],
+  "sheet_xy": [
+   337,
+   154
+  ],
+  "water": false
+ },
+ "cor_door": {
+  "size": [
+   42,
+   37
+  ],
+  "sheet_xy": [
+   267,
+   170
+  ],
+  "water": false
+ },
+ "decal_00": {
+  "size": [
+   44,
+   15
+  ],
+  "sheet_xy": [
+   18,
+   29
+  ],
+  "water": false
+ },
+ "decal_01": {
+  "size": [
+   44,
+   11
+  ],
+  "sheet_xy": [
+   82,
+   31
+  ],
+  "water": false
+ },
+ "decal_02": {
+  "size": [
+   26,
+   10
+  ],
+  "sheet_xy": [
+   154,
+   30
+  ],
+  "water": false
+ },
+ "decal_03": {
+  "size": [
+   39,
+   13
+  ],
+  "sheet_xy": [
+   213,
+   29
+  ],
+  "water": false
+ },
+ "decal_04": {
+  "size": [
+   33,
+   11
+  ],
+  "sheet_xy": [
+   24,
+   87
+  ],
+  "water": false
+ },
+ "decal_05": {
+  "size": [
+   40,
+   16
+  ],
+  "sheet_xy": [
+   85,
+   87
+  ],
+  "water": false
+ },
+ "decal_06": {
+  "size": [
+   28,
+   13
+  ],
+  "sheet_xy": [
+   154,
+   86
+  ],
+  "water": false
+ },
+ "decal_07": {
+  "size": [
+   37,
+   16
+  ],
+  "sheet_xy": [
+   214,
+   85
+  ],
+  "water": false
+ },
+ "decal_08": {
+  "size": [
+   31,
+   15
+  ],
+  "sheet_xy": [
+   24,
+   140
+  ],
+  "water": false
+ },
+ "decal_09": {
+  "size": [
+   26,
+   15
+  ],
+  "sheet_xy": [
+   87,
+   141
+  ],
+  "water": false
+ },
+ "decal_10": {
+  "size": [
+   33,
+   15
+  ],
+  "sheet_xy": [
+   151,
+   141
+  ],
+  "water": false
+ },
+ "decal_11": {
+  "size": [
+   30,
+   15
+  ],
+  "sheet_xy": [
+   217,
+   141
+  ],
+  "water": false
+ },
+ "decal_12": {
+  "size": [
+   34,
+   16
+  ],
+  "sheet_xy": [
+   23,
+   197
+  ],
+  "water": false
+ },
+ "decal_13": {
+  "size": [
+   41,
+   20
+  ],
+  "sheet_xy": [
+   83,
+   193
+  ],
+  "water": false
+ },
+ "decal_14": {
+  "size": [
+   36,
+   21
+  ],
+  "sheet_xy": [
+   149,
+   195
+  ],
+  "water": false
+ },
+ "decal_15": {
+  "size": [
+   40,
+   23
+  ],
+  "sheet_xy": [
+   212,
+   193
+  ],
+  "water": false
+ },
+ "drain_intact": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   16,
+   16
+  ],
+  "water": false
+ },
+ "drain_rusted": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   96,
+   16
+  ],
+  "water": false
+ },
+ "drain_broken": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   176,
+   16
+  ],
+  "water": false
+ },
+ "grate_intact": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   16,
+   85
+  ],
+  "water": false
+ },
+ "grate_rusted": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   96,
+   85
+  ],
+  "water": false
+ },
+ "grate_broken": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   176,
+   85
+  ],
+  "water": false
+ },
+ "hatch_intact": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   16,
+   154
+  ],
+  "water": false
+ },
+ "hatch_rusted": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   96,
+   154
+  ],
+  "water": false
+ },
+ "hatch_broken": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   176,
+   154
+  ],
+  "water": false
+ },
+ "bridge_ew": {
+  "size": [
+   54,
+   29
+  ],
+  "sheet_xy": [
+   21,
+   29
+  ],
+  "water": false
+ },
+ "bridge_ew_broken": {
+  "size": [
+   54,
+   29
+  ],
+  "sheet_xy": [
+   101,
+   29
+  ],
+  "water": false
+ },
+ "bridge_ns": {
+  "size": [
+   32,
+   47
+  ],
+  "sheet_xy": [
+   192,
+   20
+  ],
+  "water": false
+ },
+ "bridge_ns_broken": {
+  "size": [
+   32,
+   47
+  ],
+  "sheet_xy": [
+   272,
+   20
+  ],
+  "water": false
+ },
+ "catwalk_ew": {
+  "size": [
+   54,
+   30
+  ],
+  "sheet_xy": [
+   21,
+   95
+  ],
+  "water": false
+ },
+ "catwalk_ew_broken": {
+  "size": [
+   54,
+   30
+  ],
+  "sheet_xy": [
+   101,
+   95
+  ],
+  "water": false
+ },
+ "catwalk_ns": {
+  "size": [
+   33,
+   45
+  ],
+  "sheet_xy": [
+   192,
+   89
+  ],
+  "water": false
+ },
+ "catwalk_ns_broken": {
+  "size": [
+   33,
+   45
+  ],
+  "sheet_xy": [
+   272,
+   89
+  ],
+  "water": false
+ },
+ "fv_wear_a": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   16,
+   16
+  ],
+  "water": false
+ },
+ "fv_wear_b": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   96,
+   16
+  ],
+  "water": false
+ },
+ "fv_wear_c": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   176,
+   16
+  ],
+  "water": false
+ },
+ "fv_wear_d": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   256,
+   16
+  ],
+  "water": false
+ },
+ "fv_wear_e": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   16,
+   85
+  ],
+  "water": false
+ },
+ "fv_wear_f": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   96,
+   85
+  ],
+  "water": false
+ },
+ "fv_moss_a": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   176,
+   85
+  ],
+  "water": false
+ },
+ "fv_moss_b": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   256,
+   85
+  ],
+  "water": false
+ },
+ "fv_crack_a": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   16,
+   154
+  ],
+  "water": false
+ },
+ "fv_crack_b": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   96,
+   154
+  ],
+  "water": false
+ },
+ "fv_split_v": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   176,
+   154
+  ],
+  "water": false
+ },
+ "fv_split_h": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   256,
+   154
+  ],
+  "water": false
+ },
+ "fv_joints_a": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   16,
+   223
+  ],
+  "water": false
+ },
+ "fv_joints_b": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   96,
+   223
+  ],
+  "water": false
+ },
+ "fv_joints_c": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   176,
+   223
+  ],
+  "water": false
+ },
+ "fv_joints_d": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   256,
+   223
+  ],
+  "water": false
+ },
+ "patch_staggered": {
+  "size": [
+   128,
+   106
+  ],
+  "sheet_xy": [
+   16,
+   16
+  ],
+  "water": false
+ },
+ "patch_long": {
+  "size": [
+   128,
+   106
+  ],
+  "sheet_xy": [
+   160,
+   16
+  ],
+  "water": false
+ },
+ "patch_irregular": {
+  "size": [
+   128,
+   106
+  ],
+  "sheet_xy": [
+   304,
+   16
+  ],
+  "water": false
+ },
+ "ground_paving": {
+  "size": [
+   127,
+   105
+  ],
+  "sheet_xy": [
+   16,
+   16
+  ],
+  "water": false
+ },
+ "ground_brick": {
+  "size": [
+   127,
+   105
+  ],
+  "sheet_xy": [
+   160,
+   16
+  ],
+  "water": false
+ },
+ "ground_silt": {
+  "size": [
+   127,
+   105
+  ],
+  "sheet_xy": [
+   304,
+   16
+  ],
+  "water": false
+ },
+ "ground_grime": {
+  "size": [
+   127,
+   105
+  ],
+  "sheet_xy": [
+   16,
+   138
+  ],
+  "water": false
+ },
+ "ground_moss": {
+  "size": [
+   127,
+   105
+  ],
+  "sheet_xy": [
+   160,
+   138
+  ],
+  "water": false
+ },
+ "ground_concrete": {
+  "size": [
+   127,
+   105
+  ],
+  "sheet_xy": [
+   304,
+   138
+  ],
+  "water": false
+ },
+ "fd2_00": {
+  "size": [
+   37,
+   26
+  ],
+  "sheet_xy": [
+   21,
+   27
+  ],
+  "water": false
+ },
+ "fd2_01": {
+  "size": [
+   18,
+   28
+  ],
+  "sheet_xy": [
+   92,
+   23
+  ],
+  "water": false
+ },
+ "fd2_02": {
+  "size": [
+   39,
+   12
+  ],
+  "sheet_xy": [
+   148,
+   27
+  ],
+  "water": false
+ },
+ "fd2_03": {
+  "size": [
+   39,
+   13
+  ],
+  "sheet_xy": [
+   212,
+   29
+  ],
+  "water": false
+ },
+ "fd2_04": {
+  "size": [
+   25,
+   10
+  ],
+  "sheet_xy": [
+   25,
+   85
+  ],
+  "water": false
+ },
+ "fd2_05": {
+  "size": [
+   35,
+   13
+  ],
+  "sheet_xy": [
+   86,
+   87
+  ],
+  "water": false
+ },
+ "fd2_06": {
+  "size": [
+   31,
+   14
+  ],
+  "sheet_xy": [
+   154,
+   86
+  ],
+  "water": false
+ },
+ "fd2_07": {
+  "size": [
+   33,
+   14
+  ],
+  "sheet_xy": [
+   215,
+   85
+  ],
+  "water": false
+ },
+ "fd2_08": {
+  "size": [
+   34,
+   14
+  ],
+  "sheet_xy": [
+   25,
+   141
+  ],
+  "water": false
+ },
+ "fd2_09": {
+  "size": [
+   36,
+   12
+  ],
+  "sheet_xy": [
+   87,
+   144
+  ],
+  "water": false
+ },
+ "fd2_10": {
+  "size": [
+   37,
+   14
+  ],
+  "sheet_xy": [
+   150,
+   141
+  ],
+  "water": false
+ },
+ "fd2_11": {
+  "size": [
+   35,
+   13
+  ],
+  "sheet_xy": [
+   216,
+   142
+  ],
+  "water": false
+ },
+ "wd_00": {
+  "size": [
+   31,
+   27
+  ],
+  "sheet_xy": [
+   23,
+   20
+  ],
+  "water": false
+ },
+ "wd_01": {
+  "size": [
+   14,
+   31
+  ],
+  "sheet_xy": [
+   161,
+   19
+  ],
+  "water": false
+ },
+ "wd_02": {
+  "size": [
+   27,
+   27
+  ],
+  "sheet_xy": [
+   218,
+   22
+  ],
+  "water": false
+ },
+ "wd_03": {
+  "size": [
+   41,
+   11
+  ],
+  "sheet_xy": [
+   83,
+   32
+  ],
+  "water": false
+ },
+ "wd_04": {
+  "size": [
+   33,
+   14
+  ],
+  "sheet_xy": [
+   23,
+   82
+  ],
+  "water": false
+ },
+ "wd_05": {
+  "size": [
+   31,
+   26
+  ],
+  "sheet_xy": [
+   89,
+   77
+  ],
+  "water": false
+ },
+ "wd_06": {
+  "size": [
+   39,
+   11
+  ],
+  "sheet_xy": [
+   149,
+   83
+  ],
+  "water": false
+ },
+ "wd_07": {
+  "size": [
+   37,
+   16
+  ],
+  "sheet_xy": [
+   215,
+   83
+  ],
+  "water": false
+ },
+ "wd_08": {
+  "size": [
+   33,
+   22
+  ],
+  "sheet_xy": [
+   24,
+   134
+  ],
+  "water": false
+ },
+ "wd_09": {
+  "size": [
+   39,
+   8
+  ],
+  "sheet_xy": [
+   85,
+   143
+  ],
+  "water": false
+ },
+ "wd_10": {
+  "size": [
+   24,
+   14
+  ],
+  "sheet_xy": [
+   157,
+   139
+  ],
+  "water": false
+ },
+ "wd_11": {
+  "size": [
+   32,
+   19
+  ],
+  "sheet_xy": [
+   216,
+   137
+  ],
+  "water": false
+ },
+ "wp_pipe_straight": {
+  "size": [
+   45,
+   33
+  ],
+  "sheet_xy": [
+   105,
+   23
+  ],
+  "water": false
+ },
+ "wp_pipe_elbow": {
+  "size": [
+   54,
+   32
+  ],
+  "sheet_xy": [
+   181,
+   24
+  ],
+  "water": false
+ },
+ "wp_pipe_valve": {
+  "size": [
+   56,
+   18
+  ],
+  "sheet_xy": [
+   20,
+   38
+  ],
+  "water": false
+ },
+ "wp_drip": {
+  "size": [
+   38,
+   31
+  ],
+  "sheet_xy": [
+   29,
+   81
+  ],
+  "water": false
+ },
+ "wp_chains": {
+  "size": [
+   23,
+   38
+  ],
+  "sheet_xy": [
+   116,
+   74
+  ],
+  "water": false
+ },
+ "wp_plate_07": {
+  "size": [
+   37,
+   23
+  ],
+  "sheet_xy": [
+   189,
+   89
+  ],
+  "water": false
+ },
+ "wp_cobweb": {
+  "size": [
+   41,
+   33
+  ],
+  "sheet_xy": [
+   27,
+   135
+  ],
+  "water": false
+ },
+ "wp_ladder": {
+  "size": [
+   31,
+   37
+  ],
+  "sheet_xy": [
+   112,
+   131
+  ],
+  "water": false
+ },
+ "wp_hatch": {
+  "size": [
+   40,
+   35
+  ],
+  "sheet_xy": [
+   188,
+   133
+  ],
+  "water": false
+ },
+ "canal_ew": {
+  "size": [
+   64,
+   41
+  ],
+  "sheet_xy": [
+   16,
+   22
+  ],
+  "water": true,
+  "open": "ew"
+ },
+ "cor_ew": {
+  "size": [
+   64,
+   37
+  ],
+  "sheet_xy": [
+   16,
+   24
+  ],
+  "water": false,
+  "open": "ew"
+ },
+ "canal_ns": {
+  "size": [
+   48,
+   53
+  ],
+  "sheet_xy": [
+   104,
+   16
+  ],
+  "water": true,
+  "open": "ns"
+ },
+ "cor_ns": {
+  "size": [
+   42,
+   53
+  ],
+  "sheet_xy": [
+   107,
+   16
+  ],
+  "water": false,
+  "open": "ns"
+ },
+ "canal_ne": {
+  "size": [
+   56,
+   47
+  ],
+  "sheet_xy": [
+   184,
+   16
+  ],
+  "water": true,
+  "open": "ne"
+ },
+ "cor_ne": {
+  "size": [
+   53,
+   45
+  ],
+  "sheet_xy": [
+   187,
+   16
+  ],
+  "water": false,
+  "open": "ne"
+ },
+ "canal_nw": {
+  "size": [
+   56,
+   47
+  ],
+  "sheet_xy": [
+   256,
+   16
+  ],
+  "water": true,
+  "open": "nw"
+ },
+ "cor_nw": {
+  "size": [
+   53,
+   45
+  ],
+  "sheet_xy": [
+   256,
+   16
+  ],
+  "water": false,
+  "open": "nw"
+ },
+ "canal_es": {
+  "size": [
+   56,
+   47
+  ],
+  "sheet_xy": [
+   24,
+   91
+  ],
+  "water": true,
+  "open": "es"
+ },
+ "cor_es": {
+  "size": [
+   53,
+   45
+  ],
+  "sheet_xy": [
+   27,
+   93
+  ],
+  "water": false,
+  "open": "es"
+ },
+ "canal_sw": {
+  "size": [
+   56,
+   47
+  ],
+  "sheet_xy": [
+   96,
+   91
+  ],
+  "water": true,
+  "open": "sw"
+ },
+ "cor_sw": {
+  "size": [
+   53,
+   45
+  ],
+  "sheet_xy": [
+   96,
+   93
+  ],
+  "water": false,
+  "open": "sw"
+ },
+ "canal_new": {
+  "size": [
+   64,
+   47
+  ],
+  "sheet_xy": [
+   176,
+   85
+  ],
+  "water": true,
+  "open": "new"
+ },
+ "cor_new": {
+  "size": [
+   64,
+   45
+  ],
+  "sheet_xy": [
+   176,
+   85
+  ],
+  "water": false,
+  "open": "new"
+ },
+ "canal_nes": {
+  "size": [
+   56,
+   53
+  ],
+  "sheet_xy": [
+   264,
+   85
+  ],
+  "water": true,
+  "open": "nes"
+ },
+ "cor_nes": {
+  "size": [
+   53,
+   53
+  ],
+  "sheet_xy": [
+   267,
+   85
+  ],
+  "water": false,
+  "open": "nes"
+ },
+ "canal_esw": {
+  "size": [
+   64,
+   47
+  ],
+  "sheet_xy": [
+   16,
+   160
+  ],
+  "water": true,
+  "open": "esw"
+ },
+ "cor_esw": {
+  "size": [
+   64,
+   45
+  ],
+  "sheet_xy": [
+   16,
+   162
+  ],
+  "water": false,
+  "open": "esw"
+ },
+ "canal_nsw": {
+  "size": [
+   56,
+   53
+  ],
+  "sheet_xy": [
+   96,
+   154
+  ],
+  "water": true,
+  "open": "nsw"
+ },
+ "cor_nsw": {
+  "size": [
+   53,
+   53
+  ],
+  "sheet_xy": [
+   96,
+   154
+  ],
+  "water": false,
+  "open": "nsw"
+ },
+ "canal_nesw": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   176,
+   154
+  ],
+  "water": true,
+  "open": "nesw"
+ },
+ "cor_nesw": {
+  "size": [
+   64,
+   53
+  ],
+  "sheet_xy": [
+   176,
+   154
+  ],
+  "water": false,
+  "open": "nesw"
+ }
+}

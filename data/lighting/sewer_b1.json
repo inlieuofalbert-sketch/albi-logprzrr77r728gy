@@ -1,0 +1,150 @@
+{
+ "_note": "77.73 proposal: light rig for the full B1 map (scenes/rt/v12/sewer_map.gd). defs = per-fixture light types placed from the map data.",
+ "ambient": [
+  0.17,
+  0.18,
+  0.23
+ ],
+ "auto_normals": false,
+ "actor_shadows_per_light": 1,
+ "actor_shadow_strength": 0.8,
+ "actor_shadow_reach": 1.4,
+ "contact_strength": 0.85,
+ "defs": {
+  "brazier": {
+   "type": "fire",
+   "range": 190,
+   "energy": 1.25,
+   "color": [
+    1.0,
+    0.6,
+    0.26
+   ],
+   "height": 34,
+   "flicker": {
+    "speed": 7.0,
+    "amount": 0.15,
+    "warm_shift": 0.5,
+    "jitter": 0.5
+   }
+  },
+  "lantern": {
+   "type": "fire",
+   "range": 170,
+   "energy": 1.15,
+   "color": [
+    1.0,
+    0.64,
+    0.3
+   ],
+   "height": 30,
+   "flicker": {
+    "speed": 6.3,
+    "amount": 0.12,
+    "warm_shift": 0.5,
+    "jitter": 0.3
+   }
+  }
+ },
+ "lights": [
+  {
+   "id": "hub_lift",
+   "type": "glow",
+   "falloff": "wide",
+   "pos": [
+    3344,
+    1590
+   ],
+   "range": 360,
+   "energy": 0.5,
+   "color": [
+    0.75,
+    0.75,
+    0.82
+   ],
+   "height": 140,
+   "actor_shadows": false
+  }
+ ],
+ "creep": {
+  "heart_radius": 92,
+  "sprout_radius": 58,
+  "grow_seconds": 8.0
+ },
+ "water": {
+  "flow_speed": 16.0,
+  "cycle": 3.0,
+  "ripple_strength": 2.4,
+  "shininess": 180.0,
+  "glitter": 1.0,
+  "deep_col": [
+   0.008,
+   0.032,
+   0.04
+  ],
+  "shallow_col": [
+   0.035,
+   0.1,
+   0.105
+  ],
+  "ambient": [
+   0.1,
+   0.13,
+   0.17
+  ],
+  "scum": 0.07
+ },
+ "post": {
+  "bloom_threshold": 0.62,
+  "bloom_strength": 0.8,
+  "haze": 0.7,
+  "vignette": 0.5,
+  "exposure": 1.05,
+  "band_far": 0.2,
+  "band_near": 0.18,
+  "dof_lod": 2.4
+ },
+ "sky": {
+  "_note": "light through the street grates overhead: daylight by day, moonlight at night (N toggles in the map scene)",
+  "day": {
+   "color": [
+    1.0,
+    0.94,
+    0.8
+   ],
+   "energy": 1.4,
+   "range": 58,
+   "shaft": [
+    1.0,
+    0.94,
+    0.78,
+    0.16
+   ],
+   "ambient": [
+    0.2,
+    0.2,
+    0.23
+   ]
+  },
+  "night": {
+   "color": [
+    0.55,
+    0.68,
+    1.0
+   ],
+   "energy": 1.0,
+   "range": 54,
+   "shaft": [
+    0.6,
+    0.74,
+    1.0,
+    0.1
+   ],
+   "ambient": [
+    0.13,
+    0.15,
+    0.21
+   ]
+  }
+ }
+}

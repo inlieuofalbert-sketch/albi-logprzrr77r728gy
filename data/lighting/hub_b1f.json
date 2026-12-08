@@ -1,0 +1,311 @@
+{
+ "_note": "77.72 proposal: light rig for the B1F centre hub (scenes/rt/v12/goddot2_hub2.gd). Positions are native px. Types: grate (ceiling grate cookie, cool key light), fire (flicker, warm shift, jitter), glow, bounce. Tune here, not in code.",
+ "ambient": [
+  0.13,
+  0.15,
+  0.2
+ ],
+ "auto_normals": true,
+ "normal_strength": 1.3,
+ "actor_shadows_per_light": 2,
+ "actor_shadow_strength": 1.0,
+ "lights": [
+  {
+   "id": "grate_west",
+   "type": "grate",
+   "pos": [
+    104,
+    150
+   ],
+   "range": 108,
+   "energy": 0.62,
+   "color": [
+    0.62,
+    0.8,
+    1.0
+   ],
+   "height": 140,
+   "bars": 5,
+   "squash": 0.75,
+   "shadows": true,
+   "shadow_soft": 4.0
+  },
+  {
+   "id": "grate_east",
+   "type": "grate",
+   "pos": [
+    318,
+    132
+   ],
+   "range": 94,
+   "energy": 0.5,
+   "color": [
+    0.62,
+    0.8,
+    1.0
+   ],
+   "height": 140,
+   "bars": 4,
+   "squash": 0.75,
+   "shadows": true,
+   "shadow_soft": 4.0
+  },
+  {
+   "id": "brazier_west",
+   "type": "fire",
+   "pos": [
+    88,
+    12
+   ],
+   "range": 190,
+   "energy": 1.22,
+   "color": [
+    1.0,
+    0.6,
+    0.26
+   ],
+   "height": 34,
+   "shadows": true,
+   "shadow_soft": 2.5,
+   "flicker": {
+    "speed": 7.0,
+    "amount": 0.16,
+    "warm_shift": 0.5,
+    "jitter": 0.6
+   }
+  },
+  {
+   "id": "brazier_east",
+   "type": "fire",
+   "pos": [
+    328,
+    12
+   ],
+   "range": 170,
+   "energy": 1.03,
+   "color": [
+    1.0,
+    0.6,
+    0.26
+   ],
+   "height": 34,
+   "shadows": true,
+   "shadow_soft": 2.5,
+   "flicker": {
+    "speed": 6.3,
+    "amount": 0.16,
+    "warm_shift": 0.5,
+    "jitter": 0.6
+   }
+  },
+  {
+   "id": "albi_creep",
+   "type": "glow",
+   "falloff": "tight",
+   "pos": [
+    208,
+    141
+   ],
+   "range": 46,
+   "energy": 0.55,
+   "color": [
+    1.0,
+    0.84,
+    0.42
+   ],
+   "height": 6,
+   "actor_shadows": false
+  },
+  {
+   "id": "canal_north_bounce",
+   "type": "bounce",
+   "falloff": "wide",
+   "pos": [
+    208,
+    70
+   ],
+   "range": 90,
+   "energy": 0.35,
+   "color": [
+    0.3,
+    0.72,
+    0.7
+   ],
+   "height": 10,
+   "actor_shadows": false,
+   "flicker": {
+    "speed": 1.2,
+    "amount": 0.18
+   }
+  },
+  {
+   "id": "canal_west_bounce",
+   "type": "bounce",
+   "falloff": "wide",
+   "pos": [
+    -40,
+    100
+   ],
+   "range": 80,
+   "energy": 0.3,
+   "color": [
+    0.3,
+    0.72,
+    0.7
+   ],
+   "height": 10,
+   "actor_shadows": false,
+   "flicker": {
+    "speed": 1.1,
+    "amount": 0.18
+   }
+  },
+  {
+   "id": "canal_east_bounce",
+   "type": "bounce",
+   "falloff": "wide",
+   "pos": [
+    456,
+    100
+   ],
+   "range": 80,
+   "energy": 0.3,
+   "color": [
+    0.3,
+    0.72,
+    0.7
+   ],
+   "height": 10,
+   "actor_shadows": false,
+   "flicker": {
+    "speed": 1.3,
+    "amount": 0.18
+   }
+  },
+  {
+   "id": "south_fill",
+   "type": "glow",
+   "falloff": "wide",
+   "pos": [
+    208,
+    300
+   ],
+   "range": 420,
+   "energy": 0.16,
+   "color": [
+    0.45,
+    0.55,
+    0.7
+   ],
+   "height": 200,
+   "actor_shadows": false
+  }
+ ],
+ "shafts": [
+  {
+   "pos": [
+    104,
+    150
+   ],
+   "width": 36,
+   "length": 200,
+   "skew": -0.3,
+   "color": [
+    0.62,
+    0.82,
+    1.0,
+    0.16
+   ],
+   "dust": true,
+   "dust_amount": 28
+  },
+  {
+   "pos": [
+    318,
+    132
+   ],
+   "width": 30,
+   "length": 180,
+   "skew": -0.3,
+   "color": [
+    0.62,
+    0.82,
+    1.0,
+    0.11
+   ],
+   "dust": true,
+   "dust_amount": 20
+  }
+ ],
+ "ao": [
+  {
+   "rect": [
+    0,
+    0,
+    416,
+    20
+   ],
+   "dir": "down",
+   "strength": 0.6
+  },
+  {
+   "rect": [
+    0,
+    16,
+    16,
+    196
+   ],
+   "dir": "right",
+   "strength": 0.5
+  },
+  {
+   "rect": [
+    400,
+    16,
+    16,
+    196
+   ],
+   "dir": "left",
+   "strength": 0.5
+  },
+  {
+   "rect": [
+    0,
+    194,
+    416,
+    18
+   ],
+   "dir": "up",
+   "strength": 0.55
+  },
+  {
+   "rect": [
+    0,
+    0,
+    40,
+    40
+   ],
+   "dir": "right",
+   "strength": 0.25
+  },
+  {
+   "rect": [
+    376,
+    0,
+    40,
+    40
+   ],
+   "dir": "left",
+   "strength": 0.25
+  }
+ ],
+ "post": {
+  "bloom_threshold": 0.55,
+  "bloom_strength": 0.6,
+  "haze": 0.35,
+  "vignette": 0.5,
+  "exposure": 1.0
+ },
+ "actor_shadow_reach": 1.7,
+ "contact_strength": 0.9
+}

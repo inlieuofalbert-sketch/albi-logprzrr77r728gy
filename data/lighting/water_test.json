@@ -1,0 +1,124 @@
+{
+ "_note": "77.72 proposal: water test rig (scenes/rt/v12/water_test.gd). 'water' keys go straight to water_real.gdshader uniforms.",
+ "ambient": [
+  0.19,
+  0.2,
+  0.25
+ ],
+ "auto_normals": true,
+ "lights": [
+  {
+   "id": "lantern",
+   "type": "fire",
+   "pos": [
+    322,
+    -16
+   ],
+   "range": 230,
+   "energy": 1.55,
+   "color": [
+    1.0,
+    0.62,
+    0.28
+   ],
+   "height": 40,
+   "flicker": {
+    "speed": 6.5,
+    "amount": 0.14,
+    "warm_shift": 0.5,
+    "jitter": 0.4
+   },
+   "shadows": false
+  },
+  {
+   "id": "fill",
+   "type": "glow",
+   "falloff": "wide",
+   "pos": [
+    232,
+    320
+   ],
+   "range": 420,
+   "energy": 0.14,
+   "color": [
+    0.45,
+    0.55,
+    0.7
+   ],
+   "height": 200,
+   "actor_shadows": false
+  },
+  {
+   "id": "lantern_pool",
+   "type": "glow",
+   "falloff": "fire",
+   "pos": [
+    318,
+    46
+   ],
+   "range": 150,
+   "energy": 0.75,
+   "color": [
+    1.0,
+    0.66,
+    0.32
+   ],
+   "height": 18,
+   "actor_shadows": false,
+   "flicker": {
+    "speed": 6.5,
+    "amount": 0.1
+   }
+  },
+  {
+   "id": "route_lift",
+   "type": "glow",
+   "falloff": "wide",
+   "pos": [
+    200,
+    140
+   ],
+   "range": 260,
+   "energy": 0.22,
+   "color": [
+    0.7,
+    0.72,
+    0.8
+   ],
+   "height": 120,
+   "actor_shadows": false
+  }
+ ],
+ "water": {
+  "flow_speed": 16.0,
+  "cycle": 3.0,
+  "ripple_strength": 2.4,
+  "shininess": 180.0,
+  "glitter": 1.0,
+  "deep_col": [
+   0.008,
+   0.032,
+   0.04
+  ],
+  "shallow_col": [
+   0.035,
+   0.1,
+   0.105
+  ],
+  "ambient": [
+   0.09,
+   0.12,
+   0.16
+  ]
+ },
+ "post": {
+  "bloom_threshold": 0.62,
+  "bloom_strength": 0.8,
+  "haze": 0.85,
+  "vignette": 0.55,
+  "exposure": 1.05,
+  "band_far": 0.3,
+  "band_near": 0.26,
+  "dof_lod": 2.4
+ }
+}

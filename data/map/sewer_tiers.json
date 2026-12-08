@@ -1,0 +1,10 @@
+{
+ "_note": "77.73 proposal: difficulty by walking distance from the centre hub (Will 2026-12-07: mobs get progressively harder to kill the further out Albi goes). Tier 1 = nearest ring, 5 = map edge. hp_mult / dmg_mult are for the combat hookup; count / kinds / scale drive the map spawns now. Tune here.",
+ "tiers": {
+  "1": {"hp_mult": 1.0, "dmg_mult": 1.0, "count": [1, 2], "kinds": {"rat": 1.0}, "scale": 1.0, "elite_tint": [1, 1, 1]},
+  "2": {"hp_mult": 1.5, "dmg_mult": 1.2, "count": [2, 3], "kinds": {"rat": 0.7, "roach": 0.3}, "scale": 1.0, "elite_tint": [1, 1, 1]},
+  "3": {"hp_mult": 2.2, "dmg_mult": 1.5, "count": [3, 4], "kinds": {"rat": 0.5, "roach": 0.5}, "scale": 1.1, "elite_tint": [1, 0.92, 0.88]},
+  "4": {"hp_mult": 3.2, "dmg_mult": 1.9, "count": [3, 5], "kinds": {"rat": 0.4, "roach": 0.6}, "scale": 1.2, "elite_tint": [1, 0.8, 0.75]},
+  "5": {"hp_mult": 4.5, "dmg_mult": 2.4, "count": [4, 6], "kinds": {"rat": 0.35, "roach": 0.65}, "scale": 1.35, "elite_tint": [1, 0.66, 0.62]}
+ }
+}

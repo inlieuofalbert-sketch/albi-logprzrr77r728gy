@@ -1,0 +1,11 @@
+{
+ "_note": "77.74 proposal: first playable loop on the B1 map (scenes/rt/v12/sewer_map.gd). Base numbers; each room's tier multiplies vermin hp / damage (data/map/sewer_tiers.json). First guesses until playtests.",
+ "albi": {"hp": 100, "speed": 72, "bite_damage": 12, "bite_reach": 28, "bite_cooldown": 0.45, "creep_regen": 4.0, "respawn_food_keep": 0.5},
+ "vermin": {
+  "rat": {"hp": 20, "damage": 4, "speed": 42, "aggro": 95, "reach": 14, "cooldown": 1.0, "food": 2},
+  "roach": {"hp": 34, "damage": 6, "speed": 34, "aggro": 85, "reach": 14, "cooldown": 1.2, "food": 3}
+ },
+ "sprout": {"cost": 4},
+ "start_food": 12,
+ "conquest": {"creep_radius_max": 150, "creep_radius_per_cell": 2.6}
+}

@@ -1,0 +1,198 @@
+{
+ "flagstone_slab": [
+  64,
+  62
+ ],
+ "stone_bridge": [
+  91,
+  47
+ ],
+ "wall_east_west": [
+  85,
+  61
+ ],
+ "stairs_north": [
+  78,
+  79
+ ],
+ "stone_doorway": [
+  88,
+  73
+ ],
+ "wall_corner": [
+  65,
+  81
+ ],
+ "wall_north_south": [
+  30,
+  72
+ ],
+ "canal_east_west": [
+  84,
+  54
+ ],
+ "canal_north_south": [
+  59,
+  82
+ ],
+ "valve_wheel": [
+  47,
+  81
+ ],
+ "sewer_pump": [
+  86,
+  78
+ ],
+ "floor_drain": [
+  68,
+  66
+ ],
+ "unlit_wall_lantern": [
+  66,
+  80
+ ],
+ "elbow_pipe": [
+  75,
+  68
+ ],
+ "wood_crate": [
+  67,
+  77
+ ],
+ "barred_outfall": [
+  84,
+  83
+ ],
+ "sluice_gate": [
+  77,
+  84
+ ],
+ "unlit_stone_brazier": [
+  66,
+  75
+ ],
+ "flagstone_slab_patched": [
+  64,
+  62
+ ],
+ "wall_east_west_cracked": [
+  85,
+  61
+ ],
+ "wall_east_west_patched": [
+  85,
+  61
+ ],
+ "flagstone_slab_cracked": [
+  64,
+  62
+ ],
+ "wall_north_south_patched": [
+  30,
+  72
+ ],
+ "wall_north_south_damp": [
+  30,
+  72
+ ],
+ "flagstone_slab_damp": [
+  64,
+  62
+ ],
+ "wall_north_south_cracked": [
+  30,
+  72
+ ],
+ "wall_east_west_damp": [
+  85,
+  61
+ ],
+ "unlit_stone_brazier_forged": [
+  63,
+  75
+ ],
+ "floor_drain_lattice": [
+  68,
+  66
+ ],
+ "floor_drain_bars": [
+  68,
+  66
+ ],
+ "unlit_wall_lantern_civic": [
+  63,
+  80
+ ],
+ "wood_crate_forged": [
+  66,
+  77
+ ],
+ "unlit_stone_brazier_salvage": [
+  65,
+  75
+ ],
+ "wood_crate_salvage": [
+  67,
+  75
+ ],
+ "unlit_wall_lantern_salvage": [
+  63,
+  80
+ ],
+ "floor_drain_perforated": [
+  68,
+  66
+ ],
+ "unlit_wall_lantern_forged": [
+  64,
+  80
+ ],
+ "unlit_stone_brazier_civic": [
+  66,
+  73
+ ],
+ "wood_crate_civic": [
+  67,
+  75
+ ],
+ "canal_north_south_rippled": [
+  59,
+  82
+ ],
+ "canal_east_west_still": [
+  84,
+  54
+ ],
+ "canal_east_west_rippled": [
+  84,
+  54
+ ],
+ "canal_east_west_foamy": [
+  84,
+  54
+ ],
+ "canal_north_south_still": [
+  59,
+  82
+ ],
+ "canal_north_south_foamy": [
+  59,
+  82
+ ],
+ "floor_face": [
+  64,
+  53
+ ],
+ "floor_face_cracked": [
+  64,
+  53
+ ],
+ "floor_face_damp": [
+  64,
+  53
+ ],
+ "floor_face_patched": [
+  64,
+  53
+ ]
+}

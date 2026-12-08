@@ -1,0 +1,248 @@
+{
+ "_note": "77.81 PROPOSAL: grown cactus sprout evolutions (Will, 2026-12-07). Merged over rt_balance_v7.json by RtSimForms. All numbers are first guesses for tuning. Ground units: 4 per native px across, ~5.2 down. Tree (provisional): Sprout -> Needle (existing branch, still unlocked by any Cactus Tank) -> Thorn | Seed | Fan Needle | Sap Lobber | Piercing Burr; Cactus Tank -> Bristle | Shield | Anchor (alongside Padwall / Hookrib / Thornjaw); Sprout -> Mender (healer, first branch). Shooters alternate their two hand cannons on ONE shared fire interval (cooldown). accuracy = chance a shot lands; a miss scatters past the target.",
+ "plants": {
+  "needle": {
+   "label": "Needle Cactus",
+   "hp": 8,
+   "range": 300,
+   "damage": 0.45,
+   "cooldown": 0.4,
+   "shot_speed": 650,
+   "kind": "ranged",
+   "accuracy": 0.55,
+   "scatter": 46,
+   "role": "fast, inaccurate, low power"
+  },
+  "thorn": {
+   "label": "Thorn Cactus",
+   "hp": 10,
+   "range": 340,
+   "damage": 1.1,
+   "cooldown": 0.8,
+   "shot_speed": 720,
+   "kind": "ranged",
+   "accuracy": 0.85,
+   "scatter": 30,
+   "role": "accurate, decent rate and damage"
+  },
+  "seed": {
+   "label": "Seed Cannon",
+   "hp": 9,
+   "range": 640,
+   "damage": 3.4,
+   "cooldown": 2.6,
+   "shot_speed": 900,
+   "kind": "ranged",
+   "accuracy": 0.98,
+   "scatter": 14,
+   "role": "very long range, very high damage, very slow"
+  },
+  "fan_needle": {
+   "label": "Fan Needle",
+   "hp": 10,
+   "range": 190,
+   "damage": 0.55,
+   "cooldown": 1.0,
+   "shot_speed": 600,
+   "kind": "ranged",
+   "accuracy": 0.8,
+   "scatter": 26,
+   "fan": 3,
+   "role": "close groups: one volley of 3 needles at up to 3 nearby pests"
+  },
+  "sap_lobber": {
+   "label": "Sap Lobber",
+   "hp": 10,
+   "range": 360,
+   "damage": 0.6,
+   "cooldown": 1.7,
+   "shot_speed": 260,
+   "kind": "ranged",
+   "accuracy": 0.9,
+   "scatter": 30,
+   "splash": 70,
+   "slow": 0.5,
+   "slow_time": 2.5,
+   "role": "lobbed sap: small splash, slows"
+  },
+  "piercing_burr": {
+   "label": "Piercing Burr",
+   "hp": 10,
+   "range": 480,
+   "damage": 1.4,
+   "cooldown": 1.8,
+   "shot_speed": 820,
+   "kind": "ranged",
+   "accuracy": 1.0,
+   "scatter": 0,
+   "lane": 26,
+   "pierce_falloff": 0.85,
+   "role": "burr that passes through every pest in its lane"
+  },
+  "bristle": {
+   "label": "Bristle Tank",
+   "hp": 30,
+   "reach": 105,
+   "damage": 0.7,
+   "cooldown": 1.2,
+   "kind": "melee",
+   "targets": 1,
+   "taunt": true,
+   "thorns": 0.5,
+   "role": "front-liner: returns thorns damage to every biter"
+  },
+  "shield": {
+   "label": "Shield Tank",
+   "hp": 34,
+   "reach": 100,
+   "damage": 0.4,
+   "cooldown": 1.3,
+   "kind": "melee",
+   "targets": 1,
+   "taunt": true,
+   "guard_radius": 170,
+   "guard_share": 0.5,
+   "guard_every": 0.5,
+   "role": "guards one nearby ally: takes half of every bite it suffers"
+  },
+  "anchor": {
+   "label": "Anchor Tank",
+   "hp": 60,
+   "reach": 105,
+   "damage": 0.5,
+   "cooldown": 1.4,
+   "kind": "melee",
+   "targets": 1,
+   "taunt": true,
+   "armor": 0.35,
+   "root_radius": 95,
+   "root_slow": 0.55,
+   "role": "toughest: shrugs off 35% of each bite, roots pests near it (choke point)"
+  },
+  "mender": {
+   "label": "Mender Bloom",
+   "hp": 12,
+   "kind": "healer",
+   "heal_radius": 340,
+   "heal_hp": 4,
+   "release": 0.35,
+   "cast_length": 0.8,
+   "recharge": 9.0,
+   "wounded_below": 0.999,
+   "heal_albi": true,
+   "role": "one charge: heals the lowest-% wounded ally nearby, then recharges"
+  }
+ },
+ "branches": {
+  "mender": {
+   "cost": 5,
+   "role": "support",
+   "text": "Holds one healing charge for the lowest-% wounded ally nearby."
+  }
+ },
+ "forms": {
+  "_note": "second evolutions: from -> [forms], energy cost (sunlight first, then dungeon energy)",
+  "cost": 8,
+  "needle": [
+   "thorn",
+   "seed",
+   "fan_needle",
+   "sap_lobber",
+   "piercing_burr"
+  ],
+  "tank": [
+   "bristle",
+   "shield",
+   "anchor"
+  ],
+  "sub": {
+   "thorn": "SHOOTER",
+   "seed": "SNIPER",
+   "fan_needle": "SPREAD",
+   "sap_lobber": "SLOW",
+   "piercing_burr": "PIERCE",
+   "bristle": "THORNS",
+   "shield": "GUARD",
+   "anchor": "HOLD"
+  }
+ },
+ "strike8d": {
+  "_note": "new shooters commit on the cooldown and release on their own frame (needle keeps 0.14 / 0.37). hands_ground = left / right hand cannon muzzles from the root (ground units, from the concept art). Hands measured from art/sprout_forms_v1 (tools/art/sprout_forms_cut.py, 1/14 scale).",
+  "needle_hand_spread": 10,
+  "thorn": {
+   "release": 0.16,
+   "length": 0.42,
+   "evolve": 1.2,
+   "hands_ground": [
+    [
+     -67,
+     -59
+    ],
+    [
+     67,
+     -59
+    ]
+   ]
+  },
+  "seed": {
+   "release": 0.32,
+   "length": 0.7,
+   "evolve": 1.2,
+   "hands_ground": [
+    [
+     -73,
+     -64
+    ],
+    [
+     73,
+     -64
+    ]
+   ]
+  },
+  "fan_needle": {
+   "release": 0.18,
+   "length": 0.45,
+   "evolve": 1.2,
+   "hands_ground": [
+    [
+     -65,
+     -70
+    ],
+    [
+     65,
+     -70
+    ]
+   ]
+  },
+  "sap_lobber": {
+   "release": 0.28,
+   "length": 0.6,
+   "evolve": 1.2,
+   "hands_ground": [
+    [
+     -68,
+     -64
+    ],
+    [
+     68,
+     -64
+    ]
+   ]
+  },
+  "piercing_burr": {
+   "release": 0.24,
+   "length": 0.55,
+   "evolve": 1.2,
+   "hands_ground": [
+    [
+     -68,
+     -72
+    ],
+    [
+     68,
+     -72
+    ]
+   ]
+  }
+ }
+}

@@ -1,0 +1,122 @@
+{
+ "needle": {
+  "size": [
+   38,
+   22
+  ],
+  "pivot": [
+   19,
+   20
+  ]
+ },
+ "thorn": {
+  "size": [
+   45,
+   27
+  ],
+  "pivot": [
+   22,
+   25
+  ]
+ },
+ "seed": {
+  "size": [
+   49,
+   29
+  ],
+  "pivot": [
+   24,
+   27
+  ]
+ },
+ "fan_needle": {
+  "size": [
+   44,
+   32
+  ],
+  "pivot": [
+   22,
+   30
+  ]
+ },
+ "sap_lobber": {
+  "size": [
+   46,
+   29
+  ],
+  "pivot": [
+   23,
+   27
+  ]
+ },
+ "piercing_burr": {
+  "size": [
+   46,
+   33
+  ],
+  "pivot": [
+   23,
+   31
+  ]
+ },
+ "bristle": {
+  "size": [
+   34,
+   28
+  ],
+  "pivot": [
+   17,
+   26
+  ]
+ },
+ "shield": {
+  "size": [
+   47,
+   27
+  ],
+  "pivot": [
+   23,
+   25
+  ]
+ },
+ "anchor": {
+  "size": [
+   42,
+   34
+  ],
+  "pivot": [
+   21,
+   32
+  ]
+ },
+ "mender_ready": {
+  "size": [
+   32,
+   36
+  ],
+  "pivot": [
+   16,
+   34
+  ]
+ },
+ "mender_cast": {
+  "size": [
+   32,
+   36
+  ],
+  "pivot": [
+   16,
+   34
+  ]
+ },
+ "mender_recharge": {
+  "size": [
+   32,
+   36
+  ],
+  "pivot": [
+   16,
+   34
+  ]
+ }
+}

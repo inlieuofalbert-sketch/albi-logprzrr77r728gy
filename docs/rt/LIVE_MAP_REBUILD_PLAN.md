@@ -70,3 +70,11 @@ The B1F prototype (`scenes/rt/v12/b1f_proto.gd` on `RtSimLantern`, which inherit
 - **Fog = StarCraft three states:** unexplored is black; explored shows the map dim and grey with no units; anything in light or sight is clear. Light from any source pierces the shadow. Soft edges, no pixels.
 - **UI always draws above the fog.**
 - **Bring back from the test game:** Ant Nursery + leaf harvest, Mage Healer + root roads, Wide Maw / clones, Heartblooms + Lantern tiers.
+
+## 2026-12-08 13:08 — reverted to 77.105 (Will)
+The game is back on the 77.105 live map (SewerLive + Field Notes HUD). The 77.106–77.119 rebuild is archived (source 6617ce8, web /v119/).
+Carry over into 77.105 (Will's picks):
+- Albi: his own pinwheel upgrades (Threat, Sight, Rootvine Pierce, Rootvines, Quick Pull, Digestion as petals); six cute idles + defensive bite; Split Maw transform (Morsel upkeep, revert any time).
+- Plants: Sprout = Root Node (PixelLab seedling stages; small light + creep; auto surface root with leaves; evolves into anything); full evolve list (forms, Mender, Wide Maw, Ant Nursery, Suncabbage, Lantern Tower, Heartblooms); right sprites (Needle idle loop, PixelLab Sprout + Suncabbage); sun-powered Lantern towers (Albi in sunbeams + Suncabbages).
+- World: Albi starts with 3 ants (porters + leaf harvester); more mobs from every direction (vents + Rat King / Roach Queen waves); no mob stacking.
+Not picked: rootvine pierce as a standalone attack + Albi's Threat ring, lightbugs hunting Albi, fog of war.

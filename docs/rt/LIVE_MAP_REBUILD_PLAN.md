@@ -52,3 +52,10 @@ The B1F prototype (`scenes/rt/v12/b1f_proto.gd` on `RtSimLantern`, which inherit
 - Where Drive art from "Revised UI screens", the "Pinwheel asset kit" and "Lesser / Greater Lantern Tree" differs from what is already imported (`art/ui_pinwheel_v1`, `art/ui_ivy_v1`, `art/lantern_tree_v1`), ask which wins.
 - Roach Queen art: still a stand-in.
 - Base Root Node art: still a stand-in.
+
+## Decisions (Will, 2026-12-08 ~01:25)
+- Saves: add one autosave slot (ranks, plants, roots, fog, Morsels; stable upgrade IDs) and verify save/reload in the integration test.
+- Rooms: a room is taken when its garrison is dead AND a Root Node or creep covers its centre; then it stops respawning and adds creep. Floor mastery is unchanged.
+- Evolve view: pinwheel evolve petals for quick picks; "More" opens the ivy boards with every option.
+- Ice plant: add it as a new branch. It slows living enemies, builds to a brief freeze, and slows corpse decay in its cold area, keeping elapsed decay.
+- A grown Sprout can evolve into anything (done in 77.107). Albi starts with three rootvines (done).

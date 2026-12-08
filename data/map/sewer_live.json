@@ -243,7 +243,7 @@
   "_note": "77.102 (Will: Albie should have its own pinwheel): Albi's stats live in plants.albi and grow through pinwheel.albi; click Albi to open it."
  },
  "waves": {
-  "lane_first": 20,
+  "lane_first": 30,
   "lane_every": 30,
   "lane_size": 4,
   "lane_growth_per_min": 1.0,
@@ -1357,8 +1357,8 @@
   "albi_sun_rate": 0.35,
   "start_porters": 2,
   "start_workers": 1,
-  "vent_first": 12.0,
-  "vent_every": 14.0,
+  "vent_first": 30.0,
+  "vent_every": 20.0,
   "vent_every_min": 5.0,
   "vent_shrink": 0.97,
   "vent_group": [
@@ -1377,5 +1377,43 @@
   ],
   "vent_cap": 45,
   "separation": 0.55
+ },
+ "nests": {
+  "_note": "77.124 (Will): 3 rat nests + 3 roach nests (floor drains from the Goddot2 sewer kit, a stand-in until nest art exists) in rooms far from Albi, spread apart. Each grows a small brood that mills around it; every raid_every seconds (random range) it sends part of the brood at Albi. Plants can destroy a nest; it regrows after regrow seconds. Rat King and Roach Queen stay.",
+  "rat": {
+   "count": 3,
+   "art": "floor_drain",
+   "kinds": [
+    "rat"
+   ]
+  },
+  "roach": {
+   "count": 3,
+   "art": "floor_drain_lattice",
+   "kinds": [
+    "roach"
+   ]
+  },
+  "min_dist": 520,
+  "hp": 160,
+  "brood_every": 9.0,
+  "brood_cap": 5,
+  "raid_every": [
+   30,
+   60
+  ],
+  "raid_share": 0.5,
+  "regrow": 90.0,
+  "food": 15,
+  "first_raid": [
+   35,
+   60
+  ]
+ },
+ "cull": {
+  "_note": "77.124 (Will): for speed, the map is only drawn slightly beyond the widest view (zoom_min); everything still simulates off screen.",
+  "margin": 1.15,
+  "every": 0.2,
+  "big_px": 1400
  }
 }

@@ -1183,8 +1183,16 @@ func _ui_combat(cv: Control, W: Vector2) -> void:
 		txt(cv, Vector2(W.x / 2.0, W.y - 104), "Click a spot on Albi's creep to plant  ·  right-click cancels", 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_CENTER, -1)
 
 
+func _picker_items() -> Array:
+	return ["sprout", "root_node"] + BLOOMS + ["bloom_ant", FLOWERS[flower_i]]
+
+
+func _sprout_icon(cv: Control, cell: Rect2) -> void:
+	cv.draw_texture_rect_region(tex["sprout"], Rect2(cell.get_center() - Vector2(28, 44), Vector2(56, 50)), Rect2(0, 6 * 36, 40, 36))
+
+
 func _picker(cv: Control, W: Vector2) -> void:
-	var items: Array = ["sprout", "root_node"] + BLOOMS + ["bloom_ant", FLOWERS[flower_i]]
+	var items: Array = _picker_items()
 	if asim() != null and asim().fruiting:
 		items.append("flower_fruit")
 	var r := Rect2(28, W.y - 70 - 12 - 84, 6 + 76 * items.size(), 84)
@@ -1213,7 +1221,7 @@ func _picker(cv: Control, W: Vector2) -> void:
 				var sz: Vector2 = Vector2(gm["size"][0], gm["size"][1]) * 2.0
 				cv.draw_texture_rect(tex[key], Rect2((cell.get_center() - Vector2(sz.x / 2.0, sz.y - 4) + Vector2(0, -2)).round(), sz), false, Color(1, 1, 1) if not blocked else Color(0.5, 0.5, 0.5))
 			else:
-				cv.draw_texture_rect_region(tex["sprout"], Rect2(cell.get_center() - Vector2(28, 44), Vector2(56, 50)), Rect2(0, 6 * 36, 40, 36))
+				_sprout_icon(cv, cell)
 		txt(cv, Vector2(cell.get_center().x, cell.end.y - 6), ("%d" % cost) if not why.begins_with("Only") else "active", 13, C_GOLD if not blocked else C_BAD, true, HORIZONTAL_ALIGNMENT_CENTER, -1)
 	var hov: String = ""
 	for i2 in items.size():

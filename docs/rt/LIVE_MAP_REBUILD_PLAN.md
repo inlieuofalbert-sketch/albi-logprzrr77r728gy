@@ -60,3 +60,13 @@ The B1F prototype (`scenes/rt/v12/b1f_proto.gd` on `RtSimLantern`, which inherit
 - Ice plant: add it as a new branch. It slows living enemies, builds to a brief freeze, and slows corpse decay in its cold area, keeping elapsed decay.
 - A grown Sprout can evolve into anything (done in 77.107). Albi starts with three rootvines (done).
 - Will, 01:41: Albi can graft/move, but only into sunlight (a lit grate pool) or back to his original spot. Other plants graft anywhere on creep, with no sunlight limit. (The 77.100 "sunlight only" rule from the old live build applied to all plants; it now applies to Albi alone.)
+
+## Will's rules, 2026-12-08 11:55 (answers to my questions)
+- **Albi grafts (moves) only onto a connected surface root** — an exposed (not buried) stretch of root road joined to his network. Sunlight is no longer required to move; it matters because Albi makes sun energy there.
+- **Feeding vines grow from Albi's leaves.** He starts with the vine from underneath him; the left- and right-leaf vines unlock as upgrades.
+- **Albi is a bit of every plant:** he starts with 3 ants. Ants drag monsters into vine range and harvest leaves that grow on the root roads. "The ants are the secret MVP."
+- **Root roads are generated, not built** (like a creep colony). A Root Node spreads creep and roads on its own, and evolves into a Lantern tower (Lesser → Greater) that gives permanent light.
+- **Lantern towers need sun energy.** Energy comes from Albi standing in a sunbeam (sent along the roots) and from specialised sun-absorbing plants. An unpowered tower loses its light but keeps spreading creep.
+- **Fog = StarCraft three states:** unexplored is black; explored shows the map dim and grey with no units; anything in light or sight is clear. Light from any source pierces the shadow. Soft edges, no pixels.
+- **UI always draws above the fog.**
+- **Bring back from the test game:** Ant Nursery + leaf harvest, Mage Healer + root roads, Wide Maw / clones, Heartblooms + Lantern tiers.

@@ -24,5 +24,59 @@
   "_note": "77.115 (Will): Albi can transform into his bigger form (the Split Maw: all three vines, faster chewing, sweeps) whenever he likes, and revert to plain Albi to save Morsels, because the transformation raises upkeep. start_cost once per transform, then upkeep_per_s Morsels while transformed; he reverts on his own when Morsels run out.",
   "start_cost": 15,
   "upkeep_per_s": 0.6
+ },
+ "node": {
+  "_note": "77.116 (Will): the infant Sprout IS the Root Node. Once grown it casts a small light, spreads a small creep (light reach = creep reach), and a surface root grows on its own to join it to Albi's network (leaves sprout on it for ants). Anything it evolves into keeps that creep.",
+  "creep_radius_ground": 180,
+  "light_native": 45
+ },
+ "sun": {
+  "_note": "77.116 (Will): Lantern towers need sun energy. Albi makes it while he stands in a sunbeam (sent along his roots); Suncabbages make it in sunbeams too. An unpowered tower loses its light but keeps spreading creep.",
+  "albi_rate": 0.35,
+  "cabbage_rate": 0.25,
+  "tower_drain": [
+   0.04,
+   0.08,
+   0.14
+  ],
+  "cabbage_cost": 18
+ },
+ "start_ants": {
+  "_note": "77.116 (Will): Albi is a bit of every plant: he starts with 3 ants of his own: porters drag prey into his rootvines' reach, the worker harvests leaves that grow on his root roads (and patches plants and roads).",
+  "porters": 2,
+  "workers": 1
+ },
+ "vine_pierce": {
+  "_note": "77.116 (Will): rootvines that are not feeding stab nearby enemies (pierce); ranks raise it to decent DPS.",
+  "reach_native": 95,
+  "cooldown": 0.8,
+  "base": 1.5,
+  "per_rank": 0.6,
+  "max": 20,
+  "cost_base": 5,
+  "cost_growth": 1.12
+ },
+ "albi_threat": {
+  "_note": "77.116 (Will): any mob close to Albi always goes for him (that is the game over); the farther a mob is, the less sure that is. Ranks widen the 'always' ring and raise Albi's pull (aggro level) beyond it.",
+  "base": 70,
+  "per_rank": 10,
+  "max": 25,
+  "cost_base": 4,
+  "cost_growth": 1.12
+ },
+ "vine_sockets": {
+  "_note": "77.116 (Will): rootvines grow from Albi's leaves: 'front' = from underneath him (the first vine), 'left'/'right' = his side leaves (unlocked by more vines).",
+  "front": [
+   240,
+   172
+  ],
+  "left": [
+   228,
+   167
+  ],
+  "right": [
+   252,
+   167
+  ]
  }
 }

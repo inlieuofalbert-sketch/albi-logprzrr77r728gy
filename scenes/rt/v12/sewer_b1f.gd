@@ -15,6 +15,10 @@ var _pan_ms := 0
 
 
 func _ready() -> void:
+	# 77.116 (Will): match the screen exactly. The game sizes itself from the real window (pixel-perfect integer
+	# zoom of the 480x270 world + full-window HUD), so the project's 1920x1080 canvas stretch is switched off here.
+	get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 	super._ready()
 	# the arena plates are replaced by the sewer map
 	var clear := ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
@@ -96,6 +100,7 @@ func _restart() -> void:
 	sim.sun = 12.0
 	sim.mage_mana = 8.0
 	sim.food = 60.0
+	(sim as RtSimSewer)._start_ants()
 	waves_done = {}
 	bsim().lairs_on = false        # stage 2 moves the lairs to the map ends
 	rsim().fog_on = false          # switched on by _setup_map_fog once the map is known
@@ -119,22 +124,14 @@ var fog_itex: ImageTexture
 ## soft hole sized by its light (native px, so the holes stay put while the camera pans).
 const FOG_SHADER := """
 shader_type canvas_item;
+// 77.116 (Will): StarCraft fog. Unexplored = black. Explored = the map, dim and grey, no units.
+// Seen (in sight or in any light) = clear. Soft edges, no pixel cells. Every light pierces it.
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear;
 uniform vec4 holes[192];
 uniform int hole_count = 0;
 uniform vec2 size_n = vec2(1.0);
 uniform vec2 origin_n = vec2(0.0);
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float vnoise(vec2 p) {
-	vec2 i = floor(p); vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
-}
-float fbm(vec2 p) {
-	float v = 0.0; float a = 0.5;
-	for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
-	return v;
-}
 void fragment() {
 	vec2 px = TEXTURE_PIXEL_SIZE;
 	float s = 0.0; float wsum = 0.0;
@@ -147,24 +144,18 @@ void fragment() {
 	}
 	s /= wsum;
 	vec2 wp = origin_n + UV * size_n;
-	float t = TIME;
-	float n1 = fbm(wp * 0.010 + vec2(t * 0.020, t * 0.006));
-	float n2 = fbm(wp * 0.028 + vec2(-t * 0.035, t * 0.018));
-	float deep = clamp(0.74 + 0.24 * n1 - 0.08 * n2, 0.0, 0.97);
-	float haze = clamp(0.30 + 0.32 * n2 * n1 + 0.10 * n1, 0.0, 0.8);
-	float a = mix(deep, haze, smoothstep(0.08, 0.5, s));
-	a = mix(a, 0.0, smoothstep(0.55, 0.97, s));
-	a += (1.0 - smoothstep(0.75, 1.0, s)) * smoothstep(0.45, 0.8, s) * 0.10 * n2;
+	float vis = smoothstep(0.62, 0.96, s);
 	for (int i = 0; i < 192; i++) {
 		if (i >= hole_count) { break; }
 		vec2 d = (wp - holes[i].xy) / holes[i].zw;
-		float e = length(d) + 0.18 * (n2 - 0.5);
-		a *= smoothstep(0.30, 1.0, e);
+		vis = max(vis, 1.0 - smoothstep(0.55, 1.0, length(d)));
 	}
-	vec3 dark = vec3(0.018, 0.034, 0.040);
-	vec3 mist = vec3(0.150, 0.190, 0.195);
-	float m = smoothstep(0.35, 0.85, n1) * 0.55 + smoothstep(0.4, 0.9, n2) * 0.30;
-	COLOR = vec4(mix(dark, mist, m), clamp(a, 0.0, 1.0));
+	float explored = smoothstep(0.12, 0.42, s);
+	vec3 scene = texture(screen_tex, SCREEN_UV).rgb;
+	float lum = dot(scene, vec3(0.299, 0.587, 0.114));
+	vec3 memory = vec3(lum) * vec3(0.40, 0.42, 0.46);
+	vec3 col = mix(vec3(0.0), memory, explored);
+	COLOR = vec4(col, 1.0 - vis);
 }
 """
 
@@ -797,3 +788,156 @@ func _ui_albi_form(cv: Control, W: Vector2) -> void:
 	var why := ss.big_form_why()
 	button(cv, Rect2(Vector2(W.x - 262, W.y - 116), Vector2(250, 40)), lab, "transform", "T", sim.mukbang_on(), why == "", "maw")
 	txt(cv, Vector2(W.x - 137, W.y - 64), "Split Maw upkeep %.1f Morsels/s" % float(B["upkeep_per_s"]), 13, C_DIM, false, HORIZONTAL_ALIGNMENT_CENTER, -1)
+
+
+
+# ======================= 77.115 (Will): the right sprites and their animations =======================
+## The Sprout is the little cactus seedling (cactus_sprout_v1): it sleeps through four growth stages, wakes once
+## when grown, then breathes (awake idle) and body-bumps when it bites. The flowered cactus is the Needle shooter
+## (sprout_idle_loops_v1/needle_cactus_idle, 8 directions, idle loop), no longer the Sprout's picture.
+const SPR := "res://art/cactus_sprout_v1/"
+var spr_tex: Dictionary = {}
+var woke_at: Dictionary = {}
+var bit_at: Dictionary = {}
+var needle_meta: Dictionary = {}
+var hurt_at: Dictionary = {}
+
+
+## 80x56 PixelLab sheets (anchor 61,38, 8 columns): Sprout and Suncabbage.
+func _cell80(w: Node2D, tx: Texture2D, p: Vector2, fr: int, col: Color = Color(1, 1, 1)) -> void:
+	w.draw_texture_rect_region(tx, Rect2(p - Vector2(61, 38), Vector2(80, 56)), Rect2((fr % 8) * 80, (fr / 8) * 56, 80, 56), col)
+
+
+func _spr(n: String) -> Texture2D:
+	if not spr_tex.has(n):
+		spr_tex[n] = load(SPR + ("combat_review_v1/hurt.png" if n == "hurt" else n + "/atlas.png"))
+	return spr_tex[n]
+
+
+func _tick() -> void:
+	super._tick()
+	for e: Dictionary in sim.events:
+		if String(e["fx"]) == "plant_bite":
+			bit_at[int(e["id"])] = t
+		elif String(e["fx"]) == "hit_plant" and e.has("id"):
+			hurt_at[int(e["id"])] = t
+		elif String(e["fx"]) == "vine_stab":
+			stabs.append({"t0": t, "to": sim.native_of(e["pos"]) + Vector2(0, -3)})
+
+
+func _draw_plant(w: Node2D, c: Dictionary) -> void:
+	var sp: String = c["species"]
+	if sp == "sprout":
+		_draw_sprout(w, c)
+		return
+	if sp == "needle":
+		_draw_needle(w, c)
+		return
+	if sp == "suncabbage":
+		_draw_cabbage(w, c)
+		return
+	super._draw_plant(w, c)
+
+
+func _draw_cabbage(w: Node2D, c: Dictionary) -> void:
+	var p: Vector2 = sim.native_of(c["pos"]).round()
+	var id: int = int(c["id"])
+	var g: float = clampf(float(c["grow"]), 0.0, 1.0)
+	var sheet := "idle"
+	var fr: int = int((t + id * 0.3) * 10.0) % 16
+	if hurt_at.has(id) and t - float(hurt_at[id]) < 0.42:
+		sheet = "hurt"
+		fr = mini(16, int((t - float(hurt_at[id])) * 40.0))
+	elif g >= 1.0 and (sim as RtSimSewer).in_sun(p):
+		sheet = "absorb"
+		fr = int((t + id * 0.3) * 12.5) % 17
+	if not spr_tex.has("cab_" + sheet):
+		spr_tex["cab_" + sheet] = load("res://art/suncabbage_v1/%s.png" % sheet)
+	_shadow(w, p, 18)
+	_cell80(w, spr_tex["cab_" + sheet], p, fr, Color(1, 1, 1) if g >= 1.0 else Color(0.75, 0.85, 0.75))
+
+
+func _draw_sprout(w: Node2D, c: Dictionary) -> void:
+	var p: Vector2 = sim.native_of(c["pos"]).round()
+	var id: int = int(c["id"])
+	var g: float = clampf(float(c["grow"]), 0.0, 1.0)
+	var sheet := "awake_idle"
+	var fr: int = int((t + float(id) * 0.37) * 10.0) % 16
+	if g < 1.0:
+		sheet = "stage%d_sleep" % (1 + mini(3, int(g * 4.0)))
+		woke_at.erase(id)
+	else:
+		if not woke_at.has(id):
+			woke_at[id] = t
+		var since: float = t - float(woke_at[id])
+		if since < 0.85:
+			sheet = "wake"
+			fr = mini(16, int(since * 20.0))
+		elif hurt_at.has(id) and t - float(hurt_at[id]) < 0.42:
+			sheet = "hurt"
+			fr = mini(16, int((t - float(hurt_at[id])) * 40.0))
+		elif bit_at.has(id) and t - float(bit_at[id]) < 0.53:
+			sheet = "attack_v2"
+			fr = mini(16, int((t - float(bit_at[id])) * 32.0))
+	_shadow(w, p, 16)
+	w.draw_texture_rect_region(_spr(sheet), Rect2(p - Vector2(61, 38), Vector2(80, 56)), Rect2((fr % 8) * 80, (fr / 8) * 56, 80, 56))
+
+
+func _draw_needle(w: Node2D, c: Dictionary) -> void:
+	if needle_meta.is_empty():
+		needle_meta = JSON.parse_string(FileAccess.get_file_as_string("res://art/sprout_idle_loops_v1/needle_cactus_idle.json"))
+		spr_tex["needle_idle"] = load("res://art/sprout_idle_loops_v1/needle_cactus_idle.png")
+	var p: Vector2 = sim.native_of(c["pos"]).round()
+	var row: int = 6   # south, toward the camera, unless it is aiming
+	var tg: Variant = c.get("aim", null)
+	if tg is Vector2:
+		var a: float = (sim.native_of(tg) - p).angle()
+		row = posmod(int(round(-a / (TAU / 8.0))), 8)
+	var ticks: Array = needle_meta["frame_ticks"]
+	var total := 0
+	for k: int in ticks:
+		total += k
+	var tick: int = int((t + float(c["id"]) * 0.21) * float(needle_meta["ticks_per_second"])) % total
+	var fr := 0
+	while tick >= int(ticks[fr]):
+		tick -= int(ticks[fr])
+		fr += 1
+	var ra: Array = needle_meta["root_anchors"][row]
+	var cs := Vector2(40, 36)
+	var g: float = clampf(float(c["grow"]), 0.0, 1.0)
+	_shadow(w, p, 14)
+	w.draw_texture_rect_region(spr_tex["needle_idle"], Rect2(p - Vector2(ra[0], ra[1]), cs), Rect2(Vector2(fr, row) * cs, cs), Color(1, 1, 1) if g >= 1.0 else Color(0.8, 0.9, 0.8))
+
+
+
+# ======================= 77.116 one plant: the infant Sprout (Root Node) =======================
+## Plant menu: the infant Sprout (which grows into a Root Node and evolves into anything) and the garden flowers.
+func _picker_items() -> Array:
+	var out: Array = ["sprout", FLOWERS[flower_i]]
+	return out
+
+
+func _sprout_icon(cv: Control, cell: Rect2) -> void:
+	cv.draw_texture_rect_region(_spr("awake_idle"), Rect2(cell.get_center() - Vector2(24, 32) * 1.6 + Vector2(0, 8), Vector2(48, 46) * 1.6), Rect2(38, 4, 48, 46))
+
+
+## Rootvine stabs: a quick thorn-tipped lash from under Albi to the target.
+var stabs: Array = []
+
+
+func _draw_act_extra(w: Node2D) -> void:
+	super._draw_act_extra(w)
+	var ss := sim as RtSimSewer
+	for st: Dictionary in stabs.duplicate():
+		var age: float = t - float(st["t0"])
+		if age > 0.22:
+			stabs.erase(st)
+			continue
+		var from: Vector2 = ss.socket_native("front")
+		var to: Vector2 = st["to"]
+		var k: float = minf(1.0, age / 0.08)
+		var tip: Vector2 = from.lerp(to, k)
+		var a: float = 1.0 - maxf(0.0, age - 0.08) / 0.14
+		w.draw_line(from, tip, Color(0.22, 0.16, 0.08, a), 3.0)
+		w.draw_line(from, tip, Color(0.55, 0.42, 0.22, a), 1.5)
+		w.draw_circle(tip, 1.6, Color(0.9, 0.85, 0.6, a))

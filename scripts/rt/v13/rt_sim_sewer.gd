@@ -29,13 +29,15 @@ const TOWERS := ["root_node", "bloom_needle", "bloom_thorn", "bloom_seed", "bloo
 
 func _post_init() -> void:
 	_sight_setup()
+	_pierce_setup()
+	_threat_setup()
 
 
 func branch_unlocked(_br: String) -> bool:
 	return true   # nothing needs discovering first: a grown Sprout can take any branch
 
 
-func evolve_options(c: Dictionary) -> Array:
+func _evolve_options_115(c: Dictionary) -> Array:
 	var out: Array = super.evolve_options(c)
 	if c.is_empty() or String(c.get("species", "")) != "sprout" or float(c["grow"]) < 1.0:
 		return out
@@ -69,7 +71,7 @@ func _why_tower(c: Dictionary, sp: String) -> String:
 	return ""
 
 
-func evolve_option(id: int, opt: Dictionary) -> String:
+func _evolve_option_115(id: int, opt: Dictionary) -> String:
 	var f: Dictionary = fl()
 	var c: Dictionary = plant_by_id(f, id)
 	match String(opt.get("kind", "")):
@@ -269,6 +271,8 @@ func step(dt: float) -> void:
 		return
 	_light_regen(dt)
 	_big_form_tick(dt)
+	_sun_tick(fl(), dt)
+	_pierce_tick(fl(), dt)
 	var cap: float = float(cfg["feed"]["digest_time"]) * DIGEST_SCALE
 	if digest_left > cap:
 		digest_left = cap
@@ -294,6 +298,7 @@ var SW: Dictionary = {}
 
 func _sight_setup() -> void:
 	SW = JSON.parse_string(FileAccess.get_file_as_string("res://data/rt_sewer_v13.json"))
+
 	var A: Dictionary = SW["albi_sight"]
 	var vals: Array = []
 	var costs: Array = []
@@ -322,7 +327,7 @@ func _vision_sources(f: Dictionary) -> Array:
 	return out
 
 
-func effect_text(id: String, at_rank: int = -1) -> String:
+func _effect_text_115(id: String, at_rank: int = -1) -> String:
 	if id == "albi_sight":
 		var r: int = rank(id) if at_rank < 0 else at_rank
 		return "Sight %d px" % int(sheet(id, r))
@@ -359,7 +364,7 @@ var map_lights: Array = []      # [native Vector2, radius] from the sewer map (l
 
 
 ## Every light source right now: map lights, Root Nodes / Lantern Trees, glowing (lantern) enemies.
-func light_sources() -> Array:
+func _light_sources_115() -> Array:
 	var out: Array = map_lights.duplicate()
 	var f: Dictionary = fl()
 	for c: Dictionary in f["plants"]:
@@ -515,3 +520,281 @@ func _big_form_tick(dt: float) -> void:
 			say("Out of Morsels: Albi shrinks back to himself.")
 			return
 		food -= n
+
+
+
+# ======================= 77.116 (Will): the infant Sprout is the Root Node =======================
+const ALBI_ANTS := -7     # home id of Albi's own ants
+
+
+func is_node(c: Dictionary) -> bool:
+	return bool(c.get("node", false)) or String(c.get("species", "")) == "root_node"
+
+
+func plant(species: String, p: Vector2, source: String = "buy") -> String:
+	var why: String = super.plant(species, p, source)
+	if why == "" and species == "sprout":
+		fl()["plants"][-1]["node"] = true
+	return why
+
+
+func node_creep(c: Dictionary) -> float:
+	return float(SW["node"]["creep_radius_ground"]) * clampf(float(c["grow"]), 0.0, 1.0)
+
+
+func creep_discs(f: Dictionary) -> Array:
+	var out: Array = super.creep_discs(f)
+	for c: Dictionary in f["plants"]:
+		if is_node(c) and String(c["species"]) != "root_node" and float(c["grow"]) > 0.05:
+			out.append([c["pos"], node_creep(c)])
+	return out
+
+
+func _eligible_units(f: Dictionary) -> Array:
+	var out: Array = super._eligible_units(f)
+	for c: Dictionary in f["plants"]:
+		if is_node(c) and role_of_species(String(c["species"])) == &"plant" and float(c["grow"]) >= 1.0:
+			out.append({"id": int(c["id"]), "pos": anchor_n(c), "role": &"root_node"})
+	return out
+
+
+func serving_node(f: Dictionary, c: Dictionary) -> Dictionary:
+	if is_node(c):
+		return {}
+	var best: Dictionary = super.serving_node(f, c)
+	var bd: float = INF if best.is_empty() else anchor_n(best).distance_to(anchor_n(c))
+	for n: Dictionary in f["plants"]:
+		if n == c or not is_node(n) or float(n["grow"]) < 1.0 or String(n["species"]) == "root_node":
+			continue
+		var d: float = anchor_n(n).distance_to(anchor_n(c))
+		if d <= float(RD["root_node"]["aoe_native"]) and d < bd:
+			bd = d
+			best = n
+	return best
+
+
+## Sun energy powers the Lantern towers.
+func is_lit(f: Dictionary, g: Vector2) -> bool:
+	return in_sun(native_of(g))
+
+
+func albi_in_sun() -> bool:
+	return in_sun(Vector2(240, 166))
+
+
+var sun_log: Array = []
+
+
+func _sun_tick(f: Dictionary, dt: float) -> void:
+	var S: Dictionary = SW["sun"]
+	if albi_in_sun():
+		sun += float(S["albi_rate"]) * dt
+	for c: Dictionary in f["plants"]:
+		if String(c["species"]) == "suncabbage" and float(c["grow"]) >= 1.0 and in_sun(anchor_n(c)):
+			sun += float(S["cabbage_rate"]) * dt
+	for c2: Dictionary in f["plants"]:
+		if String(c2["species"]) != "root_node":
+			continue
+		var need: float = float(S["tower_drain"][clampi(int(c2.get("tier", 0)), 0, 2)]) * dt
+		var was: bool = bool(c2.get("powered", true))
+		if sun >= need:
+			sun -= need
+			c2["powered"] = true
+		else:
+			c2["powered"] = false
+		if was != bool(c2["powered"]):
+			sun_log.append({"t": t, "id": int(c2["id"]), "powered": c2["powered"]})
+			say("A Lantern tower %s." % ("lights up again" if c2["powered"] else "goes dark: it needs sun energy"))
+
+
+func light_of(c: Dictionary) -> Dictionary:
+	var L: Dictionary = super.light_of(c)
+	if String(c.get("species", "")) == "root_node" and not bool(c.get("powered", true)):
+		return {"range": 0.0, "energy": 0.0, "reveal": 0.0}
+	return L
+
+
+func light_sources() -> Array:
+	var out: Array = _light_sources_115()
+	for c: Dictionary in fl()["plants"]:
+		if is_node(c) and String(c["species"]) != "root_node" and float(c["grow"]) > 0.05:
+			out.append([anchor_n(c), float(SW["node"]["light_native"]) * clampf(float(c["grow"]), 0.0, 1.0)])
+	return out
+
+
+## The Sprout (Root Node) evolves into anything: forms, the Lantern tower, Heartblooms, and the Suncabbage.
+func evolve_options(c: Dictionary) -> Array:
+	var out: Array = _evolve_options_115(c)
+	if c.is_empty() or String(c.get("species", "")) != "sprout" or float(c["grow"]) < 1.0:
+		return out
+	for o: Dictionary in out:
+		if String(o["id"]) == "root_node" and String(o.get("kind", "")) == "tower":
+			o["label"] = "Lantern Tower"
+			o["sub"] = "LIGHT · NEEDS SUN"
+			o["cost"] = "%d MORSELS" % lantern_cost()
+			o["why"] = "" if food >= lantern_cost() else "Needs %d Morsels." % lantern_cost()
+	if cfg["plants"].has("suncabbage"):
+		var cc: int = int(SW["sun"]["cabbage_cost"])
+		out.append({"id": "suncabbage", "label": "Suncabbage", "cost": "%d MORSELS" % cc, "sub": "SUN ENERGY",
+				"why": "" if food >= cc else "Needs %d Morsels." % cc, "kind": "sun_plant"})
+	return out
+
+
+func lantern_cost() -> int:
+	return special_cost("root_node") + int(LT["tiers"][1]["cost"])
+
+
+func evolve_option(id: int, opt: Dictionary) -> String:
+	var f: Dictionary = fl()
+	var c: Dictionary = plant_by_id(f, id)
+	if String(opt.get("kind", "")) == "tower" and String(opt["id"]) == "root_node":
+		if c.is_empty():
+			return "No such plant."
+		if food < lantern_cost():
+			return "Needs %d Morsels." % lantern_cost()
+		_spend(lantern_cost())
+		_become(f, c, "root_node")
+		c["tier"] = 1
+		c["node"] = true
+		c["grow"] = 0.0
+		c["grow_time"] = float(RD["root_node"]["grow_time"])
+		var hb: float = float(LT["tiers"][1].get("hp_bonus", 0))
+		c["max_hp"] = float(c["max_hp"]) + hb
+		c["hp"] = float(c["hp"]) + hb
+		root_log.append({"t": t, "what": "lantern_tower", "id": id})
+		return ""
+	if String(opt.get("kind", "")) == "sun_plant":
+		if c.is_empty():
+			return "No such plant."
+		var cc: int = int(SW["sun"]["cabbage_cost"])
+		if food < cc:
+			return "Needs %d Morsels." % cc
+		_spend(cc)
+		_become(f, c, "suncabbage")
+		c["grow"] = 0.0
+		c["grow_time"] = 6.0
+		return ""
+	return _evolve_option_115(id, opt)
+
+
+## Albi's own three ants: porters that drag prey into his vines' reach and harvest leaves off his roots.
+func _start_ants() -> void:
+	for k2 in int(SW["start_ants"]["workers"]):
+		add_medic(plant_by_id(fl(), ALBI_ANTS), Vector2(226 - k2 * 10, 182))
+	for k in int(SW["start_ants"]["porters"]):
+		ants.append({"id": _id(), "home": ALBI_ANTS, "pos": native_to_ground(Vector2(240 + (k - 1) * 14, 180)), "state": "idle",
+				"body": -1, "think": 0.3 * k, "face": 0, "t": 0.0, "sock": ""})
+
+
+func plant_by_id(f: Dictionary, id: int) -> Dictionary:
+	if id == ALBI_ANTS:
+		return {"id": ALBI_ANTS, "species": "albi_nest", "pos": native_to_ground(Vector2(240, 176)), "grow": 1.0, "graft": {}, "hp": 1.0, "max_hp": 1.0}
+	return super.plant_by_id(f, id)
+
+
+## Idle rootvines stab (pierce) the nearest seen enemy in reach.
+var pierce_t := 0.0
+var pierce_log: Array = []
+
+
+func pierce_damage() -> float:
+	return float(sheet("vine_pierce", rank("vine_pierce"))) if upg.has("vine_pierce") else float(SW["vine_pierce"]["base"])
+
+
+func _pierce_setup() -> void:
+	var A: Dictionary = SW["vine_pierce"]
+	var vals: Array = []
+	var costs: Array = []
+	for i in int(A["max"]) + 1:
+		vals.append(float(A["base"]) + float(A["per_rank"]) * i)
+		if i < int(A["max"]):
+			costs.append(int(ceil(float(A["cost_base"]) * pow(float(A["cost_growth"]), i))))
+	upg["vine_pierce"] = {"values": vals, "costs": costs, "max": int(A["max"]), "live": true, "fmt": "Pierce %.1f"}
+	var has := false
+	for n: Dictionary in grid["Hunt"]:
+		has = has or n["id"] == "vine_pierce"
+	if not has:
+		grid["Hunt"].append({"id": "vine_pierce", "label": "Rootvine Pierce",
+			"description": "Rootvines that are not feeding stab the nearest enemy in reach. Each rank hits harder.",
+			"requires": [], "preview_cost": float(costs[0])})
+
+
+func _pierce_tick(f: Dictionary, dt: float) -> void:
+	pierce_t -= dt
+	if pierce_t > 0.0:
+		return
+	var free: int = vine_capacity() - vines_busy()
+	if free <= 0:
+		return
+	var reach: float = float(SW["vine_pierce"]["reach_native"])
+	var taken: Array = []
+	for k in free:
+		var best: Dictionary = {}
+		var bd: float = reach
+		for e: Dictionary in f["enemies"]:
+			if taken.has(e):
+				continue
+			var n: Vector2 = native_of(e["pos"])
+			if fog_on and fog_at(n) < 2:
+				continue
+			var d: float = n.distance_to(Vector2(240, 166))
+			if d <= bd:
+				bd = d
+				best = e
+		if best.is_empty():
+			break
+		taken.append(best)
+		var dmg: float = pierce_damage()
+		events.append({"fx": "vine_stab", "pos": best["pos"], "dmg": dmg})
+		pierce_log.append({"t": t, "dmg": dmg, "target": best.get("id", -1)})
+		_hurt(f, best, dmg, "albi")
+	if not taken.is_empty():
+		pierce_t = float(SW["vine_pierce"]["cooldown"])
+
+
+func effect_text(id: String, at_rank: int = -1) -> String:
+	if id == "albi_threat":
+		return "Always-target ring %d px" % int(sheet(id, rank(id) if at_rank < 0 else at_rank))
+	if id == "vine_pierce":
+		var r: int = rank(id) if at_rank < 0 else at_rank
+		return "Pierce %.1f / %.1fs" % [sheet(id, r), float(SW["vine_pierce"]["cooldown"])]
+	return _effect_text_115(id, at_rank)
+
+
+
+# ======================= 77.116 (Will): Albi's Threat =======================
+func _threat_setup() -> void:
+	var A: Dictionary = SW["albi_threat"]
+	var vals: Array = []
+	var costs: Array = []
+	for i in int(A["max"]) + 1:
+		vals.append(float(A["base"]) + float(A["per_rank"]) * i)
+		if i < int(A["max"]):
+			costs.append(int(ceil(float(A["cost_base"]) * pow(float(A["cost_growth"]), i))))
+	upg["albi_threat"] = {"values": vals, "costs": costs, "max": int(A["max"]), "live": true, "fmt": "Threat %d px"}
+	var has := false
+	for n: Dictionary in grid["Hunt"]:
+		has = has or n["id"] == "albi_threat"
+	if not has:
+		grid["Hunt"].insert(0, {"id": "albi_threat", "label": "Albi's Threat",
+			"description": "Mobs inside this ring always go for Albi. Beyond it they are less and less sure. Each rank widens the ring and raises Albi's pull (aggro level).",
+			"requires": [], "preview_cost": float(costs[0])})
+
+
+func threat_radius() -> float:
+	return float(sheet("albi_threat", rank("albi_threat"))) if upg.has("albi_threat") else 70.0
+
+
+func _choose_target(f: Dictionary, e: Dictionary) -> Dictionary:
+	if upg.has("albi_threat"):
+		aggro_level = rank("albi_threat")
+	var h: Dictionary = local_heart(f)
+	if not h.is_empty() and native_of(e["pos"]).distance_to(Vector2(240, 166)) <= threat_radius():
+		return h
+	return super._choose_target(f, e)
+
+
+
+func socket_native(sk: String) -> Vector2:
+	var a: Array = SW["vine_sockets"].get(sk, [240, 172])
+	return Vector2(a[0], a[1])

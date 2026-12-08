@@ -78,5 +78,40 @@
    252,
    167
   ]
+ },
+ "fog_enabled": false,
+ "_note_fog": "77.117 (Will): fog of war off for now (the sim's sight/light rules stay; flip fog_enabled to bring it back).",
+ "albi_pinwheel": {
+  "_note": "77.117 (Will): Albi's own pinwheel. Six petals, each one of his own upgrades (bought with Morsels from the shared ledger).",
+  "petals": [
+   [
+    "albi_threat",
+    "shield"
+   ],
+   [
+    "albi_sight",
+    "sun"
+   ],
+   [
+    "vine_pierce",
+    "needle"
+   ],
+   [
+    "vine_capacity",
+    "up"
+   ],
+   [
+    "quick_pull",
+    "ant"
+   ],
+   [
+    "digestion_speed",
+    "maw"
+   ]
+  ]
+ },
+ "lightbugs": {
+  "_note": "77.117 (Will): lantern roaches (lightbugs) don't wander: they always come for Albi.",
+  "hunt_albi": true
  }
 }

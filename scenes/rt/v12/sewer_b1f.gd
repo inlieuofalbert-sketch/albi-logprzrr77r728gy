@@ -42,6 +42,9 @@ func _ready() -> void:
 	_setup_map_fog()
 	if OS.get_environment("SEWER_DEMO") == "1":
 		_demo()
+	if OS.get_environment("SEWER_ALBI") == "1":
+		sim.food = maxf(sim.food, 200.0)
+		mode = "albi"
 	if OS.get_environment("SEWER_MAW") == "1":
 		sim.food = max(sim.food, 80.0)
 		sim.start_mukbang()
@@ -161,7 +164,9 @@ void fragment() {
 
 
 func _setup_map_fog() -> void:
-	if bd == null or OS.get_environment("SEWER_FOG") == "0":
+	if fog_layer:
+		fog_layer.visible = false
+	if bd == null or OS.get_environment("SEWER_FOG") == "0" or not bool((sim as RtSimSewer).SW.get("fog_enabled", true)):
 		return
 	var ss := sim as RtSimSewer
 	ss.set_fog_map(-off, bd.world_size(), 8)
@@ -427,6 +432,7 @@ var albi_placing := false
 
 func _ui_albi(cv: Control, W: Vector2) -> void:
 	super._ui_albi(cv, W)
+	_ui_albi_wheel(cv, W)
 	_ui_albi_form(cv, W)
 	var ss := sim as RtSimSewer
 	var r := Rect2(Vector2(W.x - 262, 22), Vector2(250, 40))
@@ -651,12 +657,23 @@ func _ui_floor(cv: Control, W: Vector2) -> void:
 
 
 func _do(a: String) -> void:
+	if a.begins_with("apetal:"):
+		var ids: Array = sim.petal_ids((sim as RtSimSewer).albi_unit())
+		var i: int = int(a.substr(7))
+		pressed[i] = t
+		if i < ids.size():
+			var why: String = (sim as RtSimSewer).buy_albi_petal(String(ids[i]))
+			_note(why if why != "" else "%s rank %d." % [String(sim.tile(String(ids[i]))["label"]), sim.rank(String(ids[i]))])
+		return
 	match a:
 		"book":
 			mode = "book"
 			return
 		"speed":
 			speed_i = (speed_i + 1) % SPEEDS.size()
+			return
+		"albi_journal":
+			mode = "book"
 			return
 		"transform":
 			var r3: String = sim.start_mukbang()
@@ -756,6 +773,8 @@ var chew_clip := 48
 
 func _draw_albi(w: Node2D, f: Dictionary) -> void:
 	if not sim.mukbang_on():
+		if sim.meal.is_empty() and react.is_empty() and _draw_albi_alive(w):
+			return
 		super._draw_albi(w, f)
 		return
 	if maw.is_empty():
@@ -821,6 +840,8 @@ func _tick() -> void:
 			bit_at[int(e["id"])] = t
 		elif String(e["fx"]) == "hit_plant" and e.has("id"):
 			hurt_at[int(e["id"])] = t
+		elif String(e["fx"]) == "albi_bite":
+			albi_bite_t = t
 		elif String(e["fx"]) == "vine_stab":
 			stabs.append({"t0": t, "to": sim.native_of(e["pos"]) + Vector2(0, -3)})
 
@@ -960,3 +981,95 @@ func _draw_vine(w: Node2D, pts: PackedVector2Array) -> void:
 	# one leaf from the pack where the vine leaves Albi
 	var dx: Vector2i = RootNetwork.DECOR_XY[0]
 	w.draw_texture_rect_region(RootNetwork.ROOT_ATLAS, Rect2(pts[0] - Vector2(12, 16), Vector2(24, 24)), Rect2(Vector2(dx) * 24.0, Vector2(24, 24)))
+
+
+
+# ======================= 77.117 (Will): Albi's own pinwheel =======================
+## Pressing Albi opens his pinwheel: six petals, each one of his own upgrades (Threat, Sight, Rootvine Pierce,
+## Rootvines, Quick Pull, Digestion), drawn with the same pinwheel kit as the plants. The Transform, Move and
+## Journal buttons sit beside it.
+func _ui_albi_wheel(cv: Control, W: Vector2) -> void:
+	var u: Dictionary = (sim as RtSimSewer).albi_unit()
+	var ids: Array = sim.petal_ids(u)
+	var ring_c: Vector2 = S(Vector2(240, 156)).snapped(Vector2(K(), K()))
+	var reach: float = PETAL_R + 66.0
+	ring_c.x = clampf(ring_c.x, reach + 8, W.x - 270 - reach * 0.55)
+	ring_c.y = clampf(ring_c.y, reach + 52, W.y - reach - 8)
+	hover_petal = -1
+	var petals: Array = []
+	for i in 6:
+		var ang: float = -PI / 2.0 + TAU * i / 6.0
+		var dir := Vector2(cos(ang), sin(ang))
+		var pc: Vector2 = ring_c + dir * PETAL_R
+		var hr := Rect2(pc - Vector2(22, 22), Vector2(44, 44))
+		petals.append([i, ang, dir, pc, hr])
+		hit.append([hr, "apetal:%d" % i])
+		if hr.has_point(mouse):
+			hover_petal = i
+	for p: Array in petals:
+		_draw_petal(cv, u, ids, p)
+	if cv != null:
+		var br: Rect2 = _pw_region(PWJ["badge"])
+		var bpos: Vector2 = (ring_c + Vector2(14, 10)).round()
+		cv.draw_texture_rect_region(tex["pw"], Rect2(bpos - br.size * K() * 0.5, br.size * K()), br)
+		txt(cv, bpos + Vector2(0, 6), str(sim.unit_level(u)), 15, C_TEXT, true, HORIZONTAL_ALIGNMENT_CENTER, -1)
+	var outer: float = PETAL_R + 44.0
+	_round_btn(cv, ring_c + Vector2(cos(deg_to_rad(210)), sin(deg_to_rad(210))) * outer, "evolve", "transform")
+	_round_btn(cv, ring_c + Vector2(cos(deg_to_rad(150)), sin(deg_to_rad(150))) * outer, "up", "albi_journal")
+	_round_btn(cv, ring_c + Vector2(cos(deg_to_rad(330)), sin(deg_to_rad(330))) * outer, "close", "back")
+	if hover_petal >= 0 and hover_petal < ids.size():
+		_tooltip(cv, u, String(ids[hover_petal]), ring_c + (petals[hover_petal][2] as Vector2) * (PETAL_R + 96.0), W)
+
+
+
+# ======================= 77.117 (Will): all of Albi's animations =======================
+## Between meals Albi is never a still frame: he bites back (albi_defensive_bite_v1) when he snaps at a mob,
+## and plays his six cute idles (albi_idles_v1 + v2: curious peek, sleepy nod, flower wiggle, shy blush,
+## tiny sneeze, proud grin) every few seconds, resting on the neutral pose in between.
+var albi_bite_t := -99.0
+var idle_anims: Array = []
+var idle_now := -1
+var idle_t0 := 0.0
+var idle_next := 3.0
+
+
+func _idle_setup() -> void:
+	for pk: Array in [["res://art/albi_idles_v1/", "albi_cute_idles_atlas.png"], ["res://art/albi_idles_v2/", "albi_cute_idles_v2_atlas.png"]]:
+		var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(pk[0] + "manifest.json"))
+		var tx: Texture2D = load(pk[0] + pk[1])
+		for a: Dictionary in man["animations"]:
+			idle_anims.append({"tex": tx, "first": int(a["first_atlas_cell"]), "times": a["per_frame_seconds"], "name": a["name"]})
+	spr_tex["albi_bite"] = load("res://art/albi_defensive_bite_v1/body_bite_atlas.png")
+
+
+func _draw_albi_alive(w: Node2D) -> bool:
+	if idle_anims.is_empty():
+		_idle_setup()
+	var bc := Vector2(80, 56)
+	var since_bite: float = t - albi_bite_t
+	if since_bite >= 0.0 and since_bite < 0.4:
+		_shadow(w, Vector2(240, 168), 40)
+		_cell(w, spr_tex["albi_bite"], mini(23, int(since_bite * 60.0)), BODY_ORIGIN, bc)
+		return true
+	if idle_now < 0 and t >= idle_next:
+		idle_now = int(abs(hash([int(t * 10.0), "idle"]))) % idle_anims.size()
+		idle_t0 = t
+	if idle_now < 0:
+		return false
+	var a: Dictionary = idle_anims[idle_now]
+	var el: float = t - idle_t0
+	var acc := 0.0
+	var fr := -1
+	var times: Array = a["times"]
+	for i in times.size():
+		acc += float(times[i])
+		if el < acc:
+			fr = i
+			break
+	if fr < 0:
+		idle_now = -1
+		idle_next = t + 3.0 + float(abs(hash([int(t), "gap"])) % 400) / 100.0
+		return false
+	_shadow(w, Vector2(240, 168), 40)
+	_cell(w, a["tex"], int(a["first"]) + fr, BODY_ORIGIN, bc)
+	return true

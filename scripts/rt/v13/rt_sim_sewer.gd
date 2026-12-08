@@ -272,6 +272,7 @@ func step(dt: float) -> void:
 	_light_regen(dt)
 	_big_form_tick(dt)
 	_sun_tick(fl(), dt)
+	_lightbugs_hunt(fl())
 	_pierce_tick(fl(), dt)
 	var cap: float = float(cfg["feed"]["digest_time"]) * DIGEST_SCALE
 	if digest_left > cap:
@@ -788,6 +789,9 @@ func threat_radius() -> float:
 func _choose_target(f: Dictionary, e: Dictionary) -> Dictionary:
 	if upg.has("albi_threat"):
 		aggro_level = rank("albi_threat")
+	var lb: Dictionary = _choose_target_lb(f, e)
+	if not lb.is_empty():
+		return lb
 	var h: Dictionary = local_heart(f)
 	if not h.is_empty() and native_of(e["pos"]).distance_to(Vector2(240, 166)) <= threat_radius():
 		return h
@@ -807,3 +811,85 @@ func on_surface_root(n: Vector2) -> bool:
 		if String(roads[id]["state"]) == "live" and rn.links.has(id) and rn.on_exposed(id, n, 6.0):
 			return true
 	return false
+
+
+
+# ======================= 77.117 (Will): Albi's own pinwheel; lightbugs hunt Albi =======================
+const ALBI_UNIT := {"id": -100, "species": "albi", "pos": Vector2.ZERO}
+
+
+func albi_unit() -> Dictionary:
+	var u: Dictionary = ALBI_UNIT.duplicate()
+	u["pos"] = native_to_ground(Vector2(240, 166))
+	return u
+
+
+func _albi_petal_icon(id: String) -> String:
+	for pr: Array in SW["albi_pinwheel"]["petals"]:
+		if String(pr[0]) == id:
+			return String(pr[1])
+	return ""
+
+
+func petal_ids(c: Dictionary) -> Array:
+	if String(c.get("species", "")) == "albi":
+		var out: Array = []
+		for pr: Array in SW["albi_pinwheel"]["petals"]:
+			if upg.has(String(pr[0])):
+				out.append(String(pr[0]))
+		return out
+	return super.petal_ids(c)
+
+
+func micro_def(id: String) -> Dictionary:
+	if _albi_petal_icon(id) != "":
+		return {"label": String(tile(id).get("label", id)), "icon": _albi_petal_icon(id), "max": int(upg[id]["max"])}
+	return super.micro_def(id)
+
+
+func petal_state(c: Dictionary, id: String) -> Dictionary:
+	if String(c.get("species", "")) != "albi":
+		return super.petal_state(c, id)
+	var b: Dictionary = buy_state(id)
+	var k: String = String(b["kind"])
+	var kind: String = {"ok": "ok", "owned": "max", "locked": "locked", "pending": "locked"}.get(k, "poor")
+	var r: int = rank(id)
+	return {"kind": kind, "rank": r, "max": int(upg[id]["max"]), "now": effect_text(id, r),
+			"next": effect_text(id, mini(r + 1, int(upg[id]["max"]))), "cost": upgrade_cost(id) if kind != "max" else 0, "why": String(b["why"])}
+
+
+func unit_level(c: Dictionary) -> int:
+	if String(c.get("species", "")) == "albi":
+		var lv: int = 1
+		for id: String in petal_ids(c):
+			lv += rank(id)
+		return lv
+	return super.unit_level(c)
+
+
+func buy_albi_petal(id: String) -> String:
+	return buy_upgrade(id)
+
+
+## Lightbugs (lantern roaches) never wander: they come straight for Albi.
+func _lightbugs_hunt(f: Dictionary) -> void:
+	if not bool(SW["lightbugs"]["hunt_albi"]):
+		return
+	var h: Dictionary = local_heart(f)
+	for e: Dictionary in f["enemies"]:
+		if bool(e.get("lantern", false)) and not bool(e.get("hunting", false)):
+			e["aware"] = true
+			e["wander"] = false
+			e.erase("wto")
+			e["hunting"] = true
+			if not h.is_empty():
+				e["tgt"] = h
+				e["retarget"] = 99.0
+
+
+func _choose_target_lb(f: Dictionary, e: Dictionary) -> Dictionary:
+	if bool(e.get("lantern", false)) and bool(SW["lightbugs"]["hunt_albi"]):
+		var h: Dictionary = local_heart(f)
+		if not h.is_empty():
+			return h
+	return {}

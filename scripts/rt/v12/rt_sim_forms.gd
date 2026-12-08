@@ -34,6 +34,8 @@ func _init(balance: Dictionary = {}, seed: int = 1, inherited: Dictionary = {}) 
 	_merge_forms(c)
 	super._init(c, seed, inherited)
 	form_rng.seed = seed * 7919 + 17
+	_stretch_upgrades()
+	_apply_upgrades(false)
 
 
 static func _merge_forms(c: Dictionary) -> void:
@@ -775,3 +777,139 @@ func _ant_step(f: Dictionary, a: Dictionary, to: Vector2, step_len: float) -> bo
 				a["pos"] = np2
 				break
 	return false
+
+
+# ======================= 77.85 upgrade overhaul: 50-100 ranks, sunlight pays upkeep, maintenance variety =======================
+const UPG_V12: String = "res://data/rt_upgrades_v12.json"
+var U12: Dictionary = {}
+var sun_spent_upkeep := 0.0
+
+
+static func curve(start: float, cap: float, n: int, bend: float, as_int: bool) -> Array:
+	var out: Array = []
+	var den: float = 1.0 - exp(-bend)
+	for r in n + 1:
+		var v: float = start + (cap - start) * (1.0 - exp(-bend * float(r) / float(n))) / den
+		out.append(int(round(v)) if as_int else snappedf(v, 0.001))
+	return out
+
+
+static func costs_for(base: float, growth: float, n: int) -> Array:
+	var out: Array = []
+	for r in n:
+		out.append(int(ceil(base * pow(growth, r))))
+	return out
+
+
+func _cfg_set(path: String, v: Variant) -> void:
+	var parts: PackedStringArray = path.split(".")
+	var d: Dictionary = cfg
+	for i in parts.size() - 1:
+		d = d[parts[i]]
+	d[parts[-1]] = v
+
+
+func _stretch_upgrades() -> void:
+	U12 = JSON.parse_string(FileAccess.get_file_as_string(UPG_V12))
+	var D: Dictionary = U12["defaults"]
+	for id: String in U12["stretch"]:
+		if not upg.has(id) or id.begins_with("_"):
+			continue
+		var st: Dictionary = U12["stretch"][id]
+		var n: int = int(st["max"])
+		var bend: float = float(st.get("bend", D["bend"]))
+		var v0: float = float(upg[id]["values"][0])
+		upg[id]["values"] = curve(v0, float(st.get("values_cap", st["cap"])), n, bend, bool(st.get("int", false)))
+		var c0: float = float((upg[id]["costs"] as Array)[0]) if not (upg[id]["costs"] as Array).is_empty() else 4.0
+		upg[id]["costs"] = costs_for(maxf(1.0, ceil(c0 * float(D["cost_scale"]))), float(st.get("cost_growth", D["cost_growth"])), n)
+		upg[id]["max"] = n
+		if st.has("cfg_array"):
+			_cfg_set(String(st["cfg_array"]), curve(float(st["cfg_start"]), float(st["cap"]), n, bend, false))
+	for tab: String in U12["new_tracks"]:
+		if not grid.has(tab):
+			grid[tab] = []
+		for tr: Dictionary in U12["new_tracks"][tab]:
+			var id2: String = tr["id"]
+			var n2: int = int(tr["max"])
+			upg[id2] = {"live": true, "max": n2, "fmt": tr.get("fmt", ""), "icon": id2, "why": "", "target": tr["target"],
+					"values": curve(float(tr["start"]), float(tr["cap"]), n2, float(tr.get("bend", D["bend"])), bool(tr.get("int", false))),
+					"costs": costs_for(float(tr.get("cost_base", 2)), float(tr.get("cost_growth", D["cost_growth"])), n2)}
+			grid[tab].append({"id": id2, "label": tr["label"], "description": tr["description"], "requires": tr.get("requires", [])})
+			if not ranks.has(id2):
+				ranks[id2] = 0
+	var su: Dictionary = U12["sun_upkeep"]
+	cfg["upkeep"]["sun_value"] = float(su["sun_value"])
+	cfg["upkeep"]["keep_sun"] = float(su["keep_sun"])
+	cfg["upkeep"]["sun_pays"] = bool(su["enabled"])
+	cfg["upkeep"]["free_per_floor"] = 0
+	cfg["upkeep"]["owed_mult"] = 1.0
+
+
+func _apply_upgrades(on_buy: bool, bought: String = "") -> void:
+	super._apply_upgrades(on_buy, bought)
+	if U12.is_empty():
+		return
+	for tab: String in U12["new_tracks"]:
+		for tr: Dictionary in U12["new_tracks"][tab]:
+			_cfg_set(String(tr["target"]), sheet(String(tr["id"]), rank(String(tr["id"]))))
+
+
+func unlocked(req: String) -> bool:
+	if req.begins_with("species:"):
+		var sp: String = req.substr(8)
+		for f: Dictionary in floors:
+			for c: Dictionary in f["plants"]:
+				if String(c["species"]) == sp:
+					return true
+		return false
+	return super.unlocked(req)
+
+
+func upkeep_list() -> Array:
+	var rows: Array = super.upkeep_list()
+	var free: int = int(cfg["upkeep"].get("free_per_floor", 0))
+	if free <= 0:
+		return rows
+	var seen_n: Dictionary = {}
+	for row: Dictionary in rows:   # oldest first within each floor
+		var fid: String = String(row.get("floor", "all"))
+		seen_n[fid] = int(seen_n.get(fid, 0)) + 1
+		if int(seen_n[fid]) <= free:
+			row["cost"] = 0
+	return rows
+
+
+## Upkeep paid with banked sunlight first (1 sun = sun_value Morsels, keeping keep_sun banked), then Morsels.
+func _upkeep(dt: float) -> void:
+	_wake_paid()
+	upkeep_left -= dt
+	if upkeep_left > 0.0:
+		return
+	upkeep_left += float(cfg["upkeep"]["period"])
+	var paid: int = 0
+	var missed: int = 0
+	var sv: float = float(cfg["upkeep"].get("sun_value", 2.0))
+	for row: Dictionary in upkeep_list():
+		var c: Dictionary = row["plant"]
+		var cost: int = int(row["cost"])
+		var by_sun: int = 0
+		if bool(cfg["upkeep"].get("sun_pays", false)) and cost > 0:
+			var spare: float = maxf(0.0, sun - float(cfg["upkeep"].get("keep_sun", 0.0)))
+			by_sun = mini(cost, int(floor(spare * sv)))
+			sun -= float(by_sun) / sv
+			sun_spent_upkeep += float(by_sun) / sv
+		var rest: int = cost - by_sun
+		if food >= rest:
+			food -= rest
+			stats["food_spent"] = float(stats["food_spent"]) + rest
+			c["upkeep_paid"] = int(c.get("upkeep_paid", 0)) + cost
+			c["invested"] = int(c.get("invested", 0)) + rest
+			paid += cost
+		else:
+			c["dormant"] = true
+			c["owed"] = int(ceil(float(rest) * float(cfg["upkeep"].get("owed_mult", 1.0))))
+			missed += 1
+			events.append({"fx": "dormant", "id": c["id"], "pos": c["pos"], "owed": c["owed"]})
+	stats["upkeep_paid"] = int(stats["upkeep_paid"]) + paid
+	stats["upkeep_missed"] = int(stats["upkeep_missed"]) + missed
+	events.append({"fx": "upkeep", "paid": paid, "missed": missed})

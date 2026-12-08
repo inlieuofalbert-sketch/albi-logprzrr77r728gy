@@ -1,0 +1,522 @@
+{
+ "_note": "77.85 PROPOSAL upgrade overhaul (Will 2026-12-07): every upgrade gets 50-100 ranks with lower starting costs that scale up (cost = ceil(cost_base x cost_growth^rank)); values follow a smooth diminishing curve from the rank-0 value to `cap` at `max` (value(r) = start + (cap - start) x (1 - e^(-k r/max)) / (1 - e^(-k)), k = bend). Sunlight now pays upkeep. New maintenance tracks and new tracks for the sprout forms / ants / Mukbang. All read by RtSimForms; tune here.",
+ "defaults": {
+  "cost_growth": 1.05,
+  "bend": 2.2,
+  "cost_scale": 0.5
+ },
+ "sun_upkeep": {
+  "_note": "Upkeep is paid with banked sunlight first: 1 sunlight covers sun_value Morsels (Photosynthesis raises it). keep_sun keeps that much sunlight banked for evolutions.",
+  "enabled": true,
+  "sun_value": 2.0,
+  "keep_sun": 4.0
+ },
+ "stretch": {
+  "long_vine": {
+   "max": 60,
+   "cap": 300,
+   "cfg_array": "rootvine.range_by_rank",
+   "cfg_start": 60,
+   "_why": "no map-wide rank any more: the ants bring far bodies to the edge"
+  },
+  "quick_pull": {
+   "max": 60,
+   "cap": 260
+  },
+  "digestion_speed": {
+   "max": 60,
+   "cap": 0.3,
+   "cfg_array": "digestion.time_by_rank",
+   "cfg_start": 2.5
+  },
+  "attractor": {
+   "max": 60,
+   "cap": 1400,
+   "cfg_array": "vermin.attraction_by_rank",
+   "cfg_start": 300
+  },
+  "spawn_rate": {
+   "max": 60,
+   "cap": 0.3,
+   "cfg_array": "spawn_rate.interval_mult_by_rank",
+   "cfg_start": 1.0
+  },
+  "upkeep_efficiency": {
+   "max": 80,
+   "cap": 0.3,
+   "cfg_array": "upkeep.efficiency_by_rank",
+   "cfg_start": 1.0
+  },
+  "graft_cost": {
+   "max": 50,
+   "cap": 0.1,
+   "cfg_array": "graft.cost_mult_by_rank",
+   "cfg_start": 1.0
+  },
+  "compost_yield": {
+   "max": 50,
+   "cap": 0.95,
+   "cfg_array": "compost.yield_by_rank",
+   "cfg_start": 0.4
+  },
+  "sprout_thorns": {
+   "max": 60,
+   "cap": 3.0
+  },
+  "sprout_hardy": {
+   "max": 60,
+   "cap": 30,
+   "int": true
+  },
+  "sprout_reach": {
+   "max": 50,
+   "cap": 80,
+   "int": true
+  },
+  "tank_bulk": {
+   "max": 60,
+   "cap": 60,
+   "int": true
+  },
+  "tank_spines": {
+   "max": 60,
+   "cap": 4.0
+  },
+  "tank_guard": {
+   "max": 60,
+   "cap": 0.45
+  },
+  "needle_range": {
+   "max": 60,
+   "cap": 300,
+   "int": true
+  },
+  "needle_barbs": {
+   "max": 60,
+   "cap": 3.0
+  },
+  "needle_rate": {
+   "max": 60,
+   "cap": 0.4
+  },
+  "bulb_skin": {
+   "max": 50,
+   "cap": 40,
+   "int": true
+  },
+  "wick_draw": {
+   "max": 60,
+   "cap": 0.8
+  },
+  "grower_hardy": {
+   "max": 50,
+   "cap": 30,
+   "int": true
+  },
+  "keen_eye": {
+   "max": 100,
+   "cap": 70,
+   "int": true
+  },
+  "steady_aim": {
+   "max": 100,
+   "cap": 70,
+   "int": true
+  },
+  "sharpen_bite": {
+   "max": 80,
+   "cap": 20
+  },
+  "quick_jaws": {
+   "max": 60,
+   "cap": 0.35
+  },
+  "serrated_teeth": {
+   "max": 60,
+   "cap": 50,
+   "int": true
+  },
+  "crushing_bite": {
+   "max": 60,
+   "cap": 4.0
+  },
+  "thicken_rind": {
+   "max": 50,
+   "cap": 12,
+   "int": true
+  },
+  "seal_wounds": {
+   "max": 60,
+   "cap": 3.0
+  },
+  "deep_core": {
+   "max": 100,
+   "cap": 600,
+   "int": true
+  },
+  "bristle_rind": {
+   "max": 50,
+   "cap": 12,
+   "int": true
+  },
+  "tough_petals": {
+   "max": 50,
+   "cap": 12,
+   "int": true
+  },
+  "fast_germination": {
+   "max": 50,
+   "cap": 1.5
+  },
+  "root_reach": {
+   "max": 60,
+   "cap": 260,
+   "int": true
+  },
+  "feeder_roots": {
+   "max": 60,
+   "cap": 300,
+   "int": true
+  },
+  "deep_graft": {
+   "max": 50,
+   "cap": 20,
+   "int": true
+  },
+  "sap_channels": {
+   "max": 60,
+   "cap": 400,
+   "int": true
+  },
+  "cupped_leaves": {
+   "max": 50,
+   "cap": 400,
+   "int": true
+  },
+  "quick_nursery": {
+   "max": 50,
+   "cap": 20,
+   "int": true
+  }
+ },
+ "new_tracks": {
+  "Tend": [
+   {
+    "id": "photosynthesis",
+    "label": "Photosynthesis",
+    "description": "Each sunlight covers more Morsels of upkeep.",
+    "max": 60,
+    "start": 2.0,
+    "cap": 8.0,
+    "cost_base": 2,
+    "target": "upkeep.sun_value",
+    "fmt": "1 sun pays %.1f Morsels",
+    "requires": []
+   },
+   {
+    "id": "sun_catchers",
+    "label": "Sun Catchers",
+    "description": "Suncabbages gather sunlight faster.",
+    "max": 60,
+    "start": 0.25,
+    "cap": 1.0,
+    "cost_base": 2,
+    "target": "plants.suncabbage.sun_rate",
+    "fmt": "Sun %.2f/s each",
+    "requires": [
+     "species:suncabbage"
+    ]
+   },
+   {
+    "id": "slow_metabolism",
+    "label": "Slow Metabolism",
+    "description": "Upkeep comes due less often.",
+    "max": 60,
+    "start": 30.0,
+    "cap": 75.0,
+    "cost_base": 3,
+    "target": "upkeep.period",
+    "fmt": "Upkeep every %.0f s",
+    "requires": []
+   },
+   {
+    "id": "self_sufficient",
+    "label": "Self-Sufficient",
+    "description": "The oldest plants on each floor need no upkeep.",
+    "max": 40,
+    "start": 0,
+    "cap": 4,
+    "int": true,
+    "cost_base": 4,
+    "target": "upkeep.free_per_floor",
+    "fmt": "%d free per floor",
+    "requires": []
+   },
+   {
+    "id": "sleepy_gardens",
+    "label": "Sleepy Gardens",
+    "description": "Quiet held gardens cost even less.",
+    "max": 50,
+    "start": 0.5,
+    "cap": 0.1,
+    "cost_base": 2,
+    "target": "upkeep.quiet_mult",
+    "fmt": "Quiet gardens x%.2f",
+    "requires": []
+   },
+   {
+    "id": "light_sleep",
+    "label": "Light Sleep",
+    "description": "Dormant plants wake for less.",
+    "max": 50,
+    "start": 1.0,
+    "cap": 0.3,
+    "cost_base": 2,
+    "target": "upkeep.owed_mult",
+    "fmt": "Wake cost x%.2f",
+    "requires": []
+   }
+  ],
+  "Forms": [
+   {
+    "id": "mender_dew",
+    "label": "Morning Dew",
+    "description": "Mender Blooms recharge faster.",
+    "max": 60,
+    "start": 9.0,
+    "cap": 3.0,
+    "cost_base": 3,
+    "target": "plants.mender.recharge",
+    "fmt": "Recharge %.1f s",
+    "requires": [
+     "species:mender"
+    ]
+   },
+   {
+    "id": "mender_draught",
+    "label": "Deep Draught",
+    "description": "Each Mender heal restores more.",
+    "max": 60,
+    "start": 4.0,
+    "cap": 16.0,
+    "cost_base": 3,
+    "target": "plants.mender.heal_hp",
+    "fmt": "Heal %.1f",
+    "requires": [
+     "species:mender"
+    ]
+   },
+   {
+    "id": "bloom_reach",
+    "label": "Wide Bloom",
+    "description": "Menders reach allies farther away.",
+    "max": 50,
+    "start": 340,
+    "cap": 620,
+    "int": true,
+    "cost_base": 2,
+    "target": "plants.mender.heal_radius",
+    "fmt": "Heal reach %d",
+    "requires": [
+     "species:mender"
+    ]
+   },
+   {
+    "id": "seed_caliber",
+    "label": "Heavy Seeds",
+    "description": "Seed Cannon shots hit harder.",
+    "max": 60,
+    "start": 3.4,
+    "cap": 12.0,
+    "cost_base": 3,
+    "target": "plants.seed.damage",
+    "fmt": "Seed %.1f dmg",
+    "requires": [
+     "species:seed"
+    ]
+   },
+   {
+    "id": "thorn_feather",
+    "label": "Feathered Thorns",
+    "description": "Thorn Cactus shoots straighter.",
+    "max": 60,
+    "start": 0.85,
+    "cap": 0.99,
+    "cost_base": 2,
+    "target": "plants.thorn.accuracy",
+    "fmt": "Thorn lands %.2f",
+    "requires": [
+     "species:thorn"
+    ]
+   },
+   {
+    "id": "needle_flurry",
+    "label": "Needle Flurry",
+    "description": "Needle Cactus fires faster.",
+    "max": 60,
+    "start": 0.4,
+    "cap": 0.18,
+    "cost_base": 2,
+    "target": "plants.needle.cooldown",
+    "fmt": "Needle every %.2f s",
+    "requires": [
+     "species:needle"
+    ]
+   },
+   {
+    "id": "fan_spread",
+    "label": "Wider Fan",
+    "description": "Fan Needle volleys hold more needles.",
+    "max": 30,
+    "start": 3,
+    "cap": 7,
+    "int": true,
+    "cost_base": 4,
+    "target": "plants.fan_needle.fan",
+    "fmt": "%d needles",
+    "requires": [
+     "species:fan_needle"
+    ]
+   },
+   {
+    "id": "sticky_sap",
+    "label": "Sticky Sap",
+    "description": "Sap slows pests harder and longer.",
+    "max": 50,
+    "start": 0.5,
+    "cap": 0.2,
+    "cost_base": 3,
+    "target": "plants.sap_lobber.slow",
+    "fmt": "Sap speed x%.2f",
+    "requires": [
+     "species:sap_lobber"
+    ]
+   },
+   {
+    "id": "burr_pierce",
+    "label": "Hard Burrs",
+    "description": "Piercing Burrs lose less power per pest.",
+    "max": 50,
+    "start": 0.85,
+    "cap": 1.0,
+    "cost_base": 3,
+    "target": "plants.piercing_burr.pierce_falloff",
+    "fmt": "Keeps %.2f per pest",
+    "requires": [
+     "species:piercing_burr"
+    ]
+   },
+   {
+    "id": "thorn_mail",
+    "label": "Thorn Mail",
+    "description": "Bristle Tanks return more damage.",
+    "max": 60,
+    "start": 0.5,
+    "cap": 3.0,
+    "cost_base": 3,
+    "target": "plants.bristle.thorns",
+    "fmt": "Thorns %.1f",
+    "requires": [
+     "species:bristle"
+    ]
+   },
+   {
+    "id": "shield_wall",
+    "label": "Shield Wall",
+    "description": "Shield Tanks soak more of their ally's bites.",
+    "max": 50,
+    "start": 0.5,
+    "cap": 0.85,
+    "cost_base": 3,
+    "target": "plants.shield.guard_share",
+    "fmt": "Soaks %.2f",
+    "requires": [
+     "species:shield"
+    ]
+   },
+   {
+    "id": "deep_anchor",
+    "label": "Deep Anchor",
+    "description": "Anchor Tanks shrug off more of each bite.",
+    "max": 50,
+    "start": 0.35,
+    "cap": 0.7,
+    "cost_base": 3,
+    "target": "plants.anchor.armor",
+    "fmt": "Armor %.2f",
+    "requires": [
+     "species:anchor"
+    ]
+   },
+   {
+    "id": "colony",
+    "label": "Colony",
+    "description": "Each Ant Nursery keeps more ants.",
+    "max": 30,
+    "start": 3,
+    "cap": 9,
+    "int": true,
+    "cost_base": 4,
+    "target": "plants.ant_nursery.ants",
+    "fmt": "%d ants each",
+    "requires": [
+     "species:ant_nursery"
+    ]
+   },
+   {
+    "id": "ant_legs",
+    "label": "Ant Legs",
+    "description": "Ants walk and haul faster.",
+    "max": 60,
+    "start": 80,
+    "cap": 220,
+    "int": true,
+    "cost_base": 2,
+    "target": "ants.drag_speed",
+    "fmt": "Haul %d",
+    "requires": [
+     "species:ant_nursery"
+    ]
+   }
+  ],
+  "Feast": [
+   {
+    "id": "mukbang_hunger",
+    "label": "Mukbang Hunger",
+    "description": "Kills fill the Mukbang meter faster.",
+    "max": 50,
+    "start": 0.08,
+    "cap": 0.25,
+    "cost_base": 3,
+    "target": "mukbang.fill_per_kill",
+    "fmt": "+%.2f per kill",
+    "requires": []
+   },
+   {
+    "id": "mukbang_feast",
+    "label": "Long Feast",
+    "description": "Mukbang Mode lasts longer.",
+    "max": 50,
+    "start": 15.0,
+    "cap": 40.0,
+    "cost_base": 4,
+    "target": "mukbang.duration",
+    "fmt": "%.0f s",
+    "requires": []
+   },
+   {
+    "id": "mukbang_jaws",
+    "label": "Bottomless",
+    "description": "The Split Maw chews even faster.",
+    "max": 30,
+    "start": 2,
+    "cap": 4,
+    "int": true,
+    "cost_base": 5,
+    "target": "mukbang.chew_speed",
+    "fmt": "Chew x%d",
+    "requires": []
+   }
+  ]
+ }
+}

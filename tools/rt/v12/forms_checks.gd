@@ -315,5 +315,43 @@ func _initialize() -> void:
 	print("  ants: %d bred, %d bodies dropped at the vines' edge" % [s.ants.size(), drops.size()])
 	check(s.ants.size() == 3 and drops.size() >= 1, "Ant Nursery ants haul far bodies in over creep and drop them at the edge of vine reach")
 	check(s.vine_range() < 1e9, "Mukbang keeps the vines' normal reach (not map-wide)")
+	# ---- 77.85 upgrade overhaul
+	s = quiet(41)
+	var long_ok := 0
+	var tot := 0
+	for id: String in s.upg.keys():
+		if id.begins_with("_") or not (s.upg[id] is Dictionary) or not s.upg[id].has("max"):
+			continue
+		tot += 1
+		if int(s.upg[id]["max"]) >= 50:
+			long_ok += 1
+	print("  upgrades with 50+ ranks: %d of %d" % [long_ok, tot])
+	check(long_ok >= 40, "most upgrades now run 50-100 ranks")
+	var lc: Array = s.upg["upkeep_efficiency"]["costs"]
+	check(int(lc[0]) <= 3 and int(lc[-1]) > int(lc[0]) * 20, "costs start low and scale up (Lean Roots %d -> %d over %d ranks)" % [lc[0], lc[-1], lc.size()])
+	var lv: Array = s.upg["upkeep_efficiency"]["values"]
+	check(float(lv[1]) < 1.0 and float(lv[-1]) <= 0.31 and float(lv[1]) - float(lv[2]) > float(lv[-2]) - float(lv[-1]), "values ease toward the cap (diminishing returns)")
+	check(s.vine_range() <= 61.0 and float(s.cfg["rootvine"]["range_by_rank"][-1]) == 300.0, "Snatch Range has 60 ranks up to 300 px, no map-wide rank")
+	var newt: Array = ["photosynthesis", "slow_metabolism", "self_sufficient", "sleepy_gardens", "light_sleep", "sun_catchers", "mender_dew", "colony", "mukbang_feast"]
+	check(newt.all(func(i): return s.upg.has(i) and s.tile(i).size() > 0), "new maintenance, form and Feast tracks are on the grid")
+	# sunlight pays upkeep
+	s = quiet(43)
+	s.upkeep_left = 0.01
+	for k in 4:
+		var cc: Dictionary = put(s, "tank", Vector2(200 + (k % 2) * 60, 140 + (k / 2) * 55))
+	s.food = 0.0
+	s.sun = 20.0
+	var bill: int = s.upkeep_total()
+	s.step(DT)
+	check(bill > 0 and s.food == 0.0 and s.sun < 20.0 and s.fl()["plants"].all(func(c): return not s.is_dormant(c)), "sunlight pays the upkeep bill (%d Morsels) with no Morsels banked; sun %.1f left" % [bill, s.sun])
+	s.food = 999.0
+	s.ranks["photosynthesis"] = 59
+	s._apply_upgrades(false)
+	check(float(s.cfg["upkeep"]["sun_value"]) > 7.5, "Photosynthesis raises how much upkeep each sunlight covers")
+	s.ranks["self_sufficient"] = 40
+	s._apply_upgrades(false)
+	check(s.upkeep_total() < bill, "Self-Sufficient makes the oldest plants on a floor free (%d -> %d)" % [bill, s.upkeep_total()])
+	var before: float = s.food
+	check(s.buy_upgrade("slow_metabolism") == "" and float(s.cfg["upkeep"]["period"]) > 30.0, "buying Slow Metabolism lengthens the upkeep period (%.1f s)" % float(s.cfg["upkeep"]["period"]))
 	print("forms_checks: %d ok, %d failed" % [ok, bad])
 	quit(1 if bad > 0 else 0)

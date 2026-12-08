@@ -1,0 +1,15 @@
+[b1f]   0.6  garden draw: strength 0 range 0 persist 0.0; wandering rat 370 from Albi:  (own radius 300, with garden 300)
+[b1f]   4.0  map click (212.0, 204.0) -> plant: (Pink Bloomlet planted.)
+[b1f]   5.4  map click (266.0, 204.0) -> plant: (Sweetheart planted.)
+[b1f]   6.6  map click (186.0, 202.0) -> plant: (Sunny Face planted.)
+[b1f]   7.8  map click (240.0, 216.0) -> plant: (Puffballs planted.)
+[b1f]  11.2  garden draw: strength 100 range 120 persist 2.0; wandering rat 370 from Albi: lure (own radius 300, with garden 420)
+[b1f]  11.6  map click (240.0, 150.0) -> albi ()
+[b1f]  14.6  key ESC -> mode combat
+[b1f]  16.2  map click (262.0, 126.0) -> plant: (Needle Bloom planted.)
+[b1f]  23.0  select bloom_needle -> mode plant (id 39)
+[b1f]  26.0  key ESC -> mode combat
+[b1f]  26.2  a rat is routed onto flower 27 (flower_puffs)
+[b1f]  27.2  roaches raid the Needle Bloom; a Needle's cooldown now 0.29 s
+[b1f]  31.0  flower 27 eaten; garden range now 80
+[b1f]  34.2  Needle Bloom lost (affected 2) -> a Needle's cooldown back to 0.40 s

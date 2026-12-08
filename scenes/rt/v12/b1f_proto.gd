@@ -55,6 +55,15 @@ var step_i := 0
 var step_t := 0.0
 var cursor := Vector2(-99, -99)
 var spent_log: Array = []
+var lost_marks: Array = []
+var picker := false
+var flower_i := 0
+const FLOWERS := ["flower_pink", "flower_hearts", "flower_sun", "flower_puffs", "flower_bells", "flower_stars", "flower_trumpets", "flower_roses"]
+const BLOOMS := ["bloom_needle", "bloom_thorn", "bloom_seed", "bloom_bark"]
+
+
+func _label(sp: String) -> String:
+	return String(sim.pc_of(sp).get("label", sp)) if sp != "sprout" else "Sprout"
 
 
 func _ready() -> void:
@@ -74,6 +83,9 @@ func _ready() -> void:
 	tex["pw"] = load(PWK + "pinwheel_atlas.png")
 	tex["ivy_tl"] = load(IVY + "ivy_top_left.png")
 	tex["ivy_br"] = load(IVY + "ivy_bottom_right.png")
+	J["garden"] = JSON.parse_string(FileAccess.get_file_as_string("res://art/heartbloom_garden_v1/sprites.json"))
+	for k: String in J["garden"]:
+		tex[k] = load("res://art/heartbloom_garden_v1/%s.png" % k)
 	fx_meta = JSON.parse_string(FileAccess.get_file_as_string(FX + "fx.json"))
 	for n: String in ["hit_1", "hit_2", "hit_3", "hit_4", "droplets_1", "droplets_2", "droplets_3", "droplets_4", "splat_small", "splat_wide", "splat_scatter"]:
 		fx_tex[n] = load(FX + n + ".png")
@@ -89,7 +101,18 @@ func _ready() -> void:
 	ui.draw.connect(_draw_ui)
 	layer.add_child(ui)
 	if script_on:
-		_build_script()
+		if OS.get_environment("B1F_SCRIPT") == "garden":
+			_build_garden_script()
+		else:
+			_build_script()
+
+
+func use_garden() -> bool:
+	return true
+
+
+func gsim() -> RtSimGarden:
+	return sim as RtSimGarden
 
 
 func _restart() -> void:
@@ -242,6 +265,16 @@ func _draw_glow() -> void:
 
 func _draw_plant(w: Node2D, c: Dictionary) -> void:
 	var sp: String = c["species"]
+	if J.has("garden") and J["garden"].has(sp):
+		var gp: Vector2 = sim.native_of(c["pos"]).round()
+		var gm: Dictionary = J["garden"][sp]
+		var g: float = clampf(float(c["grow"]), 0.0, 1.0)
+		var sc: float = 0.45 + 0.55 * g      # grows in place, anchor fixed on the ground
+		var sz: Vector2 = Vector2(gm["size"][0], gm["size"][1]) * sc
+		var pv: Vector2 = Vector2(gm["pivot"][0], gm["pivot"][1]) * sc
+		_shadow(w, gp, sz.x * 0.8)
+		w.draw_texture_rect(tex[sp], Rect2((gp - pv).round(), sz.round()), false, Color(1, 1, 1) if g >= 1.0 else Color(0.8, 0.9, 0.8))
+		return
 	if J["forms"].has(sp) and sp != "needle":
 		var p: Vector2 = sim.native_of(c["pos"]).round()
 		var m: Dictionary = J["forms"][sp]
@@ -295,6 +328,31 @@ func _draw_floor_extra(w: Node2D) -> void:
 		_fx_draw(w, s0["name"], s0["pos"], clampf(1.4 - age / 12.0, 0.0, 0.9))
 
 
+func _draw_top(w: Node2D) -> void:
+	super._draw_top(w)
+	var g: RtSimGarden = gsim()
+	if g == null:
+		return
+	var f: Dictionary = sim.fl()
+	# buffed units: a small sparkle over every unit a live Heartbloom is boosting
+	for c: Dictionary in f["plants"]:
+		var bk: String = g.bloom_for(c)
+		if bk != "":
+			var p: Vector2 = sim.native_of(c["pos"]).round() + Vector2(7, -26)
+			var a: float = 0.6 + 0.4 * sin(t * 4.0 + float(c["id"]))
+			var col: Color = {"bloom_needle": Color("d8f070"), "bloom_thorn": Color("ff8a6a"), "bloom_seed": Color("ffd050"), "bloom_bark": Color("c89a62")}[bk]
+			w.draw_line(p + Vector2(-2, 0), p + Vector2(2, 0), Color(col.r, col.g, col.b, a), 1.0)
+			w.draw_line(p + Vector2(0, -2), p + Vector2(0, 2), Color(col.r, col.g, col.b, a), 1.0)
+	for m: Dictionary in lost_marks.duplicate():
+		var age: float = t - float(m["t0"])
+		if age > 3.0:
+			lost_marks.erase(m)
+			continue
+		var q: Vector2 = (m["pos"] as Vector2) + Vector2(-20, -30 - age * 4)
+		w.draw_string_outline(ThemeDB.fallback_font, q.round(), m["label"] + " lost", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 2, Color(0, 0, 0, 1.0 - age / 3.0))
+		w.draw_string(ThemeDB.fallback_font, q.round(), m["label"] + " lost", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1, 0.55, 0.45, 1.0 - age / 3.0))
+
+
 func _draw_act_extra(w: Node2D) -> void:
 	for b0: Dictionary in blood.duplicate():
 		var k: int = int((t - float(b0["t0"])) * float(b0["fps"]))
@@ -327,6 +385,20 @@ func _tick() -> void:
 						_blood(sim.native_of(e["pos"]), true)
 					"backup":
 						_blood(sim.nv(sim.M["backup"]["mouth_native"]), true)
+	for e2: Dictionary in sim.events:
+		if String(e2["fx"]) == "bloom_lost":
+			_note("%s lost: %d %s unit%s lose the buff" % [String(e2["label"]), int(e2["affected"]), String(e2["specialty"]), "" if int(e2["affected"]) == 1 else "s"])
+			lost_marks.append({"pos": sim.native_of(e2["pos"]), "t0": t, "label": String(e2["label"])})
+			if script_on:
+				var nd1: Dictionary = {}
+				for c5: Dictionary in sim.fl()["plants"]:
+					if String(c5["species"]) == "needle":
+						nd1 = c5
+				log_check("%s lost (affected %d) -> a Needle's cooldown back to %.2f s" % [String(e2["label"]), int(e2["affected"]), float(sim.unit_pc(nd1)["cooldown"]) if not nd1.is_empty() else -1.0])
+		elif String(e2["fx"]) == "flower_lost":
+			_note("A garden flower was eaten: its draw is gone")
+			if script_on:
+				log_check("flower %d eaten; garden range now %.0f" % [int(e2["id"]), float(gsim().garden_draw()["range"])])
 	# the rootvine's grip on the prey (close-up frame 26) draws blood at the grip
 	if not sim.meal.is_empty() and String(sim.meal["phase"]) == "local" and int(sim.meal["tick"]) == 26:
 		_blood(sim.stage_native(String(sim.meal["sock"])) + Vector2(0, -2), false, true)
@@ -392,10 +464,11 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func back() -> void:
+	picker = false
 	match mode:
 		"evolve":
 			mode = "plant"
-		"plant", "feeding":
+		"plant", "feeding", "albi":
 			mode = "combat"
 			sel_id = -1
 	placing = ""
@@ -412,8 +485,11 @@ func click(at: Vector2) -> String:
 			_do(act_s)
 			return act_s
 	# nothing of the UI under the cursor: outside click closes menus, else a map action
+	if picker:
+		picker = false
+		return "outside"
 	match mode:
-		"plant":
+		"plant", "albi":
 			mode = "combat"
 			sel_id = -1
 			return "outside"
@@ -425,11 +501,23 @@ func click(at: Vector2) -> String:
 func _map_click(n: Vector2) -> String:
 	var f: Dictionary = sim.fl()
 	if placing != "":
-		var why: String = sim.plant(placing, sim.native_to_ground(n))
-		_note(why if why != "" else "Sprout planted.")
+		var why: String
+		if placing == "sprout":
+			why = sim.plant(placing, sim.native_to_ground(n))
+		else:
+			why = gsim().plant_special(placing, sim.native_to_ground(n))
+		_note(why if why != "" else "%s planted." % _label(placing))
 		if why == "":
-			placing = ""
+			if placing.begins_with("flower_"):
+				flower_i = (flower_i + 1) % FLOWERS.size()
+				placing = ""
+			else:
+				placing = ""
 		return "plant:" + why
+	if n.distance_to(Vector2(240, 150)) < 22.0:
+		mode = "albi"
+		sel_id = -1
+		return "albi"
 	var best: Dictionary = {}
 	var bd: float = 14.0
 	for c: Dictionary in f["plants"]:
@@ -470,7 +558,8 @@ func _do(a: String) -> void:
 		return
 	match a:
 		"plant":
-			placing = "sprout" if placing == "" else ""
+			picker = not picker
+			placing = ""
 		"heal":
 			_heal()
 		"feeding":
@@ -503,6 +592,11 @@ func _do(a: String) -> void:
 			_evolve()
 		"ui":
 			pass
+		_:
+			if a.begins_with("pick:"):
+				placing = a.substr(5)
+				picker = false
+				_note("Place the %s (click a spot)" % _label(placing))
 
 
 func _buy(i: int) -> void:
@@ -673,6 +767,8 @@ func _layout(cv: Control) -> void:
 			_ui_feeding(cv, W)
 		"evolve":
 			_ui_evolve(cv, W)
+		"albi":
+			_ui_albi(cv, W)
 	if cv != null and note != "":
 		var a: float = clampf(3.0 - (t - note_t), 0.0, 1.0)
 		var tw: float = fm.get_string_size(note, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 28
@@ -748,8 +844,47 @@ func _ui_combat(cv: Control, W: Vector2) -> void:
 		cv.draw_rect(Rect2(432, W.y - 36, 80, 5), Color(0.05, 0.08, 0.07))
 		cv.draw_rect(Rect2(432, W.y - 36, 80 * sim.mage_mana / mm, 5), Color("c98bd6"))
 	button(cv, Rect2(W.x - 252, W.y - 70, 222, 40), "Feeding", "feeding", "F", false, true, "ant")
+	if picker:
+		_picker(cv, W)
 	if cv != null and placing != "":
 		txt(cv, Vector2(W.x / 2.0, W.y - 104), "Click a spot on Albi's creep to plant  ·  right-click cancels", 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_CENTER, -1)
+
+
+func _picker(cv: Control, W: Vector2) -> void:
+	var items: Array = ["sprout"] + BLOOMS + [FLOWERS[flower_i]]
+	var r := Rect2(28, W.y - 70 - 12 - 84, 6 + 76 * items.size(), 84)
+	hit.append([r, "ui"])
+	box(cv, r)
+	var g: RtSimGarden = gsim()
+	for i in items.size():
+		var sp: String = items[i]
+		var cell := Rect2(r.position + Vector2(6 + 76 * i, 6), Vector2(70, 72))
+		hit.append([cell, "pick:" + sp])
+		var cost: int = sim.price("sprout") if sp == "sprout" else g.special_cost(sp)
+		var why: String = "" if sp == "sprout" else g.why_not_special(sp, sim.fl()["heart"] + Vector2(0, 160))
+		var blocked: bool = why.begins_with("Only") or why.begins_with("Needs")
+		if cv != null:
+			box(cv, cell, C_PANEL_HI if cell.has_point(mouse) else C_PANEL, C_LEAF if cell.has_point(mouse) else C_RIM, 6)
+			var key: String = sp if J["garden"].has(sp) else ""
+			if key != "":
+				var gm: Dictionary = J["garden"][key]
+				var sz: Vector2 = Vector2(gm["size"][0], gm["size"][1]) * 2.0
+				cv.draw_texture_rect(tex[key], Rect2((cell.get_center() - Vector2(sz.x / 2.0, sz.y - 4) + Vector2(0, -2)).round(), sz), false, Color(1, 1, 1) if not blocked else Color(0.5, 0.5, 0.5))
+			else:
+				cv.draw_texture_rect_region(tex["sprout"], Rect2(cell.get_center() - Vector2(28, 44), Vector2(56, 50)), Rect2(0, 6 * 36, 40, 36))
+		txt(cv, Vector2(cell.get_center().x, cell.end.y - 6), ("%d" % cost) if not why.begins_with("Only") else "active", 13, C_GOLD if not blocked else C_BAD, true, HORIZONTAL_ALIGNMENT_CENTER, -1)
+	var hov: String = ""
+	for i2 in items.size():
+		if Rect2(r.position + Vector2(6 + 76 * i2, 6), Vector2(70, 72)).has_point(mouse):
+			hov = items[i2]
+	if hov != "":
+		var info: String = _label(hov)
+		if hov.begins_with("bloom_"):
+			info += "  ·  " + String(g.GD["heartblooms"]["kinds"][hov]["text"])
+		elif hov.begins_with("flower_"):
+			var k: Dictionary = g.GD["garden"]["kinds"][hov]
+			info += "  ·  draw +%d strength, +%d range, +%.1f s persist" % [int(k["strength"]), int(k["range"]), float(k["persist"])]
+		txt(cv, r.position + Vector2(8, -8), info, 14, C_TEXT, true)
 
 
 func _objective() -> String:
@@ -785,6 +920,10 @@ func _ui_plant(cv: Control, W: Vector2) -> void:
 		mode = "combat"
 		return
 	button(cv, Rect2(16, 12, 150, 34), "Combat", "back", "ESC")
+	var spc: String = String(c["species"])
+	if spc.begins_with("bloom_") or spc.begins_with("flower_"):
+		_ui_support(cv, W, c)
+		return
 	var anchor: Vector2 = S(sim.native_of(c["pos"]))          # the plant's ground anchor (display px)
 	var centre_n: Vector2 = sim.native_of(c["pos"]) + Vector2(0, -10)
 	var centre: Vector2 = S(centre_n)
@@ -843,6 +982,122 @@ func _ui_plant(cv: Control, W: Vector2) -> void:
 	# tooltip for the hovered petal, kept on screen
 	if hover_petal >= 0 and hover_petal < ids.size():
 		_tooltip(cv, c, String(ids[hover_petal]), ring_c + (petals[hover_petal][2] as Vector2) * (PETAL_R + 96.0), W)
+
+
+## Heartbloom / flower inspector: specialty, effect, affected units (blooms) or draw contribution (flowers).
+func _ui_support(cv: Control, W: Vector2, c: Dictionary) -> void:
+	var g: RtSimGarden = gsim()
+	var sp: String = c["species"]
+	var anchor: Vector2 = S(sim.native_of(c["pos"]))
+	if cv != null:
+		cv.draw_rect(Rect2(Vector2.ZERO, W), Color(0.02, 0.04, 0.03, 0.22))
+		var rr: Rect2 = _pw_region(PWJ["ring"])
+		cv.draw_texture_rect_region(tex["pw"], Rect2((anchor - rr.size * 0.5 * K() * 0.5).round(), rr.size * K() * 0.5), rr)
+		_redraw_plant(cv, c)
+	var right: bool = anchor.x < W.x * 0.6
+	var r := Rect2(Vector2(W.x - 236 if right else 12, 126), Vector2(224, 236))
+	hit.append([r, "ui"])
+	box(cv, r)
+	txt(cv, r.position + Vector2(14, 34), _label(sp), 22, C_TEXT, true, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28)
+	if cv != null:
+		cv.draw_line(r.position + Vector2(12, 46), Vector2(r.end.x - 12, r.position.y + 46), Color(C_RIM.r, C_RIM.g, C_RIM.b, 0.6), 2)
+	var y: float = r.position.y + 70
+	txt(cv, Vector2(r.position.x + 14, y), "HP %d/%d   ·   No upkeep" % [ceili(float(c["hp"])), int(c["max_hp"])], 14, C_DIM, true)
+	y += 24
+	if float(c["grow"]) < 1.0:
+		txt(cv, Vector2(r.position.x + 14, y), "Growing  %d%%" % int(float(c["grow"]) * 100.0), 15, C_GOLD, true)
+		y += 24
+	if sp.begins_with("bloom_"):
+		var k: Dictionary = g.GD["heartblooms"]["kinds"][sp]
+		txt(cv, Vector2(r.position.x + 14, y), "Specialty: " + String(k["specialty"]), 16, C_LEAF, true)
+		y += 24
+		for line: String in _wrap(String(k["text"]), 14, r.size.x - 28):
+			txt(cv, Vector2(r.position.x + 14, y), line, 14, C_TEXT)
+			y += 18
+		y += 8
+		var n: int = g.affected_count(sp)
+		txt(cv, Vector2(r.position.x + 14, y), "Affects %d unit%s on this floor" % [n, "" if n == 1 else "s"], 16, C_GOLD, true)
+		y += 22
+		txt(cv, Vector2(r.position.x + 14, y), "Buff active" if float(c["grow"]) >= 1.0 else "Buff starts when grown", 14, C_LEAF if float(c["grow"]) >= 1.0 else C_DIM, true)
+	else:
+		var gd: Dictionary = g.garden_draw()
+		var row: Dictionary = {}
+		for fr: Dictionary in gd["flowers"]:
+			if int(fr["id"]) == int(c["id"]):
+				row = fr
+		txt(cv, Vector2(r.position.x + 14, y), "Albi's garden  ·  no aggro of its own", 14, C_LEAF, true)
+		y += 26
+		if row.is_empty():
+			txt(cv, Vector2(r.position.x + 14, y), "Not counting yet (growing or too far from Albi)", 14, C_DIM, false, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 28)
+		else:
+			for key: String in ["strength", "range", "persist"]:
+				txt(cv, Vector2(r.position.x + 14, y), "%s  +%s" % [key.capitalize(), ("%.1f s" % float(row[key])) if key == "persist" else str(int(round(float(row[key]))))], 15, C_TEXT, true)
+				y += 20
+	if g.why_not_compost(c) == "":
+		hit.append([Rect2(r.end.x - 90, r.end.y - 34, 80, 26), "compost"])
+		txt(cv, Vector2(r.end.x - 16, r.end.y - 14), "Compost", 15, C_BAD, true, HORIZONTAL_ALIGNMENT_RIGHT, -1)
+
+
+func _wrap(s0: String, size: int, w: float) -> Array:
+	var out: Array = []
+	var line: String = ""
+	for word: String in s0.split(" "):
+		var tryl: String = word if line == "" else line + " " + word
+		if fm.get_string_size(tryl, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > w and line != "":
+			out.append(line)
+			line = word
+		else:
+			line = tryl
+	if line != "":
+		out.append(line)
+	return out
+
+
+## Albi's inspector: how the flower garden adds to his draw.
+func _ui_albi(cv: Control, W: Vector2) -> void:
+	var g: RtSimGarden = gsim()
+	button(cv, Rect2(16, 12, 150, 34), "Combat", "back", "ESC")
+	var gd: Dictionary = g.garden_draw()
+	var caps: Dictionary = g.GD["garden"]["caps"]
+	if cv != null:
+		cv.draw_rect(Rect2(Vector2.ZERO, W), Color(0.02, 0.04, 0.03, 0.22))
+		var rr: Rect2 = _pw_region(PWJ["ring"])
+		cv.draw_texture_rect_region(tex["pw"], Rect2((S(Vector2(240, 167)) - rr.size * K() * 0.5).round(), rr.size * K()), rr)
+		# the draw radius for eligible mobs (Albi's own + the garden's range)
+		var base_r: float = sim.attraction_radius() / 4.0
+		var tot_r: float = base_r + float(gd["range"]) / 4.0
+		var c0: Vector2 = S(Vector2(240, 166))
+		for rad: float in [base_r, tot_r]:
+			var pts := PackedVector2Array()
+			for k in 49:
+				var a: float = TAU * k / 48.0
+				pts.append(c0 + Vector2(cos(a), sin(a) * 0.766) * rad * K())
+			cv.draw_polyline(pts, Color(C_GOLD.r, C_GOLD.g, C_GOLD.b, 0.35 if rad == base_r else 0.8), 2.0)
+	var r := Rect2(Vector2(W.x - 262, 70), Vector2(250, 176 + 22 * maxi(1, (gd["flowers"] as Array).size())))
+	hit.append([r, "ui"])
+	box(cv, r)
+	txt(cv, r.position + Vector2(14, 34), "Albi", 22, C_TEXT, true)
+	txt(cv, Vector2(r.end.x - 14, r.position.y + 32), "Cuteness %d" % sim.cuteness, 14, C_GOLD, true, HORIZONTAL_ALIGNMENT_RIGHT, -1)
+	var y: float = r.position.y + 66
+	txt(cv, Vector2(r.position.x + 14, y), "Flower garden draw", 16, C_LEAF, true)
+	y += 24
+	for key: String in ["strength", "range", "persist"]:
+		var v: float = float(gd[key])
+		var raw: float = float(gd["raw_" + key])
+		var shown: String = ("%.1f s" % v) if key == "persist" else str(int(round(v)))
+		var cap_s: String = ("%.1f s" % float(caps[key])) if key == "persist" else str(int(caps[key]))
+		txt(cv, Vector2(r.position.x + 14, y), "%s  +%s" % [key.capitalize(), shown], 15, C_TEXT, true)
+		txt(cv, Vector2(r.end.x - 14, y), ("capped (" + cap_s + ")") if raw > v + 0.001 else "cap " + cap_s, 13, C_BAD if raw > v + 0.001 else C_DIM, false, HORIZONTAL_ALIGNMENT_RIGHT, -1)
+		y += 20
+	y += 6
+	if (gd["flowers"] as Array).is_empty():
+		txt(cv, Vector2(r.position.x + 14, y), "No grown flowers near Albi yet", 14, C_DIM)
+	for fr: Dictionary in gd["flowers"]:
+		var gm: Dictionary = J["garden"][fr["species"]]
+		if cv != null:
+			cv.draw_texture_rect(tex[fr["species"]], Rect2(Vector2(r.position.x + 12, y - 14), Vector2(gm["size"][0], gm["size"][1])), false)
+		txt(cv, Vector2(r.position.x + 34, y), "%s  +%d / +%d / +%.1fs" % [_label(fr["species"]), int(round(float(fr["strength"]))), int(round(float(fr["range"]))), float(fr["persist"])], 13, C_DIM)
+		y += 22
 
 
 func _redraw_plant(cv: Control, c: Dictionary) -> void:
@@ -1225,6 +1480,36 @@ func _build_script() -> void:
 	]
 
 
+func _build_garden_script() -> void:
+	steps = [
+		[0.6, "lure_test", 0],
+		[0.8, "say", "Plant opens the picker: Sprout, four Heartblooms, a garden flower"],
+		[1.6, "click_ui", "plant"],
+		[2.6, "hover_ui", "pick:" + FLOWERS[0]],
+		[3.4, "click_ui", "pick:" + FLOWERS[0]],
+		[4.0, "click_map", Vector2(212, 204)],
+		[4.6, "click_ui", "plant"],
+		[5.0, "click_ui", "pick:" + FLOWERS[1]],
+		[5.4, "click_map", Vector2(266, 204)],
+		[5.8, "click_ui", "plant"],
+		[6.2, "click_ui", "pick:" + FLOWERS[2]],
+		[6.6, "click_map", Vector2(186, 202)],
+		[7.0, "click_ui", "plant"],
+		[7.4, "click_ui", "pick:" + FLOWERS[3]],
+		[7.8, "click_map", Vector2(240, 216)],
+		[11.2, "lure_test", 0],
+		[11.6, "click_map", Vector2(240, 150)],
+		[14.6, "key", "ESC"],
+		[15.0, "click_ui", "plant"],
+		[15.6, "click_ui", "pick:bloom_needle"],
+		[16.2, "click_map", Vector2(262, 126)],
+		[23.0, "select_species", "bloom_needle"],
+		[26.0, "key", "ESC"],
+		[26.2, "flower_eater", 0],
+		[27.2, "bloom_raid", 0],
+	]
+
+
 func _run_script() -> void:
 	while step_i < steps.size() and t >= float(steps[step_i][0]):
 		var s: Array = steps[step_i]
@@ -1252,7 +1537,7 @@ func _step(what: String, arg: Variant) -> void:
 				var n: Vector2 = sim.native_of(c["pos"])
 				if want == "sprout_edge":
 					pass
-				elif String(c["species"]) == want and pick.is_empty():
+				elif String(c["species"]) == want and pick.is_empty() and float(c.get("grow", 1.0)) >= 0.0:
 					pick = c
 			if want == "sprout_edge":
 				# grow a chain of sprouts to the far west so the menu opens next to the screen's left edge
@@ -1309,6 +1594,46 @@ func _step(what: String, arg: Variant) -> void:
 			var a4: String = click(cursor)
 			log_check("click on the panel -> %s, plants %d -> %d, mode %s" % [a4, n0, f["plants"].size(), mode])
 			placing = ""
+		"hover_ui":
+			var rh: Rect2 = _ui_rect(String(arg))
+			mouse = rh.get_center()
+			cursor = mouse
+		"click_map":
+			cursor = S(arg)
+			mouse = cursor
+			var am: String = click(cursor)
+			log_check("map click %s -> %s (%s)" % [str(arg), am, note])
+		"lure_test":
+			# the same wandering rat, outside Albi's own draw but inside the garden's: is it drawn?
+			var g: RtSimGarden = gsim()
+			var rat: Dictionary = sim.spawn_at("rat", f["heart"] + Vector2(0.0, sim.attraction_radius() + 70.0))
+			rat["aware"] = false
+			rat["wander"] = true
+			var gd: Dictionary = g.garden_draw()
+			log_check("garden draw: strength %.0f range %.0f persist %.1f; wandering rat %.0f from Albi: %s (own radius %.0f, with garden %.0f)" % [float(gd["strength"]), float(gd["range"]), float(gd["persist"]),
+					(rat["pos"] as Vector2).distance_to(f["heart"]), g._notice(f, rat), sim.attraction_radius(), g.notice_radius(rat)])
+		"flower_eater":
+			var fl0: Dictionary = {}
+			for c2: Dictionary in f["plants"]:
+				if String(c2["species"]).begins_with("flower_"):
+					fl0 = c2
+			if not fl0.is_empty():
+				var rr2: Dictionary = sim.spawn_at("rat", fl0["pos"] + Vector2(140, 60))
+				rr2["path_to"] = fl0["pos"] + Vector2(8, 0)
+				rr2["wander"] = false
+				log_check("a rat is routed onto flower %d (%s)" % [int(fl0["id"]), String(fl0["species"])])
+		"bloom_raid":
+			for c3: Dictionary in f["plants"]:
+				if String(c3["species"]) == "bloom_needle":
+					for k in 6:
+						var ra: Dictionary = sim.spawn_at("roach", c3["pos"] + Vector2(46 + k * 12, -30 + k * 20))
+						ra["path_to"] = c3["pos"] + Vector2(10 + k * 4, 4)
+						ra["wander"] = false
+					var nd0: Dictionary = {}
+					for c4: Dictionary in f["plants"]:
+						if String(c4["species"]) == "needle":
+							nd0 = c4
+					log_check("roaches raid the Needle Bloom; a Needle's cooldown now %.2f s" % float(sim.unit_pc(nd0)["cooldown"]))
 		"key":
 			var ev := InputEventKey.new()
 			ev.pressed = true

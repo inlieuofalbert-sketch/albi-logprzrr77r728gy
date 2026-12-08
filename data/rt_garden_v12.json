@@ -1,0 +1,170 @@
+{
+ "_note": "77.91 Heartblooms + Albi's flower garden (Will 2026-12-07). PROVISIONAL numbers, all read by RtSimGarden. Native px = the 480x270 B1F grid; ground units as elsewhere.",
+ "heartblooms": {
+  "_note": "Physical support plants: cost Morsels to grow, zero upkeep, no plant slot, can be attacked, buff every matching unit on the current floor while grown and alive. max_active per specialty. When one dies its buff is gone at once (event bloom_lost).",
+  "max_active": 1,
+  "kinds": {
+   "bloom_needle": {
+    "label": "Needle Bloom",
+    "specialty": "Needle",
+    "matches": [
+     "needle",
+     "fan_needle"
+    ],
+    "cost": 18,
+    "hp": 10,
+    "grow_time": 6.0,
+    "mods": {
+     "cooldown_mult": 0.72
+    },
+    "text": "Needles fire faster (same accuracy, same damage per shot)"
+   },
+   "bloom_thorn": {
+    "label": "Thorn Bloom",
+    "specialty": "Thorn",
+    "matches": [
+     "thorn"
+    ],
+    "cost": 18,
+    "hp": 10,
+    "grow_time": 6.0,
+    "mods": {
+     "accuracy_add": 0.08,
+     "damage_mult": 1.15
+    },
+    "text": "Thorns land more often and hit a little harder"
+   },
+   "bloom_seed": {
+    "label": "Seed Bloom",
+    "specialty": "Seed",
+    "matches": [
+     "seed"
+    ],
+    "cost": 20,
+    "hp": 10,
+    "grow_time": 6.0,
+    "mods": {
+     "range_mult": 1.2,
+     "first_hit_mult": 1.4
+    },
+    "text": "Seeds reach further and the first shot at a new target hits harder (reload unchanged)"
+   },
+   "bloom_bark": {
+    "label": "Bark Bloom",
+    "specialty": "Tank",
+    "matches": [
+     "tank",
+     "tank_pads",
+     "tank_hook",
+     "tank_jaws",
+     "bristle",
+     "shield",
+     "anchor"
+    ],
+    "cost": 20,
+    "hp": 14,
+    "grow_time": 6.0,
+    "mods": {
+     "armor": 0.2,
+     "regen_hp_s": 0.5,
+     "regen_after_s": 3.0
+    },
+    "text": "Tanks take less damage and slowly regrow after a short break from being hit"
+   }
+  }
+ },
+ "garden": {
+  "_note": "Eight flower clumps near Albi raise his draw (cuteness): strength lowers the heart's aggro score for eligible mobs (so they pick Albi); range extends how far eligible mobs notice him; persist keeps a lured mob on Albi for a while through interruptions. A flower counts only while grown and within count_radius of Albi. Zero passive aggro: no mob picks a flower as a destination unless it is already within contact range of it. Caps apply after summing; each extra flower of the same type adds same_type_falloff x as much.",
+  "count_radius_native": 70,
+  "contact_ground": 34,
+  "same_type_falloff": 0.6,
+  "caps": {
+   "strength": 160,
+   "range": 240,
+   "persist": 6.0
+  },
+  "eligible_kinds": [
+   "rat",
+   "roach",
+   "big_rat",
+   "drain_rat",
+   "root_roach",
+   "rivet_roach",
+   "soot_rat"
+  ],
+  "kinds": {
+   "flower_pink": {
+    "label": "Pink Bloomlet",
+    "cost": 5,
+    "hp": 3,
+    "grow_time": 3.0,
+    "strength": 30,
+    "range": 20,
+    "persist": 0.5
+   },
+   "flower_hearts": {
+    "label": "Sweetheart",
+    "cost": 7,
+    "hp": 3,
+    "grow_time": 3.0,
+    "strength": 45,
+    "range": 0,
+    "persist": 0.5
+   },
+   "flower_sun": {
+    "label": "Sunny Face",
+    "cost": 6,
+    "hp": 3,
+    "grow_time": 3.0,
+    "strength": 15,
+    "range": 60,
+    "persist": 0.0
+   },
+   "flower_puffs": {
+    "label": "Puffballs",
+    "cost": 5,
+    "hp": 3,
+    "grow_time": 3.0,
+    "strength": 10,
+    "range": 40,
+    "persist": 1.0
+   },
+   "flower_bells": {
+    "label": "Bluebells",
+    "cost": 6,
+    "hp": 3,
+    "grow_time": 3.0,
+    "strength": 0,
+    "range": 30,
+    "persist": 2.0
+   },
+   "flower_stars": {
+    "label": "Starlets",
+    "cost": 5,
+    "hp": 3,
+    "grow_time": 3.0,
+    "strength": 20,
+    "range": 20,
+    "persist": 1.0
+   },
+   "flower_trumpets": {
+    "label": "Trumpets",
+    "cost": 7,
+    "hp": 3,
+    "grow_time": 3.0,
+    "strength": 0,
+    "range": 80,
+    "persist": 0.5
+   },
+   "flower_roses": {
+    "label": "Sewer Roses",
+    "cost": 7,
+    "hp": 3,
+    "grow_time": 3.0,
+    "strength": 35,
+    "range": 10,
+    "persist": 1.5
+   }
+  }
+ }
+}

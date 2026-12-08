@@ -132,7 +132,7 @@ func _load() -> void:
 
 
 func _restart() -> void:
-	sim = MealScenario.make(7)
+	sim = MealScenario.make(7, use_garden())
 	sc = MealScenario.new()
 	sc.setup(sim)
 	t = 0.0
@@ -140,6 +140,10 @@ func _restart() -> void:
 	popups = []
 	floaters = []
 	log_lines = []
+
+
+func use_garden() -> bool:
+	return false
 
 
 func _unhandled_input(e: InputEvent) -> void:

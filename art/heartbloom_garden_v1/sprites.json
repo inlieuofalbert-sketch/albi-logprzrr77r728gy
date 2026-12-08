@@ -1,0 +1,122 @@
+{
+ "bloom_thorn": {
+  "size": [
+   29,
+   29
+  ],
+  "pivot": [
+   14,
+   27
+  ]
+ },
+ "bloom_seed": {
+  "size": [
+   31,
+   28
+  ],
+  "pivot": [
+   15,
+   26
+  ]
+ },
+ "bloom_bark": {
+  "size": [
+   29,
+   28
+  ],
+  "pivot": [
+   14,
+   26
+  ]
+ },
+ "bloom_needle": {
+  "size": [
+   28,
+   28
+  ],
+  "pivot": [
+   14,
+   26
+  ]
+ },
+ "flower_hearts": {
+  "size": [
+   13,
+   13
+  ],
+  "pivot": [
+   6,
+   11
+  ]
+ },
+ "flower_sun": {
+  "size": [
+   14,
+   11
+  ],
+  "pivot": [
+   7,
+   9
+  ]
+ },
+ "flower_puffs": {
+  "size": [
+   15,
+   11
+  ],
+  "pivot": [
+   7,
+   9
+  ]
+ },
+ "flower_pink": {
+  "size": [
+   14,
+   12
+  ],
+  "pivot": [
+   7,
+   10
+  ]
+ },
+ "flower_bells": {
+  "size": [
+   14,
+   13
+  ],
+  "pivot": [
+   7,
+   11
+  ]
+ },
+ "flower_trumpets": {
+  "size": [
+   14,
+   12
+  ],
+  "pivot": [
+   7,
+   10
+  ]
+ },
+ "flower_stars": {
+  "size": [
+   13,
+   12
+  ],
+  "pivot": [
+   6,
+   10
+  ]
+ },
+ "flower_roses": {
+  "size": [
+   15,
+   12
+  ],
+  "pivot": [
+   7,
+   10
+  ]
+ }
+}

@@ -17,8 +17,8 @@ var fired: Dictionary = {}
 var ids: Dictionary = {}
 
 
-static func make(seed: int = 7) -> RtSimMeals:
-	var s := RtSimMeals.new({}, seed, {})
+static func make(seed: int = 7, garden: bool = false) -> RtSimMeals:
+	var s: RtSimMeals = RtSimGarden.new({}, seed, {}) if garden else RtSimMeals.new({}, seed, {})
 	var f: Dictionary = s.fl()
 	f["first_done"] = true
 	f["next_arrival"] = 1e9

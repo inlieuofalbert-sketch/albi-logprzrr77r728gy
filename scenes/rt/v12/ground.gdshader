@@ -20,7 +20,7 @@ uniform vec2 grid_size = vec2(209.0, 117.0);
 uniform bool use_grid = false;
 uniform float show_tiers = 0.0;
 uniform int creep_count = 0;
-uniform vec4 creep[64];                          // xy centre, z radius now, w pulse phase
+uniform vec4 creep[128];                          // xy centre, z radius now, w pulse phase
 uniform vec3 creep_col = vec3(0.86, 0.68, 0.22);
 
 varying vec2 wp;
@@ -86,7 +86,7 @@ void fragment() {
 	}
 	// Albi's creep: golden territory growing out from the heart and each baby sprout, organic pixel edge
 	float cr = 0.0;
-	for (int i = 0; i < 64; i++) {
+	for (int i = 0; i < 128; i++) {
 		if (i >= creep_count) {
 			break;
 		}

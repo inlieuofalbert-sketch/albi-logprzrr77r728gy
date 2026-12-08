@@ -1,0 +1,127 @@
+{
+ "_note": "77.97 live map (Will 2026-12-07: Albi is rooted and never moves; one live map, no separate battles). Albi stays at the heart; the player pans the camera and places plants on creep. Room garrisons guard their rooms and attack plants that come near; the Rat King (east) and the Roach Queen (west) breed broods that march on the heart and fight each other on the way unless they are close to Albi's territory. A room is taken when its garrison (and lair) is dead. First guesses until playtests. 77.98 (Will 2026-12-07): Dota-style, but both sides are your enemies. Each lair sends lane waves at the OTHER lair along the tunnels (they meet in the middle, where Albi is rooted); every push_every seconds both sides send a big push at each other; neutral room mobs respawn in unconquered rooms; each boss has mana: the side that is behind summons reinforcements, the side that is ahead casts Frenzy on its broods. Near Albi's territory the two sides stop fighting each other and go for him.",
+ "start_food": 40,
+ "camera": {
+  "pan_speed": 420,
+  "zoom_min": 1.5,
+  "zoom_max": 5.0,
+  "zoom_start": 3.0
+ },
+ "plants": {
+  "sprout": {
+   "key": "1",
+   "label": "Sprout",
+   "cost": 4,
+   "hp": 30,
+   "max": 70,
+   "radius": 82,
+   "note": "grows creep"
+  },
+  "needle": {
+   "key": "2",
+   "label": "Needle",
+   "cost": 8,
+   "hp": 40,
+   "range": 120,
+   "damage": 6,
+   "cooldown": 0.8,
+   "shot_speed": 260
+  },
+  "thorn": {
+   "key": "3",
+   "label": "Thorn",
+   "cost": 14,
+   "hp": 55,
+   "range": 105,
+   "damage": 5,
+   "cooldown": 0.38,
+   "shot_speed": 300
+  },
+  "seed": {
+   "key": "4",
+   "label": "Seed",
+   "cost": 18,
+   "hp": 35,
+   "range": 210,
+   "damage": 18,
+   "cooldown": 1.9,
+   "shot_speed": 380
+  },
+  "nursery": {
+   "key": "5",
+   "label": "Ant Nursery",
+   "cost": 10,
+   "hp": 45
+  }
+ },
+ "garrison": {
+  "aggro_mult": 1.0,
+  "think": 0.3
+ },
+ "lairs": {
+  "rat_king": {
+   "label": "Rat King",
+   "faction": "rat",
+   "side": "east",
+   "hp": 900,
+   "kinds": [
+    "rat",
+    "rat",
+    "rat"
+   ]
+  },
+  "roach_queen": {
+   "label": "Roach Queen",
+   "faction": "roach",
+   "side": "west",
+   "hp": 1100,
+   "kinds": [
+    "roach",
+    "roach",
+    "rat"
+   ]
+  },
+  "brood_aggro": 110,
+  "war_radius": 90,
+  "truce_radius": 150,
+  "brood_tier_start": 1,
+  "brood_tier_every_min": 4,
+  "war_damage_mult": 1.0,
+  "lair_food": 40
+ },
+ "albi": {
+  "bite_damage": 14,
+  "kill_food_share": 0.6
+ },
+ "waves": {
+  "lane_first": 30,
+  "lane_every": 40,
+  "lane_size": 2,
+  "lane_growth_per_min": 0.5,
+  "lane_size_max": 9,
+  "push_first": 180,
+  "push_every": 180,
+  "push_size": 8,
+  "max_alive_per_side": 18,
+  "spawn_gap": 0.6
+ },
+ "bosses": {
+  "mana_max": 100,
+  "mana_regen": 1.0,
+  "check_every": 3.0,
+  "lead_threshold": 4.0,
+  "summon_cost": 40,
+  "summon_size": 4,
+  "frenzy_cost": 60,
+  "frenzy_seconds": 10,
+  "frenzy_speed": 1.4,
+  "frenzy_damage": 1.4,
+  "hp_regen": 2.0,
+  "lair_hp_score": 10.0,
+  "_note": "score = living broods + lair_hp_score x lair hp fraction. Behind by lead_threshold: summon; ahead by it: Frenzy."
+ },
+ "neutral": {
+  "respawn_every": 45,
+  "_note": "every respawn_every s one unconquered room below its starting garrison gets one mob back"
+ }
+}

@@ -2,7 +2,7 @@ extends Control
 ## 77.80 loading screen: Will's ChatGPT loading art (painted bar removed) with a REAL bar: it fills from the
 ## threaded load of the sewer map, then hands over. Same spot and colours as the painted one (amber fill, cream rim).
 
-const TARGET := "res://scenes/rt/v12/SewerMap.tscn"
+const TARGET := "res://scenes/rt/v12/SewerLive.tscn"
 const ART := "res://assets/ui/loading/albi_loading_screen_v2_clean.png"
 const IMG := Vector2(1672, 941)
 const BAR := Rect2(60, 838, 312, 26)        # where the painted bar sat, in image pixels

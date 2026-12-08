@@ -1,0 +1,87 @@
+{
+ "_note": "77.86 meal flow (Will 2026-12-07): ant delivery to Albi's rootvine sockets, preservation / thaw / decay, meal sorting, root link + backup mouth, Albi's Mukbang reactions. PROVISIONAL numbers; every rule below is read by RtSimMeals. Native px = the 480x270 B1F art grid.",
+ "ant": {
+  "rig": "res://art/meal_flow_v1/ant_delivery/atlas_regions.json",
+  "fps": 10,
+  "pickup_frames": 6,
+  "drop_frames": 6,
+  "walk_speed": 130,
+  "carry_speed": 70,
+  "home_radius": 18,
+  "drop_tolerance_native": 0.5,
+  "face_hysteresis_deg": 12
+ },
+ "prey_rig": "res://art/meal_flow_v1/prey_states/atlas_regions.json",
+ "preserve": {
+  "_note": "A frozen body keeps its age (no decay, no creep digestion, no rot) for frozen_left seconds, then thaws for thaw_time (three steps). At the end it shows its real state: spoiled once age >= spoil_age, else fresh. Frozen and thawing bodies are not eligible for a mouth; ants can still haul them.",
+  "thaw_time": 4.5,
+  "spoil_age": 18.0
+ },
+ "sorting": {
+  "_note": "Destination per body, read every tick: spoiled -> Spoiled (goes to an alternate digester if one reaches it); while Albi's mouth is busy (meal or digesting) a body inside a free alternate digester's reach -> Alternate Digestion; else Feed Albi.",
+  "alt_species": [
+   "wide_maw"
+  ],
+  "alt_reach_native": 46,
+  "alt_swallow_time": 1.6,
+  "alt_yield": 0.5,
+  "spoiled_yield": 0.5
+ },
+ "link": {
+  "_note": "Root link from Albi to the backup mouth (native polyline, horizontal across the break so the 64x24 splice fits). An enemy that stays within gnaw_radius of the break for gnaw_time severs it; it regrows regrow_time after the last gnawer leaves. Supply pulses run Albi -> backup mouth and stop stop_gap short of a cut; the first pulse after reconnection crosses. An enemy on the break stops there and keeps gnawing until it dies or the link regrows around it is impossible: the link only regrows regrow_time after the last gnawer is gone.",
+  "path_native": [
+   [
+    262,
+    178
+   ],
+   [
+    290,
+    196
+   ],
+   [
+    354,
+    196
+   ],
+   [
+    374,
+    206
+   ]
+  ],
+  "break_native": [
+   322,
+   196
+  ],
+  "gnaw_radius_native": 16,
+  "gnaw_time": 1.0,
+  "regrow_time": 4.0,
+  "sever_time": 0.56,
+  "reconnect_time": 0.72,
+  "pulse_every": 1.2,
+  "pulse_speed_native": 75,
+  "stop_gap_native": 4,
+  "fizzle_time": 0.2
+ },
+ "backup": {
+  "_note": "While the link is not connected, the backup mouth eats an eligible fresh body within reach: 16 poses x 65 ms, pays once at pose 8 (0.52 s) at efficiency x Albi's swallow value.",
+  "pos_native": [
+   382,
+   210
+  ],
+  "mouth_native": [
+   382,
+   202
+  ],
+  "reach_native": 64,
+  "efficiency": 0.5,
+  "meal_time": 1.04,
+  "swallow_at": 0.52
+ },
+ "react": {
+  "_note": "Gameplay picks Albi's reactions: cheek-puff chew on every fresh meal's chew; Crunch! on a confirmed swallow (chance + cooldown); Seconds? after a meal ends with nothing else claimed (cooldown); side-eye when a body near Albi spoils or his meal is lost (cooldown).",
+  "crunch_chance": 0.5,
+  "crunch_cooldown": 6.0,
+  "seconds_cooldown": 16.0,
+  "side_eye_cooldown": 20.0,
+  "side_eye_radius_native": 100
+ }
+}

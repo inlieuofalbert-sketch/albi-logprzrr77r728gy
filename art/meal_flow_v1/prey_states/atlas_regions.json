@@ -1,0 +1,396 @@
+{
+  "cell_px": [
+    48,
+    32
+  ],
+  "nearest_filter": true,
+  "source_atlas_cell_px": [
+    128,
+    96
+  ],
+  "source_atlas_frame": 0,
+  "route_origin_native": [
+    176,
+    122
+  ],
+  "mappings": {
+    "rat_left": {
+      "source_crop_xywh": [
+        14,
+        34,
+        26,
+        12
+      ],
+      "prey_top_left_in_cell": [
+        11,
+        10
+      ],
+      "status_regions": {
+        "fresh": [
+          0,
+          0,
+          48,
+          32
+        ],
+        "frozen": [
+          48,
+          0,
+          48,
+          32
+        ],
+        "thaw_start": [
+          96,
+          0,
+          48,
+          32
+        ],
+        "thaw_mid": [
+          144,
+          0,
+          48,
+          32
+        ],
+        "thaw_end": [
+          192,
+          0,
+          48,
+          32
+        ],
+        "spoiled_1": [
+          240,
+          0,
+          48,
+          32
+        ],
+        "spoiled_2": [
+          288,
+          0,
+          48,
+          32
+        ],
+        "spoiled_3": [
+          336,
+          0,
+          48,
+          32
+        ]
+      }
+    },
+    "rat_right": {
+      "source_crop_xywh": [
+        91,
+        34,
+        26,
+        12
+      ],
+      "prey_top_left_in_cell": [
+        11,
+        10
+      ],
+      "status_regions": {
+        "fresh": [
+          0,
+          32,
+          48,
+          32
+        ],
+        "frozen": [
+          48,
+          32,
+          48,
+          32
+        ],
+        "thaw_start": [
+          96,
+          32,
+          48,
+          32
+        ],
+        "thaw_mid": [
+          144,
+          32,
+          48,
+          32
+        ],
+        "thaw_end": [
+          192,
+          32,
+          48,
+          32
+        ],
+        "spoiled_1": [
+          240,
+          32,
+          48,
+          32
+        ],
+        "spoiled_2": [
+          288,
+          32,
+          48,
+          32
+        ],
+        "spoiled_3": [
+          336,
+          32,
+          48,
+          32
+        ]
+      }
+    },
+    "rat_front": {
+      "source_crop_xywh": [
+        46,
+        68,
+        26,
+        12
+      ],
+      "prey_top_left_in_cell": [
+        11,
+        10
+      ],
+      "status_regions": {
+        "fresh": [
+          0,
+          64,
+          48,
+          32
+        ],
+        "frozen": [
+          48,
+          64,
+          48,
+          32
+        ],
+        "thaw_start": [
+          96,
+          64,
+          48,
+          32
+        ],
+        "thaw_mid": [
+          144,
+          64,
+          48,
+          32
+        ],
+        "thaw_end": [
+          192,
+          64,
+          48,
+          32
+        ],
+        "spoiled_1": [
+          240,
+          64,
+          48,
+          32
+        ],
+        "spoiled_2": [
+          288,
+          64,
+          48,
+          32
+        ],
+        "spoiled_3": [
+          336,
+          64,
+          48,
+          32
+        ]
+      }
+    },
+    "roach_left": {
+      "source_crop_xywh": [
+        18,
+        32,
+        25,
+        17
+      ],
+      "prey_top_left_in_cell": [
+        11,
+        10
+      ],
+      "status_regions": {
+        "fresh": [
+          0,
+          96,
+          48,
+          32
+        ],
+        "frozen": [
+          48,
+          96,
+          48,
+          32
+        ],
+        "thaw_start": [
+          96,
+          96,
+          48,
+          32
+        ],
+        "thaw_mid": [
+          144,
+          96,
+          48,
+          32
+        ],
+        "thaw_end": [
+          192,
+          96,
+          48,
+          32
+        ],
+        "spoiled_1": [
+          240,
+          96,
+          48,
+          32
+        ],
+        "spoiled_2": [
+          288,
+          96,
+          48,
+          32
+        ],
+        "spoiled_3": [
+          336,
+          96,
+          48,
+          32
+        ]
+      }
+    },
+    "roach_right": {
+      "source_crop_xywh": [
+        89,
+        32,
+        25,
+        17
+      ],
+      "prey_top_left_in_cell": [
+        11,
+        10
+      ],
+      "status_regions": {
+        "fresh": [
+          0,
+          128,
+          48,
+          32
+        ],
+        "frozen": [
+          48,
+          128,
+          48,
+          32
+        ],
+        "thaw_start": [
+          96,
+          128,
+          48,
+          32
+        ],
+        "thaw_mid": [
+          144,
+          128,
+          48,
+          32
+        ],
+        "thaw_end": [
+          192,
+          128,
+          48,
+          32
+        ],
+        "spoiled_1": [
+          240,
+          128,
+          48,
+          32
+        ],
+        "spoiled_2": [
+          288,
+          128,
+          48,
+          32
+        ],
+        "spoiled_3": [
+          336,
+          128,
+          48,
+          32
+        ]
+      }
+    },
+    "roach_front": {
+      "source_crop_xywh": [
+        50,
+        66,
+        25,
+        17
+      ],
+      "prey_top_left_in_cell": [
+        11,
+        10
+      ],
+      "status_regions": {
+        "fresh": [
+          0,
+          160,
+          48,
+          32
+        ],
+        "frozen": [
+          48,
+          160,
+          48,
+          32
+        ],
+        "thaw_start": [
+          96,
+          160,
+          48,
+          32
+        ],
+        "thaw_mid": [
+          144,
+          160,
+          48,
+          32
+        ],
+        "thaw_end": [
+          192,
+          160,
+          48,
+          32
+        ],
+        "spoiled_1": [
+          240,
+          160,
+          48,
+          32
+        ],
+        "spoiled_2": [
+          288,
+          160,
+          48,
+          32
+        ],
+        "spoiled_3": [
+          336,
+          160,
+          48,
+          32
+        ]
+      }
+    }
+  },
+  "decay_age": {
+    "frozen": "Drive display from the existing freeze or preservation timer",
+    "thaw": "Select start, mid, or end as thaw progresses",
+    "spoiled": "Loop spoiled_1 through spoiled_3 for optional fly motion",
+    "spoiled_preview_ms_per_pose": 200
+  }
+}

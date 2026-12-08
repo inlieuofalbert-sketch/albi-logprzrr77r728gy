@@ -1,0 +1,2332 @@
+{
+  "cell": [
+    16,
+    16
+  ],
+  "pivot": [
+    8,
+    10
+  ],
+  "fps": 10,
+  "direction_rows": [
+    "S",
+    "SW",
+    "W",
+    "NW",
+    "N",
+    "NE",
+    "E",
+    "SE"
+  ],
+  "carry_direction_is_ant_facing": true,
+  "events": {
+    "pickup_grip_closed": 3,
+    "drop_released": 3
+  },
+  "animations": {
+    "S": {
+      "pickup": [
+        {
+          "region": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            16,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            32,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            48,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            64,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            80,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        }
+      ],
+      "carry": [
+        {
+          "region": [
+            96,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            112,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            128,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            144,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            160,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            176,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            192,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            208,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        }
+      ],
+      "drop": [
+        {
+          "region": [
+            224,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            240,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            256,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            272,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            288,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            304,
+            0,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        }
+      ]
+    },
+    "SW": {
+      "pickup": [
+        {
+          "region": [
+            0,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            16,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            32,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            48,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            64,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            80,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        }
+      ],
+      "carry": [
+        {
+          "region": [
+            96,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            112,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            128,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            144,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            160,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            176,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            192,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            208,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        }
+      ],
+      "drop": [
+        {
+          "region": [
+            224,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            240,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            256,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            272,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            288,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            304,
+            16,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        }
+      ]
+    },
+    "W": {
+      "pickup": [
+        {
+          "region": [
+            0,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            16,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            32,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            48,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            64,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            80,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        }
+      ],
+      "carry": [
+        {
+          "region": [
+            96,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            112,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            128,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            144,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            160,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            176,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            192,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            208,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        }
+      ],
+      "drop": [
+        {
+          "region": [
+            224,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            240,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            256,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            272,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            288,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            304,
+            32,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        }
+      ]
+    },
+    "NW": {
+      "pickup": [
+        {
+          "region": [
+            0,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            16,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            32,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            48,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            64,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            80,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        }
+      ],
+      "carry": [
+        {
+          "region": [
+            96,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            112,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            128,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            144,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            160,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            176,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            192,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            208,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        }
+      ],
+      "drop": [
+        {
+          "region": [
+            224,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            240,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            256,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            272,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            288,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            304,
+            48,
+            16,
+            16
+          ],
+          "grip_px": [
+            -4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        }
+      ]
+    },
+    "N": {
+      "pickup": [
+        {
+          "region": [
+            0,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            16,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            32,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            48,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            64,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            80,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        }
+      ],
+      "carry": [
+        {
+          "region": [
+            96,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            112,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            128,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            144,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            160,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            176,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            192,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            208,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        }
+      ],
+      "drop": [
+        {
+          "region": [
+            224,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            240,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            256,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            272,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            288,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            304,
+            64,
+            16,
+            16
+          ],
+          "grip_px": [
+            0,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        }
+      ]
+    },
+    "NE": {
+      "pickup": [
+        {
+          "region": [
+            0,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            16,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            32,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            48,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            64,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            80,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        }
+      ],
+      "carry": [
+        {
+          "region": [
+            96,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            112,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            128,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            144,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            160,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            176,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            192,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            208,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        }
+      ],
+      "drop": [
+        {
+          "region": [
+            224,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            240,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            256,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            272,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            288,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            304,
+            80,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -4
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        }
+      ]
+    },
+    "E": {
+      "pickup": [
+        {
+          "region": [
+            0,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            16,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            32,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            48,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            64,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            80,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        }
+      ],
+      "carry": [
+        {
+          "region": [
+            96,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            112,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            128,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            144,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            160,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            176,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            192,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            208,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        }
+      ],
+      "drop": [
+        {
+          "region": [
+            224,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            240,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            256,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            272,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            288,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            304,
+            96,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            -1
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        }
+      ]
+    },
+    "SE": {
+      "pickup": [
+        {
+          "region": [
+            0,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            16,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            32,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            48,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            64,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            80,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        }
+      ],
+      "carry": [
+        {
+          "region": [
+            96,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            112,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            128,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            144,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            160,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            176,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            192,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            208,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        }
+      ],
+      "drop": [
+        {
+          "region": [
+            224,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 2,
+          "gripping": true
+        },
+        {
+          "region": [
+            240,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 1,
+          "gripping": true
+        },
+        {
+          "region": [
+            256,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": true
+        },
+        {
+          "region": [
+            272,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            288,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        },
+        {
+          "region": [
+            304,
+            112,
+            16,
+            16
+          ],
+          "grip_px": [
+            4,
+            2
+          ],
+          "prey_lift_px": 0,
+          "gripping": false
+        }
+      ]
+    }
+  }
+}

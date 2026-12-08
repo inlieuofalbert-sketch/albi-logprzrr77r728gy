@@ -1,0 +1,32 @@
+{
+  "frame_size": [
+    16,
+    16
+  ],
+  "anchor_px": [
+    8,
+    15
+  ],
+  "filter": "nearest",
+  "suggested_clearance_native_px": 3,
+  "regions": {
+    "feed_albi": [
+      0,
+      0,
+      16,
+      16
+    ],
+    "alternate_digestion": [
+      16,
+      0,
+      16,
+      16
+    ],
+    "spoiled": [
+      32,
+      0,
+      16,
+      16
+    ]
+  }
+}

@@ -48,18 +48,33 @@ func _process(dt: float) -> void:
 
 
 # ------------------------------------------------------------------ layout helpers
-## Shift a native rect so left panels stay left, right panels hug the right edge and the dock hugs the bottom.
-func _place(nr: Array) -> Rect2:
+## Each HUD piece keeps its own anchor on wide / tall screens: Albie panel top-left, floor banner top-centre,
+## food receipt top-right, Sprout Care bottom-right, dock bottom-centre (its leather ends go to the screen edges).
+func _shift(region: String) -> Vector2:
 	var W := LW()
-	var r := Rect2(nr[0], nr[1], nr[2], nr[3])
-	var p := r.position * 2.0
-	if r.position.x >= 240.0:
-		p.x += W.x - 960.0
-	if r.position.y >= 120.0:
-		p.y += W.y - 540.0
-	if nr[0] == 0 and nr[2] == 480:   # the dock stretches across
-		return Rect2(Vector2(0, p.y), Vector2(W.x, r.size.y * 2.0))
-	return Rect2(p, r.size * 2.0)
+	match region:
+		"floor_banner", "bottom_dock":
+			return Vector2((W.x - 960.0) * 0.5, (W.y - 540.0) if region == "bottom_dock" else 0.0)
+		"receipt_and_upkeep":
+			return Vector2(W.x - 960.0, 0.0)
+		"sprout_care":
+			return Vector2(W.x - 960.0, W.y - 540.0)
+	return Vector2.ZERO
+
+
+func _region_of(nr: Array) -> String:
+	var c := Vector2(float(nr[0]) + float(nr[2]) * 0.5, float(nr[1]) + float(nr[3]) * 0.5)
+	for k: String in ["sprout_care", "bottom_dock", "floor_banner", "receipt_and_upkeep", "health_and_vine"]:
+		var r: Array = LY["regions"][k]["native_rect"]
+		if Rect2(r[0], r[1], r[2], r[3]).has_point(c):
+			return k
+	return "health_and_vine"
+
+
+func _place(nr: Array, region: String = "") -> Rect2:
+	if region == "":
+		region = _region_of(nr)
+	return Rect2(Vector2(nr[0], nr[1]) * 2.0 + _shift(region), Vector2(nr[2], nr[3]) * 2.0)
 
 
 func slot(n: String) -> Rect2:
@@ -69,12 +84,16 @@ func slot(n: String) -> Rect2:
 func _region(n: String) -> void:
 	var nr: Array = LY["regions"][n]["native_rect"]
 	var src := Rect2(nr[0], nr[1], nr[2], nr[3])
-	var dst := _place(nr)
-	if n == "bottom_dock" and dst.size.x > 960.0:   # stretch the middle of the dock, keep its leather ends
-		var cap := 24.0
-		ui.draw_texture_rect_region(tx["hud"], Rect2(dst.position, Vector2(cap * 2, dst.size.y)), Rect2(src.position, Vector2(cap, src.size.y)))
-		ui.draw_texture_rect_region(tx["hud"], Rect2(dst.position + Vector2(cap * 2, 0), Vector2(dst.size.x - cap * 4, dst.size.y)), Rect2(src.position + Vector2(cap, 0), Vector2(src.size.x - cap * 2, src.size.y)))
-		ui.draw_texture_rect_region(tx["hud"], Rect2(Vector2(dst.end.x - cap * 2, dst.position.y), Vector2(cap * 2, dst.size.y)), Rect2(Vector2(src.end.x - cap, src.position.y), Vector2(cap, src.size.y)))
+	var dst := _place(nr, n)
+	if n == "bottom_dock" and LW().x > 960.0:   # paper band across the screen, leather ends at the edges, dock centred
+		var W := LW()
+		var cap := 8.0
+		var plain := Rect2(src.position + Vector2(230, 0), Vector2(6, src.size.y))
+		ui.draw_texture_rect_region(tx["hud"], Rect2(Vector2(cap * 2, dst.position.y), Vector2(W.x - cap * 4, dst.size.y)), plain)
+		ui.draw_texture_rect_region(tx["hud"], Rect2(Vector2(0, dst.position.y), Vector2(cap * 2, dst.size.y)), Rect2(src.position, Vector2(cap, src.size.y)))
+		ui.draw_texture_rect_region(tx["hud"], Rect2(Vector2(W.x - cap * 2, dst.position.y), Vector2(cap * 2, dst.size.y)), Rect2(Vector2(src.end.x - cap, src.position.y), Vector2(cap, src.size.y)))
+		var trim := 14.0
+		ui.draw_texture_rect_region(tx["hud"], Rect2(dst.position + Vector2(trim * 2, 0), Vector2(dst.size.x - trim * 4, dst.size.y)), Rect2(src.position + Vector2(trim, 0), Vector2(src.size.x - trim * 2, src.size.y)))
 		return
 	ui.draw_texture_rect_region(tx["hud"], dst, src)
 
@@ -113,7 +132,9 @@ func _draw_text_layer() -> void:
 func _ui_combat(W: Vector2, quiet: bool = false) -> void:
 	for n: String in ["health_and_vine", "floor_banner", "receipt_and_upkeep", "bottom_dock"]:
 		_region(n)
-		hit.append([_place(LY["regions"][n]["native_rect"]), "ui"])
+		hit.append([_place(LY["regions"][n]["native_rect"], n), "ui"])
+	var dk := _place(LY["regions"]["bottom_dock"]["native_rect"], "bottom_dock")
+	hit.append([Rect2(0, dk.position.y, W.x, dk.size.y), "ui"])
 	var mh := float(P["albi"]["hp"])
 	# Albie
 	ftxt("albi_health", "ALBIE  %d/%d" % [ceili(hp), int(mh)], 14)
@@ -148,7 +169,7 @@ func _ui_combat(W: Vector2, quiet: bool = false) -> void:
 	ftxt("nature_heal_key", "H", 10, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
 	ftxt("nature_heal", "FIND ALBI", 11)
 	hit.append([slot("nature_heal").merge(slot("nature_heal_key")).grow(4), "find"])
-	hit.append([_place(LY["regions"]["health_and_vine"]["native_rect"]), "albi_wheel"])
+	hit.append([_place(LY["regions"]["health_and_vine"]["native_rect"], "health_and_vine"), "albi_wheel"])
 	var ss := slot("selected_sprout")
 	var shown: Dictionary = sel if _exists(sel) and sel != albi_unit else {}
 	_thumb(shown, Rect2(ss.position, Vector2(ss.size.y, ss.size.y)).grow(2))
@@ -201,7 +222,7 @@ func _alert() -> String:
 
 func _hint(s: String) -> void:
 	var W := LW()
-	var dock := _place(LY["regions"]["bottom_dock"]["native_rect"])
+	var dock := _place(LY["regions"]["bottom_dock"]["native_rect"], "bottom_dock")
 	var tw: float = fs.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 28
 	var r := Rect2(Vector2((W.x - tw) / 2.0, dock.position.y - 40), Vector2(tw, 28))
 	var sb := StyleBoxFlat.new()
@@ -221,7 +242,7 @@ func _thumb(d: Dictionary, r: Rect2) -> void:
 	match kind:
 		"sprout":
 			tex = tx["sprout"]
-			src = Rect2(16, 4, 48, 48)
+			src = Rect2(47, 17, 29, 26)
 		"nursery":
 			tex = load("res://art/plant_concepts_v1/ant_nursery_gameplay_test.png")
 			src = Rect2(Vector2.ZERO, tex.get_size())
@@ -238,7 +259,7 @@ func _thumb(d: Dictionary, r: Rect2) -> void:
 
 func _care(d: Dictionary) -> void:
 	_region("sprout_care")
-	var card := _place(LY["regions"]["sprout_care"]["native_rect"])
+	var card := _place(LY["regions"]["sprout_care"]["native_rect"], "sprout_care")
 	hit.append([card, "ui"])
 	ftxt("care_title", "%s  ·  LV %d" % [plabel(d).to_upper(), unit_level(d)], 15)
 	_thumb(d, slot("sprout_portrait").grow(-1))

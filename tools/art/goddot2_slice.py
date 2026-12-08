@@ -28,9 +28,13 @@ NAMES = {
  'seamless_ground_textures': ['ground_paving', 'ground_brick', 'ground_silt', 'ground_grime', 'ground_moss', 'ground_concrete'],
  'floor_decals_part2': [f'fd2_{i:02d}' for i in range(12)],
  'wall_decals': [f'wd_{i:02d}' for i in range(12)],
+ 'sewer_dressing': ['pipe_run', 'pipe_elbow', 'pipe_t', 'pipe_cap', 'pipe_valve', 'pipe_broken', 'crate', 'crates_stacked',
+                    'crate_busted', 'barrel', 'locker', 'tool_bin', 'sacks', 'bin_damaged', 'bottles', 'planks', 'scrap', 'rope'],
+ 'sewer_life': ['mush_teal', 'mush_amber', 'mush_violet', 'mush_jade', 'moss_teal', 'moss_green', 'moss_teal_wall', 'moss_amber',
+                'ivy_hang', 'ivy_trail', 'ivy_climb', 'ivy_branch', 'snail', 'beetle', 'moth', 'slugs'],
  'north_wall_props': ['wp_pipe_straight', 'wp_pipe_elbow', 'wp_pipe_valve', 'wp_drip', 'wp_chains', 'wp_plate_07', 'wp_cobweb', 'wp_ladder', 'wp_hatch'],
 }
-GROW = {'bridges_and_catwalks': 8, 'floor_decals_part2': 6, 'wall_decals': 5, 'checkpoint_gates': 6, 'floor_decals': 6, 'north_wall_props': 5, 'west_east_wall_runs': 2}
+GROW = {'bridges_and_catwalks': 8, 'sewer_dressing': 5, 'sewer_life': 4, 'floor_decals_part2': 6, 'wall_decals': 5, 'checkpoint_gates': 6, 'floor_decals': 6, 'north_wall_props': 5, 'west_east_wall_runs': 2}
 meta = {}
 for sheet, names in NAMES.items():
     a = np.asarray(Image.open(f'{SRC}/{sheet}.png').convert('RGBA'))[::4, ::4].copy()
@@ -85,4 +89,11 @@ for g in NAMES['seamless_ground_textures']:
     if (a[0] == a[-1]).all():
         a = a[:-1]
     Image.fromarray(a).save(f'{OUT}/{g}.png'); meta[g]['size'] = [a.shape[1], a.shape[0]]
+# glowing plants: the emission sheet shares the life sheet's layout -> same crops, saved as <name>__emit.png
+em = np.asarray(Image.open(f'{SRC}/sewer_life_emission.png').convert('RGBA'))[::4, ::4]
+for nm in NAMES['sewer_life'][:8]:
+    x, y = meta[nm]['sheet_xy']; w, h = meta[nm]['size']
+    e = em[y:y + h, x:x + w]
+    if e[..., 3].max() > 0:
+        Image.fromarray(e.copy()).save(f'{OUT}/{nm}__emit.png'); meta[nm]['emit'] = True
 json.dump(meta, open(f'{OUT}/pieces.json', 'w'), indent=1)

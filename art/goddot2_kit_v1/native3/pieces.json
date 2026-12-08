@@ -1297,6 +1297,388 @@
   ],
   "water": false
  },
+ "pipe_run": {
+  "size": [
+   43,
+   34
+  ],
+  "sheet_xy": [
+   106,
+   30
+  ],
+  "water": false
+ },
+ "pipe_elbow": {
+  "size": [
+   54,
+   31
+  ],
+  "sheet_xy": [
+   181,
+   33
+  ],
+  "water": false
+ },
+ "pipe_t": {
+  "size": [
+   48,
+   23
+  ],
+  "sheet_xy": [
+   264,
+   41
+  ],
+  "water": false
+ },
+ "pipe_cap": {
+  "size": [
+   52,
+   31
+  ],
+  "sheet_xy": [
+   342,
+   33
+  ],
+  "water": false
+ },
+ "pipe_valve": {
+  "size": [
+   45,
+   35
+  ],
+  "sheet_xy": [
+   425,
+   29
+  ],
+  "water": false
+ },
+ "pipe_broken": {
+  "size": [
+   53,
+   16
+  ],
+  "sheet_xy": [
+   21,
+   48
+  ],
+  "water": false
+ },
+ "crate": {
+  "size": [
+   34,
+   32
+  ],
+  "sheet_xy": [
+   31,
+   96
+  ],
+  "water": false
+ },
+ "crates_stacked": {
+  "size": [
+   39,
+   40
+  ],
+  "sheet_xy": [
+   108,
+   88
+  ],
+  "water": false
+ },
+ "crate_busted": {
+  "size": [
+   41,
+   31
+  ],
+  "sheet_xy": [
+   187,
+   97
+  ],
+  "water": false
+ },
+ "barrel": {
+  "size": [
+   31,
+   34
+  ],
+  "sheet_xy": [
+   272,
+   94
+  ],
+  "water": false
+ },
+ "locker": {
+  "size": [
+   32,
+   37
+  ],
+  "sheet_xy": [
+   352,
+   91
+  ],
+  "water": false
+ },
+ "tool_bin": {
+  "size": [
+   40,
+   25
+  ],
+  "sheet_xy": [
+   428,
+   103
+  ],
+  "water": false
+ },
+ "sacks": {
+  "size": [
+   32,
+   29
+  ],
+  "sheet_xy": [
+   32,
+   163
+  ],
+  "water": false
+ },
+ "bin_damaged": {
+  "size": [
+   37,
+   29
+  ],
+  "sheet_xy": [
+   109,
+   163
+  ],
+  "water": false
+ },
+ "bottles": {
+  "size": [
+   44,
+   20
+  ],
+  "sheet_xy": [
+   186,
+   172
+  ],
+  "water": false
+ },
+ "planks": {
+  "size": [
+   46,
+   20
+  ],
+  "sheet_xy": [
+   265,
+   172
+  ],
+  "water": false
+ },
+ "scrap": {
+  "size": [
+   36,
+   21
+  ],
+  "sheet_xy": [
+   430,
+   171
+  ],
+  "water": false
+ },
+ "rope": {
+  "size": [
+   39,
+   16
+  ],
+  "sheet_xy": [
+   348,
+   176
+  ],
+  "water": false
+ },
+ "mush_teal": {
+  "size": [
+   46,
+   37
+  ],
+  "sheet_xy": [
+   25,
+   27
+  ],
+  "water": false,
+  "emit": true
+ },
+ "mush_amber": {
+  "size": [
+   52,
+   33
+  ],
+  "sheet_xy": [
+   102,
+   31
+  ],
+  "water": false,
+  "emit": true
+ },
+ "mush_violet": {
+  "size": [
+   45,
+   39
+  ],
+  "sheet_xy": [
+   185,
+   25
+  ],
+  "water": false,
+  "emit": true
+ },
+ "mush_jade": {
+  "size": [
+   51,
+   28
+  ],
+  "sheet_xy": [
+   262,
+   36
+  ],
+  "water": false,
+  "emit": true
+ },
+ "moss_teal": {
+  "size": [
+   38,
+   16
+  ],
+  "sheet_xy": [
+   29,
+   112
+  ],
+  "water": false,
+  "emit": true
+ },
+ "moss_green": {
+  "size": [
+   51,
+   15
+  ],
+  "sheet_xy": [
+   102,
+   113
+  ],
+  "water": false,
+  "emit": true
+ },
+ "moss_teal_wall": {
+  "size": [
+   35,
+   27
+  ],
+  "sheet_xy": [
+   190,
+   101
+  ],
+  "water": false,
+  "emit": true
+ },
+ "moss_amber": {
+  "size": [
+   38,
+   14
+  ],
+  "sheet_xy": [
+   269,
+   114
+  ],
+  "water": false,
+  "emit": true
+ },
+ "ivy_hang": {
+  "size": [
+   13,
+   42
+  ],
+  "sheet_xy": [
+   41,
+   150
+  ],
+  "water": false
+ },
+ "ivy_trail": {
+  "size": [
+   39,
+   42
+  ],
+  "sheet_xy": [
+   108,
+   150
+  ],
+  "water": false
+ },
+ "ivy_climb": {
+  "size": [
+   45,
+   32
+  ],
+  "sheet_xy": [
+   185,
+   160
+  ],
+  "water": false
+ },
+ "ivy_branch": {
+  "size": [
+   35,
+   26
+  ],
+  "sheet_xy": [
+   270,
+   166
+  ],
+  "water": false
+ },
+ "snail": {
+  "size": [
+   34,
+   21
+  ],
+  "sheet_xy": [
+   31,
+   235
+  ],
+  "water": false
+ },
+ "beetle": {
+  "size": [
+   38,
+   24
+  ],
+  "sheet_xy": [
+   109,
+   232
+  ],
+  "water": false
+ },
+ "moth": {
+  "size": [
+   41,
+   16
+  ],
+  "sheet_xy": [
+   187,
+   240
+  ],
+  "water": false
+ },
+ "slugs": {
+  "size": [
+   37,
+   16
+  ],
+  "sheet_xy": [
+   269,
+   240
+  ],
+  "water": false
+ },
  "wp_pipe_straight": {
   "size": [
    45,

@@ -59,6 +59,8 @@ var hud: Label
 var banner: Label
 var banner_t := 0.0
 var hurt_flash := 0.0
+var critters: Array = []        # fauna: {node, kind, origin, t, speed, anchor}
+var glows: Array = []           # [Sprite2D emission, base alpha, phase]
 
 
 func _ready() -> void:
@@ -88,6 +90,7 @@ func _ready() -> void:
 	_gates_and_bridges()
 	_lights()
 	_dressing()
+	_dressing2()
 	_mobs()
 	heart = Vector2(M["start"][0], M["start"][1])
 	_albi(heart)
@@ -429,6 +432,214 @@ func _dressing() -> void:
 			mc.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
+# ------------------------------------------------------------------ 77.75 sewer dressing + sewer life (Will's sheets)
+## Pipes break up long north walls; storage clusters in the back corners of rooms; trash in corners and along the
+## canal banks; glowing mushrooms + luminous moss in damp corners; ivy on wall faces; snails, slugs, beetles crawl,
+## moths circle the fires. The middle of every room stays open for fighting.
+func _dressing2() -> void:
+	var dr := RandomNumberGenerator.new()
+	dr.seed = 23
+	# pipes along long north wall runs
+	for r in rows:
+		var run := 0
+		for c in cols + 1:
+			var north := c < cols and open(c, r) and not open(c, r - 1) and not waterc(c, r)
+			if north:
+				run += 1
+				continue
+			if run >= 6:
+				var x0 := (c - run) * CW
+				var x1 := c * CW
+				var wy := r * CD
+				var x := x0 + dr.randf_range(8, 30)
+				while x < x1 - 50:
+					var pc: String = ["pipe_run", "pipe_run", "pipe_valve", "pipe_t", "pipe_run", "pipe_elbow", "pipe_cap", "pipe_broken"][dr.randi_range(0, 7)]
+					var tx: Texture2D = load(K3 + pc + ".png")
+					var ps := _sprite(K3 + pc + ".png", Vector2(x, wy - 30 - tx.get_height() * 0.4), -18)
+					ps.light_mask = LightEngine.RAISED_MASK
+					if pc == "pipe_broken" or pc == "pipe_valve" or dr.randf() < 0.3:   # drips + damp stain under leaks
+						var st := _sprite(K3 + "wd_00.png", Vector2(x + 10, wy - 22), -19)
+						st.light_mask = LightEngine.RAISED_MASK
+						var dm := _sprite(K3 + "ov_bank_damp.png", Vector2(x - 6, wy + 1), -27)
+						dm.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+					x += tx.get_width() - 2 + (dr.randf_range(30, 120) if dr.randf() < 0.45 else 0.0)
+			run = 0
+	for room: Dictionary in M["rooms"]:
+		var bb: Array = room["bbox"]
+		var x0 := int(bb[0])
+		var y0 := int(bb[1])
+		var x1 := int(bb[2])
+		var y1 := int(bb[3])
+		var corners: Array = []
+		for cc: Vector2i in [Vector2i(x0, y0), Vector2i(x1, y0), Vector2i(x0, y1), Vector2i(x1, y1)]:
+			var hit := _nearest_floor(cc, Vector2i(x0 + x1, y0 + y1) / 2)
+			if hit.x >= 0:
+				corners.append(hit)
+		if corners.is_empty() or room["hub"]:
+			continue
+		# storage against a back corner
+		var back: Vector2i = corners[dr.randi_range(0, mini(1, corners.size() - 1))]
+		var store: Array = [["crates_stacked", "barrel", "crate"], ["locker", "tool_bin", "crate"], ["crate", "crate_busted", "barrel"]][dr.randi_range(0, 2)]
+		var bx := (back.x + 0.5) * CW
+		var by := (back.y + 0.9) * CD
+		var dir := 1.0 if back.x == x0 or back.x < (x0 + x1) / 2 else -1.0
+		for i in store.size():
+			_prop(String(store[i]), Vector2(bx + dir * i * 26.0, by + (i % 2) * 6.0), true)
+		# trash in the other corners
+		for k in range(1, corners.size()):
+			if dr.randf() < 0.7:
+				var tc: Vector2i = corners[k]
+				var tr: String = ["sacks", "bin_damaged", "bottles", "planks", "scrap", "rope"][dr.randi_range(0, 5)]
+				_prop(tr, Vector2((tc.x + 0.5) * CW, (tc.y + 0.9) * CD), tr == "sacks" or tr == "bin_damaged")
+		# glowing life in a damp corner (+ luminous moss at the wall foot)
+		var dc: Vector2i = corners[corners.size() - 1]
+		var mush: String = ["mush_teal", "mush_amber", "mush_violet", "mush_jade"][dr.randi_range(0, 3)]
+		_glow_plant(mush, Vector2((dc.x + 0.5) * CW, (dc.y + 0.95) * CD), true)
+		var mc: Vector2i = corners[0]
+		_glow_plant(["moss_teal", "moss_green", "moss_amber", "moss_teal_wall"][dr.randi_range(0, 3)], Vector2((mc.x + 0.5) * CW + 20, (mc.y + 0.95) * CD), dr.randf() < 0.4)
+		# ivy on the north wall face
+		for i in 1 + (x1 - x0) / 12:
+			var c := dr.randi_range(x0, x1)
+			var r := y0
+			while r <= y1 and (not open(c, r) or open(c, r - 1)):
+				r += 1
+			if r <= y1:
+				var iv: String = ["ivy_hang", "ivy_trail", "ivy_climb", "ivy_branch"][dr.randi_range(0, 3)]
+				var isp := _sprite(K3 + iv + ".png", Vector2(c * CW, r * CD - 52), -18)
+				isp.light_mask = LightEngine.RAISED_MASK
+		# fauna
+		var cells := []
+		for r2 in range(y0, y1 + 1):
+			for c2 in range(x0, x1 + 1):
+				if cls(c2, r2) == "f" and (not open(c2 - 1, r2) or not open(c2 + 1, r2) or not open(c2, r2 - 1)):
+					cells.append(Vector2i(c2, r2))
+		for i in dr.randi_range(1, 2):
+			if cells.is_empty():
+				break
+			var fc: Vector2i = cells[dr.randi_range(0, cells.size() - 1)]
+			_critter(["snail", "slugs", "beetle"][dr.randi_range(0, 2)], Vector2((fc.x + 0.5) * CW, (fc.y + 0.8) * CD))
+	# glowing mushrooms along the canal banks, now and then
+	var bank_cells: Array = []
+	for r in rows:
+		for c in cols:
+			if cls(c, r) == "f" and (waterc(c, r - 1) or waterc(c, r + 1)) and posmod(c * 13 + r * 7, 29) == 0:
+				bank_cells.append(Vector2i(c, r))
+	for bc: Vector2i in bank_cells:
+		_glow_plant(["mush_teal", "mush_jade", "moss_teal", "mush_violet"][posmod(bc.x, 4)], Vector2((bc.x + 0.5) * CW, (bc.y + 0.9) * CD), posmod(bc.x, 3) == 0)
+	# moths circle the fires
+	for L: Dictionary in M["lights"]:
+		if dr.randf() < 0.5:
+			var lp := Vector2(L["pos"][0], L["pos"][1]) + (Vector2(0, -50) if L["kind"] == "brazier" else Vector2(0, -12))
+			_critter("moth", lp)
+
+
+func _nearest_floor(c: Vector2i, toward: Vector2i) -> Vector2i:
+	var p := c
+	for i in 8:
+		if cls(p.x, p.y) == "f":
+			return p
+		p += Vector2i(signi(toward.x - p.x), signi(toward.y - p.y))
+	return Vector2i(-1, -1)
+
+
+func _prop(n: String, foot: Vector2, raised: bool) -> void:
+	if not walkable_at(foot + Vector2(0, -4)):
+		return
+	var tx: Texture2D = load(K3 + n + ".png")
+	if raised:
+		_raised(K3 + n + ".png", foot - Vector2(tx.get_width() / 2.0, tx.get_height()), foot.y)
+		eng.add_contact(foot, tx.get_width() * 0.95, 0.75)
+		eng.add_footprint(foot, tx.get_width() * 0.8, 10)
+	else:
+		_sprite(K3 + n + ".png", foot - Vector2(tx.get_width() / 2.0, tx.get_height() * 0.8), -25)
+		eng.add_contact(foot, tx.get_width() * 0.8, 0.4)
+
+
+## Glowing plant: crisp sprite + its emission pixels drawn unshaded/additive (they glow in the dark) + a soft halo;
+## some also light the floor around them with a small coloured light that breathes slowly.
+func _glow_plant(n: String, foot: Vector2, with_light: bool) -> void:
+	if not walkable_at(foot + Vector2(0, -4)):
+		return
+	var tx: Texture2D = load(K3 + n + ".png")
+	var tl := foot - Vector2(tx.get_width() / 2.0, tx.get_height())
+	var raised := n.begins_with("mush")
+	if raised:
+		_raised(K3 + n + ".png", tl, foot.y)
+		eng.add_contact(foot, tx.get_width() * 0.8, 0.55)
+	else:
+		_sprite(K3 + n + ".png", tl, -25)
+	var col: Color = {"teal": Color(0.35, 1.0, 0.85), "amber": Color(1.0, 0.72, 0.3), "violet": Color(0.85, 0.5, 1.0),
+		"jade": Color(0.7, 1.0, 0.45), "green": Color(0.6, 1.0, 0.5)}.get(n.get_slice("_", 1), Color(0.5, 1, 0.8))
+	if ResourceLoader.exists(K3 + n + "__emit.png"):
+		var e := Sprite2D.new()
+		e.texture = load(K3 + n + "__emit.png")
+		e.centered = false
+		e.position = tl
+		e.z_index = 26
+		var em := CanvasItemMaterial.new()
+		em.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		em.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		e.material = em
+		add_child(e)
+		glows.append([e, 1.0, randf() * TAU])
+	var halo := Sprite2D.new()
+	halo.texture = eng.falloff("wide")
+	halo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var hm := CanvasItemMaterial.new()
+	hm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	hm.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	halo.material = hm
+	halo.modulate = Color(col.r, col.g, col.b, 0.22)
+	halo.scale = Vector2(tx.get_width() * 2.2, tx.get_width() * 1.5) / 256.0
+	halo.position = foot + Vector2(0, -tx.get_height() * 0.45)
+	halo.z_index = 23
+	add_child(halo)
+	glows.append([halo, 0.22, randf() * TAU])
+	if with_light:
+		eng.add_light({"type": "glow", "falloff": "wide", "pos": [foot.x, foot.y - 8], "range": 70, "energy": 0.55,
+			"color": [col.r, col.g, col.b], "height": 10, "actor_shadows": false, "flicker": {"speed": 0.6, "amount": 0.25}})
+
+
+func _critter(kind: String, p: Vector2) -> void:
+	var h := Node2D.new()
+	h.position = p
+	ys.add_child(h)
+	var s := Sprite2D.new()
+	s.texture = load(K3 + kind + ".png")
+	s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+	s.light_mask = LightEngine.RAISED_MASK
+	if kind == "moth":
+		s.scale = Vector2(0.5, 0.5)     # moths are small; drawn at the light, wings beat by scale
+		h.z_index = 20
+	elif kind == "beetle":
+		s.scale = Vector2(0.6, 0.6)
+	h.add_child(s)
+	critters.append({"node": h, "sprite": s, "kind": kind, "origin": p, "t": randf() * 10.0,
+		"speed": {"snail": 3.0, "slugs": 2.5, "beetle": 14.0, "moth": 1.0}[kind], "dir": Vector2.from_angle(randf() * TAU)})
+
+
+func _tick_life(dt: float) -> void:
+	for c: Dictionary in critters:
+		c["t"] += dt
+		var h: Node2D = c["node"]
+		var s: Sprite2D = c["sprite"]
+		if c["kind"] == "moth":
+			var tt: float = c["t"]
+			h.position = (c["origin"] as Vector2) + Vector2(cos(tt * 1.7) * 18.0, sin(tt * 2.3) * 9.0 - 6.0)
+			s.scale.x = 0.5 * (0.35 + 0.65 * absf(sin(tt * 22.0)))
+		else:
+			var d: Vector2 = c["dir"]
+			var nxt := h.position + d * float(c["speed"]) * dt
+			if not walkable_at(nxt) or nxt.distance_to(c["origin"]) > 60.0 or randf() < dt * 0.15:
+				c["dir"] = Vector2.from_angle(randf() * TAU)
+			else:
+				h.position = nxt
+			s.flip_h = d.x < 0
+	for g: Array in glows:
+		var sp: Sprite2D = g[0]
+		sp.modulate.a = float(g[1]) * (0.75 + 0.25 * sin(t * 1.3 + float(g[2])))
+
+
 # ------------------------------------------------------------------ actors
 func _albi(p: Vector2) -> void:
 	var man: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/albi_idles_v2/manifest.json"))
@@ -636,6 +847,7 @@ func _process(dt: float) -> void:
 			var fr := int(m["ft"] / 0.065) % int(m["frames"])
 			var cc: int = m["cell"]
 			spr.region_rect = Rect2(fr * cc, row * cc, cc, cc)
+	_tick_life(dt)
 	_albi_bite(dt)
 	_albi_life(dt)
 	_update_hud()

@@ -1144,6 +1144,10 @@ func _concept_row() -> void:
 # ------------------------------------------------------------------ tick
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
+		if won:
+			if e.keycode == KEY_ENTER or e.keycode == KEY_KP_ENTER:
+				get_tree().reload_current_scene()
+			return
 		match e.keycode:
 			KEY_E:
 				var cost: int = int(P["sprout"]["cost"])
@@ -1376,6 +1380,8 @@ func _kill(m: Dictionary) -> void:
 				var rr := minf(float(c["creep_radius_max"]), sqrt(float(room["cells"])) * float(c["creep_radius_per_cell"]) * 6.0)
 				conquered[rid] = Vector4(room["center"][0], room["center"][1], rr, 0.0)
 				_say("Room conquered! (tier %d)  %d / %d" % [int(room["tier"]), conquered.size(), M["rooms"].size() - 1])
+	if not won and conquered.size() >= M["rooms"].size() - 1:
+		_win()
 
 
 func _hurt_albi(dmg: float) -> void:
@@ -1436,6 +1442,32 @@ func _hud() -> void:
 	banner.modulate.a = 0.0
 	layer.add_child(banner)
 	_say("Albi Must Eat: conquer the sewer outward from the heart")
+	if OS.get_environment("MAP_WIN") != "":
+		_win.call_deferred()
+
+
+## 77.96 win state: every room conquered -> B1 cleared panel; Enter plays again.
+var won := false
+func _win() -> void:
+	won = true
+	var layer := CanvasLayer.new()
+	layer.layer = 30
+	add_child(layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.6)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(dim)
+	var l := Label.new()
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 40)
+	l.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	l.add_theme_constant_override("outline_size", 10)
+	l.text = "B1 CLEARED!\nAlbi ate the whole sewer floor.\n\nRooms %d   Ants %d   Time %d:%02d\n\nEnter: play again" % [conquered.size(), ants.size(), int(t) / 60, int(t) % 60]
+	layer.add_child(l)
 
 
 func _say(msg: String) -> void:

@@ -1,0 +1,54 @@
+# Live map rebuild: the test game on the big B1 sewer map (catalog 77.106+)
+
+Will, 2026-12-08:
+- **Look:** the revised B1F screens (dark green and ivy). These are Plant / Heal / Feeding, the Pinwheel with its side panel, the ivy evolution boards and Feeding Routes.
+- **Logic:** rebuild the big map on the test game's own simulation, not on the simplified big-map logic.
+- **Upgrades:** restore from both the 77.85 test game and the B1F prototype combined.
+
+## Why
+
+`scenes/rt/v12/sewer_live*.gd` (77.97–77.105) is a separate, simplified sim. Features keep going missing from it: Mukbang, Mender (mage healer), Heartblooms, Root Node → Lantern Trees, ants and Feeding Routes, root roads, the full upgrade set, Heal and the Albi clone.
+
+The B1F prototype (`scenes/rt/v12/b1f_proto.gd` on `RtSimLantern`, which inherits Forms → Meals → Garden → B1F → Roots → Ants → Lantern) already has all of these, plus the revised UI. So the big map should **host B1F** instead of copying features one by one.
+
+## How (offset approach)
+
+**1. Sim coordinates stay the B1F arena's.**
+- Albi sits at arena native (240, 166), and every native constant in data and draw code stays valid.
+- The sewer map is placed under it with one offset: `off = sewer heart (world px) - (240, 166)`. A sewer world pixel `w` is native `w - off`, at a scale of 1 native px = 1 sewer world px; the art matches, since Albi's cell is 80×56 in both.
+
+**2. Renderer: `scenes/rt/v12/sewer_b1f.gd` extends `b1f_proto.gd`.**
+- The 480×270 SubViewport becomes a camera window: `vp.canvas_transform = translate(-cam)`. WASD, drag and Space pan it.
+- `S()` / `N()` include `cam`.
+- The `over` CanvasLayer uses `follow_viewport`.
+- A backdrop node (`sewer_map.gd` subclass, visuals only) supplies ground, water, walls, lights, dressing and creep. It has no camera, HUD, mobs or walking, and sits inside `vp` at `-off`.
+- The arena plates (`00_architecture`, `01_floor`, `02_foreground`) are replaced by empty textures.
+- B1F's CanvasModulate is dropped (the sewer light rig owns the ambient). The B1F point lights (lantern roaches, trees, nodes) stay.
+
+**3. Sim geometry: `RtSimSewer extends RtSimLantern`.**
+- Bounds become the whole map. `why_not_spot` also needs walkable floor.
+- Enemy movement uses a grid flow field on the sewer cells, not straight lines.
+- Lairs go to the far east and far west rooms (`pos_native = room - off`). The 77.98 Dota-style lanes, pushes, boss mana (summon or Frenzy) and neutral respawns are layered on `RtSimB1F` lairs and war. The war loop needs a spatial filter, since there are hundreds of mobs.
+- Room garrisons are sim enemies with `wander` / `aware = false` in their room's box. A room is taken when its garrison (and lair) is dead.
+- Fog (`RootFog`) is resized to the map, or kept off until then.
+- RtSim waves stay off (`next_arrival` = 1e9).
+
+**4. What stays from the live build:** the Rat King / Roach Queen war rules, room conquest and win, graft-only-in-sunlight, the creep-shader creep, more vermin, and pause and speed (x1 / x2 / x4).
+
+**5. Upgrades:** the sim already carries every 77.85 track, plus the 77.88 Pinwheel micro ranks and the B1F tracks.
+- Ranks and IDs are unchanged, so saves stay compatible.
+- Each plant's Pinwheel shows its six micro petals plus a "More" entry that opens the full list.
+- Albie, Hive and Gardens tracks get a top-level entry, the Upgrades book.
+
+## Stages (each published only when playable; the root link keeps the last good build until then)
+
+1. **Map shell:** the B1F scene with the sewer backdrop and camera, Albi at the hub, B1F UI working, plants placeable on creep. Published at `/next/`.
+2. **Enemies:** flow-field movement, garrisons, lairs at the map ends, war with a spatial filter, room taking, win and lose.
+3. **Systems check on the big map:** Mukbang, Mender, Heartblooms, Root Nodes → Lesser → Greater Lantern Tree (pivot and roads kept), ants and Feeding Routes, root roads, fog.
+4. **UI pass:** Pinwheel "More", top-level upgrades entry, the evolution boards showing only the selected unit's branches, and Lantern tiers with their real requirements.
+5. **Verification:** load a save with ranks; buy one colony-wide and one plant upgrade; evolve a Root Node through both tiers (connections intact, reveal radius grows); report restored upgrades. Then promote `/next/` to the root link.
+
+## Open questions for Will (asset placement)
+- Where Drive art from "Revised UI screens", the "Pinwheel asset kit" and "Lesser / Greater Lantern Tree" differs from what is already imported (`art/ui_pinwheel_v1`, `art/ui_ivy_v1`, `art/lantern_tree_v1`), ask which wins.
+- Roach Queen art: still a stand-in.
+- Base Root Node art: still a stand-in.

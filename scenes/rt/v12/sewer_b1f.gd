@@ -44,7 +44,7 @@ func _demo() -> void:
 	sim.food = 200.0
 	sim.sun = 60.0
 	sim.mana = 60.0
-	var picks := [[Vector2(205, 186), "shield"], [Vector2(278, 186), "needle"], [Vector2(240, 205), "root_node"], [Vector2(200, 150), "mender"], [Vector2(282, 150), ""]]
+	var picks := [[Vector2(205, 186), "shield"], [Vector2(278, 186), "needle"], [Vector2(240, 205), "root_node"], [Vector2(200, 150), "mender"], [Vector2(282, 150), "seed"], [Vector2(262, 214), "thorn"]]
 	for pk: Array in picks:
 		var why: String = sim.plant("sprout", sim.native_to_ground(pk[0]))
 		if why != "":
@@ -58,6 +58,8 @@ func _demo() -> void:
 					var r: String = sim.evolve_option(int(c["id"]), o)
 					if r != "":
 						print("demo evolve %s: %s" % [pk[1], r])
+	for k in 4:   # a few rats walking in from the east for the shooters
+		sim.spawn_at("rat", sim.native_to_ground(Vector2(380 + k * 22, 170 + (k % 2) * 30)))
 
 
 func _restart() -> void:

@@ -59,3 +59,4 @@ The B1F prototype (`scenes/rt/v12/b1f_proto.gd` on `RtSimLantern`, which inherit
 - Evolve view: pinwheel evolve petals for quick picks; "More" opens the ivy boards with every option.
 - Ice plant: add it as a new branch. It slows living enemies, builds to a brief freeze, and slows corpse decay in its cold area, keeping elapsed decay.
 - A grown Sprout can evolve into anything (done in 77.107). Albi starts with three rootvines (done).
+- Will, 01:41: Albi can graft/move, but only into sunlight (a lit grate pool) or back to his original spot. Other plants graft anywhere on creep, with no sunlight limit. (The 77.100 "sunlight only" rule from the old live build applied to all plants; it now applies to Albi alone.)

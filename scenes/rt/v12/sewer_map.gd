@@ -60,7 +60,9 @@ var banner: Label
 var banner_t := 0.0
 var hurt_flash := 0.0
 var critters: Array = []        # fauna: {node, kind, origin, t, speed, anchor}
-var glows: Array = []           # [Sprite2D emission, base alpha, phase]
+var glows: Array = []           # {emit, halo, light, phase}: Will's 6 s cosine pulse (Goddot2_Sewer_Glow)
+var pieces_meta: Dictionary = {}
+const GLOW_PERIOD := 6.0
 
 
 func _ready() -> void:
@@ -570,34 +572,37 @@ func _glow_plant(n: String, foot: Vector2, with_light: bool) -> void:
 		_sprite(K3 + n + ".png", tl, -25)
 	var col: Color = {"teal": Color(0.35, 1.0, 0.85), "amber": Color(1.0, 0.72, 0.3), "violet": Color(0.85, 0.5, 1.0),
 		"jade": Color(0.7, 1.0, 0.45), "green": Color(0.6, 1.0, 0.5)}.get(n.get_slice("_", 1), Color(0.5, 1, 0.8))
+	if pieces_meta.is_empty():
+		pieces_meta = JSON.parse_string(FileAccess.get_file_as_string(K3 + "pieces.json"))
+	var add := CanvasItemMaterial.new()
+	add.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	add.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	var g := {"emit": null, "halo": null, "light": null, "phase": glows.size() * 0.63}
+	# Will's soft halo layer (same cell as the plant), behind the emission
+	if ResourceLoader.exists(K3 + n + "__halo.png"):
+		var off: Array = pieces_meta.get(n, {}).get("halo_off", [0, 0])
+		var hs := Sprite2D.new()
+		hs.texture = load(K3 + n + "__halo.png")
+		hs.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		hs.centered = false
+		hs.position = tl + Vector2(off[0], off[1])
+		hs.material = add
+		hs.z_index = 23
+		add_child(hs)
+		g["halo"] = hs
 	if ResourceLoader.exists(K3 + n + "__emit.png"):
 		var e := Sprite2D.new()
 		e.texture = load(K3 + n + "__emit.png")
 		e.centered = false
 		e.position = tl
 		e.z_index = 26
-		var em := CanvasItemMaterial.new()
-		em.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-		em.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-		e.material = em
+		e.material = add
 		add_child(e)
-		glows.append([e, 1.0, randf() * TAU])
-	var halo := Sprite2D.new()
-	halo.texture = eng.falloff("wide")
-	halo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	var hm := CanvasItemMaterial.new()
-	hm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	hm.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	halo.material = hm
-	halo.modulate = Color(col.r, col.g, col.b, 0.22)
-	halo.scale = Vector2(tx.get_width() * 2.2, tx.get_width() * 1.5) / 256.0
-	halo.position = foot + Vector2(0, -tx.get_height() * 0.45)
-	halo.z_index = 23
-	add_child(halo)
-	glows.append([halo, 0.22, randf() * TAU])
+		g["emit"] = e
 	if with_light:
-		eng.add_light({"type": "glow", "falloff": "wide", "pos": [foot.x, foot.y - 8], "range": 70, "energy": 0.55,
-			"color": [col.r, col.g, col.b], "height": 10, "actor_shadows": false, "flicker": {"speed": 0.6, "amount": 0.25}})
+		g["light"] = eng.add_light({"type": "glow", "falloff": "wide", "pos": [foot.x, foot.y - 8], "range": 70, "energy": 0.55,
+			"color": [col.r, col.g, col.b], "height": 10, "actor_shadows": false})
+	glows.append(g)
 
 
 func _critter(kind: String, p: Vector2) -> void:
@@ -635,9 +640,15 @@ func _tick_life(dt: float) -> void:
 			else:
 				h.position = nxt
 			s.flip_h = d.x < 0
-	for g: Array in glows:
-		var sp: Sprite2D = g[0]
-		sp.modulate.a = float(g[1]) * (0.75 + 0.25 * sin(t * 1.3 + float(g[2])))
+	# Will's glow pulse: 6 s cosine, staggered by 0.63 rad per plant; only brightness changes, never shape
+	for g: Dictionary in glows:
+		var pulse := (1.0 - cos(TAU * fposmod(t, GLOW_PERIOD) / GLOW_PERIOD + float(g["phase"]))) * 0.5
+		if g["emit"]:
+			(g["emit"] as Sprite2D).self_modulate.a = lerpf(0.35, 1.0, pulse)   # README 0.14-0.48 normal blend; x2 for additive in the dark
+		if g["halo"]:
+			(g["halo"] as Sprite2D).self_modulate.a = lerpf(0.19, 0.48, pulse)
+		if g["light"]:
+			(g["light"] as PointLight2D).energy = lerpf(0.3, 0.7, pulse)
 
 
 # ------------------------------------------------------------------ actors

@@ -96,4 +96,21 @@ for nm in NAMES['sewer_life'][:8]:
     e = em[y:y + h, x:x + w]
     if e[..., 3].max() > 0:
         Image.fromarray(e.copy()).save(f'{OUT}/{nm}__emit.png'); meta[nm]['emit'] = True
+# 77.76 glow pack (Drive /goddot2/Goddot2_Sewer_Glow.zip): Plants.png = the life sheet's top two rows, so its
+# Emission.png / Halo.png cells (256x192 at x 64+320c, y 64+256r) line up with the same plants. The halo is soft
+# (box-downscaled, premultiplied); halo_off = its cell origin relative to the plant's tight crop.
+gsrc = 'art/goddot2_kit_v1/source_glow'
+if os.path.exists(f'{gsrc}/Halo.png'):
+    halo = Image.open(f'{gsrc}/Halo.png').convert('RGBA')
+    gem = np.asarray(Image.open(f'{gsrc}/Emission.png').convert('RGBA'))[::4, ::4]
+    for i, nm in enumerate(NAMES['sewer_life'][:8]):
+        col, row = i % 4, i // 4
+        cx, cy = 64 + 320 * col, 64 + 256 * row
+        hc = halo.crop((cx, cy, cx + 256, cy + 192)).convert('RGBa').resize((64, 48), Image.BOX).convert('RGBA')
+        hc.save(f'{OUT}/{nm}__halo.png')
+        x, y = meta[nm]['sheet_xy']; w, h = meta[nm]['size']
+        e = gem[y:y + h, x:x + w]
+        if e[..., 3].max() > 0:
+            Image.fromarray(e.copy()).save(f'{OUT}/{nm}__emit.png'); meta[nm]['emit'] = True
+        meta[nm]['halo_off'] = [cx // 4 - x, cy // 4 - y]
 json.dump(meta, open(f'{OUT}/pieces.json', 'w'), indent=1)

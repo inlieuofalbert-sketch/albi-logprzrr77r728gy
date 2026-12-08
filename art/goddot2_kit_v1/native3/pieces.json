@@ -1505,7 +1505,11 @@
    27
   ],
   "water": false,
-  "emit": true
+  "emit": true,
+  "halo_off": [
+   -9,
+   -11
+  ]
  },
  "mush_amber": {
   "size": [
@@ -1517,7 +1521,11 @@
    31
   ],
   "water": false,
-  "emit": true
+  "emit": true,
+  "halo_off": [
+   -6,
+   -15
+  ]
  },
  "mush_violet": {
   "size": [
@@ -1529,7 +1537,11 @@
    25
   ],
   "water": false,
-  "emit": true
+  "emit": true,
+  "halo_off": [
+   -9,
+   -9
+  ]
  },
  "mush_jade": {
   "size": [
@@ -1541,7 +1553,11 @@
    36
   ],
   "water": false,
-  "emit": true
+  "emit": true,
+  "halo_off": [
+   -6,
+   -20
+  ]
  },
  "moss_teal": {
   "size": [
@@ -1553,7 +1569,11 @@
    112
   ],
   "water": false,
-  "emit": true
+  "emit": true,
+  "halo_off": [
+   -13,
+   -32
+  ]
  },
  "moss_green": {
   "size": [
@@ -1565,7 +1585,11 @@
    113
   ],
   "water": false,
-  "emit": true
+  "emit": true,
+  "halo_off": [
+   -6,
+   -33
+  ]
  },
  "moss_teal_wall": {
   "size": [
@@ -1577,7 +1601,11 @@
    101
   ],
   "water": false,
-  "emit": true
+  "emit": true,
+  "halo_off": [
+   -14,
+   -21
+  ]
  },
  "moss_amber": {
   "size": [
@@ -1589,7 +1617,11 @@
    114
   ],
   "water": false,
-  "emit": true
+  "emit": true,
+  "halo_off": [
+   -13,
+   -34
+  ]
  },
  "ivy_hang": {
   "size": [

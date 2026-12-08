@@ -42,6 +42,14 @@ func _ready() -> void:
 	_setup_map_fog()
 	if OS.get_environment("SEWER_DEMO") == "1":
 		_demo()
+	if OS.get_environment("SEWER_EVO") == "1":
+		sim.food = maxf(sim.food, 300.0)
+		sim.sun = 40.0
+		sim.plant("sprout", sim.native_to_ground(Vector2(275, 185)))
+		var ce: Dictionary = sim.fl()["plants"][-1]
+		ce["grow"] = 1.0
+		sel_id = int(ce["id"])
+		mode = "evolve"
 	if OS.get_environment("SEWER_ALBI") == "1":
 		sim.food = maxf(sim.food, 200.0)
 		mode = "albi"
@@ -657,6 +665,17 @@ func _ui_floor(cv: Control, W: Vector2) -> void:
 
 
 func _do(a: String) -> void:
+	if a.begins_with("evo_opt:"):
+		var c: Dictionary = sel()
+		var opts: Array = sim.evolve_options(c)
+		var i: int = int(a.substr(8))
+		if not c.is_empty() and i < opts.size():
+			var why: String = sim.evolve_option(int(c["id"]), opts[i])
+			_note(why if why != "" else "Evolving into %s." % String(opts[i]["label"]))
+			if why == "":
+				mode = "combat"
+				sel_id = -1
+		return
 	if a.begins_with("apetal:"):
 		var ids: Array = sim.petal_ids((sim as RtSimSewer).albi_unit())
 		var i: int = int(a.substr(7))
@@ -1073,3 +1092,83 @@ func _draw_albi_alive(w: Node2D) -> bool:
 	_shadow(w, Vector2(240, 168), 40)
 	_cell(w, a["tex"], int(a["first"]) + fr, BODY_ORIGIN, bc)
 	return true
+
+
+
+# ======================= 77.118 (Will): the full evolve menu =======================
+## A Sprout evolves into anything, so the Evolve screen lists every option the sim offers, in four groups:
+## Fighters (tanks and shooters), Helpers (Mage Healer, Wide Maw, Ant Nursery, Suncabbage, Bulb, Albi Clone),
+## Towers (Lantern Tower) and Heartblooms. Greyed cards say why they can't be picked yet.
+const EVO_ICON := {"tank": "shield", "bristle": "shield", "shield": "shield", "anchor": "armor", "needle": "needle",
+		"thorn": "thorn", "seed": "seed", "fan_needle": "needle", "sap_lobber": "seed", "piercing_burr": "thorn",
+		"mender": "heal", "suncabbage": "sun", "ant_nursery": "ant", "wide_maw": "maw", "albi_clone": "maw",
+		"bulb": "up", "root_node": "sun", "bloom_needle": "needle", "bloom_thorn": "thorn", "bloom_seed": "seed",
+		"bloom_bark": "armor", "bloom_ant": "ant"}
+
+
+func _evo_group(o: Dictionary) -> String:
+	var k: String = String(o.get("kind", ""))
+	var id: String = String(o["id"])
+	if k == "tower" and id.begins_with("bloom_"):
+		return "Heartblooms"
+	if k == "tower":
+		return "Towers"
+	if id in ["mender", "suncabbage", "ant_nursery", "wide_maw", "albi_clone", "bulb"]:
+		return "Helpers"
+	return "Fighters"
+
+
+func _ui_evolve(cv: Control, W: Vector2) -> void:
+	var c: Dictionary = sel()
+	if c.is_empty():
+		mode = "combat"
+		return
+	if cv != null:
+		cv.draw_rect(Rect2(Vector2.ZERO, W), Color(0.05, 0.08, 0.07, 0.84))
+	button(cv, Rect2(16, 12, 112, 34), "Back", "back", "ESC")
+	var name: String = String(sim.pc_of(String(c["species"])).get("label", c["species"]))
+	if String(c["species"]) == "sprout":
+		name = "Sprout"
+	txt(cv, Vector2(150, 40), "Evolve " + name, 26, C_TEXT, true)
+	txt(cv, Vector2(W.x - 20, 38), "%d Morsels  ·  %.0f energy" % [int(sim.food), sim.sun + sim.mana], 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_RIGHT, -1)
+	if cv != null:
+		cv.draw_line(Vector2(16, 56), Vector2(W.x - 16, 56), Color(C_RIM.r, C_RIM.g, C_RIM.b, 0.5), 2)
+	var opts: Array = sim.evolve_options(c)
+	if opts.is_empty():
+		txt(cv, Vector2(W.x / 2.0, 120), "No evolutions for this plant yet.", 18, C_DIM, true, HORIZONTAL_ALIGNMENT_CENTER, -1)
+		return
+	var cols: int = clampi(int((W.x - 32) / 178.0), 3, 8)
+	var cw: float = (W.x - 32 - (cols - 1) * 6) / cols
+	var ch: float = 46.0
+	var y: float = 64.0
+	var hov_i := -1
+	for g: String in ["Fighters", "Helpers", "Towers", "Heartblooms"]:
+		var idx: Array = []
+		for i in opts.size():
+			if _evo_group(opts[i]) == g:
+				idx.append(i)
+		if idx.is_empty():
+			continue
+		txt(cv, Vector2(20, y + 14), g.to_upper(), 13, C_LEAF, true)
+		y += 20
+		for n in idx.size():
+			var i: int = idx[n]
+			var o: Dictionary = opts[i]
+			var r := Rect2(Vector2(16 + (n % cols) * (cw + 6), y + (n / cols) * (ch + 6)), Vector2(cw, ch))
+			hit.append([r, "evo_opt:%d" % i])
+			var ok: bool = String(o.get("why", "")) == ""
+			var hov: bool = r.has_point(mouse)
+			if hov:
+				hov_i = i
+			box(cv, r, C_PANEL_HI if hov else C_PANEL, C_LEAF if hov and ok else C_RIM, 6)
+			_icon(cv, String(EVO_ICON.get(String(o["id"]), "evolve")), r.position + Vector2(6, 7), 2.0, Color.WHITE if ok else Color(0.55, 0.55, 0.5))
+			txt(cv, r.position + Vector2(46, 20), String(o["label"]), 15, C_TEXT if ok else C_DIM, true, HORIZONTAL_ALIGNMENT_LEFT, cw - 50)
+			txt(cv, r.position + Vector2(46, 38), String(o.get("cost", "")).to_lower(), 12, C_GOLD if ok else C_BAD, false, HORIZONTAL_ALIGNMENT_LEFT, cw - 50)
+		y += ceilf(float(idx.size()) / cols) * (ch + 6) + 4
+	if hov_i >= 0:
+		var o2: Dictionary = opts[hov_i]
+		var line: String = String(o2.get("sub", ""))
+		if String(o2.get("why", "")) != "":
+			line = String(o2["why"])
+		box(cv, Rect2(16, minf(W.y - 46, y + 4), W.x - 32, 36))
+		txt(cv, Vector2(30, minf(W.y - 46, y + 4) + 24), "%s  ·  %s" % [String(o2["label"]), line], 15, C_BAD if String(o2.get("why", "")) != "" else C_TEXT, false, HORIZONTAL_ALIGNMENT_LEFT, W.x - 60)

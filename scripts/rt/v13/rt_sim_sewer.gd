@@ -634,10 +634,9 @@ func evolve_options(c: Dictionary) -> Array:
 			o["sub"] = "LIGHT · NEEDS SUN"
 			o["cost"] = "%d MORSELS" % lantern_cost()
 			o["why"] = "" if food >= lantern_cost() else "Needs %d Morsels." % lantern_cost()
-	if cfg["plants"].has("suncabbage"):
-		var cc: int = int(SW["sun"]["cabbage_cost"])
-		out.append({"id": "suncabbage", "label": "Suncabbage", "cost": "%d MORSELS" % cc, "sub": "SUN ENERGY",
-				"why": "" if food >= cc else "Needs %d Morsels." % cc, "kind": "sun_plant"})
+	for o2: Dictionary in out:
+		if String(o2["id"]) == "suncabbage" and String(o2["why"]).begins_with("Requires sunlight"):
+			o2["why"] = "Must stand in a sunbeam (grow the Sprout in one)."
 	return out
 
 

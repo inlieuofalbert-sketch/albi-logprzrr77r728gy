@@ -251,7 +251,28 @@ func _initialize() -> void:
 	s.mana = 10.0
 	p1["hp"] = 1.0
 	check(s.nature_heal() == "", "Player Nature Heal still works alongside the Mender")
-	# Aggro rules untouched
-	check(not RtSimForms.new().has_method("_choose_target_forms"), "aggro: _choose_target / Albi + Heartbud scoring not overridden")
+	# ---- 77.82 Calm Leaves + Cuteness
+	s = quiet()
+	var tk2: Dictionary = put(s, "tank", Vector2(262, 140))
+	var tk3: Dictionary = put(s, "tank", Vector2(262, 192))
+	var roach: Dictionary = mob(s, "roach", Vector2(300, 162))
+	check(int(s._choose_target(s.fl(), roach).get("id", -1)) == int(tk2["id"]), "rank 0: the roach goes for the nearer of two taunting tanks (existing rule)")
+	for i in 5:
+		check(s.buy_calm(int(tk2["id"])) == "", "Calm Leaves rank %d bought" % (i + 1))
+	check(s.buy_calm(int(tk2["id"])) != "", "Calm Leaves stops at max rank")
+	check(int(s._choose_target(s.fl(), roach).get("id", -1)) == int(tk3["id"]), "with Calm Leaves 5 that tank is passed over for the other one")
+	s = quiet()
+	var sp2: Dictionary = put(s, "thorn", Vector2(262, 150))
+	var roach2: Dictionary = mob(s, "roach", Vector2(290, 150))
+	check(int(s._choose_target(s.fl(), roach2).get("id", -1)) == int(sp2["id"]), "rank 0 Cuteness: the roach prefers the plant next to it")
+	var r0: float = s.attraction_radius()
+	var costs: Array = []
+	s.food = 1e6
+	for i in 12:
+		costs.append(s.cuteness_cost())
+		s.buy_cuteness()
+	check(String(s._choose_target(s.fl(), roach2).get("kind", "")) == "heart", "Cuteness 12: Albi out-pulls that plant")
+	check(s.attraction_radius() > r0 + 200.0, "Cuteness widens Albi's lure range (%.0f -> %.0f)" % [r0, s.attraction_radius()])
+	check(costs[-1] > costs[0] * 10 and s.cuteness == 12, "Cuteness has no max rank; its cost keeps growing (%s)" % str(costs))
 	print("forms_checks: %d ok, %d failed" % [ok, bad])
 	quit(1 if bad > 0 else 0)

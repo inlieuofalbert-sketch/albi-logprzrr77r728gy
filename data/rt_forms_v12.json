@@ -244,5 +244,27 @@
     ]
    ]
   }
+ },
+ "calm": {
+  "_note": "77.82: per-plant upgrade that lowers how much pests want to attack THIS plant. Each rank adds per_rank to its aggro score (pests pick the lowest score, so higher = less attractive). Bought with food.",
+  "label": "Calm Leaves",
+  "per_rank": 70,
+  "max_rank": 5,
+  "cost": [
+   4,
+   6,
+   9,
+   13,
+   18
+  ]
+ },
+ "cuteness": {
+  "_note": "77.82: Albi's never-ending upgrade (no max rank). Each rank: pests score Albi pull_per_rank lower (they come for him over plants) and his lure range (Attractor radius) grows by range_per_rank, with gentle diminishing returns (x falloff^rank). Cost = base_cost x cost_growth^rank, in food.",
+  "label": "Cuteness",
+  "pull_per_rank": 45,
+  "range_per_rank": 28,
+  "falloff": 0.97,
+  "base_cost": 6,
+  "cost_growth": 1.3
  }
 }

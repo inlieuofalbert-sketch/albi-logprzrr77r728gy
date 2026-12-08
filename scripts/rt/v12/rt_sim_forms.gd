@@ -24,6 +24,7 @@ const SHOOTERS: Array = ["needle", "thorn", "seed", "fan_needle", "sap_lobber", 
 const TANKS: Array = ["bristle", "shield", "anchor"]
 
 var form_rng := RandomNumberGenerator.new()
+var cuteness := 0   # 77.82 Albi's never-ending upgrade rank
 var heal_log: Array = []   # tests: {t, id, what, target, pct}
 var shot_log: Array = []   # tests: {t, id, species, hand, hit}
 
@@ -46,6 +47,8 @@ static func _merge_forms(c: Dictionary) -> void:
 	for br: String in fd["branches"]:
 		c["branches"][br] = fd["branches"][br]
 	c["forms"] = fd["forms"]
+	c["calm"] = fd["calm"]
+	c["cuteness"] = fd["cuteness"]
 	for k2: String in fd["strike8d"]:
 		if k2 != "_note":
 			c["strike8d"][k2] = fd["strike8d"][k2]
@@ -427,3 +430,85 @@ func _mender(f: Dictionary, m: Dictionary, dt: float) -> void:
 func _plants_act2_live(f: Dictionary, dt: float) -> void:
 	super._plants_act2_live(f, dt)
 	_form_tick(f, dt)
+
+
+# ======================= 77.82 aggro control: Calm Leaves (per plant), Cuteness (Albi, never-ending) =======================
+## Same scoring as RtSim2._choose_target (distance minus bonuses, lowest wins; heart bonus + aggro level, plant
+## bonus, tank taunt), plus: each plant's Calm rank adds calm.per_rank to its score, and Albi's Cuteness lowers the
+## heart's score. Garden Heartbuds keep the original rule (Cuteness is Albi's).
+
+func cute_sum(key: String, r: int = -1) -> float:
+	var cc: Dictionary = cfg["cuteness"]
+	var n: int = cuteness if r < 0 else r
+	var out: float = 0.0
+	for i in n:
+		out += float(cc[key]) * pow(float(cc["falloff"]), i)
+	return out
+
+
+func cuteness_cost(r: int = -1) -> int:
+	var cc: Dictionary = cfg["cuteness"]
+	return int(ceil(float(cc["base_cost"]) * pow(float(cc["cost_growth"]), cuteness if r < 0 else r)))
+
+
+func buy_cuteness() -> String:
+	var c: int = cuteness_cost()
+	if food < c:
+		return "Needs %d food." % c
+	food -= c
+	cuteness += 1
+	events.append({"fx": "cuteness", "rank": cuteness})
+	return ""
+
+
+func calm_rank(c: Dictionary) -> int:
+	return int(c.get("calm", 0))
+
+
+func calm_cost(c: Dictionary) -> int:
+	var r: int = calm_rank(c)
+	var costs: Array = cfg["calm"]["cost"]
+	return -1 if r >= int(cfg["calm"]["max_rank"]) else int(costs[mini(r, costs.size() - 1)])
+
+
+func buy_calm(id: int) -> String:
+	var c: Dictionary = plant_by_id(fl(), id)
+	if c.is_empty():
+		return "No such plant."
+	var cost: int = calm_cost(c)
+	if cost < 0:
+		return "Calm Leaves is maxed."
+	if food < cost:
+		return "Needs %d food." % cost
+	food -= cost
+	c["calm"] = calm_rank(c) + 1
+	events.append({"fx": "calm", "id": id, "rank": c["calm"]})
+	return ""
+
+
+func attraction_radius(r: int = -1) -> float:
+	return super.attraction_radius(r) + cute_sum("range_per_rank")
+
+
+func _choose_target(f: Dictionary, e: Dictionary) -> Dictionary:
+	var ag: Dictionary = cfg["aggro"]
+	var kind: String = e["kind"]
+	var best: Dictionary = {}
+	var bs: float = INF
+	var h: Dictionary = local_heart(f)
+	if not h.is_empty():
+		var s: float = e["pos"].distance_to(h["pos"]) - float(ag["heart_bonus"].get(kind, 0)) - float(ag["per_level"]) * aggro_level
+		if String(h["kind"]) == "heart":
+			s -= cute_sum("pull_per_rank")
+		best = h
+		bs = s
+	for c: Dictionary in f["plants"]:
+		for end: Dictionary in plant_ends(c):
+			var s2: float = e["pos"].distance_to(end["pos"]) - float(ag["plant_bonus"].get(kind, 0))
+			if bool(cfg["plants"][c["species"]].get("taunt", false)) and float(c["grow"]) >= 1.0:
+				s2 -= float(ag["tank_taunt"])
+			s2 += float(cfg["calm"]["per_rank"]) * calm_rank(c)
+			if s2 < bs:
+				bs = s2
+				best = {"kind": "plant", "pos": end["pos"], "radius": float(cfg["creep"]["footprint"]), "id": c["id"], "end": end["end"]}
+	return best

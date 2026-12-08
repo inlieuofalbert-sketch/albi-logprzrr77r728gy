@@ -1,0 +1,4 @@
+{
+ "_note": "77.112 big-map values (Will 2026-12-08: 'albi has a much bigger aoe of sight and can rank it up to eventually cover most of the center'). Albi's fog vision radius in native px: base, then the Albi's Sight track (Albie > Hunt) adds per rank up to max ranks; at max it covers most of the central hub. Costs grow per rank.",
+ "albi_sight": {"base": 220, "per_rank": 22, "max": 25, "cost_base": 4, "cost_growth": 1.1}
+}

@@ -38,6 +38,9 @@ func _ready() -> void:
 	_setup_map_fog()
 	if OS.get_environment("SEWER_DEMO") == "1":
 		_demo()
+	if OS.get_environment("SEWER_DEMO") in ["book", "floor"]:
+		sim.food = 80.0
+		mode = OS.get_environment("SEWER_DEMO")
 	if OS.get_environment("SEWER_DEMO") == "move":
 		sim.food = 99.0
 		mode = "albi"
@@ -238,6 +241,17 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and drag_pan:
 		cam -= (e as InputEventMouseMotion).relative / view.scale.x
 		return
+	if e is InputEventMouseButton and (mode == "book") and (e as InputEventMouseButton).pressed:
+		var bi := (e as InputEventMouseButton).button_index
+		if bi == MOUSE_BUTTON_WHEEL_UP or bi == MOUSE_BUTTON_WHEEL_DOWN:
+			book_scroll += -1 if bi == MOUSE_BUTTON_WHEEL_UP else 1
+			return
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_U:
+		mode = "combat" if mode == "book" else "book"
+		return
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_L:
+		mode = "combat" if mode == "floor" else "floor"
+		return
 	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_M:
 		mode = "albi"
 		albi_placing = not albi_placing
@@ -267,13 +281,6 @@ func _ui_albi(cv: Control, W: Vector2) -> void:
 		txt(cv, Vector2(W.x / 2.0, W.y - 104), "Move Albi: click a sunlit grate pool or his first spot  ·  right-click cancels", 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_CENTER, -1)
 
 
-func _do(a: String) -> void:
-	if a == "albi_move":
-		albi_placing = not albi_placing
-		return
-	super._do(a)
-
-
 func click(at: Vector2) -> String:
 	if albi_placing and mode == "albi":
 		var hit_act: String = ""
@@ -293,3 +300,230 @@ func click(at: Vector2) -> String:
 		_note("Albi grafts himself to the new spot; his three rootvines come with him")
 		return "albi_move:ok"
 	return super.click(at)
+
+
+# ======================= 77.112 menus: Upgrades book (U) and Floor (L) =======================
+## Every upgrade track in the game is reachable from the Upgrades book: Albie's pages (Hunt / Hold / Feed, with
+## Albi's Sight), the Hive page, and one page per remaining track group (Grow, Tend, Plants, Aim, Forms, Feast).
+## Floor holds the stability check, descending and the gardens above.
+var book_tab := "Hunt"
+var book_pick := ""
+var book_scroll := 0
+
+
+func book_tabs() -> Array:
+	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/rt_upgrade_groups_v8.json"))
+	var out: Array = []
+	var seen_ids: Dictionary = {}
+	for nm: String in ["Hunt", "Hold", "Feed", "Hive"]:
+		var ids: Array = (g["lists"][nm] as Array).duplicate()
+		if nm == "Hunt" and not ids.has("albi_sight"):
+			ids.push_front("albi_sight")
+		ids = ids.filter(func(i): return sim.upg.has(i))
+		for i: String in ids:
+			seen_ids[i] = true
+		out.append([nm, ids])
+	for tab: String in sim.grid.keys():
+		var rest: Array = []
+		for n: Dictionary in sim.grid[tab]:
+			if not seen_ids.has(n["id"]) and sim.upg.has(n["id"]):
+				rest.append(n["id"])
+				seen_ids[n["id"]] = true
+		if not rest.is_empty():
+			out.append([tab, rest])
+	return out
+
+
+func _layout(cv: Control) -> void:
+	var W: Vector2 = Vector2(get_window().size)
+	if mode == "book":
+		_ui_book(cv, W)
+	elif mode == "floor":
+		_ui_floor(cv, W)
+	super._layout(cv)
+
+
+func _ui_combat(cv: Control, W: Vector2) -> void:
+	super._ui_combat(cv, W)
+	button(cv, Rect2(W.x - 252, W.y - 116, 108, 36), "Upgrades", "book", "U", false, true, "up")
+	button(cv, Rect2(W.x - 138, W.y - 116, 108, 36), "Floor", "floor", "L", false, true, "shield")
+
+
+func _ui_book(cv: Control, W: Vector2) -> void:
+	if cv != null:
+		cv.draw_rect(Rect2(Vector2.ZERO, W), Color(0.03, 0.05, 0.04, 0.82))
+	button(cv, Rect2(16, 12, 150, 34), "Combat", "back", "ESC")
+	txt(cv, Vector2(186, 38), "Upgrades", 24, C_TEXT, true)
+	txt(cv, Vector2(W.x - 20, 38), "MORSELS %d" % int(sim.food), 16, C_GOLD, true, HORIZONTAL_ALIGNMENT_RIGHT, -1)
+	var tabs := book_tabs()
+	var x := 24.0
+	var ids: Array = []
+	for tb: Array in tabs:
+		var nm: String = tb[0]
+		var w: float = fs.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 26
+		var on: bool = nm == book_tab
+		button(cv, Rect2(x, 58, w, 30), nm, "btab:" + nm, "", on, true)
+		x += w + 6
+		if on:
+			ids = tb[1]
+	if ids.is_empty() and not tabs.is_empty():
+		book_tab = tabs[0][0]
+		ids = tabs[0][1]
+	if book_pick == "" or not ids.has(book_pick):
+		book_pick = String(ids[0]) if not ids.is_empty() else ""
+	var lst := Rect2(24, 98, 300, W.y - 120)
+	hit.append([lst, "ui"])
+	box(cv, lst)
+	var rows: int = int((lst.size.y - 12) / 26)
+	book_scroll = clampi(book_scroll, 0, maxi(0, ids.size() - rows))
+	for k in mini(rows, ids.size() - book_scroll):
+		var id: String = ids[k + book_scroll]
+		var r := Rect2(lst.position + Vector2(6, 6 + k * 26), Vector2(lst.size.x - 12, 24))
+		var st: Dictionary = sim.buy_state(id)
+		if cv != null:
+			if id == book_pick:
+				cv.draw_rect(r, Color(0.42, 0.55, 0.3, 0.45))
+			elif r.has_point(mouse):
+				cv.draw_rect(r, Color(0.42, 0.55, 0.3, 0.2))
+		var col: Color = C_TEXT
+		match String(st["kind"]):
+			"locked", "pending":
+				col = C_DIM
+			"unaffordable":
+				col = C_BAD
+			"owned":
+				col = C_GOLD
+		txt(cv, r.position + Vector2(8, 17), String(sim.tile(id).get("label", id)), 15, col, true, HORIZONTAL_ALIGNMENT_LEFT, r.size.x * 0.66)
+		txt(cv, Vector2(r.end.x - 8, r.position.y + 17), "%d/%d" % [sim.rank(id), int(sim.upg[id]["max"])], 13, col, false, HORIZONTAL_ALIGNMENT_RIGHT, -1)
+		hit.append([r, "bpick:" + id])
+	if ids.size() > rows:
+		txt(cv, Vector2(lst.get_center().x, lst.end.y - 4), "wheel: more (%d-%d of %d)" % [book_scroll + 1, mini(ids.size(), book_scroll + rows), ids.size()], 12, C_DIM, false, HORIZONTAL_ALIGNMENT_CENTER, -1)
+	if book_pick == "":
+		return
+	var det := Rect2(340, 98, W.x - 364, 300)
+	hit.append([det, "ui"])
+	box(cv, det)
+	var tl: Dictionary = sim.tile(book_pick)
+	var st2: Dictionary = sim.buy_state(book_pick)
+	txt(cv, det.position + Vector2(16, 34), String(tl.get("label", book_pick)), 22, C_TEXT, true)
+	txt(cv, Vector2(det.end.x - 16, det.position.y + 32), "Rank %d / %d" % [sim.rank(book_pick), int(sim.upg[book_pick]["max"])], 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_RIGHT, -1)
+	var y := det.position.y + 64
+	for line: String in _wrap_b(String(tl.get("description", "")), 15, det.size.x - 32):
+		txt(cv, Vector2(det.position.x + 16, y), line, 15, C_DIM)
+		y += 20
+	y += 8
+	if st2["kind"] != "pending":
+		var mx: int = int(sim.upg[book_pick]["max"])
+		var nxt: String = ("  →  " + sim.effect_text(book_pick, sim.rank(book_pick) + 1)) if sim.rank(book_pick) < mx else ""
+		txt(cv, Vector2(det.position.x + 16, y), sim.effect_text(book_pick) + nxt, 16, C_TEXT, true)
+		y += 26
+	if String(st2["why"]) != "":
+		txt(cv, Vector2(det.position.x + 16, y), String(st2["why"]), 15, C_BAD if st2["kind"] in ["locked", "unaffordable"] else C_DIM, true)
+	var ok: bool = st2["kind"] == "ok"
+	var lab := "Buy · %d Morsels" % sim.upgrade_cost(book_pick)
+	match String(st2["kind"]):
+		"owned":
+			lab = "Maxed"
+		"locked":
+			lab = "Locked"
+		"pending":
+			lab = "Coming soon"
+	button(cv, Rect2(det.position.x + 16, det.end.y - 56, 260, 40), lab, "bbuy" if ok else "ui", "", ok, ok, "up")
+
+
+func _wrap_b(s0: String, size: int, w: float) -> Array:
+	var out: Array = []
+	var line := ""
+	for word: String in s0.split(" "):
+		var tryl := word if line == "" else line + " " + word
+		if fm.get_string_size(tryl, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > w and line != "":
+			out.append(line)
+			line = word
+		else:
+			line = tryl
+	if line != "":
+		out.append(line)
+	return out
+
+
+func _ui_floor(cv: Control, W: Vector2) -> void:
+	if cv != null:
+		cv.draw_rect(Rect2(Vector2.ZERO, W), Color(0.03, 0.05, 0.04, 0.78))
+	button(cv, Rect2(16, 12, 150, 34), "Combat", "back", "ESC")
+	txt(cv, Vector2(186, 38), "Floor B1 · Upper Sewer", 24, C_TEXT, true)
+	var r := Rect2(W.x / 2.0 - 300, 70, 600, 330)
+	hit.append([r, "ui"])
+	box(cv, r)
+	var y := r.position.y + 34
+	txt(cv, Vector2(r.position.x + 16, y), "Stability check", 19, C_LEAF, true)
+	y += 24
+	for line: String in _wrap_b("Hands-off test: the colony must hold the floor on its own for a while. Passing it lets Albi descend and turns this floor into a garden that keeps producing.", 14, r.size.x - 32):
+		txt(cv, Vector2(r.position.x + 16, y), line, 14, C_DIM)
+		y += 18
+	var f: Dictionary = sim.fl()
+	var prog: float = sim.stability_progress(f)
+	var why_s: String = sim.can_start_stability()
+	if prog > 0.0:
+		if cv != null:
+			cv.draw_rect(Rect2(r.position.x + 16, y + 6, r.size.x - 32, 8), Color(0.05, 0.08, 0.07))
+			cv.draw_rect(Rect2(r.position.x + 17, y + 7, (r.size.x - 34) * clampf(prog, 0.0, 1.0), 6), C_LEAF)
+		y += 22
+	button(cv, Rect2(r.position.x + 16, y + 6, 250, 36), "Start stability check", "stab_start" if why_s == "" else "ui", "", why_s == "", why_s == "", "shield")
+	if why_s != "":
+		txt(cv, Vector2(r.position.x + 280, y + 30), why_s, 14, C_BAD, true)
+	y += 72
+	txt(cv, Vector2(r.position.x + 16, y), "Descend", 19, C_LEAF, true)
+	var why_d: String = sim.can_descend()
+	button(cv, Rect2(r.position.x + 16, y + 10, 250, 36), "Go down to %s" % sim.next_floor_id(), "descend" if why_d == "" else "ui", "", why_d == "", why_d == "", "evolve")
+	if why_d != "":
+		txt(cv, Vector2(r.position.x + 280, y + 34), why_d, 14, C_BAD, true)
+	y += 76
+	txt(cv, Vector2(r.position.x + 16, y), "Gardens above", 19, C_LEAF, true)
+	y += 22
+	var gs: Array = sim.garden_summary()
+	if gs.is_empty():
+		txt(cv, Vector2(r.position.x + 16, y), "No gardens yet: pass the stability check and descend to keep B1 as one.", 14, C_DIM)
+	for gd in gs:
+		txt(cv, Vector2(r.position.x + 16, y), str(gd), 13, C_TEXT)
+		y += 18
+
+
+func _do(a: String) -> void:
+	match a:
+		"book":
+			mode = "book"
+			return
+		"floor":
+			mode = "floor"
+			return
+		"bbuy":
+			var why: String = sim.buy_upgrade(book_pick)
+			_note(why if why != "" else "%s → rank %d" % [String(sim.tile(book_pick).get("label", book_pick)), sim.rank(book_pick)])
+			return
+		"stab_start":
+			var r: String = sim.start_stability()
+			_note(r if r != "" else "Stability check started: hands off!")
+			return
+		"descend":
+			var r2: String = sim.descend()
+			_note(r2 if r2 != "" else "Albi goes down a floor")
+			return
+	if a.begins_with("btab:"):
+		book_tab = a.substr(5)
+		book_scroll = 0
+		book_pick = ""
+		return
+	if a.begins_with("bpick:"):
+		book_pick = a.substr(6)
+		return
+	if a == "albi_move":
+		albi_placing = not albi_placing
+		return
+	super._do(a)
+
+
+func back() -> void:
+	if mode == "book" or mode == "floor":
+		mode = "combat"
+		return
+	super.back()

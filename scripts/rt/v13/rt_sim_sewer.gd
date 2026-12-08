@@ -28,6 +28,7 @@ const TOWERS := ["root_node", "bloom_needle", "bloom_thorn", "bloom_seed", "bloo
 
 
 func _post_init() -> void:
+	_sight_setup()
 	cfg["vines"]["by_rank"] = [3.0, 3.0, 3.0]   # three feeding rootvines from the start (the B1F junction's sockets)
 
 
@@ -283,3 +284,44 @@ func step(dt: float) -> void:
 		_ant_state(a, "home")
 		ant_log.append({"t": t, "what": "handoff_to_vine", "ant": a["id"], "body": int(b["id"]), "native": native_of(b["pos"])})
 		events.append({"fx": "ant_drop", "pos": b["pos"], "floor": f["id"], "id": int(b["id"])})
+
+
+# ======================= 77.112 Albi's Sight (much bigger, rankable) =======================
+var SW: Dictionary = {}
+
+
+func _sight_setup() -> void:
+	SW = JSON.parse_string(FileAccess.get_file_as_string("res://data/rt_sewer_v13.json"))
+	var A: Dictionary = SW["albi_sight"]
+	var vals: Array = []
+	var costs: Array = []
+	for i in int(A["max"]) + 1:
+		vals.append(float(A["base"]) + float(A["per_rank"]) * i)
+		if i < int(A["max"]):
+			costs.append(int(ceil(float(A["cost_base"]) * pow(float(A["cost_growth"]), i))))
+	upg["albi_sight"] = {"values": vals, "costs": costs, "max": int(A["max"]), "live": true, "fmt": "Sight %d px"}
+	var has := false
+	for n: Dictionary in grid["Hunt"]:
+		has = has or n["id"] == "albi_sight"
+	if not has:
+		grid["Hunt"].append({"id": "albi_sight", "label": "Albi's Sight",
+			"description": "How far Albi sees into the sewer: clears the fog around him so his plants can target what he sees. Max rank covers most of the central hub.",
+			"requires": [], "preview_cost": float(costs[0])})
+
+
+func sight_radius() -> float:
+	return float(sheet("albi_sight", rank("albi_sight"))) if upg.has("albi_sight") else 96.0
+
+
+func _vision_sources(f: Dictionary) -> Array:
+	var out: Array = super._vision_sources(f)
+	if not out.is_empty():
+		out[0] = [Vector2(240, 166), sight_radius()]
+	return out
+
+
+func effect_text(id: String, at_rank: int = -1) -> String:
+	if id == "albi_sight":
+		var r: int = rank(id) if at_rank < 0 else at_rank
+		return "Sight %d px" % int(sheet(id, r))
+	return super.effect_text(id, at_rank)

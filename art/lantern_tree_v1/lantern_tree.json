@@ -1,0 +1,52 @@
+{
+ "lesser": {
+  "body": "lesser_body.png",
+  "size": [
+   28,
+   30
+  ],
+  "pivot": [
+   13,
+   28
+  ],
+  "wick_from_pivot": [
+   1.3,
+   -22.7
+  ],
+  "flame": "lesser_flame.png",
+  "flame_cell": [
+   6,
+   8
+  ],
+  "flame_frames": 6,
+  "flame_pivot": [
+   3,
+   7
+  ]
+ },
+ "greater": {
+  "body": "greater_body.png",
+  "size": [
+   46,
+   42
+  ],
+  "pivot": [
+   23,
+   40
+  ],
+  "wick_from_pivot": [
+   -0.0,
+   -33.2
+  ],
+  "flame": "greater_flame.png",
+  "flame_cell": [
+   10,
+   14
+  ],
+  "flame_frames": 6,
+  "flame_pivot": [
+   5,
+   13
+  ]
+ }
+}

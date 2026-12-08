@@ -1,0 +1,14 @@
+[b1f]   1.0  a stealth roach enters from the east (tree tier 0)
+[b1f]   7.5  select root_node -> mode plant (id 13)
+[b1f]   8.6  lantern upgrade -> ok (tier 1, reveal 52)
+[b1f]   8.6  click lantern_up -> mode plant, evo_pick 0, energy spent 0.0, morsels spent 16.0
+[b1f]   9.0  stealth roach revealed at x 368 (tree tier 0, 8.0 s after entering); now targetable
+[b1f]  10.0  key ESC -> mode combat
+[b1f]  10.5  a stealth roach enters from the east (tree tier 1)
+[b1f]  18.5  stealth roach revealed at x 368 (tree tier 1, 8.0 s after entering); now targetable
+[b1f]  19.0  select root_node -> mode plant (id 13)
+[b1f]  20.0  lantern upgrade -> ok (tier 2, reveal 92)
+[b1f]  20.0  click lantern_up -> mode plant, evo_pick 0, energy spent 0.0, morsels spent 28.0
+[b1f]  21.4  key ESC -> mode combat
+[b1f]  21.8  a stealth roach enters from the east (tree tier 2)
+[b1f]  26.5  stealth roach revealed at x 409 (tree tier 2, 4.7 s after entering); now targetable

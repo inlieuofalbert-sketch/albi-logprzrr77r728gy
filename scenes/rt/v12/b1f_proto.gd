@@ -85,6 +85,10 @@ func _ready() -> void:
 	tex["ivy_tl"] = load(IVY + "ivy_top_left.png")
 	tex["ivy_br"] = load(IVY + "ivy_bottom_right.png")
 	tex["rat_king"] = load("res://art/lairs_v1/rat_king_native.png")
+	J["lantern"] = JSON.parse_string(FileAccess.get_file_as_string("res://art/lantern_tree_v1/lantern_tree.json"))
+	for tk: String in ["lesser", "greater"]:
+		tex[tk + "_body"] = load("res://art/lantern_tree_v1/%s_body.png" % tk)
+		tex[tk + "_flame"] = load("res://art/lantern_tree_v1/%s_flame.png" % tk)
 	J["garden"] = JSON.parse_string(FileAccess.get_file_as_string("res://art/heartbloom_garden_v1/sprites.json"))
 	for k: String in J["garden"]:
 		tex[k] = load("res://art/heartbloom_garden_v1/%s.png" % k)
@@ -104,7 +108,9 @@ func _ready() -> void:
 	ui.draw.connect(_draw_ui)
 	layer.add_child(ui)
 	if script_on:
-		if OS.get_environment("B1F_SCRIPT") == "ants":
+		if OS.get_environment("B1F_SCRIPT") == "lantern":
+			_build_lantern_script()
+		elif OS.get_environment("B1F_SCRIPT") == "ants":
 			_build_ants_script()
 		elif OS.get_environment("B1F_SCRIPT") == "roots":
 			_build_roots_script()
@@ -134,6 +140,10 @@ func rsim() -> RtSimRoots:
 
 func asim() -> RtSimAnts:
 	return sim as RtSimAnts
+
+
+func lsim() -> RtSimLantern:
+	return sim as RtSimLantern
 
 
 var logi_mode: String = ""   # "" | "mark" | "order"
@@ -197,6 +207,8 @@ func _restart() -> void:
 	rsim().fog_on = scr == "" or scr == "roots"
 	if scr == "ants":
 		_setup_ants_test()
+	if scr == "lantern":
+		_setup_lantern_test()
 	if vp != null:
 		_attach_roots()
 	mode = "combat"
@@ -285,6 +297,12 @@ func _update_lights() -> void:
 		var g: float = sim.lantern_glow(b)
 		if g > 0.0:
 			srcs.append([sim.native_of(b["pos"]) + Vector2(0, -3), g, int(b["id"])])
+	var ls: RtSimLantern = lsim()
+	if ls != null:
+		for c: Dictionary in f["plants"]:
+			if String(c["species"]) == "root_node" and float(c["grow"]) > 0.05:
+				var Lc: Dictionary = ls.light_of(c)
+				srcs.append([sim.native_of(c["pos"]) + Vector2(0, -20 if ls.tier_of(c) >= 1 else -6), float(Lc["energy"]) / float(L["energy"]) * 0.85, int(c["id"]), float(Lc["range"]) if ls.tier_of(c) < 1 else maxf(float(Lc["range"]), float(Lc["reveal"])), Color(1.0, 0.78, 0.42) if ls.tier_of(c) >= 1 else Color(0.75, 0.9, 0.6)])
 	for i in lights.size():
 		lights[i][0].visible = false
 		lights[i][1].visible = false
@@ -294,9 +312,9 @@ func _update_lights() -> void:
 		for li: PointLight2D in pair:
 			li.visible = true
 			li.position = srcs[i][0]
-			li.color = col
+			li.color = srcs[i][4] if (srcs[i] as Array).size() > 4 else col
 			li.energy = float(L["energy"]) * float(srcs[i][1]) * fl_k
-			li.texture_scale = float(L["range_native"]) * 2.0 / 256.0
+			li.texture_scale = (float(srcs[i][3]) if (srcs[i] as Array).size() > 3 else float(L["range_native"])) * 2.0 / 256.0
 		pair[1].energy *= 0.7
 	# shadow casters: Albi, plants, vermin (not the light's own roach)
 	var n: int = 0
@@ -339,7 +357,12 @@ func _draw_glow() -> void:
 func _draw_mob(w: Node2D, e: Dictionary) -> void:
 	if not seen(sim.native_of(e["pos"])):
 		return   # unknown units stay hidden (fog of war)
+	if bool(e.get("stealth", false)) and not bool(e.get("revealed", false)):
+		return   # stealth vermin: invisible until a Lantern Tree reveals them
 	super._draw_mob(w, e)
+	if bool(e.get("stealth", false)):
+		var p: Vector2 = sim.native_of(e["pos"]).round()
+		w.draw_arc(p + Vector2(0, -5), 8.0, 0, TAU, 16, Color(1.0, 0.85, 0.45, 0.5 + 0.3 * sin(t * 9.0)), 1.0)
 
 
 func _draw_icon(w: Node2D, f: Dictionary, b: Dictionary) -> void:
@@ -350,6 +373,17 @@ func _draw_icon(w: Node2D, f: Dictionary, b: Dictionary) -> void:
 
 func _draw_plant(w: Node2D, c: Dictionary) -> void:
 	var sp: String = c["species"]
+	if sp == "root_node" and lsim() != null and lsim().tier_of(c) >= 1:
+		var tk2: String = "lesser" if lsim().tier_of(c) == 1 else "greater"
+		var m3: Dictionary = J["lantern"][tk2]
+		var lp: Vector2 = sim.native_of(c["pos"]).round()
+		_shadow(w, lp, float(m3["size"][0]) * 0.8)
+		w.draw_texture(tex[tk2 + "_body"], lp - Vector2(m3["pivot"][0], m3["pivot"][1]))   # bark, leaves and bowl stay still
+		var fc: Vector2 = Vector2(m3["flame_cell"][0], m3["flame_cell"][1])
+		var frn: int = int(t * 7.0 + float(c["id"])) % int(m3["flame_frames"])
+		var wk: Vector2 = (lp + Vector2(m3["wick_from_pivot"][0], m3["wick_from_pivot"][1])).round()
+		w.draw_texture_rect_region(tex[tk2 + "_flame"], Rect2(wk - Vector2(m3["flame_pivot"][0], m3["flame_pivot"][1]), fc), Rect2(frn * fc.x, 0, fc.x, fc.y))
+		return
 	if sp == "root_node":
 		var rp: Vector2 = sim.native_of(c["pos"]).round()
 		var g3: float = clampf(float(c["grow"]), 0.0, 1.0)
@@ -616,6 +650,12 @@ func _tick() -> void:
 		a9.damage_road(rid9, float(a9.RD["roads"]["hp"]) * 0.7, "rat")
 		log_check("road hit to %.0f hp while the medic carries item %d" % [float(a9.roads[rid9]["hp"]), int(a9.medics[0]["carry"])])
 		_note("The root road is hit during the delivery!")
+	for sw: Dictionary in stealth_watch:
+		var se: Dictionary = sw["e"]
+		if float(sw["first"]) < 0.0 and sim.fl()["enemies"].has(se) and bool(se.get("revealed", false)):
+			sw["first"] = sim.native_of(se["pos"]).x
+			log_check("stealth roach revealed at x %.0f (tree tier %d, %.1f s after entering); now targetable" % [float(sw["first"]), int(sw["tier"]), t - float(sw["t0"])])
+			_note("Revealed by the lantern!")
 	if script_on:
 		_run_script()
 		for a: Dictionary in sim.ants:
@@ -830,6 +870,12 @@ func _do(a: String) -> void:
 			if not c.is_empty():
 				mode = "evolve"
 				evo_pick = _default_pick(c)
+		"lantern_up":
+			if not c.is_empty():
+				var wl: String = lsim().upgrade_lantern(int(c["id"]))
+				_note(wl if wl != "" else "Grown into a %s" % String(lsim().tier_row(c)["label"]))
+				if script_on:
+					log_check("lantern upgrade -> %s (tier %d, reveal %d)" % [wl if wl != "" else "ok", lsim().tier_of(c), int(lsim().light_of(c)["reveal"])])
 		"clone":
 			if not c.is_empty():
 				var opt: Dictionary = {}
@@ -1217,7 +1263,7 @@ func _ui_plant(cv: Control, W: Vector2) -> void:
 		return
 	button(cv, Rect2(16, 12, 150, 34), "Combat", "back", "ESC")
 	var spc: String = String(c["species"])
-	if spc.begins_with("bloom_") or spc.begins_with("flower_"):
+	if spc.begins_with("bloom_") or spc.begins_with("flower_") or spc == "root_node":
 		_ui_support(cv, W, c)
 		return
 	var anchor: Vector2 = S(sim.native_of(c["pos"]))          # the plant's ground anchor (display px)
@@ -1303,7 +1349,26 @@ func _ui_support(cv: Control, W: Vector2, c: Dictionary) -> void:
 	if float(c["grow"]) < 1.0:
 		txt(cv, Vector2(r.position.x + 14, y), "Growing  %d%%" % int(float(c["grow"]) * 100.0), 15, C_GOLD, true)
 		y += 24
-	if sp.begins_with("bloom_"):
+	if sp == "root_node" and lsim() != null:
+		var ls: RtSimLantern = lsim()
+		var Lr: Dictionary = ls.light_of(c)
+		if cv != null:
+			# moss-green territory (AoE) and warm-gold lantern coverage
+			_ring_n(cv, anchor, float(ls.RD["root_node"]["aoe_native"]), Color(0.55, 0.75, 0.35, 0.9))
+			if float(Lr["reveal"]) > 0.0:
+				_ring_n(cv, S(sim.native_of(c["pos"]) + Vector2(0, -4)), float(Lr["reveal"]), Color(0.95, 0.72, 0.32, 0.95))
+		txt(cv, Vector2(r.position.x + 14, y), String(ls.tier_row(c)["label"]), 16, C_LEAF, true)
+		y += 22
+		txt(cv, Vector2(r.position.x + 14, y), "Territory %d  ·  light %d" % [int(ls.RD["root_node"]["aoe_native"]), int(Lr["range"])], 14, C_TEXT, true)
+		y += 20
+		txt(cv, Vector2(r.position.x + 14, y), ("Reveals stealth vermin within %d" % int(Lr["reveal"])) if float(Lr["reveal"]) > 0.0 else "Basic light, no reveal", 14, C_GOLD if float(Lr["reveal"]) > 0.0 else C_DIM, true)
+		y += 20
+		txt(cv, Vector2(r.position.x + 14, y), "No damage  ·  roads + moss", 13, C_DIM)
+		var nt: Dictionary = ls.next_tier(c)
+		if not nt.is_empty():
+			var why_u: String = ls.why_not_upgrade(c)
+			button(cv, Rect2(r.position.x + 10, r.end.y - 72, r.size.x - 20, 32), "%s · %d" % [String(nt["label"]).replace(" Lantern Tree", " Lantern"), int(nt["cost"])], "lantern_up", "", true, why_u == "", "sun")
+	elif sp.begins_with("bloom_"):
 		var k: Dictionary = g.GD["heartblooms"]["kinds"][sp]
 		txt(cv, Vector2(r.position.x + 14, y), "Specialty: " + String(k["specialty"]), 16, C_LEAF, true)
 		y += 24
@@ -1394,6 +1459,15 @@ func _ui_albi(cv: Control, W: Vector2) -> void:
 			cv.draw_texture_rect(tex[fr["species"]], Rect2(Vector2(r.position.x + 12, y - 14), Vector2(gm["size"][0], gm["size"][1])), false)
 		txt(cv, Vector2(r.position.x + 34, y), "%s  +%d / +%d / +%.1fs" % [_label(fr["species"]), int(round(float(fr["strength"]))), int(round(float(fr["range"]))), float(fr["persist"])], 13, C_DIM)
 		y += 22
+
+
+func _ring_n(cv: Control, centre: Vector2, radius_native: float, col: Color) -> void:
+	var pts := PackedVector2Array()
+	for k in 65:
+		var a: float = TAU * k / 64.0
+		pts.append(centre + Vector2(cos(a), sin(a) * 0.766) * radius_native * K())
+	cv.draw_polyline(pts, Color(0, 0, 0, 0.5), 4.0)
+	cv.draw_polyline(pts, col, 2.0)
 
 
 func _redraw_plant(cv: Control, c: Dictionary) -> void:
@@ -1903,6 +1977,40 @@ func _build_roots_script() -> void:
 
 
 var dmg_on_carry: bool = false
+var stealth_watch: Array = []
+
+
+func _node0() -> Dictionary:
+	for c: Dictionary in sim.fl()["plants"]:
+		if String(c["species"]) == "root_node":
+			return c
+	return {}
+
+
+func _setup_lantern_test() -> void:
+	var ls: RtSimLantern = lsim()
+	var wn: String = ls.plant_special("root_node", sim.native_to_ground(Vector2(318, 200)))
+	if wn != "":
+		push_warning("lantern node: " + wn)
+	sim.fl()["plants"][-1]["grow"] = 1.0
+	MealScenario.put(sim, "needle", Vector2(282, 150))   # a shooter that can only fire at what it can target
+	sim.food = 80.0
+
+
+func _build_lantern_script() -> void:
+	steps = [
+		[0.5, "say", "A Root Node gives basic light; a stealth roach is coming through the dark"],
+		[1.0, "stealth", 0],
+		[7.5, "select_species", "root_node"],
+		[8.6, "click_ui", "lantern_up"],
+		[10.0, "key", "ESC"],
+		[10.5, "stealth", 0],
+		[19.0, "select_species", "root_node"],
+		[20.0, "click_ui", "lantern_up"],
+		[21.4, "key", "ESC"],
+		[21.8, "stealth", 0],
+		[30.0, "say", "Wider light: the Greater Tree reveals it sooner"],
+	]
 
 
 ## B1F ant test: one porter, one medic, one vulnerable root road (Albi -> a Root Node by the nursery).
@@ -2052,6 +2160,12 @@ func _step(what: String, arg: Variant) -> void:
 			bsim().raid_left = 0.0
 			sim.step(0.0)
 			bsim().BD["lairs"]["raid_chance"] = keep
+		"stealth":
+			var e: Dictionary = lsim().spawn_stealth("roach", Vector2(468, 186))
+			e["path_to"] = sim.native_to_ground(Vector2(262, 186))
+			e["wander"] = false
+			stealth_watch.append({"e": e, "t0": t, "first": -1.0, "tier": lsim().tier_of(_node0())})
+			log_check("a stealth roach enters from the east (tree tier %d)" % lsim().tier_of(_node0()))
 		"slider_to":
 			var rs: Rect2 = _ui_rect(String(arg[0])).grow(-4)
 			cursor = Vector2(rs.position.x + rs.size.x * float(arg[1]), rs.get_center().y)

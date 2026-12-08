@@ -47,7 +47,7 @@
   "workers": 1
  },
  "vine_pierce": {
-  "_note": "77.116 (Will): rootvines that are not feeding stab nearby enemies (pierce); ranks raise it to decent DPS.",
+  "_note": "77.116 (Will): rootvines that are not feeding stab nearby enemies (pierce); ranks raise it to decent DPS. 77.119 (Will): pierce reach = Albi's root reach (vine_range), not its own number.",
   "reach_native": 95,
   "cooldown": 0.8,
   "base": 1.5,
@@ -113,5 +113,90 @@
  "lightbugs": {
   "_note": "77.117 (Will): lantern roaches (lightbugs) don't wander: they always come for Albi.",
   "hunt_albi": true
+ },
+ "lairs": {
+  "_note": "77.119 (Will): the Rat King and Roach Queen are back on the big map, one each side of Albi, breeding more mobs and sending joint waves at him. Positions are offsets from Albi in native px (snapped to the nearest walkable floor).",
+  "rat_king": {
+   "offset": [
+    330,
+    20
+   ],
+   "every": 3.5,
+   "max_alive": 14
+  },
+  "roach_queen": {
+   "offset": [
+    -330,
+    20
+   ],
+   "every": 3.0,
+   "max_alive": 16
+  },
+  "raid_every": 16.0,
+  "raid_chance": 0.85,
+  "raid_size": [
+   3,
+   4
+  ],
+  "first_raid": 8.0
+ },
+ "vents": {
+  "_note": "77.119 (Will): more mobs early, coming from different areas. Sewer vents around Albi (offsets in native px, snapped to floor) spill small groups that head for Albi; the gap shrinks as the run goes on.",
+  "offsets": [
+   [
+    0,
+    -210
+   ],
+   [
+    260,
+    -150
+   ],
+   [
+    -260,
+    -150
+   ],
+   [
+    300,
+    140
+   ],
+   [
+    -300,
+    140
+   ],
+   [
+    0,
+    200
+   ],
+   [
+    420,
+    -40
+   ],
+   [
+    -420,
+    -40
+   ]
+  ],
+  "first": 3.0,
+  "every": 6.0,
+  "every_min": 2.5,
+  "shrink": 0.97,
+  "group": [
+   1,
+   3
+  ],
+  "kinds": [
+   "rat",
+   "roach",
+   "rat",
+   "roach",
+   "big_rat",
+   "root_roach"
+  ],
+  "cap_alive": 40
+ },
+ "separation": {
+  "_note": "77.119 (Will): mobs can't stack easily: overlapping mobs push apart until they only partly overlap.",
+  "overlap_allowed": 0.45,
+  "push": 0.6
  }
 }

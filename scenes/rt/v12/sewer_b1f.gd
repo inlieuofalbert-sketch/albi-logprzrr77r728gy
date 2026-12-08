@@ -40,6 +40,7 @@ func _ready() -> void:
 	cam = ALBI_N - Vector2(NW, NH) * 0.5
 	_setup_map()
 	_setup_map_fog()
+	(sim as RtSimSewer).place_lairs()
 	if OS.get_environment("SEWER_DEMO") == "1":
 		_demo()
 	if OS.get_environment("SEWER_EVO") == "1":
@@ -120,6 +121,7 @@ func _restart() -> void:
 	if bd != null:
 		_setup_map()
 		_setup_map_fog()
+		(sim as RtSimSewer).place_lairs()
 	mode = "combat"
 	sel_id = -1
 
@@ -311,6 +313,9 @@ func N(sp: Vector2) -> Vector2:
 
 
 func _process(d: float) -> void:
+	if OS.get_environment("SEWER_DEBUG") == "1" and Engine.get_process_frames() % 60 == 0:
+		for e: Dictionary in sim.fl()["enemies"]:
+			print("dbg t=%.1f %s lantern=%s aware=%s pos=%s tgt=%s cue=%s path=%s pause=%s" % [t, e["kind"], e.get("lantern", false), e.get("aware"), sim.native_of(e["pos"]).round(), (e.get("tgt", {}) as Dictionary).get("kind", "-") if e.get("tgt") is Dictionary else "-", e.has("cue"), e.has("path_to"), e.get("pause", 0)])
 	_fit_view()
 	fast = false
 	super._process(d)
@@ -504,7 +509,13 @@ func book_tabs() -> Array:
 				rest.append(n["id"])
 				seen_ids[n["id"]] = true
 		if not rest.is_empty():
-			out.append([tab, rest])
+			var merged := false
+			for row: Array in out:
+				if String(row[0]) == tab:
+					(row[1] as Array).append_array(rest)
+					merged = true
+			if not merged:
+				out.append([tab, rest])
 	return out
 
 
@@ -518,93 +529,120 @@ func _layout(cv: Control) -> void:
 
 
 func _ui_combat(cv: Control, W: Vector2) -> void:
-	super._ui_combat(cv, W)
-	button(cv, Rect2(W.x - 252, W.y - 116, 222, 36), "Upgrades", "book", "U", false, true, "up")
-	# 77.114 speed x1 / x2 / x4 beside the pause button
-	var sr := Rect2(W.x - 252 - 64, 18, 56, 36)
-	button(cv, sr, "x%d" % SPEEDS[speed_i], "speed", "", speed_i > 0, true)
+	_fn_combat(cv, W)
 
 
 func _ui_book(cv: Control, W: Vector2) -> void:
+	if LY.is_empty():
+		_fn_setup()
+	var k: float = minf(W.x / 480.0, W.y / 270.0)
+	var o: Vector2 = (W - Vector2(480, 270) * k) * 0.5
+	var B := func(nr: Array) -> Rect2: return Rect2(o + Vector2(nr[0], nr[1]) * k, Vector2(nr[2], nr[3]) * k)
+	var fsz := func(n: float) -> int: return maxi(10, int(n * k))
 	if cv != null:
-		cv.draw_rect(Rect2(Vector2.ZERO, W), Color(0.03, 0.05, 0.04, 0.82))
-	button(cv, Rect2(16, 12, 150, 34), "Combat", "back", "ESC")
-	txt(cv, Vector2(186, 38), "Upgrades", 24, C_TEXT, true)
-	txt(cv, Vector2(W.x - 20, 38), "MORSELS %d" % int(sim.food), 16, C_GOLD, true, HORIZONTAL_ALIGNMENT_RIGHT, -1)
+		cv.draw_rect(Rect2(Vector2.ZERO, W), Color(0.02, 0.03, 0.02, 0.6))
+		cv.draw_texture_rect(tex["fn_book"], Rect2(o, Vector2(480, 270) * k), false)
+	hit.append([Rect2(Vector2.ZERO, W), "ui"])
+	# tabs printed on the plate: Evolve (closed here) / Upgrades (this book) / Esc
+	_fn_text(cv, B.call([71, 29, 68, 19]), "PLANTS", fsz.call(7) / _fn_k(W), W, F_INK_SOFT, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_fn_text(cv, B.call([145, 29, 66, 19]), "UPGRADES", fsz.call(7) / _fn_k(W), W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_fn_text(cv, B.call([391, 39, 25, 14]), "ESC", fsz.call(6) / _fn_k(W), W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	hit.append([B.call([391, 39, 25, 14]).grow(4), "back"])
 	var tabs := book_tabs()
-	var x := 24.0
 	var ids: Array = []
 	for tb: Array in tabs:
-		var nm: String = tb[0]
-		var w: float = fs.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 26
-		var on: bool = nm == book_tab
-		button(cv, Rect2(x, 58, w, 30), nm, "btab:" + nm, "", on, true)
-		x += w + 6
-		if on:
+		if String(tb[0]) == book_tab:
 			ids = tb[1]
 	if ids.is_empty() and not tabs.is_empty():
 		book_tab = tabs[0][0]
 		ids = tabs[0][1]
+	_fn_text(cv, B.call([89, 63, 118, 19]), "ALBI'S JOURNAL · %d FOOD" % int(sim.food), fsz.call(8) / _fn_k(W), W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	# left page: chapter words, then the tracks
+	var lc: Rect2 = B.call([57, 91, 173, 143])
+	var x: float = lc.position.x
+	var y: float = lc.position.y
+	for tb2: Array in tabs:
+		var nm: String = tb2[0]
+		var tw: float = f700.get_string_size(nm.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, fsz.call(6.5)).x + 0.6 * 6 * k
+		if x + tw > lc.end.x:
+			x = lc.position.x
+			y += 9 * k
+		var tr := Rect2(Vector2(x, y), Vector2(tw, 8 * k))
+		hit.append([tr, "btab:" + nm])
+		if cv != null and nm == book_tab:
+			cv.draw_rect(tr.grow(1), Color(0.55, 0.42, 0.2, 0.25))
+		_fn_text(cv, tr, nm.to_upper(), fsz.call(6.5) / _fn_k(W), W, F_RED if nm == book_tab else F_INK_SOFT, true)
+		x += tw + 2 * k
+	y += 12 * k
+	if cv != null:
+		cv.draw_line(Vector2(lc.position.x, y - 2 * k), Vector2(lc.end.x, y - 2 * k), Color(0.36, 0.29, 0.2, 0.5), 1.0)
+	var rh: float = 10.5 * k
+	var rows: int = maxi(1, int((lc.end.y - y) / rh))
+	book_scroll = clampi(book_scroll, 0, maxi(0, ids.size() - rows))
 	if book_pick == "" or not ids.has(book_pick):
 		book_pick = String(ids[0]) if not ids.is_empty() else ""
-	var lst := Rect2(24, 98, 300, W.y - 120)
-	hit.append([lst, "ui"])
-	box(cv, lst)
-	var rows: int = int((lst.size.y - 12) / 26)
-	book_scroll = clampi(book_scroll, 0, maxi(0, ids.size() - rows))
-	for k in mini(rows, ids.size() - book_scroll):
-		var id: String = ids[k + book_scroll]
-		var r := Rect2(lst.position + Vector2(6, 6 + k * 26), Vector2(lst.size.x - 12, 24))
+	for n in mini(rows, ids.size() - book_scroll):
+		var id: String = ids[n + book_scroll]
+		var r := Rect2(Vector2(lc.position.x, y + n * rh), Vector2(lc.size.x, rh - k))
+		hit.append([r, "bpick:" + id])
 		var st: Dictionary = sim.buy_state(id)
 		if cv != null:
 			if id == book_pick:
-				cv.draw_rect(r, Color(0.42, 0.55, 0.3, 0.45))
+				cv.draw_rect(r, Color(0.55, 0.42, 0.2, 0.22))
 			elif r.has_point(mouse):
-				cv.draw_rect(r, Color(0.42, 0.55, 0.3, 0.2))
-		var col: Color = C_TEXT
+				cv.draw_rect(r, Color(0.55, 0.42, 0.2, 0.1))
+		var col: Color = F_INK
 		match String(st["kind"]):
 			"locked", "pending":
-				col = C_DIM
+				col = Color(0.45, 0.4, 0.33)
 			"unaffordable":
-				col = C_BAD
+				col = F_RED
 			"owned":
-				col = C_GOLD
-		txt(cv, r.position + Vector2(8, 17), String(sim.tile(id).get("label", id)), 15, col, true, HORIZONTAL_ALIGNMENT_LEFT, r.size.x * 0.66)
-		txt(cv, Vector2(r.end.x - 8, r.position.y + 17), "%d/%d" % [sim.rank(id), int(sim.upg[id]["max"])], 13, col, false, HORIZONTAL_ALIGNMENT_RIGHT, -1)
-		hit.append([r, "bpick:" + id])
+				col = Color("6a5a1a")
+		_fn_text(cv, Rect2(r.position + Vector2(2 * k, 0), Vector2(r.size.x * 0.72, r.size.y)), String(sim.tile(id).get("label", id)), fsz.call(7) / _fn_k(W), W, col, true)
+		_fn_text(cv, Rect2(r.position + Vector2(r.size.x * 0.72, 0), Vector2(r.size.x * 0.27, r.size.y)), "%d/%d" % [sim.rank(id), int(sim.upg[id]["max"])], fsz.call(6.5) / _fn_k(W), W, col, false, HORIZONTAL_ALIGNMENT_RIGHT)
 	if ids.size() > rows:
-		txt(cv, Vector2(lst.get_center().x, lst.end.y - 4), "wheel: more (%d-%d of %d)" % [book_scroll + 1, mini(ids.size(), book_scroll + rows), ids.size()], 12, C_DIM, false, HORIZONTAL_ALIGNMENT_CENTER, -1)
+		_fn_text(cv, Rect2(Vector2(lc.position.x, lc.end.y), Vector2(lc.size.x, 8 * k)), "scroll for more (%d-%d of %d)" % [book_scroll + 1, mini(ids.size(), book_scroll + rows), ids.size()], fsz.call(5.5) / _fn_k(W), W, F_INK_SOFT, false, HORIZONTAL_ALIGNMENT_CENTER)
 	if book_pick == "":
 		return
-	var det := Rect2(340, 98, W.x - 364, 300)
-	hit.append([det, "ui"])
-	box(cv, det)
+	# right page: the chosen track
 	var tl: Dictionary = sim.tile(book_pick)
 	var st2: Dictionary = sim.buy_state(book_pick)
-	txt(cv, det.position + Vector2(16, 34), String(tl.get("label", book_pick)), 22, C_TEXT, true)
-	txt(cv, Vector2(det.end.x - 16, det.position.y + 32), "Rank %d / %d" % [sim.rank(book_pick), int(sim.upg[book_pick]["max"])], 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_RIGHT, -1)
-	var y := det.position.y + 64
-	for line: String in _wrap_b(String(tl.get("description", "")), 15, det.size.x - 32):
-		txt(cv, Vector2(det.position.x + 16, y), line, 15, C_DIM)
-		y += 20
-	y += 8
+	_fn_text(cv, B.call([279, 63, 115, 19]), String(tl.get("label", book_pick)).to_upper(), fsz.call(8) / _fn_k(W), W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var rc: Rect2 = B.call([253, 91, 167, 142])
+	var yy: float = rc.position.y
+	_fn_text(cv, Rect2(Vector2(rc.position.x, yy), Vector2(rc.size.x, 9 * k)), "RANK %d / %d" % [sim.rank(book_pick), int(sim.upg[book_pick]["max"])], fsz.call(7) / _fn_k(W), W, F_RED, true)
+	yy += 12 * k
+	for line: String in _wrap_b(String(tl.get("description", "")), fsz.call(6.5), rc.size.x):
+		_fn_text(cv, Rect2(Vector2(rc.position.x, yy), Vector2(rc.size.x, 8 * k)), line, fsz.call(6.5) / _fn_k(W), W, F_INK_SOFT, false)
+		yy += 8.5 * k
+	yy += 4 * k
 	if st2["kind"] != "pending":
 		var mx: int = int(sim.upg[book_pick]["max"])
 		var nxt: String = ("  →  " + sim.effect_text(book_pick, sim.rank(book_pick) + 1)) if sim.rank(book_pick) < mx else ""
-		txt(cv, Vector2(det.position.x + 16, y), sim.effect_text(book_pick) + nxt, 16, C_TEXT, true)
-		y += 26
+		_fn_text(cv, Rect2(Vector2(rc.position.x, yy), Vector2(rc.size.x, 9 * k)), sim.effect_text(book_pick) + nxt, fsz.call(7) / _fn_k(W), W, F_INK, true)
+		yy += 11 * k
 	if String(st2["why"]) != "":
-		txt(cv, Vector2(det.position.x + 16, y), String(st2["why"]), 15, C_BAD if st2["kind"] in ["locked", "unaffordable"] else C_DIM, true)
+		_fn_text(cv, Rect2(Vector2(rc.position.x, yy), Vector2(rc.size.x, 9 * k)), String(st2["why"]), fsz.call(6.5) / _fn_k(W), W, F_RED, true)
 	var ok: bool = st2["kind"] == "ok"
-	var lab := "Buy · %d Morsels" % sim.upgrade_cost(book_pick)
+	var lab := "BUY · %d FOOD" % sim.upgrade_cost(book_pick)
 	match String(st2["kind"]):
 		"owned":
-			lab = "Maxed"
+			lab = "MAXED"
 		"locked":
-			lab = "Locked"
+			lab = "LOCKED"
 		"pending":
-			lab = "Coming soon"
-	button(cv, Rect2(det.position.x + 16, det.end.y - 56, 260, 40), lab, "bbuy" if ok else "ui", "", ok, ok, "up")
+			lab = "COMING SOON"
+	var cr: Rect2 = B.call([255, 193, 163, 32])
+	hit.append([cr, "bbuy" if ok else "ui"])
+	if cv != null:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("86b843") if ok and cr.has_point(mouse) else (Color("a7c86a") if ok else Color(0.75, 0.68, 0.55))
+		sb.border_color = Color("5b4a35")
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(int(3 * k))
+		cv.draw_style_box(sb, cr.grow(-3 * k))
+	_fn_text(cv, cr.grow(-6 * k), lab, fsz.call(9) / _fn_k(W), W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _wrap_b(s0: String, size: int, w: float) -> Array:
@@ -693,6 +731,10 @@ func _do(a: String) -> void:
 			return
 		"albi_journal":
 			mode = "book"
+			return
+		"albi_open":
+			mode = "albi"
+			sel_id = -1
 			return
 		"transform":
 			var r3: String = sim.start_mukbang()
@@ -1172,3 +1214,223 @@ func _ui_evolve(cv: Control, W: Vector2) -> void:
 			line = String(o2["why"])
 		box(cv, Rect2(16, minf(W.y - 46, y + 4), W.x - 32, 36))
 		txt(cv, Vector2(30, minf(W.y - 46, y + 4) + 24), "%s  ·  %s" % [String(o2["label"]), line], 15, C_BAD if String(o2.get("why", "")) != "" else C_TEXT, false, HORIZONTAL_ALIGNMENT_LEFT, W.x - 60)
+
+
+
+# ======================= 77.119 (Will): the Field Notes HUD and notebook style are back =======================
+## The parchment HUD (albi_photo_hud: Selected_HUD_Art_480 + layout.json regions and label slots) replaces the
+## dark panels in combat. Each piece keeps its own corner: Albi top-left, floor banner top-centre, food receipt
+## top-right, the dock along the bottom (paper band across the screen, leather ends at the edges). Ink text on
+## paper. The Upgrades book sits on the Field Notebook plate.
+const HUDP := "res://albi_photo_hud/"
+const F_INK := Color("2f2417")
+const F_INK_SOFT := Color("5b4a35")
+const F_RED := Color("9b3a2a")
+var LY: Dictionary = {}
+var f700: FontVariation
+
+
+func _fn_k(W: Vector2) -> float:
+	return maxf(1.0, minf(W.x / 960.0, W.y / 540.0))
+
+
+func _fn_shift(region: String, W: Vector2) -> Vector2:
+	var k := _fn_k(W)
+	match region:
+		"floor_banner", "bottom_dock":
+			return Vector2((W.x - 960.0 * k) * 0.5, (W.y - 540.0 * k) if region == "bottom_dock" else 0.0)
+		"receipt_and_upkeep":
+			return Vector2(W.x - 960.0 * k, 0.0)
+		"sprout_care":
+			return Vector2(W.x - 960.0 * k, W.y - 540.0 * k)
+	return Vector2.ZERO
+
+
+func _fn_region_of(nr: Array) -> String:
+	var c := Vector2(float(nr[0]) + float(nr[2]) * 0.5, float(nr[1]) + float(nr[3]) * 0.5)
+	for k: String in ["sprout_care", "bottom_dock", "floor_banner", "receipt_and_upkeep", "health_and_vine"]:
+		var r: Array = LY["regions"][k]["native_rect"]
+		if Rect2(r[0], r[1], r[2], r[3]).has_point(c):
+			return k
+	return "health_and_vine"
+
+
+func _fn_place(nr: Array, W: Vector2, region: String = "") -> Rect2:
+	if region == "":
+		region = _fn_region_of(nr)
+	var k := _fn_k(W)
+	return Rect2(Vector2(nr[0], nr[1]) * 2.0 * k + _fn_shift(region, W), Vector2(nr[2], nr[3]) * 2.0 * k)
+
+
+func _fn_slot(n: String, W: Vector2) -> Rect2:
+	return _fn_place(LY["label_slots"][n]["native_rect"], W)
+
+
+func _fn_region(cv: Control, n: String, W: Vector2) -> void:
+	var nr: Array = LY["regions"][n]["native_rect"]
+	var src := Rect2(nr[0], nr[1], nr[2], nr[3])
+	var dst := _fn_place(nr, W, n)
+	hit.append([dst, "ui"])
+	if cv == null:
+		return
+	var k := _fn_k(W)
+	if n == "bottom_dock" and W.x > 960.0 * k:
+		var cap := 8.0
+		var plain := Rect2(src.position + Vector2(230, 0), Vector2(6, src.size.y))
+		cv.draw_texture_rect_region(tex["fn_hud"], Rect2(Vector2(cap * 2 * k, dst.position.y), Vector2(W.x - cap * 4 * k, dst.size.y)), plain)
+		cv.draw_texture_rect_region(tex["fn_hud"], Rect2(Vector2(0, dst.position.y), Vector2(cap * 2 * k, dst.size.y)), Rect2(src.position, Vector2(cap, src.size.y)))
+		cv.draw_texture_rect_region(tex["fn_hud"], Rect2(Vector2(W.x - cap * 2 * k, dst.position.y), Vector2(cap * 2 * k, dst.size.y)), Rect2(Vector2(src.end.x - cap, src.position.y), Vector2(cap, src.size.y)))
+		var trim := 14.0
+		cv.draw_texture_rect_region(tex["fn_hud"], Rect2(dst.position + Vector2(trim * 2 * k, 0), Vector2(dst.size.x - trim * 4 * k, dst.size.y)), Rect2(src.position + Vector2(trim, 0), Vector2(src.size.x - trim * 2, src.size.y)))
+		hit.append([Rect2(0, dst.position.y, W.x, dst.size.y), "ui"])
+		return
+	cv.draw_texture_rect_region(tex["fn_hud"], dst, src)
+
+
+func _fn_fill(cv: Control, n: String, W: Vector2, k: float, col: Color) -> void:
+	if cv == null:
+		return
+	var r := _fn_slot(n, W)
+	cv.draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(k, 0.0, 1.0), r.size.y)), col)
+
+
+func _fn_text(cv: Control, r: Rect2, s0: String, size: int, W: Vector2, col: Color = F_INK, bold: bool = true, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	if cv == null:
+		return
+	var font: Font = f700 if bold else fs
+	var sz: int = int(size * _fn_k(W))
+	while sz > 9 and font.get_string_size(s0, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > r.size.x:
+		sz -= 1
+	var asc := font.get_ascent(sz) - font.get_descent(sz)
+	cv.draw_string(font, Vector2(r.position.x, r.position.y + (r.size.y + asc) * 0.5), s0, align, r.size.x, sz, col)
+
+
+func _fn_t(cv: Control, n: String, s0: String, size: int, W: Vector2, col: Color = F_INK, bold: bool = true, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	_fn_text(cv, _fn_slot(n, W), s0, size, W, col, bold, align)
+
+
+func _fn_setup() -> void:
+	LY = JSON.parse_string(FileAccess.get_file_as_string(HUDP + "layout.json"))
+	tex["fn_hud"] = load(HUDP + "art/Selected_HUD_Art_480.png")
+	tex["fn_book"] = load("res://albi_field_notebook/art/Field_Notebook_Plate_480.png")
+	f700 = FontVariation.new()
+	f700.base_font = fs.base_font
+	f700.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
+
+
+func _fn_combat(cv: Control, W: Vector2) -> void:
+	if LY.is_empty():
+		_fn_setup()
+	var f: Dictionary = sim.fl()
+	var a: Dictionary = sim.albi
+	var ss := sim as RtSimSewer
+	for n: String in ["health_and_vine", "floor_banner", "receipt_and_upkeep", "bottom_dock"]:
+		_fn_region(cv, n, W)
+	# Albi (click: his pinwheel)
+	var mh: float = maxf(1.0, float(a["max_hp"]))
+	_fn_t(cv, "albi_health", "ALBI  %d/%d" % [ceili(float(a["hp"])), int(mh)], 14, W)
+	_fn_fill(cv, "health_fill", W, float(a["hp"]) / mh, Color("86b843") if float(a["hp"]) / mh >= 0.5 else Color("c4543a"))
+	var dig_cap: float = maxf(0.01, float(sim.cfg["feed"]["digest_time"]) * 0.15)
+	var status := "HUNGRY"
+	if not sim.meal.is_empty():
+		status = "EATING"
+	elif sim.digest_left > 0.0:
+		status = "DIGEST"
+	_fn_t(cv, "digestion", status, 11, W)
+	_fn_fill(cv, "digestion_fill", W, 1.0 - sim.digest_left / dig_cap if sim.digest_left > 0.0 else (1.0 if sim.meal.is_empty() else 0.5), Color("8fbf55"))
+	var ants_n: int = sim.ants.size() + (asim().medics.size() if asim() != null else 0)
+	_fn_t(cv, "vine_status", "%d PLANTS · %d ANTS" % [f["plants"].size(), ants_n], 11, W)
+	hit.append([_fn_place(LY["regions"]["health_and_vine"]["native_rect"], W, "health_and_vine"), "albi_open"])
+	# floor banner, pause, speed
+	_fn_t(cv, "floor_title", "B1 / UPPER SEWER", 15, W)
+	_fn_t(cv, "floor_objective", _objective().to_upper(), 10, W, F_INK_SOFT)
+	var spd := _fn_slot("speed", W)
+	var pz := Rect2(spd.position - Vector2(spd.size.x + 7 * _fn_k(W), 0), spd.size)
+	hit.append([pz, "pause"])
+	hit.append([spd, "speed"])
+	if paused and cv != null:
+		cv.draw_rect(pz.grow(-2), Color("e9d3a7"))
+		_fn_text(cv, pz, "▶", 12, W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_fn_t(cv, "speed", "x%d" % SPEEDS[speed_i], 12, W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	# food receipt + the war
+	_fn_t(cv, "morsels", "FOOD  %d" % floori(sim.food), 16, W)
+	var rat_n := 0
+	var roach_n := 0
+	for e: Dictionary in f["enemies"]:
+		if String(e.get("faction", "")) == "rat" or String(e["kind"]).contains("rat"):
+			rat_n += 1
+		else:
+			roach_n += 1
+	_fn_t(cv, "sun", "SUN %d" % int(sim.sun), 10, W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_fn_t(cv, "dungeon", "RAT %d" % rat_n, 10, W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_fn_t(cv, "plants", "ROACH %d" % roach_n, 10, W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var alert := "WAR · %d MOBS" % f["enemies"].size()
+	if float(a["hp"]) < mh * 0.5:
+		alert = "ALBI HURT!"
+	elif sim.mukbang_on():
+		alert = "SPLIT MAW"
+	elif ss.albi_in_sun():
+		alert = "IN SUNLIGHT"
+	_fn_t(cv, "upkeep", alert, 11, W, F_RED)
+	# dock: mana + heal, selected, plant, evolve, upgrades
+	var mm: float = float(sim.cfg["mage"]["mana_max"])
+	_fn_t(cv, "mana", "MANA  %d/%d" % [floori(sim.mage_mana), int(mm)], 12, W)
+	_fn_fill(cv, "mana_fill", W, sim.mage_mana / mm, Color("8b63c6"))
+	_fn_t(cv, "nature_heal_key", "H", 10, W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_fn_t(cv, "nature_heal", "HEAL", 11, W, F_INK if sim.why_not_heal() == "" else F_INK_SOFT)
+	hit.append([_fn_slot("nature_heal", W).merge(_fn_slot("nature_heal_key", W)).grow(4), "heal"])
+	var sl := _fn_slot("selected_sprout", W)
+	if cv != null:
+		_sprout_icon(cv, Rect2(sl.position, Vector2(sl.size.y, sl.size.y)).grow(4))
+	_fn_text(cv, Rect2(sl.position + Vector2(sl.size.y + 6, 0), Vector2(sl.size.x - sl.size.y - 6, sl.size.y)), "SPROUT", 12, W)
+	_fn_t(cv, "plant_key", "1", 10, W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_fn_t(cv, "plant", "PLANT %d" % sim.price("sprout"), 12, W, F_INK if sim.food >= sim.price("sprout") else F_RED)
+	var pr := _fn_slot("plant", W).merge(_fn_slot("plant_key", W)).merge(sl).grow(4)
+	hit.append([pr, "plant"])
+	if placing != "" and cv != null:
+		cv.draw_rect(pr.grow(2), Color("86591a"), false, 2.0)
+	_fn_t(cv, "evolve", "F  FEEDING", 12, W)
+	hit.append([_fn_slot("evolve", W).grow(4), "feeding"])
+	_fn_t(cv, "upgrades_key", "U", 10, W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_fn_t(cv, "upgrades", "UPGRADES", 12, W)
+	hit.append([_fn_slot("upgrades", W).merge(_fn_slot("upgrades_key", W)).grow(4), "book"])
+	if picker:
+		_picker(cv, W)
+	if placing != "":
+		_fn_hint(cv, W, "Click a spot on Albi's creep to plant  ·  right-click cancels")
+
+
+func _fn_hint(cv: Control, W: Vector2, s0: String) -> void:
+	if cv == null:
+		return
+	var dock := _fn_place(LY["regions"]["bottom_dock"]["native_rect"], W, "bottom_dock")
+	var tw: float = fs.get_string_size(s0, HORIZONTAL_ALIGNMENT_LEFT, -1, int(14 * _fn_k(W))).x + 28
+	var r := Rect2(Vector2((W.x - tw) / 2.0, dock.position.y - 40 * _fn_k(W)), Vector2(tw, 28 * _fn_k(W)))
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("ead4a8")
+	sb.border_color = Color("8a6a3f")
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(4)
+	cv.draw_style_box(sb, r)
+	_fn_text(cv, r.grow_individual(-12, 0, -12, 0), s0, 13, W, F_INK, true, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _notebook_plate(cv: Control, W: Vector2) -> void:
+	if LY.is_empty():
+		_fn_setup()
+	var k: float = minf(W.x / 480.0, W.y / 270.0)
+	var sz := Vector2(480, 270) * k
+	cv.draw_texture_rect(tex["fn_book"], Rect2((W - sz) * 0.5, sz), false)
+
+
+
+## 77.119 the big map's own objective line (the arena's root-link / backup-mouth lines don't apply here).
+func _objective() -> String:
+	var f: Dictionary = sim.fl()
+	if not sim.meal.is_empty():
+		return "Albi is eating"
+	if (sim as RtSimSewer).albi_in_sun():
+		return "Albi soaks up sun · defend him"
+	if f["plants"].is_empty():
+		return "Plant a Sprout on Albi's creep"
+	return "Hold off the Rat King and Roach Queen"

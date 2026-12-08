@@ -273,6 +273,9 @@ func step(dt: float) -> void:
 	_big_form_tick(dt)
 	_sun_tick(fl(), dt)
 	_lightbugs_hunt(fl())
+	if lairs_on:
+		_vents_tick(fl(), dt)
+	_separate(fl())
 	_pierce_tick(fl(), dt)
 	var cap: float = float(cfg["feed"]["digest_time"]) * DIGEST_SCALE
 	if digest_left > cap:
@@ -726,7 +729,7 @@ func _pierce_tick(f: Dictionary, dt: float) -> void:
 	var free: int = vine_capacity() - vines_busy()
 	if free <= 0:
 		return
-	var reach: float = float(SW["vine_pierce"]["reach_native"])
+	var reach: float = vine_range()   # 77.119 (Will): the same reach as his feeding roots
 	var taken: Array = []
 	for k in free:
 		var best: Dictionary = {}
@@ -892,3 +895,91 @@ func _choose_target_lb(f: Dictionary, e: Dictionary) -> Dictionary:
 		if not h.is_empty():
 			return h
 	return {}
+
+
+
+# ======================= 77.119 (Will): Rat King + Roach Queen waves on the big map =======================
+func _nearest_floor(n: Vector2) -> Vector2:
+	if not walk_n.is_valid() or bool(walk_n.call(n)):
+		return n
+	for r in range(8, 240, 8):
+		for k in 16:
+			var q: Vector2 = n + Vector2(cos(k * TAU / 16.0), sin(k * TAU / 16.0) * 0.766) * r
+			if bool(walk_n.call(q)):
+				return q
+	return n
+
+
+func place_lairs() -> void:
+	var L: Dictionary = SW["lairs"]
+	for lr: Dictionary in lairs:
+		var row: Dictionary = L.get(String(lr["id"]), {})
+		if row.is_empty():
+			continue
+		var at: Vector2 = _nearest_floor(Vector2(240, 166) + Vector2(row["offset"][0], row["offset"][1]))
+		lr["pos"] = native_to_ground(at)
+		lr["every"] = float(row["every"])
+		lr["max_alive"] = int(row["max_alive"])
+	for k: String in ["raid_every", "raid_chance", "raid_size"]:
+		BD["lairs"][k] = L[k]
+	raid_left = float(L["first_raid"])
+	lairs_on = true
+
+
+
+# ======================= 77.119 (Will): vents (more mobs, many directions) + no stacking =======================
+var vent_left := -1.0
+var vent_every := 0.0
+var vent_rng := RandomNumberGenerator.new()
+var vent_log: Array = []
+
+
+func _vents_tick(f: Dictionary, dt: float) -> void:
+	var V: Dictionary = SW["vents"]
+	if vent_left < 0.0:
+		vent_left = float(V["first"])
+		vent_every = float(V["every"])
+		vent_rng.seed = 991
+	vent_left -= dt
+	if vent_left > 0.0:
+		return
+	vent_left = vent_every
+	vent_every = maxf(float(V["every_min"]), vent_every * float(V["shrink"]))
+	if f["enemies"].size() >= int(V["cap_alive"]):
+		return
+	var offs: Array = V["offsets"]
+	var o: Array = offs[vent_rng.randi() % offs.size()]
+	var at: Vector2 = _nearest_floor(Vector2(240, 166) + Vector2(o[0], o[1]))
+	var g: Array = V["group"]
+	var n: int = vent_rng.randi_range(int(g[0]), int(g[1]))
+	var kinds: Array = V["kinds"]
+	for k in n:
+		var e: Dictionary = spawn_at(kinds[vent_rng.randi() % kinds.size()], native_to_ground(at + Vector2(k * 9 - n * 4, (k % 2) * 7)))
+		e["aware"] = true
+		e["wander"] = false
+		e["noticed"] = "vent"
+	vent_log.append({"t": t, "at": at, "n": n})
+	events.append({"fx": "vent", "pos": native_to_ground(at), "n": n})
+
+
+func _separate(f: Dictionary) -> void:
+	var S: Dictionary = SW["separation"]
+	var en: Array = f["enemies"]
+	var keep: float = 1.0 - float(S["overlap_allowed"])
+	for i in en.size():
+		var a: Dictionary = en[i]
+		for j in range(i + 1, en.size()):
+			var b: Dictionary = en[j]
+			var d: Vector2 = (b["pos"] as Vector2) - (a["pos"] as Vector2)
+			var want: float = (float(a["radius"]) + float(b["radius"])) * keep
+			var L: float = d.length()
+			if L >= want or want <= 0.0:
+				continue
+			var dir: Vector2 = d / L if L > 0.01 else Vector2(1, 0).rotated(float(i * 7 + j))
+			var push: Vector2 = dir * (want - L) * 0.5 * float(S["push"])
+			var pa: Vector2 = (a["pos"] as Vector2) - push
+			var pb: Vector2 = (b["pos"] as Vector2) + push
+			if not walk_n.is_valid() or bool(walk_n.call(native_of(pa))):
+				a["pos"] = pa
+			if not walk_n.is_valid() or bool(walk_n.call(native_of(pb))):
+				b["pos"] = pb

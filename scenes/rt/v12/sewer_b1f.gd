@@ -312,6 +312,11 @@ func N(sp: Vector2) -> Vector2:
 	return (sp - view.position) / view.scale.x + cam
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and bot != null:
+		bot.report()
+
+
 func _process(d: float) -> void:
 	if OS.get_environment("SEWER_DEBUG") == "1" and Engine.get_process_frames() % 60 == 0:
 		for e: Dictionary in sim.fl()["enemies"]:
@@ -894,7 +899,14 @@ func _spr(n: String) -> Texture2D:
 	return spr_tex[n]
 
 
+var bot: RefCounted = null
+
+
 func _tick() -> void:
+	if OS.get_environment("SEWER_BOT") == "1":
+		if bot == null:
+			bot = load("res://scenes/rt/v12/sewer_bot.gd").new(self)
+		bot.tick()
 	super._tick()
 	for e: Dictionary in sim.events:
 		if String(e["fx"]) == "plant_bite":

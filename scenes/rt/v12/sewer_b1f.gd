@@ -34,9 +34,14 @@ func _ready() -> void:
 		if ch2 is CanvasLayer and ch2 != fog_layer:
 			(ch2 as CanvasLayer).follow_viewport_enabled = true
 	cam = ALBI_N - Vector2(NW, NH) * 0.5
+	_setup_map()
 	_setup_map_fog()
 	if OS.get_environment("SEWER_DEMO") == "1":
 		_demo()
+	if OS.get_environment("SEWER_DEMO") == "move":
+		sim.food = 99.0
+		mode = "albi"
+		albi_placing = true
 
 
 ## SEWER_DEMO=1: a few grown plants around Albi for captures (a Shield tank, a Needle, a Root Node, a Mender, a Sprout).
@@ -88,6 +93,7 @@ func _restart() -> void:
 	if vp != null:
 		_attach_roots()
 	if bd != null:
+		_setup_map()
 		_setup_map_fog()
 	mode = "combat"
 	sel_id = -1
@@ -153,6 +159,33 @@ func _update_fog() -> void:
 	fog_img = img
 
 
+## 77.110 the root network routes over the whole sewer floor; sunlit grate pools are where Albi may move.
+func _setup_map() -> void:
+	var ss := sim as RtSimSewer
+	var gs: int = int(ss.RD["grid_px"])
+	var suns: Array = []
+	for sk: Dictionary in bd.M.get("skylights", []):
+		suns.append(Vector2(sk["pos"][0], sk["pos"][1]) - off)
+	ss.configure_map(-off, bd.world_size(), func(cell: Vector2i) -> bool:
+		var c := Vector2((cell.x + 0.5) * gs, (cell.y + 0.5) * gs) + off
+		return not bd.walkable_at(c), suns)
+
+
+## Move Albi (his graft): the map, camera and fog shift under him; he stays at native 240,166.
+func move_albi(to_n: Vector2) -> String:
+	var ss := sim as RtSimSewer
+	var why := ss.why_not_move_albi(to_n)
+	if why != "":
+		return why
+	var d := ss.move_albi(to_n)
+	off += d
+	bd.position = -off
+	cam -= d
+	if fog_spr:
+		fog_spr.position = ss.fog_origin
+	return ""
+
+
 func walk_ok() -> bool:
 	return bd != null
 
@@ -198,12 +231,65 @@ func _unhandled_input(e: InputEvent) -> void:
 		var mb := e as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_MIDDLE:
 			drag_pan = mb.pressed
+			if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+				albi_placing = false
 			if mb.button_index == MOUSE_BUTTON_MIDDLE:
 				return
 	if e is InputEventMouseMotion and drag_pan:
 		cam -= (e as InputEventMouseMotion).relative / view.scale.x
 		return
+	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_M:
+		mode = "albi"
+		albi_placing = not albi_placing
+		return
 	if e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_HOME:
 		cam = ALBI_N - Vector2(NW, NH) * 0.5
 		return
 	super._unhandled_input(e)
+
+
+# ======================= 77.110 Albi's graft (Albi view: "Move Albi") =======================
+var albi_placing := false
+
+
+func _ui_albi(cv: Control, W: Vector2) -> void:
+	super._ui_albi(cv, W)
+	var ss := sim as RtSimSewer
+	var r := Rect2(Vector2(W.x - 262, 22), Vector2(250, 40))
+	button(cv, r, "Move Albi · %d" % sim.graft_price(), "albi_move", "M", albi_placing, true, "evolve")
+	if cv != null and albi_placing:
+		# where he may go: every sunlit grate pool on screen, plus his first spot
+		for c: Vector2 in ss.sun_spots + [ss.home_n]:
+			var p := S(c)
+			if p.x < -80 or p.y < -80 or p.x > W.x + 80 or p.y > W.y + 80:
+				continue
+			_ring_n(cv, p, ss.sun_radius.x if c != ss.home_n else 12.0, C_LEAF if c != ss.home_n else C_GOLD)
+		txt(cv, Vector2(W.x / 2.0, W.y - 104), "Move Albi: click a sunlit grate pool or his first spot  ·  right-click cancels", 15, C_GOLD, true, HORIZONTAL_ALIGNMENT_CENTER, -1)
+
+
+func _do(a: String) -> void:
+	if a == "albi_move":
+		albi_placing = not albi_placing
+		return
+	super._do(a)
+
+
+func click(at: Vector2) -> String:
+	if albi_placing and mode == "albi":
+		var hit_act: String = ""
+		_draw_hits_only()
+		for i in range(hit.size() - 1, -1, -1):
+			if (hit[i][0] as Rect2).has_point(at):
+				hit_act = hit[i][1]
+		if hit_act != "" and hit_act != "ui":
+			_do(hit_act)
+			return hit_act
+		var why := move_albi(N(at))
+		if why != "":
+			_note(why)
+			return "albi_move:refused"
+		albi_placing = false
+		mode = "combat"
+		_note("Albi grafts himself to the new spot; his three rootvines come with him")
+		return "albi_move:ok"
+	return super.click(at)

@@ -159,3 +159,127 @@ func fog_at(n: Vector2) -> int:
 	var x: int = clampi(int(q.x / fog_px), 0, fog_size.x - 1)
 	var y: int = clampi(int(q.y / fog_px), 0, fog_size.y - 1)
 	return fog[y * fog_size.x + x]
+
+
+# ======================= 77.110 big-map root network + Albi's own graft =======================
+var map_origin := Vector2.ZERO   # native of the map's top-left
+var map_size := Vector2.ZERO
+var home_n := Vector2(240, 166)  # Albi's original spot, in the current native frame
+var sun_spots: Array = []        # native centres of the daylight grate pools (current frame)
+var sun_radius := Vector2(38, 30)
+var albi_moves: int = 0
+
+
+## Called by the host once the sewer map is known: the root network routes over the whole map's floor.
+func configure_map(origin_n: Vector2, size_n: Vector2, solid_cell: Callable, suns: Array) -> void:
+	map_origin = origin_n
+	map_size = size_n
+	sun_spots = suns
+	var gs: int = int(RD["grid_px"])
+	var reg := Rect2i(Vector2i(int(floor(origin_n.x / gs)), int(floor(origin_n.y / gs))), Vector2i(int(ceil(size_n.x / gs)), int(ceil(size_n.y / gs))))
+	rn.configure(reg, Vector2i(gs, gs), [] as Array[Vector2i], floor_seed, true)
+	rn.solid_fn = solid_cell
+	roads.clear()
+	moss.clear()
+
+
+func in_sun(n: Vector2) -> bool:
+	for c: Vector2 in sun_spots:
+		var d := n - c
+		if pow(d.x / sun_radius.x, 2.0) + pow(d.y / sun_radius.y, 2.0) <= 1.0:
+			return true
+	return false
+
+
+## Albi grafts himself only into sunlight (a daylight grate pool) or back to his original spot. "" = ok.
+func why_not_move_albi(to_n: Vector2) -> String:
+	if phase != "play":
+		return "Albi is gone."
+	var home := to_n.distance_to(home_n) < 14.0
+	if not home and not in_sun(to_n):
+		return "Albi can only move into sunlight or back to his first spot."
+	if walk_n.is_valid() and not bool(walk_n.call(to_n)):
+		return "That's wall or water."
+	if not home and to_n.distance_to(Vector2(240, 166)) < 8.0:
+		return "Albi is already there."
+	var cost: int = graft_price()
+	if food < cost:
+		return "Needs %d Morsels." % cost
+	return ""
+
+
+## Move Albi: the sim's frame follows him (he stays at native 240,166), so every position shifts by -d.
+func move_albi(to_n: Vector2) -> Vector2:
+	var why := why_not_move_albi(to_n)
+	if why != "":
+		say(why)
+		return Vector2.ZERO
+	var gs: float = float(RD["grid_px"])
+	var d: Vector2 = ((to_n - Vector2(240, 166)) / gs).round() * gs
+	if d == Vector2.ZERO:
+		return Vector2.ZERO
+	_command(fl())
+	_spend(graft_price())
+	var g := Vector2(d.x * 4.0, d.y * 4.0 / 0.766)   # native -> ground delta
+	for f: Dictionary in floors:
+		for c: Dictionary in f["plants"]:
+			c["pos"] = (c["pos"] as Vector2) - g
+			var gr: Dictionary = c.get("graft", {})
+			if gr.has("to"):
+				gr["to"] = (gr["to"] as Vector2) - g
+		for e: Dictionary in f["enemies"]:
+			e["pos"] = (e["pos"] as Vector2) - g
+			for k in ["path_to", "wto"]:
+				if e.has(k) and e[k] is Vector2:
+					e[k] = (e[k] as Vector2) - g
+		for b: Dictionary in f["bodies"]:
+			b["pos"] = (b["pos"] as Vector2) - g
+		for sh: Dictionary in f["shots"]:
+			for k2 in ["from", "to"]:
+				if sh.get(k2) is Vector2:
+					sh[k2] = (sh[k2] as Vector2) - g
+	for a: Dictionary in ants:
+		a["pos"] = (a["pos"] as Vector2) - g
+	for lr: Dictionary in lairs:
+		lr["pos"] = (lr["pos"] as Vector2) - g
+	rn.shift_frame(d)
+	map_origin -= d
+	fog_origin -= d
+	home_n -= d
+	for i in sun_spots.size():
+		sun_spots[i] = (sun_spots[i] as Vector2) - d
+	albi_moves += 1
+	events.append({"fx": "albi_moved", "d": d})
+	say("Albi grafts himself to a new spot.")
+	return d
+
+
+# ======================= 77.111 (Will): ants feed the rootvines; Albi digests fast =======================
+## Albi's rootvines do the early feeding. Later, ants only bring prey INTO rootvine range: a porter carrying a body
+## sets it down as soon as a vine can reach it, and the vine drags it to Albi. Digesting no longer blocks the next
+## meal for long: the wait after a swallow is DIGEST_SCALE x the digestion track's value (Quick Chew still only
+## shortens chewing).
+const DIGEST_SCALE := 0.15
+
+
+func step(dt: float) -> void:
+	super.step(dt)
+	if phase != "play":
+		return
+	var cap: float = float(cfg["feed"]["digest_time"]) * DIGEST_SCALE
+	if digest_left > cap:
+		digest_left = cap
+	var f: Dictionary = fl()
+	for a: Dictionary in ants:
+		if String(a.get("state", "")) != "carry" or int(a.get("body", -1)) < 0:
+			continue
+		var b: Dictionary = _body_by_id(f, int(a["body"]))
+		if b.is_empty() or not _vine_reaches(f, b):
+			continue
+		b["claimed"] = false
+		a["body"] = -1
+		a["sock"] = ""
+		a["gripped"] = false
+		_ant_state(a, "home")
+		ant_log.append({"t": t, "what": "handoff_to_vine", "ant": a["id"], "body": int(b["id"]), "native": native_of(b["pos"])})
+		events.append({"fx": "ant_drop", "pos": b["pos"], "floor": f["id"], "id": int(b["id"])})

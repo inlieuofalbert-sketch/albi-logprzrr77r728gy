@@ -34,6 +34,30 @@ func _ready() -> void:
 		if ch2 is CanvasLayer and ch2 != fog_layer:
 			(ch2 as CanvasLayer).follow_viewport_enabled = true
 	cam = ALBI_N - Vector2(NW, NH) * 0.5
+	_setup_map_fog()
+	if OS.get_environment("SEWER_DEMO") == "1":
+		_demo()
+
+
+## SEWER_DEMO=1: a few grown plants around Albi for captures (a Shield tank, a Needle, a Root Node, a Mender, a Sprout).
+func _demo() -> void:
+	sim.food = 200.0
+	sim.sun = 60.0
+	sim.mana = 60.0
+	var picks := [[Vector2(205, 186), "shield"], [Vector2(278, 186), "needle"], [Vector2(240, 205), "root_node"], [Vector2(200, 150), "mender"], [Vector2(282, 150), ""]]
+	for pk: Array in picks:
+		var why: String = sim.plant("sprout", sim.native_to_ground(pk[0]))
+		if why != "":
+			print("demo plant: ", why)
+			continue
+		var c: Dictionary = sim.fl()["plants"][-1]
+		c["grow"] = 1.0
+		if String(pk[1]) != "":
+			for o: Dictionary in sim.evolve_options(c):
+				if String(o["id"]) == String(pk[1]):
+					var r: String = sim.evolve_option(int(c["id"]), o)
+					if r != "":
+						print("demo evolve %s: %s" % [pk[1], r])
 
 
 func _restart() -> void:
@@ -58,11 +82,73 @@ func _restart() -> void:
 	sim.food = 60.0
 	waves_done = {}
 	bsim().lairs_on = false        # stage 2 moves the lairs to the map ends
-	rsim().fog_on = false          # stage 3 sizes the fog to the map
+	rsim().fog_on = false          # switched on by _setup_map_fog once the map is known
 	if vp != null:
 		_attach_roots()
+	if bd != null:
+		_setup_map_fog()
 	mode = "combat"
 	sel_id = -1
+
+
+## 77.108 fog of war over the whole sewer map: the sim's 3-state grid (RtSimSewer) drawn as one texture whose
+## pixels are the fog cells, coloured by a tiny shader (opaque unexplored, dim explored, clear visible).
+var fog_spr: Sprite2D
+var fog_img: Image
+var fog_itex: ImageTexture
+const FOG_SHADER := """
+shader_type canvas_item;
+void fragment() {
+	float s = texture(TEXTURE, UV).r;
+	vec3 shade = vec3(0.047, 0.098, 0.102);
+	float a = s < 0.25 ? 0.97 : (s < 0.75 ? 0.62 : 0.0);
+	COLOR = vec4(shade, a);
+}
+"""
+
+
+func _setup_map_fog() -> void:
+	if bd == null or OS.get_environment("SEWER_FOG") == "0":
+		return
+	var ss := sim as RtSimSewer
+	ss.set_fog_map(-off, bd.world_size(), 8)
+	ss.fog_on = true
+	if fog_layer:
+		fog_layer.visible = false
+	if fog_spr == null:
+		fog_spr = Sprite2D.new()
+		fog_spr.centered = false
+		fog_spr.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		var m := ShaderMaterial.new()
+		var sh := Shader.new()
+		sh.code = FOG_SHADER
+		m.shader = sh
+		fog_spr.material = m
+		fog_spr.light_mask = 0
+		vp.add_child(fog_spr)
+	fog_spr.position = ss.fog_origin
+	fog_spr.scale = Vector2(ss.fog_px, ss.fog_px)
+	fog_img = null
+
+
+func _update_fog() -> void:
+	var ss := sim as RtSimSewer
+	if ss == null or fog_spr == null or not ss.fog_on:
+		return
+	vp.move_child(fog_spr, vp.get_child_count() - 1)
+	if not ss.fog_dirty:
+		return
+	ss.fog_dirty = false
+	var data := ss.fog.duplicate()
+	for i in data.size():
+		data[i] = data[i] * 127
+	var img := Image.create_from_data(ss.fog_size.x, ss.fog_size.y, false, Image.FORMAT_L8, data)
+	if fog_itex == null or fog_img == null or fog_img.get_size() != img.get_size():
+		fog_itex = ImageTexture.create_from_image(img)
+		fog_spr.texture = fog_itex
+	else:
+		fog_itex.update(img)
+	fog_img = img
 
 
 func walk_ok() -> bool:

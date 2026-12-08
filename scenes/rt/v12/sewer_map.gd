@@ -60,6 +60,9 @@ var banner: Label
 var banner_t := 0.0
 var hurt_flash := 0.0
 var critters: Array = []        # fauna: {node, kind, origin, t, speed, anchor}
+var meals: Array = []           # {holder, food, claimed}
+var nurseries: Array = []       # {pos, ants, t}
+var ants: Array = []            # {holder, sprite, state, path, meal, ft, dir, look}
 var glows: Array = []           # {emit, halo, light, phase}: Will's 6 s cosine pulse (Goddot2_Sewer_Glow)
 var pieces_meta: Dictionary = {}
 const GLOW_PERIOD := 6.0
@@ -96,6 +99,24 @@ func _ready() -> void:
 	_mobs()
 	heart = Vector2(M["start"][0], M["start"][1])
 	_albi(heart)
+	for i in int(P["ants"]["start_nurseries"]):
+		_nursery(heart + Vector2(-70, -8))
+	if OS.get_environment("MAP_ANTTEST") == "1":   # a body on the heart's creep for the ants to fetch
+		var anim0: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/anim_v7.json"))
+		var d0: Dictionary = anim0["vermin"]["rat"]
+		var mh := Node2D.new()
+		mh.position = heart + Vector2(60, 40)
+		ys.add_child(mh)
+		var ms := Sprite2D.new()
+		ms.texture = load(String(d0["actions"]["walk"]["atlas"]))
+		ms.centered = false
+		ms.region_enabled = true
+		ms.region_rect = Rect2(0, 0, 64, 64)
+		ms.offset = -Vector2(32, 39)
+		ms.rotation = PI * 0.5
+		ms.modulate = Color(0.62, 0.55, 0.52)
+		mh.add_child(ms)
+		meals.append({"holder": mh, "food": 5, "claimed": false})
 	if OS.get_environment("MAP_CONCEPTS") == "1":
 		_concept_row()
 	else:
@@ -257,12 +278,16 @@ func _walls_and_banks() -> void:
 				elif not open(c + 1, r):
 					piece = "cut_end_right"
 				var rx := 0 if piece == "cut_end_left" else (32 if piece == "cut_end_right" else (c % 2) * 32)
-				_raised(K3 + piece + ".png", Vector2(x, y + CD), y + CD + 16, Rect2(rx, 0, 32, 16))
+				var jy := float([0, 1, 0, -1, 1, 0, 2, 0, -1, 0][posmod(c * 13 + r, 10)])
+				_raised(K3 + piece + ".png", Vector2(x, y + CD + jy), y + CD + 16, Rect2(rx, 0, 32, 16))
 			# side caps
+			# side caps: each brick course sits 0-2 px off true, so the strip's edges form a crooked line
 			if not open(c - 1, r):
-				_raised(K3 + "swall_mid.png", Vector2(x - 16, y), y + CD, Rect2(0, (r % 2) * 26, 16, 27))
+				var jx := float([0, 1, -1, 2, 0, -1, 1, 0, -2, 1][posmod(r * 7 + c * 3, 10)])
+				_raised(K3 + "swall_mid.png", Vector2(x - 16 + jx, y), y + CD, Rect2(0, (r % 2) * 26, 16, 27))
 			if not open(c + 1, r):
-				_raised(K3 + "swall_mid.png", Vector2(x + CW, y), y + CD, Rect2(0, (r % 2) * 26, 16, 27))
+				var jx2 := float([1, 0, -1, 0, 2, -1, 0, 1, -2, 0][posmod(r * 5 + c * 11, 10)])
+				_raised(K3 + "swall_mid.png", Vector2(x + CW + jx2, y), y + CD, Rect2(0, (r % 2) * 26, 16, 27))
 			# canal banks (floor level, crisp)
 			if waterc(c, r):
 				if not waterc(c, r - 1):
@@ -795,6 +820,142 @@ func set_time(night: bool) -> void:
 		ambient_node.color = Color(a[0], a[1], a[2])
 
 
+# ------------------------------------------------------------------ 77.80 ants
+## Ant Nursery (concept stand-in sprite until its animation set exists): breeds ant workers. Ants travel ONLY on
+## creep: they find a meal reachable over creep, drag it back to the heart room, and the food counts on delivery.
+func _nursery(p: Vector2) -> void:
+	var path := "res://art/plant_concepts_v1/ant_nursery_gameplay_test.png"
+	var tx: Texture2D = load(path)
+	_raised(path, p - Vector2(tx.get_width() / 2.0, tx.get_height() - 3), p.y)
+	eng.add_contact(p, tx.get_width() * 0.9, 0.7)
+	nurseries.append({"pos": p, "ants": 0, "t": 0.0})
+
+
+func _spawn_ant(n: Dictionary) -> void:
+	var h := Node2D.new()
+	h.position = (n["pos"] as Vector2) + Vector2(randf_range(-6, 6), 4)
+	ys.add_child(h)
+	var s := Sprite2D.new()
+	s.texture = load("res://art/ant_worker_v1/Albi_Ant_Walk_8D.png")
+	s.centered = false
+	s.region_enabled = true
+	s.region_rect = Rect2(0, 0, 16, 16)
+	s.offset = -Vector2(8, 10)
+	s.light_mask = LightEngine.RAISED_MASK
+	h.add_child(s)
+	var sh := Sprite2D.new()
+	sh.texture = eng.falloff("tight")
+	sh.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sh.modulate = Color(0, 0, 0, 0.6)
+	sh.scale = Vector2(10, 4) / 256.0 * 1.6
+	sh.z_index = -1
+	h.add_child(sh)
+	ants.append({"holder": h, "sprite": s, "state": "idle", "path": [], "meal": {}, "ft": randf(), "think": 0.0, "home": n})
+	n["ants"] = int(n["ants"]) + 1
+
+
+func _cell_of(p: Vector2) -> Vector2i:
+	return Vector2i(int(floor(p.x / CW)), int(floor(p.y / CD)))
+
+
+func _creep_cell(c: Vector2i) -> bool:
+	var k := cls(c.x, c.y)
+	return (k == "f" or k == "g" or k == "b") and _on_creep(Vector2((c.x + 0.5) * CW, (c.y + 0.5) * CD))
+
+
+## BFS over creep cells from `from` to the nearest cell in `goals` (Dictionary of Vector2i). Returns the cell path.
+func _creep_path(from: Vector2i, goals: Dictionary, limit: int = 4000) -> Array:
+	var prev := {from: from}
+	var q: Array = [from]
+	var n := 0
+	while not q.is_empty() and n < limit:
+		var c: Vector2i = q.pop_front()
+		n += 1
+		if goals.has(c):
+			var out: Array = []
+			while c != from:
+				out.push_front(c)
+				c = prev[c]
+			return out
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var nb := c + d
+			if not prev.has(nb) and (_creep_cell(nb) or goals.has(nb)):
+				prev[nb] = c
+				q.append(nb)
+	return []
+
+
+func _tick_ants(dt: float) -> void:
+	var A: Dictionary = P["ants"]
+	for n: Dictionary in nurseries:
+		n["t"] += dt
+		if int(n["ants"]) < int(A["ants_per_nursery"]) and n["t"] >= float(A["spawn_every"]):
+			n["t"] = 0.0
+			_spawn_ant(n)
+	for a: Dictionary in ants:
+		var h: Node2D = a["holder"]
+		a["think"] -= dt
+		if a["state"] == "idle" and a["think"] <= 0.0:
+			a["think"] = 0.6
+			var goals := {}
+			for m: Dictionary in meals:
+				if not m["claimed"]:
+					goals[_cell_of((m["holder"] as Node2D).position)] = m
+			if not goals.is_empty():
+				var path := _creep_path(_cell_of(h.position), goals)
+				if not path.is_empty():
+					var meal: Dictionary = goals[path[-1]]
+					meal["claimed"] = true
+					a["meal"] = meal
+					a["path"] = path
+					a["state"] = "to_meal"
+		var spd := float(A["speed"])
+		if a["state"] == "drag":
+			spd = float(A["drag_speed"])
+		var v := Vector2.ZERO
+		if a["state"] == "to_meal" or a["state"] == "drag":
+			var path2: Array = a["path"]
+			var tgt: Vector2
+			if path2.is_empty():
+				tgt = (a["meal"]["holder"] as Node2D).position if a["state"] == "to_meal" else heart
+			else:
+				var c: Vector2i = path2[0]
+				tgt = Vector2((c.x + 0.5) * CW, (c.y + 0.6) * CD)
+				if h.position.distance_to(tgt) < 4.0:
+					path2.pop_front()
+			v = (tgt - h.position)
+			if v.length() > 1.0:
+				h.position += v.normalized() * spd * dt
+			if a["state"] == "to_meal" and path2.is_empty() and h.position.distance_to((a["meal"]["holder"] as Node2D).position) < 6.0:
+				a["state"] = "drag"
+				var goal := {_cell_of(heart): true}
+				a["path"] = _creep_path(_cell_of(h.position), goal)
+			if a["state"] == "drag":
+				var mh: Node2D = a["meal"]["holder"]
+				var back := -v.normalized() * 7.0 if v.length() > 0.5 else Vector2(0, 2)
+				mh.position = mh.position.lerp(h.position + back, 0.35)
+				if h.position.distance_to(heart) < float(A["deliver_radius"]):
+					food += int(a["meal"]["food"])
+					mh.hide()
+					meals.erase(a["meal"])
+					a["meal"] = {}
+					a["state"] = "idle"
+					a["path"] = []
+		elif a["state"] == "idle":
+			var home: Vector2 = a["home"]["pos"]
+			var wobble := Vector2(sin(t * 0.7 + h.get_instance_id() % 7) * 14.0, cos(t * 0.9 + h.get_instance_id() % 5) * 8.0 + 10.0)
+			v = home + wobble - h.position
+			if v.length() > 2.0:
+				h.position += v.normalized() * spd * 0.4 * dt
+		# 8-dir walk (rows S, SW, W, NW, N, NE, E, SE), 10 fps
+		var s: Sprite2D = a["sprite"]
+		if v.length() > 0.5:
+			var ang := fposmod(atan2(v.y, v.x) * 180.0 / PI, 360.0)
+			var row := posmod(int(round((ang - 90.0) / 45.0)), 8)
+			a["ft"] += dt
+			s.region_rect = Rect2((int(a["ft"] * 10.0) % 8) * 16, row * 16, 16, 16)
+
+
 ## 77.79 concept check (MAP_CONCEPTS=1): Will's new plant forms at gameplay size beside Albi, lit by the scene.
 ## Test sprites only (art/plant_concepts_v1/*_gameplay_test.png = the concept sheet downscaled), not game art.
 func _concept_row() -> void:
@@ -820,6 +981,14 @@ func _unhandled_input(e: InputEvent) -> void:
 					_plant(albi_holder.position + Vector2(0, 6), 0.0)
 				else:
 					_say("Need %d food to plant a sprout" % cost if food < cost else "Can't plant here")
+			KEY_R:
+				var nc: int = int(P["ants"]["nursery_cost"])
+				var np := albi_holder.position + Vector2(0, 6)
+				if food >= nc and walkable_at(np) and _on_creep(np):
+					food -= nc
+					_nursery(np)
+				else:
+					_say("Ant Nursery: %d food, on creep" % nc)
 			KEY_T:
 				tiers_on = 1.0 - tiers_on
 			KEY_N:
@@ -916,6 +1085,7 @@ func _process(dt: float) -> void:
 			var cc: int = m["cell"]
 			spr.region_rect = Rect2(fr * cc, row * cc, cc, cc)
 	_tick_life(dt)
+	_tick_ants(dt)
 	_albi_bite(dt)
 	_albi_life(dt)
 	_update_hud()
@@ -1004,12 +1174,17 @@ func _albi_bite(dt: float) -> void:
 
 func _kill(m: Dictionary) -> void:
 	m["dead"] = true
-	food += int(m["food"])
+	var share := int(round(float(m["food"]) * float(P["albi"].get("kill_food_share", 1.0))))
+	food += share
 	var h: Node2D = m["holder"]
-	var tw := create_tween()
-	tw.tween_property(h, "scale", Vector2(1.2, 0.2), 0.18)
 	eng.remove_caster(h)
-	tw.tween_callback(h.hide)
+	# the body stays as a meal for the ants (on its side, darker); delivered to the heart it is worth the rest
+	var sp: Sprite2D = m["sprite"]
+	sp.modulate = Color(0.62, 0.55, 0.52)
+	h.rotation = 0.0
+	sp.rotation = PI * 0.5 * (1.0 if randf() < 0.5 else -1.0)
+	sp.scale *= 0.85
+	meals.append({"holder": h, "food": int(m["food"]) - share, "claimed": false})
 	var rid: int = m["room"]
 	room_alive[rid] = int(room_alive.get(rid, 1)) - 1
 	if room_alive[rid] <= 0 and not conquered.has(rid):
@@ -1093,9 +1268,9 @@ func _update_hud() -> void:
 		var bb: Array = room["bbox"]
 		if gc.x >= int(bb[0]) and gc.x <= int(bb[2]) and gc.y >= int(bb[1]) and gc.y <= int(bb[3]):
 			tier_here = int(room["tier"])
-	hud.text = "HP %d   Food %d   Rooms %d/%d   %s   Zone %s\nWASD move  -  bite is automatic  -  E plant sprout (%d food)  -  N day/night  -  T tiers  -  G gates" % [
-		int(hp), food, conquered.size(), M["rooms"].size() - 1, "Night" if is_night else "Day",
-		"Tunnels" if tier_here < 0 else ("Heart" if tier_here == 0 else "Tier %d" % tier_here), int(P["sprout"]["cost"])]
+	hud.text = "HP %d   Food %d   Meals out %d   Ants %d   Rooms %d/%d   %s   Zone %s\nWASD move  -  bite is automatic  -  E sprout (%d food)  -  R ant nursery (%d food, on creep)  -  N day/night  -  T tiers  -  G gates" % [
+		int(hp), food, meals.size(), ants.size(), conquered.size(), M["rooms"].size() - 1, "Night" if is_night else "Day",
+		"Tunnels" if tier_here < 0 else ("Heart" if tier_here == 0 else "Tier %d" % tier_here), int(P["sprout"]["cost"]), int(P["ants"]["nursery_cost"])]
 
 
 func _water_lights() -> void:
@@ -1133,6 +1308,8 @@ func _place_camera(snap: bool) -> void:
 
 func _capture() -> void:
 	var at := int(OS.get_environment("MAP_SHOT_FRAME")) if OS.get_environment("MAP_SHOT_FRAME") != "" else 45
+	if frames % 300 == 0 and OS.get_environment("MAP_ANTTEST") == "1":
+		print("t=%.1f food=%d meals=%d ants=%s" % [t, food, meals.size(), str(ants.map(func(a): return a["state"]))])
 	if frames % 300 == 0 and OS.get_environment("MAP_AUTOPLAY") == "1":
 		print("t=%.1f hp=%d food=%d conquered=%d pos=%s" % [t, hp, food, conquered.size(), albi_holder.position])
 	if shot != "" and frames == at:

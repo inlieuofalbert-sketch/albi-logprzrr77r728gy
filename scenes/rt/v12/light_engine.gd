@@ -365,8 +365,17 @@ func remove_caster(holder: Node2D) -> void:
 
 
 func _update_casters() -> void:
+	# 77.99: only actors near the screen get shadow work (the live map has hundreds of vermin)
+	var view := (get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()).grow(160.0)
 	for c: Dictionary in casters:
 		var foot: Vector2 = (c["holder"] as Node2D).global_position
+		if not view.has_point(foot):
+			if c.get("shown", true):
+				for s0: Sprite2D in c["shadows"]:
+					s0.visible = false
+				c["shown"] = false
+			continue
+		c["shown"] = true
 		var spr: Sprite2D = c["sprite"]
 		var cand: Array = []
 		for L: Dictionary in lights:

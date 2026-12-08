@@ -1,6 +1,6 @@
 {
- "_note": "77.97 live map (Will 2026-12-07: Albi is rooted and never moves; one live map, no separate battles). Albi stays at the heart; the player pans the camera and places plants on creep. Room garrisons guard their rooms and attack plants that come near; the Rat King (east) and the Roach Queen (west) breed broods that march on the heart and fight each other on the way unless they are close to Albi's territory. A room is taken when its garrison (and lair) is dead. First guesses until playtests. 77.98 (Will 2026-12-07): Dota-style, but both sides are your enemies. Each lair sends lane waves at the OTHER lair along the tunnels (they meet in the middle, where Albi is rooted); every push_every seconds both sides send a big push at each other; neutral room mobs respawn in unconquered rooms; each boss has mana: the side that is behind summons reinforcements, the side that is ahead casts Frenzy on its broods. Near Albi's territory the two sides stop fighting each other and go for him.",
- "start_food": 40,
+ "_note": "77.97 live map (Will 2026-12-07: Albi is rooted and never moves; one live map, no separate battles). Albi stays at the heart; the player pans the camera and places plants on creep. Room garrisons guard their rooms and attack plants that come near; the Rat King (east) and the Roach Queen (west) breed broods that march on the heart and fight each other on the way unless they are close to Albi's territory. A room is taken when its garrison (and lair) is dead. First guesses until playtests. 77.98 (Will 2026-12-07): Dota-style, but both sides are your enemies. Each lair sends lane waves at the OTHER lair along the tunnels (they meet in the middle, where Albi is rooted); every push_every seconds both sides send a big push at each other; neutral room mobs respawn in unconquered rooms; each boss has mana: the side that is behind summons reinforcements, the side that is ahead casts Frenzy on its broods. Near Albi's territory the two sides stop fighting each other and go for him. 77.99 (Will): the player only grows Sprouts; every other plant comes from evolving one. Clicking a plant opens the pinwheel: Upgrade, Evolve, Graft, Compost. An evolved plant keeps the creep its Sprout grew.",
+ "start_food": 60,
  "camera": {
   "pan_speed": 420,
   "zoom_min": 1.5,
@@ -56,7 +56,9 @@
  },
  "garrison": {
   "aggro_mult": 1.0,
-  "think": 0.3
+  "think": 0.3,
+  "extra_per_room": 1.0,
+  "_note": "77.99 (Will: a lot more rodents and roaches): every room starts with extra_per_room x its map garrison on top (copies of its own spawn kinds near its spawn points)."
  },
  "lairs": {
   "rat_king": {
@@ -96,14 +98,14 @@
  "waves": {
   "lane_first": 30,
   "lane_every": 40,
-  "lane_size": 2,
-  "lane_growth_per_min": 0.5,
-  "lane_size_max": 9,
+  "lane_size": 4,
+  "lane_growth_per_min": 1.0,
+  "lane_size_max": 12,
   "push_first": 180,
   "push_every": 180,
-  "push_size": 8,
-  "max_alive_per_side": 18,
-  "spawn_gap": 0.6
+  "push_size": 14,
+  "max_alive_per_side": 30,
+  "spawn_gap": 0.4
  },
  "bosses": {
   "mana_max": 100,
@@ -111,7 +113,7 @@
   "check_every": 3.0,
   "lead_threshold": 4.0,
   "summon_cost": 40,
-  "summon_size": 4,
+  "summon_size": 7,
   "frenzy_cost": 60,
   "frenzy_seconds": 10,
   "frenzy_speed": 1.4,
@@ -123,5 +125,379 @@
  "neutral": {
   "respawn_every": 45,
   "_note": "every respawn_every s one unconquered room below its starting garrison gets one mob back"
+ },
+ "pinwheel": {
+  "_note": "77.99 live-map Unit Pinwheel: six petals per plant, clockwise from the top. value = base (+ per x rank | x (1 + per x rank)); cost(rank) = ceil(cost_base x growth^rank). requires = [{id, rank}] on the same plant.",
+  "growth": 1.12,
+  "sap_every": 30.0,
+  "needle": [
+   {
+    "id": "p_range",
+    "label": "Long Reach",
+    "icon": "up",
+    "stat": "range",
+    "op": "add",
+    "per": 3,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Range %d",
+    "description": "Shoots from further away."
+   },
+   {
+    "id": "p_barbs",
+    "label": "Barbs",
+    "icon": "needle",
+    "stat": "damage",
+    "op": "mul",
+    "per": 0.06,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Damage %.1f",
+    "description": "Each shot hits harder."
+   },
+   {
+    "id": "p_rate",
+    "label": "Quick Draw",
+    "icon": "clock",
+    "stat": "cooldown",
+    "op": "mul",
+    "per": -0.025,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Shoots every %.2f s",
+    "description": "Shoots more often."
+   },
+   {
+    "id": "p_skin",
+    "label": "Tough Skin",
+    "icon": "armor",
+    "stat": "hp",
+    "op": "add",
+    "per": 6,
+    "max": 15,
+    "cost_base": 2,
+    "fmt": "Max HP %d",
+    "description": "Takes more bites before it falls."
+   },
+   {
+    "id": "p_root",
+    "label": "Deep Roots",
+    "icon": "heal",
+    "stat": "regen",
+    "op": "add",
+    "per": 0.3,
+    "max": 10,
+    "cost_base": 3,
+    "fmt": "Heals %.1f HP/s",
+    "description": "Slowly regrows bitten flesh.",
+    "requires": [
+     {
+      "id": "p_skin",
+      "rank": 3
+     }
+    ]
+   },
+   {
+    "id": "p_eye",
+    "label": "Steady Eye",
+    "icon": "seed",
+    "stat": "crit",
+    "op": "add",
+    "per": 0.03,
+    "max": 10,
+    "cost_base": 4,
+    "fmt": "Double-hit chance %d%%",
+    "pct": true,
+    "description": "Some shots hit twice as hard.",
+    "requires": [
+     {
+      "id": "p_range",
+      "rank": 5
+     }
+    ]
+   }
+  ],
+  "thorn": [
+   {
+    "id": "p_range",
+    "label": "Long Reach",
+    "icon": "up",
+    "stat": "range",
+    "op": "add",
+    "per": 3,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Range %d",
+    "description": "Shoots from further away."
+   },
+   {
+    "id": "p_barbs",
+    "label": "Barbs",
+    "icon": "needle",
+    "stat": "damage",
+    "op": "mul",
+    "per": 0.06,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Damage %.1f",
+    "description": "Each shot hits harder."
+   },
+   {
+    "id": "p_rate",
+    "label": "Quick Draw",
+    "icon": "clock",
+    "stat": "cooldown",
+    "op": "mul",
+    "per": -0.025,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Shoots every %.2f s",
+    "description": "Shoots more often."
+   },
+   {
+    "id": "p_skin",
+    "label": "Tough Skin",
+    "icon": "armor",
+    "stat": "hp",
+    "op": "add",
+    "per": 6,
+    "max": 15,
+    "cost_base": 2,
+    "fmt": "Max HP %d",
+    "description": "Takes more bites before it falls."
+   },
+   {
+    "id": "p_root",
+    "label": "Deep Roots",
+    "icon": "heal",
+    "stat": "regen",
+    "op": "add",
+    "per": 0.3,
+    "max": 10,
+    "cost_base": 3,
+    "fmt": "Heals %.1f HP/s",
+    "description": "Slowly regrows bitten flesh.",
+    "requires": [
+     {
+      "id": "p_skin",
+      "rank": 3
+     }
+    ]
+   },
+   {
+    "id": "p_eye",
+    "label": "Steady Eye",
+    "icon": "seed",
+    "stat": "crit",
+    "op": "add",
+    "per": 0.03,
+    "max": 10,
+    "cost_base": 4,
+    "fmt": "Double-hit chance %d%%",
+    "pct": true,
+    "description": "Some shots hit twice as hard.",
+    "requires": [
+     {
+      "id": "p_range",
+      "rank": 5
+     }
+    ]
+   }
+  ],
+  "seed": [
+   {
+    "id": "p_range",
+    "label": "Long Reach",
+    "icon": "up",
+    "stat": "range",
+    "op": "add",
+    "per": 3,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Range %d",
+    "description": "Shoots from further away."
+   },
+   {
+    "id": "p_barbs",
+    "label": "Barbs",
+    "icon": "needle",
+    "stat": "damage",
+    "op": "mul",
+    "per": 0.06,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Damage %.1f",
+    "description": "Each shot hits harder."
+   },
+   {
+    "id": "p_rate",
+    "label": "Quick Draw",
+    "icon": "clock",
+    "stat": "cooldown",
+    "op": "mul",
+    "per": -0.025,
+    "max": 20,
+    "cost_base": 3,
+    "fmt": "Shoots every %.2f s",
+    "description": "Shoots more often."
+   },
+   {
+    "id": "p_skin",
+    "label": "Tough Skin",
+    "icon": "armor",
+    "stat": "hp",
+    "op": "add",
+    "per": 6,
+    "max": 15,
+    "cost_base": 2,
+    "fmt": "Max HP %d",
+    "description": "Takes more bites before it falls."
+   },
+   {
+    "id": "p_root",
+    "label": "Deep Roots",
+    "icon": "heal",
+    "stat": "regen",
+    "op": "add",
+    "per": 0.3,
+    "max": 10,
+    "cost_base": 3,
+    "fmt": "Heals %.1f HP/s",
+    "description": "Slowly regrows bitten flesh.",
+    "requires": [
+     {
+      "id": "p_skin",
+      "rank": 3
+     }
+    ]
+   },
+   {
+    "id": "p_eye",
+    "label": "Steady Eye",
+    "icon": "seed",
+    "stat": "crit",
+    "op": "add",
+    "per": 0.03,
+    "max": 10,
+    "cost_base": 4,
+    "fmt": "Double-hit chance %d%%",
+    "pct": true,
+    "description": "Some shots hit twice as hard.",
+    "requires": [
+     {
+      "id": "p_range",
+      "rank": 5
+     }
+    ]
+   }
+  ],
+  "sprout": [
+   {
+    "id": "s_reach",
+    "label": "Creep Reach",
+    "icon": "up",
+    "stat": "radius",
+    "op": "add",
+    "per": 4,
+    "max": 15,
+    "cost_base": 3,
+    "fmt": "Creep radius %d",
+    "description": "Its creep spreads further."
+   },
+   {
+    "id": "s_hardy",
+    "label": "Hardy",
+    "icon": "armor",
+    "stat": "hp",
+    "op": "add",
+    "per": 5,
+    "max": 15,
+    "cost_base": 2,
+    "fmt": "Max HP %d",
+    "description": "Harder to chew down."
+   },
+   {
+    "id": "s_thorns",
+    "label": "Thorns",
+    "icon": "thorn",
+    "stat": "thorns",
+    "op": "add",
+    "per": 1.0,
+    "max": 10,
+    "cost_base": 3,
+    "fmt": "Biters take %.0f",
+    "description": "Vermin that bite it get pricked."
+   },
+   {
+    "id": "s_bark",
+    "label": "Bark Shell",
+    "icon": "shield",
+    "stat": "regen",
+    "op": "add",
+    "per": 0.25,
+    "max": 10,
+    "cost_base": 3,
+    "fmt": "Heals %.2f HP/s",
+    "description": "Slowly regrows.",
+    "requires": [
+     {
+      "id": "s_hardy",
+      "rank": 3
+     }
+    ]
+   },
+   {
+    "id": "s_quick",
+    "label": "Quick Growth",
+    "icon": "clock",
+    "stat": "grow",
+    "op": "mul",
+    "per": -0.1,
+    "max": 5,
+    "cost_base": 2,
+    "fmt": "Grows in %.1f s",
+    "description": "Its creep comes in faster."
+   },
+   {
+    "id": "s_sap",
+    "label": "Sap Gift",
+    "icon": "sun",
+    "stat": "sap",
+    "op": "add",
+    "per": 1.0,
+    "max": 5,
+    "cost_base": 6,
+    "fmt": "+%d food / 30 s",
+    "description": "Drips a little food for Albi.",
+    "requires": [
+     {
+      "id": "s_reach",
+      "rank": 3
+     }
+    ]
+   }
+  ]
+ },
+ "evolution": {
+  "_note": "Sprout evolves into Needle, Thorn, Seed or Ant Nursery; Needle can still branch to Thorn or Seed. Each step pays the cost difference. Evolved plants keep their Sprout's creep. Graft = paid move to another creep spot. Compost refunds refund x everything spent on the plant.",
+  "sprout": [
+   "needle",
+   "thorn",
+   "seed",
+   "nursery"
+  ],
+  "needle": [
+   "thorn",
+   "seed"
+  ],
+  "roles": {
+   "needle": "Steady shooter",
+   "thorn": "Fast shooter",
+   "seed": "Long-range sniper",
+   "nursery": "Breeds ant workers"
+  },
+  "refund": 0.5,
+  "graft_cost": 4,
+  "max_plants": 90
  }
 }

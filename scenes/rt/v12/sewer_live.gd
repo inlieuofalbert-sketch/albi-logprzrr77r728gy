@@ -54,6 +54,20 @@ func _ready() -> void:
 		m["faction"] = ""
 		m["think"] = rnd.randf() * 0.3
 		m["home"] = m["room"]
+	# 77.99 more vermin: extra garrison copies per room (data: garrison.extra_per_room)
+	var extra := float(L["garrison"].get("extra_per_room", 0.0))
+	for room: Dictionary in M["rooms"]:
+		var sps: Array = room.get("spawns", [])
+		var n := int(round(sps.size() * extra))
+		for i in n:
+			var sp: Dictionary = sps[i % sps.size()]
+			var q := Vector2(sp["pos"][0], sp["pos"][1]) + Vector2(rnd.randf_range(-24, 24), rnd.randf_range(-16, 16))
+			if not walkable_at(q):
+				q = Vector2(sp["pos"][0], sp["pos"][1])
+			var m2 := _make_mob(String(sp["kind"]), q, int(room["tier"]), int(room["id"]), room["bbox"])
+			m2["state"] = "guard"
+			m2["speed"] = rnd.randf_range(12, 26)
+			room_alive[int(room["id"])] = int(room_alive.get(int(room["id"]), 0)) + 1
 	_build_flow()
 	flows["heart"] = flow
 	_make_lairs()
@@ -94,7 +108,8 @@ func _plant(p: Vector2, phase: float) -> void:
 	var cr: Dictionary = eng.rig.get("creep", {})
 	var sd: Dictionary = L["plants"]["sprout"]
 	sprouts.append({"holder": h, "sprite": s, "t": phase, "max_r": float(sd["radius"]), "grow": float(cr.get("grow_seconds", 8.0)),
-		"hp": float(sd["hp"]), "max_hp": float(sd["hp"]), "flash": 0.0})
+		"grow0": float(cr.get("grow_seconds", 8.0)), "hp": float(sd["hp"]), "max_hp": float(sd["hp"]), "flash": 0.0,
+		"kind": "sprout", "ranks": {}, "spent": int(sd["cost"]), "sap_t": 0.0})
 
 
 func _nursery(p: Vector2) -> void:
@@ -103,7 +118,8 @@ func _nursery(p: Vector2) -> void:
 	var s := _raised(path, p - Vector2(tx.get_width() / 2.0, tx.get_height() - 3), p.y)
 	eng.add_contact(p, tx.get_width() * 0.9, 0.7)
 	var hpn := float(L["plants"]["nursery"]["hp"])
-	nurseries.append({"pos": p, "ants": 0, "t": 0.0, "sprite": s, "hp": hpn, "max_hp": hpn, "flash": 0.0})
+	nurseries.append({"pos": p, "ants": 0, "t": 0.0, "sprite": s, "hp": hpn, "max_hp": hpn, "flash": 0.0, "kind": "nursery",
+		"ranks": {}, "spent": int(L["plants"]["nursery"]["cost"])})
 
 
 func _defender(kind: String, p: Vector2) -> void:
@@ -128,7 +144,7 @@ func _defender(kind: String, p: Vector2) -> void:
 	eng.add_contact(p, 14, 0.6)
 	var d: Dictionary = L["plants"][kind]
 	defenders.append({"holder": h, "sprite": s, "kind": kind, "hp": float(d["hp"]), "max_hp": float(d["hp"]), "cd": 0.5,
-		"row": 6, "pose_t": 0.0, "flash": 0.0})
+		"row": 6, "pose_t": 0.0, "flash": 0.0, "ranks": {}, "spent": int(d["cost"])})
 
 
 func why_not(kind: String, p: Vector2) -> String:
@@ -139,8 +155,8 @@ func why_not(kind: String, p: Vector2) -> String:
 		return "Can't plant there"
 	if not _on_creep(p):
 		return "Plants grow on creep only"
-	if kind == "sprout" and sprouts.size() >= int(d["max"]):
-		return "Sprout limit reached"
+	if kind == "sprout" and _plant_positions().size() >= int(L["evolution"]["max_plants"]):
+		return "Plant limit reached"
 	for q: Vector2 in _plant_positions():
 		if q.distance_to(p) < 16.0:
 			return "Too crowded"
@@ -174,6 +190,241 @@ func _plant_positions() -> Array:
 	for n: Dictionary in nurseries:
 		out.append(n["pos"])
 	return out
+
+
+# ------------------------------------------------------------------ 77.99 per-plant upgrades (Unit Pinwheel) + evolution
+func petals_of(d: Dictionary) -> Array:
+	return L["pinwheel"].get(String(d.get("kind", "")), [])
+
+
+func petal_def(d: Dictionary, id: String) -> Dictionary:
+	for pd: Dictionary in petals_of(d):
+		if pd["id"] == id:
+			return pd
+	return {}
+
+
+func _base_stat(d: Dictionary, stat: String) -> float:
+	var kd: Dictionary = L["plants"][String(d["kind"])]
+	match stat:
+		"radius":
+			return float(kd["radius"])
+		"grow":
+			return float(d.get("grow0", 8.0))
+	return float(kd.get(stat, 0.0))
+
+
+func stat_with(d: Dictionary, stat: String, ranks: Dictionary) -> float:
+	var v := _base_stat(d, stat)
+	var mul := 1.0
+	for pd: Dictionary in petals_of(d):
+		if pd["stat"] != stat:
+			continue
+		var r := int(ranks.get(pd["id"], 0))
+		if pd["op"] == "add":
+			v += float(pd["per"]) * r
+		else:
+			mul += float(pd["per"]) * r
+	return v * maxf(0.2, mul)
+
+
+func pstat(d: Dictionary, stat: String) -> float:
+	return stat_with(d, stat, d.get("ranks", {}))
+
+
+func petal_cost(pd: Dictionary, rank: int) -> int:
+	return int(ceil(float(pd["cost_base"]) * pow(float(L["pinwheel"]["growth"]), rank)))
+
+
+func petal_fmt(d: Dictionary, pd: Dictionary, ranks: Dictionary) -> String:
+	var v := stat_with(d, String(pd["stat"]), ranks)
+	if pd.get("pct", false):
+		v *= 100.0
+	return String(pd["fmt"]) % v
+
+
+## {kind: ok|unaffordable|locked|max, rank, max, cost, now, next, why}
+func petal_state(d: Dictionary, id: String) -> Dictionary:
+	var pd := petal_def(d, id)
+	var ranks: Dictionary = d.get("ranks", {})
+	var r := int(ranks.get(id, 0))
+	var out := {"rank": r, "max": int(pd["max"]), "cost": 0, "now": petal_fmt(d, pd, ranks), "next": "", "why": "", "kind": "ok"}
+	if r >= int(pd["max"]):
+		out["kind"] = "max"
+		return out
+	for rq: Dictionary in pd.get("requires", []):
+		if int(ranks.get(rq["id"], 0)) < int(rq["rank"]):
+			out["kind"] = "locked"
+			out["why"] = "Needs %s rank %d" % [String(petal_def(d, rq["id"])["label"]), int(rq["rank"])]
+			return out
+	var nr := ranks.duplicate()
+	nr[id] = r + 1
+	out["next"] = petal_fmt(d, pd, nr)
+	out["cost"] = petal_cost(pd, r)
+	if food < int(out["cost"]):
+		out["kind"] = "unaffordable"
+		out["why"] = "Need %d more food" % (int(out["cost"]) - food)
+	return out
+
+
+func buy_petal(d: Dictionary, id: String) -> String:
+	var st := petal_state(d, id)
+	if st["kind"] != "ok":
+		return String(st["why"]) if st["why"] != "" else "Maxed"
+	food -= int(st["cost"])
+	d["spent"] = int(d.get("spent", 0)) + int(st["cost"])
+	var old_hp := pstat(d, "hp")
+	d["ranks"][id] = int(st["rank"]) + 1
+	var nh := pstat(d, "hp")
+	d["max_hp"] = nh
+	d["hp"] = float(d["hp"]) + (nh - old_hp)
+	if d["kind"] == "sprout":
+		d["max_r"] = pstat(d, "radius")
+		d["grow"] = pstat(d, "grow")
+	return ""
+
+
+func unit_level(d: Dictionary) -> int:
+	var n := 1
+	for k: String in d.get("ranks", {}):
+		n += int(d["ranks"][k])
+	return n
+
+
+## Evolution boards for a plant: [{id, label, role, cost, why, current}]
+func evo_boards(d: Dictionary) -> Array:
+	var out: Array = []
+	var E: Dictionary = L["evolution"]
+	var kind := String(d["kind"])
+	var ids: Array = ["needle", "thorn", "seed", "nursery"]
+	for id: String in ids:
+		var b := {"id": id, "label": L["plants"][id]["label"], "role": E["roles"][id], "current": id == kind, "why": "", "cost": ""}
+		var diff := int(L["plants"][id]["cost"]) - int(L["plants"][kind]["cost"])
+		b["cost"] = "%d food" % maxi(0, diff)
+		if id == kind:
+			b["why"] = "Current form"
+		elif not (E.get(kind, []) as Array).has(id):
+			b["why"] = "Final form" if not E.has(kind) else "Not on this branch"
+		elif food < diff:
+			b["why"] = "Need %d more food" % (diff - food)
+		out.append(b)
+	return out
+
+
+func can_evolve(d: Dictionary) -> bool:
+	return L["evolution"].has(String(d.get("kind", "")))
+
+
+func evolve(d: Dictionary, into: String) -> String:
+	var b: Dictionary = {}
+	for b0: Dictionary in evo_boards(d):
+		if b0["id"] == into:
+			b = b0
+	if b.is_empty():
+		return "Can't evolve"
+	if b["why"] != "":
+		return String(b["why"])
+	var diff := int(L["plants"][into]["cost"]) - int(L["plants"][d["kind"]]["cost"])
+	food -= diff
+	var spent := int(d.get("spent", 0)) + diff
+	var p: Vector2 = (d["holder"] as Node2D).position if d.has("holder") else d["pos"]
+	_kill_fx(p + Vector2(0, -6))
+	stats["evolved"] = int(stats.get("evolved", 0)) + 1
+	if d["kind"] == "sprout":   # the Sprout becomes the new plant; its creep stays with it
+		var cr := float(d["max_r"])
+		sprouts.erase(d)
+		(d["holder"] as Node2D).queue_free()
+		var nd: Dictionary
+		if into == "nursery":
+			_nursery(p)
+			nd = nurseries[-1]
+		else:
+			_defender(into, p)
+			nd = defenders[-1]
+		nd["creep_r"] = cr
+		nd["spent"] = spent
+		return ""
+	var frac := float(d["hp"]) / maxf(1.0, float(d["max_hp"]))
+	d["kind"] = into
+	d["spent"] = spent
+	d["ranks"] = {}
+	var spr: Sprite2D = d["sprite"]
+	var fj: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://art/sprout_forms_v1/forms.json"))
+	spr.region_enabled = false
+	spr.texture = load("res://art/sprout_forms_v1/%s.png" % into)
+	spr.offset = -Vector2(fj[into]["pivot"][0], fj[into]["pivot"][1])
+	d["max_hp"] = pstat(d, "hp")
+	d["hp"] = d["max_hp"] * frac
+	return ""
+
+
+func why_not_graft(d: Dictionary, p: Vector2) -> String:
+	var cost := int(L["evolution"]["graft_cost"])
+	if food < cost:
+		return "Grafting costs %d food" % cost
+	if not walkable_at(p) or not _on_creep(p, d):
+		return "Graft onto creep only"
+	var me: Vector2 = (d["holder"] as Node2D).position if d.has("holder") else d["pos"]
+	for q: Vector2 in _plant_positions():
+		if q != me and q.distance_to(p) < 16.0:
+			return "Too crowded"
+	if p.distance_to(heart) < 26.0:
+		return "Too close to Albi"
+	return ""
+
+
+func graft(d: Dictionary, p: Vector2) -> String:
+	var why := why_not_graft(d, p)
+	if why != "":
+		return why
+	food -= int(L["evolution"]["graft_cost"])
+	d["spent"] = int(d.get("spent", 0)) + int(L["evolution"]["graft_cost"])
+	if d.has("holder"):
+		(d["holder"] as Node2D).position = p
+	else:
+		d["pos"] = p
+		var sp: Sprite2D = d["sprite"]
+		var hn: Node2D = sp.get_parent()
+		hn.position += p - Vector2(hn.position.x, hn.position.y)
+	_kill_fx(p)
+	stats["grafts"] = int(stats.get("grafts", 0)) + 1
+	return ""
+
+
+func compost(d: Dictionary) -> int:
+	var back := int(float(d.get("spent", 0)) * float(L["evolution"]["refund"]))
+	food += back
+	if sprouts.has(d):
+		sprouts.erase(d)
+		(d["holder"] as Node2D).queue_free()
+	elif defenders.has(d):
+		defenders.erase(d)
+		eng.remove_caster(d["holder"])
+		(d["holder"] as Node2D).queue_free()
+	elif nurseries.has(d):
+		nurseries.erase(d)
+		(d["sprite"] as Sprite2D).get_parent().queue_free()
+	return back
+
+
+## Creep: the heart, conquered rooms, Sprouts, and every evolved plant that kept its Sprout's creep.
+## `skip` leaves one plant's own creep out (a graft must land on creep that stays when the plant moves).
+func _on_creep(p: Vector2, skip: Dictionary = {}) -> bool:
+	if p.distance_to(heart) < 92.0:
+		return true
+	for cv: Vector4 in conquered.values():
+		if p.distance_to(Vector2(cv.x, cv.y)) < cv.z * 0.9:
+			return true
+	for s: Dictionary in sprouts:
+		if s != skip and p.distance_to((s["holder"] as Node2D).position) < float(s["max_r"]) * 0.9:
+			return true
+	for d: Dictionary in defenders:
+		if d != skip and d.has("creep_r") and p.distance_to((d["holder"] as Node2D).position) < float(d["creep_r"]) * 0.9:
+			return true
+	for n: Dictionary in nurseries:
+		if n != skip and n.has("creep_r") and p.distance_to(n["pos"]) < float(n["creep_r"]) * 0.9:
+			return true
+	return false
 
 
 # ------------------------------------------------------------------ targets
@@ -455,6 +706,10 @@ func _tick_mobs(dt: float) -> void:
 				m["cd"] = m["cool"]
 				var dmg := float(m["dmg"]) * _fz(m, "frenzy_damage") * (float(LA["war_damage_mult"]) if tg4["type"] == "mob" else 1.0)
 				_damage(tg4, dmg)
+				if tg4["type"] == "sprout" or tg4["type"] == "def":
+					var th := pstat(tg4["ref"], "thorns")
+					if th > 0.0 and not m["dead"]:
+						_damage({"type": "mob", "ref": m}, th)
 				moving = (tp - p).normalized() * 0.01
 		_anim_mob(m, moving, dt)
 
@@ -741,7 +996,7 @@ func _tick_defenders(dt: float) -> void:
 		spr.modulate = Color(2.2, 1.2, 1.2) if d["flash"] > 0.0 else Color.WHITE
 		if d["cd"] <= 0.0:
 			var best: Dictionary = {}
-			var bd := float(pd["range"])
+			var bd := pstat(d, "range")
 			for m: Dictionary in mobs:
 				if m["dead"]:
 					continue
@@ -754,12 +1009,13 @@ func _tick_defenders(dt: float) -> void:
 					bd = (lr["holder"] as Node2D).position.distance_to(p)
 					best = lr
 			if not best.is_empty():
-				d["cd"] = float(pd["cooldown"])
+				d["cd"] = pstat(d, "cooldown")
 				d["pose_t"] = 0.24
 				var tp: Vector2 = (best["holder"] as Node2D).position + Vector2(0, -8)
 				var ang := atan2(tp.y - p.y, tp.x - p.x) * 180.0 / PI
 				d["row"] = posmod(int(round(-ang / 45.0)), 8)
-				shots.append({"pos": p + Vector2(0, -12), "tgt": best, "speed": float(pd["shot_speed"]), "dmg": float(pd["damage"]), "kind": d["kind"]})
+				var dmg := pstat(d, "damage") * (2.0 if rnd.randf() < pstat(d, "crit") else 1.0)
+				shots.append({"pos": p + Vector2(0, -12), "tgt": best, "speed": float(pd["shot_speed"]), "dmg": dmg, "kind": d["kind"]})
 			else:
 				d["cd"] = 0.2
 		if d["kind"] == "needle":
@@ -796,7 +1052,16 @@ func _tick_shots(dt: float) -> void:
 
 
 func _tick_plants(dt: float) -> void:
+	for d: Dictionary in defenders:
+		d["hp"] = minf(float(d["max_hp"]), float(d["hp"]) + pstat(d, "regen") * dt)
 	for s: Dictionary in sprouts:
+		s["hp"] = minf(float(s["max_hp"]), float(s["hp"]) + pstat(s, "regen") * dt)
+		var sap := pstat(s, "sap")
+		if sap > 0.0:
+			s["sap_t"] = float(s["sap_t"]) + dt
+			if s["sap_t"] >= float(L["pinwheel"]["sap_every"]):
+				s["sap_t"] = 0.0
+				food += int(sap)
 		s["flash"] = maxf(0.0, float(s.get("flash", 0.0)) - dt)
 		(s["sprite"] as Sprite2D).modulate = Color(2.2, 1.2, 1.2) if s["flash"] > 0.0 else Color.WHITE
 	for n: Dictionary in nurseries:
@@ -821,6 +1086,13 @@ func _process(dt: float) -> void:
 		(s["sprite"] as Sprite2D).region_rect = Rect2((fi % 8) * 80, (fi / 8) * 56, 80, 56)
 		var sp: Vector2 = (s["holder"] as Node2D).position
 		creep.append(Vector4(sp.x, sp.y, s["max_r"] * (1.0 - pow(1.0 - k, 2.0)), 0.0))
+	for d: Dictionary in defenders:
+		if d.has("creep_r"):
+			var dp: Vector2 = (d["holder"] as Node2D).position
+			creep.append(Vector4(dp.x, dp.y, d["creep_r"], 0.0))
+	for n: Dictionary in nurseries:
+		if n.has("creep_r"):
+			creep.append(Vector4(n["pos"].x, n["pos"].y, n["creep_r"], 0.0))
 	for cv: Vector4 in conquered.values():
 		creep.append(cv)
 	creep = creep.slice(0, 128)
@@ -1077,8 +1349,19 @@ func _bot(dt: float) -> void:
 		kind = ["needle", "thorn", "seed"][(_bot_n / 3) % 3]
 	if _bot_n == 2:
 		kind = "nursery"
-	var why := place(kind, best)
-	if why != "" and kind != "sprout":
+	var why := ""
+	if kind == "sprout":
 		why = place("sprout", best)
+	else:   # evolve the grown Sprout nearest the frontier goal
+		var pick: Dictionary = {}
+		var pd2 := INF
+		for sp: Dictionary in sprouts:
+			var dd: float = (sp["holder"] as Node2D).position.distance_to(goal)
+			if float(sp["t"]) > float(sp["grow"]) and dd < pd2:
+				pd2 = dd
+				pick = sp
+		why = evolve(pick, kind) if not pick.is_empty() else "no grown sprout"
+		if why != "":
+			why = place("sprout", best)
 	if why != "" and OS.get_environment("LIVE_LOG") == "1":
 		print("bot: ", kind, " ", why, " at ", best)

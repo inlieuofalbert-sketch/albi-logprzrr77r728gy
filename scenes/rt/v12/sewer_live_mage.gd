@@ -37,7 +37,7 @@ func _ready() -> void:
 	_spawn_mage()
 	cam_target = (mage["holder"] as Node2D).position
 	cam.position = cam_target
-	_say("You are %s, Albi's bonded mage. WASD move · Q Needle (short) · F Thorn (mid) · R Seed (long), aimed at the mouse" % MD["name"])
+	_say("You are %s, Albi's bonded mage sniper. WASD move. Stand still and he channels Seed Shots on his own; Q fires at the mouse" % MD["name"])
 	if OS.get_environment("LIVE_MAGE_TEST") == "1":
 		_mage_test.call_deferred()
 
@@ -109,6 +109,9 @@ func _mage_move(dt: float) -> void:
 	if mage.has("force_v"):
 		v = mage["force_v"]
 	mage["moving"] = false
+	if v != Vector2.ZERO and String(mage["act"]) == "cast" and not mage["released"]:
+		_mage_set("idle")   # moving breaks the channel
+		mage_log.append({"t": t, "what": "channel_cancel"})
 	if v == Vector2.ZERO or mage["dead"] or String(mage["act"]) == "cast" or String(mage["act"]) == "fainted":
 		return
 	v = v.normalized()   # same speed diagonally
@@ -166,6 +169,10 @@ func _mage_frame() -> void:
 
 func _mage_anim(dt: float) -> void:
 	walk_t = walk_t + dt if mage["moving"] else 0.0
+	if String(mage["act"]) == "cast" and not mage["released"]:
+		var lk: Dictionary = mage.get("lock", {})
+		if not lk.is_empty() and not lk["dead"]:
+			mage["dir"] = _dir_of((lk["holder"] as Node2D).position - (mage["holder"] as Node2D).position)
 	mage["flash"] = maxf(0.0, float(mage["flash"]) - dt)
 	mage["at"] = float(mage["at"]) + dt
 	var act := String(mage["act"])
@@ -178,6 +185,12 @@ func _mage_anim(dt: float) -> void:
 			var rel_t := 0.0
 			for i in int(A["peak_frame"]):
 				rel_t += float(A["per_frame_seconds"][i])
+			# 77.128 channel: hold the wind-up frame (the one before release) until the channel completes
+			var hold_t: float = rel_t - float(A["per_frame_seconds"][int(A["peak_frame"]) - 1]) * 0.5
+			var need: float = float(MD["spells"][String(mage.get("spell", "seed"))].get("channel", 0.0))
+			if float(mage["at"]) >= hold_t and float(mage.get("chan", 0.0)) < need:
+				mage["chan"] = float(mage.get("chan", 0.0)) + dt
+				mage["at"] = hold_t
 			if float(mage["at"]) >= rel_t:
 				mage["released"] = true
 				_release_bolt()
@@ -194,7 +207,7 @@ func _mage_set(act: String) -> void:
 
 
 # ---------------- casting: the starter bolt ----------------
-func mage_cast(at_world: Vector2, spell: String = "needle") -> String:
+func mage_cast(at_world: Vector2, spell: String = "seed", target: Dictionary = {}) -> String:
 	if mage["dead"] or String(mage["act"]) == "fainted":
 		return "fainted"
 	if String(mage["act"]) == "cast":
@@ -207,15 +220,22 @@ func mage_cast(at_world: Vector2, spell: String = "needle") -> String:
 	mage["aim"] = aim.normalized()
 	mage["dir"] = _dir_of(aim)
 	mage["spell"] = spell
+	mage["lock"] = target
+	mage["chan"] = 0.0
 	_mage_set("cast")
 	mage_log.append({"t": t, "what": "cast", "spell": spell})
 	return ""
 
 
 func _release_bolt() -> void:
-	var sp := String(mage.get("spell", "needle"))
+	var sp := String(mage.get("spell", "seed"))
 	var B: Dictionary = MD["spells"][sp]
 	var h: Node2D = mage["holder"]
+	var lk: Dictionary = mage.get("lock", {})
+	if not lk.is_empty() and not lk["dead"]:
+		var a2: Vector2 = (lk["holder"] as Node2D).position + Vector2(0, -6) - (h.position + Vector2(B["from"][0], B["from"][1]))
+		if a2.length() > 1.0:
+			mage["aim"] = a2.normalized()
 	var from := h.position + Vector2(B["from"][0], B["from"][1]) + (mage["aim"] as Vector2) * 10.0
 	bolts.append({"pos": from, "dir": mage["aim"], "left": float(B["range"]), "spell": sp})
 	mage_log.append({"t": t, "what": "release", "frame": int(MAN["actions"]["cast"]["peak_frame"])})
@@ -360,7 +380,7 @@ func _mage_test() -> void:
 	print("MAGE cast 1: '%s'" % mage_cast(h.position + Vector2(100, 0)))
 	await tw.process_frame
 	print("MAGE cast 2 during cast: '%s'" % mage_cast(h.position + Vector2(100, 0)))
-	for _j in 60:
+	for _j in 140:
 		await tw.process_frame
 	print("MAGE releases from 2 presses: %d, act now %s" % [mage_log.filter(func(e): return e["what"] == "release").size() - n0, mage["act"]])
 	var rel: Array = mage_log.filter(func(e): return e["what"] == "release")
@@ -370,7 +390,7 @@ func _mage_test() -> void:
 	target["state"] = "nest"   # keep it still for the test
 	var hp0 := float(target["hp"])
 	mage_cast(h.position + Vector2(60, -8))
-	for _j in 60:
+	for _j in 140:
 		await tw.process_frame
 	print("MAGE bolt: rat hp %.1f -> %.1f (dead=%s)" % [hp0, float(target["hp"]), target["dead"]])
 	# hurt
@@ -395,12 +415,12 @@ func _mage_test() -> void:
 	mage["dead"] = false
 	mage["hp"] = mage["max_hp"]
 	_mage_set("idle")
-	for sp: String in ["needle", "thorn", "seed"]:
+	for sp: String in ["seed"]:
 		var nb := bolts.size()
 		mage_cast(h.position + Vector2(400, 0), sp)
 		var maxd := 0.0
 		var start := h.position
-		for _j in 120:
+		for _j in 160:
 			await tw.process_frame
 			for b in bolts:
 				if String(b["spell"]) == sp:
@@ -413,12 +433,24 @@ func _mage_test() -> void:
 		var tr := _make_mob("rat", h.position + Vector2(k3, 0), 1, -1, [0, 0, 1, 1])
 		tr["state"] = "nest"
 		var n1 := mage_log.size()
-		for _j in 90:
+		for _j in 160:
 			await tw.process_frame
 		var casts: Array = mage_log.slice(n1).filter(func(e): return e["what"] == "cast")
 		print("MAGE auto at %d px: casts %s" % [int(k3), str(casts.map(func(e): return e["spell"]))])
 		tr["dead"] = true
 		(tr["holder"] as Node2D).hide()
+	# moving cancels a channel
+	var tr2 := _make_mob("rat", h.position + Vector2(120, 0), 1, -1, [0, 0, 1, 1])
+	tr2["state"] = "nest"
+	mage_cast(h.position + Vector2(120, 0), "seed", tr2)
+	for _j in 30:
+		await tw.process_frame
+	var rr0 := mage_log.filter(func(e): return e["what"] == "release").size()
+	mage["force_v"] = Vector2(0, 1)
+	for _j in 5:
+		await tw.process_frame
+	mage.erase("force_v")
+	print("MAGE move during channel: act %s, cancelled %s, released %d" % [mage["act"], mage_log.any(func(e): return e["what"] == "channel_cancel"), mage_log.filter(func(e): return e["what"] == "release").size() - rr0])
 	print("MAGE colony: vine_meals %d, food %d, sprouts %d, defenders %d, albi hp %.0f" % [int(stats.get("vine_meals", 0)), food, sprouts.size(), defenders.size(), hp])
 
 
@@ -458,4 +490,4 @@ func _auto_attack(dt: float) -> void:
 	if pick == "":
 		return
 	auto_t = 0.0
-	mage_cast((best["holder"] as Node2D).position + Vector2(0, -6), pick)
+	mage_cast((best["holder"] as Node2D).position + Vector2(0, -6), pick, best)

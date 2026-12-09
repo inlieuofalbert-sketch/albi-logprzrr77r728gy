@@ -29,6 +29,7 @@ var vent_t := 0.0
 var vent_every := 0.0
 var pfx: Dictionary = {}
 var tex_cache: Dictionary = {}
+var RK := 1.0   # root network drawing scale (rn space = world / RK)
 
 
 func _ready() -> void:
@@ -39,11 +40,13 @@ func _ready() -> void:
 	pfx = JSON.parse_string(FileAccess.get_file_as_string(PFX + "atlas_regions.json"))
 	# the supplied root pack, routed over the sewer floor
 	rn = GameRootNetwork.new()
-	rn.grow_speed = 60.0
+	RK = float(L["small_scale"]["scale"]) if L.has("small_scale") else 1.0   # 77.127 roots drawn at the small scale too
+	rn.grow_speed = 60.0 / RK
 	var cs := int(PL["road_cell"])
-	var big := Rect2i(Vector2i(-400, -400), Vector2i(1600, 1600))
+	var big := Rect2i(Vector2i(-400, -400), Vector2i(int(1600 / RK), int(1600 / RK)))
 	rn.configure(big, Vector2i(cs, cs), [] as Array[Vector2i], 77, true)
-	rn.solid_fn = func(cell: Vector2i) -> bool: return not walkable_at((Vector2(cell) + Vector2(0.5, 0.5)) * cs)
+	rn.solid_fn = func(cell: Vector2i) -> bool: return not walkable_at((Vector2(cell) + Vector2(0.5, 0.5)) * cs * RK)
+	rn.scale = Vector2.ONE * RK
 	rn.z_index = 0
 	ys.add_child(rn)
 	ys.move_child(rn, 0)
@@ -447,7 +450,7 @@ func _roads_tick(dt: float) -> void:
 			if best.is_empty():
 				continue
 			var id2 := StringName("road_%s_%s" % [best["key"], u2["key"]])
-			if rn.add_link(id2, best["pos"], u2["pos"], absi(hash(id2)), true, &"root_node", &"root_node"):
+			if rn.add_link(id2, (best["pos"] as Vector2) / RK, (u2["pos"] as Vector2) / RK, absi(hash(id2)), true, &"root_node", &"root_node"):
 				roads[id2] = [best["key"], u2["key"]]
 				connected[u2["key"]] = true
 				break
@@ -459,7 +462,7 @@ func _roads_tick(dt: float) -> void:
 		if not grown.is_empty() and leaves.size() < int(PL["leaf_max"]):
 			var id3: StringName = grown[rnd.randi() % grown.size()]
 			var L3: float = rn.links[id3].length
-			var at: Vector2 = rn._at(rn.spine(id3), rnd.randf_range(6.0, maxf(7.0, L3 - 6.0)))
+			var at: Vector2 = rn._at(rn.spine(id3), rnd.randf_range(6.0, maxf(7.0, L3 - 6.0))) * RK
 			leaves.append({"pos": at + Vector2(rnd.randf_range(-4, 4), 3), "tile": rnd.randi() % 4, "claimed": false})
 
 
@@ -467,7 +470,8 @@ func _draw_plus() -> void:
 	super._draw_plus()
 	var LR := [Rect2(0, 24, 24, 24), Rect2(24, 24, 24, 24), Rect2(48, 24, 24, 24), Rect2(72, 24, 24, 24)]
 	for lf: Dictionary in leaves:
-		plus_ov.draw_texture_rect_region(RootNetwork.SURFACE_ATLAS, Rect2((lf["pos"] as Vector2) - Vector2(6, 7), Vector2(12, 12)), LR[int(lf["tile"])])
+		var ls: float = 12.0 * (float(L["small_scale"]["scale"]) if L.has("small_scale") else 1.0)
+		plus_ov.draw_texture_rect_region(RootNetwork.SURFACE_ATLAS, Rect2((lf["pos"] as Vector2) - Vector2(ls * 0.5, ls * 0.6), Vector2(ls, ls)), LR[int(lf["tile"])])
 	# shots with the projectile pack (travel frames by direction)
 	for s: Dictionary in shots:
 		var kind := String(s["kind"])

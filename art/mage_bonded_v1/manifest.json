@@ -90,6 +90,24 @@
       "peak_frame": null,
       "loop": false,
       "hold_last": true
+    },
+    "walk": {
+      "atlas": "mage_walk_8d_256.png",
+      "columns": 8,
+      "frames": 8,
+      "per_frame_seconds": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "peak_frame": null,
+      "loop": true,
+      "hold_last": false
     }
   }
 }

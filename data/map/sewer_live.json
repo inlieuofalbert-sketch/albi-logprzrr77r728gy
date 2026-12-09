@@ -203,8 +203,8 @@
  "garrison": {
   "aggro_mult": 1.0,
   "think": 0.3,
-  "extra_per_room": 1.0,
-  "_note": "77.99 (Will: a lot more rodents and roaches): every room starts with extra_per_room x its map garrison on top (copies of its own spawn kinds near its spawn points)."
+  "extra_per_room": 0.0,
+  "_note": "77.99 (Will: a lot more rodents and roaches): every room starts with extra_per_room x its map garrison on top (copies of its own spawn kinds near its spawn points). 77.127 (Will: halve early mice and roaches): extra copies off (0.0), so rooms start with just their map garrison."
  },
  "lairs": {
   "rat_king": {
@@ -245,7 +245,7 @@
  "waves": {
   "lane_first": 30,
   "lane_every": 30,
-  "lane_size": 4,
+  "lane_size": 2,
   "lane_growth_per_min": 1.0,
   "lane_size_max": 12,
   "push_first": 180,
@@ -1357,7 +1357,7 @@
   "albi_sun_rate": 0.35,
   "start_porters": 2,
   "start_workers": 1,
-  "vent_first": 30.0,
+  "vent_first": 60.0,
   "vent_every": 20.0,
   "vent_every_min": 5.0,
   "vent_shrink": 0.97,
@@ -1397,7 +1397,7 @@
   "min_dist": 520,
   "hp": 160,
   "brood_every": 9.0,
-  "brood_cap": 5,
+  "brood_cap": 3,
   "raid_every": [
    30,
    60
@@ -1417,7 +1417,7 @@
   "big_px": 1400
  },
  "mage": {
-  "_note": "77.125 (Will): Albi's bonded first-year mage is the playable character. WASD / arrows move him 8 ways (same keys that used to pan); the camera follows him. Q casts the starter bolt toward the mouse. Albi stays rooted and still feeds and roots. Scale 1/3 = one art pixel per screen pixel at the default zoom 3 (he stands about 60 px, about twice Albi). 77.126 (Will): the mage is named Will. He casts Needle Shot (Q, short range), Thorn Shot (F, mid range) and Seed Shot (R, long range), drawn with the matching projectile pack art.",
+  "_note": "77.125 (Will): Albi's bonded first-year mage is the playable character. WASD / arrows move him 8 ways (same keys that used to pan); the camera follows him. Q casts the starter bolt toward the mouse. Albi stays rooted and still feeds and roots. Scale 1/3 = one art pixel per screen pixel at the default zoom 3 (he stands about 60 px, about twice Albi). 77.126 (Will): the mage is named Will. He casts Needle Shot (Q, short range), Thorn Shot (F, mid range) and Seed Shot (R, long range), drawn with the matching projectile pack art. 77.127: v2 pack adds the 8-direction walk (used while moving); the idle is steadied so it doesn't slide side to side (art/mage_bonded_v1/idle_steady.json).",
   "scale": 0.3333,
   "spawn_offset": [
    40,
@@ -1467,6 +1467,15 @@
      -28
     ]
    }
+  },
+  "auto": {
+   "_note": "77.127 (Will): Will auto-attacks when standing still and not casting: nearest visible mob within Seed range; the spell is picked by distance (Needle up to its range, then Thorn, then Seed).",
+   "on": true,
+   "gap": 0.1
   }
+ },
+ "small_scale": {
+  "_note": "77.127 (Will): Albi, the plants, the ants and the map's glowing vegetation (mushrooms, moss) are drawn at 50%. Gameplay ranges (creep, reach, attack) are unchanged; only the art shrinks. Rats, roaches, Will and the map stay as they are.",
+  "scale": 0.5
  }
 }

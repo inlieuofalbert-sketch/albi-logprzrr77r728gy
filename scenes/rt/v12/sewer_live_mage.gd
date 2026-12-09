@@ -22,6 +22,9 @@ var bolts: Array = []        # {pos, dir, left}
 var hits: Array = []         # {pos, t0}
 var follow_mage := true
 var mage_log: Array = []     # test record: {t, what}
+var steady: Array = []       # idle: per row/frame x correction (art px)
+var auto_t := 0.0
+var walk_t := 0.0
 
 
 func _ready() -> void:
@@ -30,6 +33,7 @@ func _ready() -> void:
 	MAN = JSON.parse_string(FileAccess.get_file_as_string(MG + "manifest.json"))
 	for a: String in MAN["actions"]:
 		mage_tex[a] = load(MG + String(MAN["actions"][a]["atlas"]))
+	steady = JSON.parse_string(FileAccess.get_file_as_string(MG + "idle_steady.json"))["idle_x"]
 	_spawn_mage()
 	cam_target = (mage["holder"] as Node2D).position
 	cam.position = cam_target
@@ -126,13 +130,16 @@ func _mage_move(dt: float) -> void:
 # ---------------- animation ----------------
 func _mage_frame() -> void:
 	var act := String(mage["act"])
-	var A: Dictionary = MAN["actions"][act]
+	var show := act
+	var el0 := float(mage["at"])
+	if act == "idle" and mage["moving"]:
+		show = "walk"
+		el0 = walk_t
+	var A: Dictionary = MAN["actions"][show]
 	var times: Array = A["per_frame_seconds"]
 	var fr := 0
-	if act == "idle" and mage["moving"]:
-		fr = 0   # temporary movement pose (no walk cycle in the pack)
-	else:
-		var el := float(mage["at"])
+	if true:
+		var el := el0
 		var total := 0.0
 		for x in times:
 			total += float(x)
@@ -148,12 +155,17 @@ func _mage_frame() -> void:
 	mage["frame"] = fr
 	var cell := Vector2(MAN["cell"][0], MAN["cell"][1])
 	var s: Sprite2D = mage["sprite"]
-	s.texture = mage_tex[act]
+	s.texture = mage_tex[show]
 	s.region_rect = Rect2(Vector2(fr, int(mage["dir"])) * cell, cell)
+	var dx := 0.0
+	if show == "idle" and not steady.is_empty():
+		dx = float(steady[int(mage["dir"])][fr])
+	s.offset = -Vector2(MAN["pivot"][0], MAN["pivot"][1]) + Vector2(dx, 0)
 	s.modulate = Color(2.0, 2.0, 2.0) if float(mage["flash"]) > 0.0 else Color.WHITE
 
 
 func _mage_anim(dt: float) -> void:
+	walk_t = walk_t + dt if mage["moving"] else 0.0
 	mage["flash"] = maxf(0.0, float(mage["flash"]) - dt)
 	mage["at"] = float(mage["at"]) + dt
 	var act := String(mage["act"])
@@ -297,6 +309,7 @@ func _process(dt: float) -> void:
 		_mage_move(dt)   # dt already carries the pause / x2 / x4 time scale
 	_mage_anim(dt)
 	_bolts_tick(dt)
+	_auto_attack(dt)
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -318,6 +331,8 @@ func _unhandled_input(e: InputEvent) -> void:
 # ---------------- LIVE_MAGE_TEST=1: scripted check, prints MAGE lines ----------------
 func _mage_test() -> void:
 	var tw := get_tree()
+	var auto_was: bool = bool(MD["auto"]["on"])
+	MD["auto"]["on"] = false
 	var h: Node2D = mage["holder"]
 	print("MAGE spawn at %s, %.0f px from Albi, walkable=%s" % [h.position.round(), h.position.distance_to(heart), _mage_fits(h.position)])
 	for _i in 20:
@@ -391,4 +406,56 @@ func _mage_test() -> void:
 				if String(b["spell"]) == sp:
 					maxd = maxf(maxd, (b["pos"] as Vector2).distance_to(start))
 		print("MAGE %s: flew about %.0f px (range %d)" % [sp, maxd, int(MD["spells"][sp]["range"])])
+	MD["auto"]["on"] = auto_was
+	target["dead"] = true
+	(target["holder"] as Node2D).hide()
+	for k3 in [60.0, 170.0, 280.0]:
+		var tr := _make_mob("rat", h.position + Vector2(k3, 0), 1, -1, [0, 0, 1, 1])
+		tr["state"] = "nest"
+		var n1 := mage_log.size()
+		for _j in 90:
+			await tw.process_frame
+		var casts: Array = mage_log.slice(n1).filter(func(e): return e["what"] == "cast")
+		print("MAGE auto at %d px: casts %s" % [int(k3), str(casts.map(func(e): return e["spell"]))])
+		tr["dead"] = true
+		(tr["holder"] as Node2D).hide()
 	print("MAGE colony: vine_meals %d, food %d, sprouts %d, defenders %d, albi hp %.0f" % [int(stats.get("vine_meals", 0)), food, sprouts.size(), defenders.size(), hp])
+
+
+
+## 77.127 (Will): Will auto-attacks while standing still: the nearest mob in Seed range, spell picked by distance.
+func _auto_attack(dt: float) -> void:
+	var A: Dictionary = MD.get("auto", {})
+	if over or not bool(A.get("on", false)) or mage["dead"] or mage["moving"] or String(mage["act"]) != "idle":
+		auto_t = 0.0
+		return
+	auto_t += dt
+	if auto_t < float(A["gap"]):
+		return
+	var h: Node2D = mage["holder"]
+	var SP: Dictionary = MD["spells"]
+	var far := 0.0
+	for k: String in SP:
+		far = maxf(far, float(SP[k]["range"]))
+	var best: Dictionary = {}
+	var bd := far
+	for m: Dictionary in mobs:
+		if m["dead"] or not (m["holder"] as Node2D).visible and not m.get("is_nest", false):
+			continue
+		var d := (m["holder"] as Node2D).position.distance_to(h.position)
+		if d < bd:
+			bd = d
+			best = m
+	if best.is_empty():
+		return
+	var pick := ""
+	var pr := INF
+	for k2: String in SP:
+		var r := float(SP[k2]["range"])
+		if bd <= r * 0.95 and r < pr:
+			pr = r
+			pick = k2
+	if pick == "":
+		return
+	auto_t = 0.0
+	mage_cast((best["holder"] as Node2D).position + Vector2(0, -6), pick)

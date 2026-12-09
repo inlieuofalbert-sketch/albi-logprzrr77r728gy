@@ -1417,7 +1417,7 @@
   "big_px": 1400
  },
  "mage": {
-  "_note": "77.125 (Will): Albi's bonded first-year mage is the playable character. WASD / arrows move him 8 ways (same keys that used to pan); the camera follows him. Q casts the starter bolt toward the mouse. Albi stays rooted and still feeds and roots. Scale 1/3 = one art pixel per screen pixel at the default zoom 3 (he stands about 60 px, about twice Albi).",
+  "_note": "77.125 (Will): Albi's bonded first-year mage is the playable character. WASD / arrows move him 8 ways (same keys that used to pan); the camera follows him. Q casts the starter bolt toward the mouse. Albi stays rooted and still feeds and roots. Scale 1/3 = one art pixel per screen pixel at the default zoom 3 (he stands about 60 px, about twice Albi). 77.126 (Will): the mage is named Will. He casts Needle Shot (Q, short range), Thorn Shot (F, mid range) and Seed Shot (R, long range), drawn with the matching projectile pack art.",
   "scale": 0.3333,
   "spawn_offset": [
    40,
@@ -1426,19 +1426,47 @@
   "speed": 92,
   "radius": 6,
   "hp": 60,
-  "bolt": {
-   "damage": 7,
-   "speed": 300,
-   "range": 240,
-   "hit_radius": 11,
-   "art": "seed",
-   "from": [
-    0,
-    -28
-   ]
-  },
-  "keys": {
-   "cast": "Q"
+  "name": "Will",
+  "spells": {
+   "needle": {
+    "label": "Needle Shot",
+    "key": "Q",
+    "damage": 4,
+    "speed": 360,
+    "range": 120,
+    "hit_radius": 10,
+    "art": "needle",
+    "from": [
+     0,
+     -28
+    ]
+   },
+   "thorn": {
+    "label": "Thorn Shot",
+    "key": "F",
+    "damage": 7,
+    "speed": 300,
+    "range": 210,
+    "hit_radius": 11,
+    "art": "thorn",
+    "from": [
+     0,
+     -28
+    ]
+   },
+   "seed": {
+    "label": "Seed Shot",
+    "key": "R",
+    "damage": 11,
+    "speed": 250,
+    "range": 320,
+    "hit_radius": 12,
+    "art": "seed",
+    "from": [
+     0,
+     -28
+    ]
+   }
   }
  }
 }

@@ -33,7 +33,7 @@ func _ready() -> void:
 	_spawn_mage()
 	cam_target = (mage["holder"] as Node2D).position
 	cam.position = cam_target
-	_say("You are Albi's bonded mage: WASD to move, Q to cast at the mouse. Albi still feeds and roots.")
+	_say("You are %s, Albi's bonded mage. WASD move · Q Needle (short) · F Thorn (mid) · R Seed (long), aimed at the mouse" % MD["name"])
 	if OS.get_environment("LIVE_MAGE_TEST") == "1":
 		_mage_test.call_deferred()
 
@@ -182,33 +182,36 @@ func _mage_set(act: String) -> void:
 
 
 # ---------------- casting: the starter bolt ----------------
-func mage_cast(at_world: Vector2) -> String:
+func mage_cast(at_world: Vector2, spell: String = "needle") -> String:
 	if mage["dead"] or String(mage["act"]) == "fainted":
 		return "fainted"
 	if String(mage["act"]) == "cast":
 		return "busy"   # one cast per input; no buffering
 	var h: Node2D = mage["holder"]
-	var aim := at_world - (h.position + Vector2(MD["bolt"]["from"][0], MD["bolt"]["from"][1]))
+	var SP: Dictionary = MD["spells"][spell]
+	var aim := at_world - (h.position + Vector2(SP["from"][0], SP["from"][1]))
 	if aim.length() < 1.0:
 		aim = Vector2.DOWN
 	mage["aim"] = aim.normalized()
 	mage["dir"] = _dir_of(aim)
+	mage["spell"] = spell
 	_mage_set("cast")
-	mage_log.append({"t": t, "what": "cast"})
+	mage_log.append({"t": t, "what": "cast", "spell": spell})
 	return ""
 
 
 func _release_bolt() -> void:
-	var B: Dictionary = MD["bolt"]
+	var sp := String(mage.get("spell", "needle"))
+	var B: Dictionary = MD["spells"][sp]
 	var h: Node2D = mage["holder"]
 	var from := h.position + Vector2(B["from"][0], B["from"][1]) + (mage["aim"] as Vector2) * 10.0
-	bolts.append({"pos": from, "dir": mage["aim"], "left": float(B["range"])})
+	bolts.append({"pos": from, "dir": mage["aim"], "left": float(B["range"]), "spell": sp})
 	mage_log.append({"t": t, "what": "release", "frame": int(MAN["actions"]["cast"]["peak_frame"])})
 
 
 func _bolts_tick(dt: float) -> void:
-	var B: Dictionary = MD["bolt"]
 	for b: Dictionary in bolts.duplicate():
+		var B: Dictionary = MD["spells"][String(b["spell"])]
 		var stepv: Vector2 = (b["dir"] as Vector2) * float(B["speed"]) * dt
 		b["pos"] = (b["pos"] as Vector2) + stepv
 		b["left"] = float(b["left"]) - stepv.length()
@@ -221,20 +224,19 @@ func _bolts_tick(dt: float) -> void:
 				break
 		if not hitm.is_empty():
 			_damage({"type": "mob", "ref": hitm}, float(B["damage"]))
-			hits.append({"pos": b["pos"], "t0": t})
+			hits.append({"pos": b["pos"], "t0": t, "art": B["art"]})
 			bolts.erase(b)
-			mage_log.append({"t": t, "what": "bolt_hit"})
+			mage_log.append({"t": t, "what": "bolt_hit", "spell": b["spell"]})
 		elif float(b["left"]) <= 0.0 or not walkable_at(b["pos"]):
-			hits.append({"pos": b["pos"], "t0": t})
+			hits.append({"pos": b["pos"], "t0": t, "art": B["art"]})
 			bolts.erase(b)
 
 
 func _draw_plus() -> void:
 	super._draw_plus()
-	var art := String(MD["bolt"]["art"])
-	var T: Dictionary = pfx["travel"][art]
 	var dirs := ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
 	for b: Dictionary in bolts:
+		var T: Dictionary = pfx["travel"][String(MD["spells"][String(b["spell"])]["art"])]
 		var dv: Vector2 = b["dir"]
 		var dn: String = dirs[posmod(int(round(dv.angle() / (PI / 4.0))), 8)]
 		var fr: Array = T["frames"][dn][int(t * 12.0) % 4]
@@ -246,7 +248,7 @@ func _draw_plus() -> void:
 		if k >= 8:
 			hits.erase(hh)
 			continue
-		var r: Array = I["frames"][art][k]
+		var r: Array = I["frames"][String(hh["art"])][k]
 		plus_ov.draw_texture_rect_region(_tex(PFX + String(I["atlas"])), Rect2((hh["pos"] as Vector2) - Vector2(8, 8), Vector2(16, 16)), Rect2(r[0], r[1], r[2], r[3]))
 
 
@@ -279,7 +281,7 @@ func _damage(tg: Dictionary, dmg: float) -> void:
 		mage["dir"] = int(mage["dir"])
 		_mage_set("fainted")
 		mage_log.append({"t": t, "what": "faint"})
-		_say("The mage fainted! Albi's colony fights on.")
+		_say("%s fainted! Albi's colony fights on." % MD["name"])
 	elif String(mage["act"]) != "fainted":
 		_mage_set("hurt")   # interrupts a cast; an unreleased bolt is dropped
 		mage["released"] = true
@@ -300,11 +302,12 @@ func _process(dt: float) -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and not over and mode != "journal":
 		var k := (e as InputEventKey).keycode
-		if k == KEY_Q:
-			var why := mage_cast(_world_at(get_viewport().get_mouse_position()))
-			if why == "fainted":
-				_say("The mage has fainted")
-			return
+		for sp: String in MD["spells"]:
+			if k == OS.find_keycode_from_string(String(MD["spells"][sp]["key"])):
+				var why := mage_cast(_world_at(get_viewport().get_mouse_position()), sp)
+				if why == "fainted":
+					_say("%s has fainted" % MD["name"])
+				return
 		if k == KEY_H:
 			follow_mage = false   # find Albi: the camera stays on him until the mage moves
 	if e is InputEventMouseMotion and press_down and (dragging or (e as InputEventMouseMotion).position.distance_to(press_at) > 8.0):
@@ -374,4 +377,18 @@ func _mage_test() -> void:
 		await tw.process_frame
 	mage.erase("force_v")
 	print("MAGE fainted: act %s frame %d/7, releases after faint %d, moved %.1f, cast -> '%s'" % [mage["act"], int(mage["frame"]), mage_log.filter(func(e): return e["what"] == "release").size() - r0, h.position.distance_to(p1), mage_cast(h.position + Vector2(50, 0))])
+	mage["dead"] = false
+	mage["hp"] = mage["max_hp"]
+	_mage_set("idle")
+	for sp: String in ["needle", "thorn", "seed"]:
+		var nb := bolts.size()
+		mage_cast(h.position + Vector2(400, 0), sp)
+		var maxd := 0.0
+		var start := h.position
+		for _j in 120:
+			await tw.process_frame
+			for b in bolts:
+				if String(b["spell"]) == sp:
+					maxd = maxf(maxd, (b["pos"] as Vector2).distance_to(start))
+		print("MAGE %s: flew about %.0f px (range %d)" % [sp, maxd, int(MD["spells"][sp]["range"])])
 	print("MAGE colony: vine_meals %d, food %d, sprouts %d, defenders %d, albi hp %.0f" % [int(stats.get("vine_meals", 0)), food, sprouts.size(), defenders.size(), hp])

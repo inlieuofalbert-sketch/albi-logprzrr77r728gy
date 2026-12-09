@@ -69,7 +69,51 @@ func _spawn_mage() -> void:
 	s.light_mask = LightEngine.RAISED_MASK
 	h.add_child(s)
 	eng.add_caster(h, s, 12)
-	mage = {"holder": h, "sprite": s, "hp": float(MD["hp"]), "max_hp": float(MD["hp"]), "dead": false, "flash": 0.0,
+	# 77.129 a contact shadow that walks with him, green channel light + sparks
+	var FX: Dictionary = MD["fx"]
+	var sh := Sprite2D.new()
+	sh.texture = eng.falloff("tight")
+	sh.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	sh.modulate = Color(0, 0, 0, float(FX["shadow"][1]))
+	sh.scale = Vector2(float(FX["shadow"][0]) / 256.0 * 1.6, float(FX["shadow"][0]) * 0.42 / 256.0 * 1.6)
+	sh.position = Vector2(0, -1)
+	sh.show_behind_parent = true
+	sh.light_mask = 0
+	h.add_child(sh)
+	h.move_child(sh, 0)
+	var gc := Color(FX["color"][0], FX["color"][1], FX["color"][2])
+	var gl: PointLight2D = eng.add_light({"id": "will_magic", "type": "glow", "falloff": "soft", "pos": [at.x, at.y - 20], "range": float(FX["light_range"][0]),
+		"energy": 0.0, "color": FX["color"], "height": 18, "actor_shadows": true})
+	var ps := GPUParticles2D.new()
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = 9.0
+	pm.direction = Vector3(0, -1, 0)
+	pm.spread = 35.0
+	pm.initial_velocity_min = 8.0
+	pm.initial_velocity_max = 22.0
+	pm.gravity = Vector3(0, -10, 0)
+	pm.scale_min = 0.02
+	pm.scale_max = 0.05
+	pm.color = gc
+	var cr := Gradient.new()
+	cr.set_color(0, Color(1, 1, 1, 1))
+	cr.set_color(1, Color(1, 1, 1, 0))
+	var ct := GradientTexture1D.new()
+	ct.gradient = cr
+	pm.color_ramp = ct
+	ps.process_material = pm
+	ps.texture = eng.falloff("tight")
+	ps.amount = int(FX["sparks"])
+	ps.lifetime = 0.9
+	ps.emitting = false
+	ps.position = Vector2(0, -24)
+	var addm := CanvasItemMaterial.new()
+	addm.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	addm.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	ps.material = addm
+	h.add_child(ps)
+	mage = {"glow": gl, "sparks": ps, "flash_t": 0.0, "holder": h, "sprite": s, "hp": float(MD["hp"]), "max_hp": float(MD["hp"]), "dead": false, "flash": 0.0,
 		"dir": 0, "act": "idle", "at": 0.0, "released": false, "aim": Vector2.DOWN, "moving": false}
 	_mage_frame()
 	mage_log.append({"t": t, "what": "spawn", "pos": at, "albi_d": at.distance_to(heart)})
@@ -167,7 +211,33 @@ func _mage_frame() -> void:
 	s.modulate = Color(2.0, 2.0, 2.0) if float(mage["flash"]) > 0.0 else Color.WHITE
 
 
+func _magic_fx(dt: float) -> void:
+	var FX: Dictionary = MD["fx"]
+	var h: Node2D = mage["holder"]
+	var gl: PointLight2D = mage["glow"]
+	var ps: GPUParticles2D = mage["sparks"]
+	var chanl: bool = String(mage["act"]) == "cast" and not bool(mage["released"])
+	var need: float = maxf(0.01, float(MD["spells"][String(mage.get("spell", "seed"))].get("channel", 0.0)))
+	var k: float = clampf(float(mage.get("chan", 0.0)) / need, 0.0, 1.0) if chanl else 0.0
+	mage["flash_t"] = maxf(0.0, float(mage["flash_t"]) - dt)
+	var fl: float = float(mage["flash_t"]) / maxf(0.01, float(FX["release_flash"]))
+	var e: float = lerpf(float(FX["light_energy"][0]), float(FX["light_energy"][1]), k) if chanl else 0.0
+	e = maxf(e, float(FX["light_energy"][1]) * 1.3 * fl)
+	var r: float = lerpf(float(FX["light_range"][0]), float(FX["light_range"][1]), maxf(k, fl))
+	gl.enabled = e > 0.01
+	gl.energy = e
+	gl.texture_scale = r / 128.0
+	gl.position = h.position + Vector2(0, -20)
+	for Ld: Dictionary in eng.lights:
+		if Ld["node"] == gl:
+			Ld["range"] = r
+			Ld["base_energy"] = e
+	ps.emitting = chanl
+	ps.amount_ratio = 0.3 + 0.7 * k
+
+
 func _mage_anim(dt: float) -> void:
+	_magic_fx(dt)
 	walk_t = walk_t + dt if mage["moving"] else 0.0
 	if String(mage["act"]) == "cast" and not mage["released"]:
 		var lk: Dictionary = mage.get("lock", {})
@@ -237,8 +307,20 @@ func _release_bolt() -> void:
 		if a2.length() > 1.0:
 			mage["aim"] = a2.normalized()
 	var from := h.position + Vector2(B["from"][0], B["from"][1]) + (mage["aim"] as Vector2) * 10.0
-	bolts.append({"pos": from, "dir": mage["aim"], "left": float(B["range"]), "spell": sp})
+	bolts.append({"pos": from, "dir": mage["aim"], "left": float(B["range"]), "spell": sp,
+		"light": eng.add_light({"id": "seed_bolt", "type": "glow", "falloff": "soft", "pos": [from.x, from.y], "range": float(MD["fx"]["bolt_light"]),
+			"energy": 0.7, "color": MD["fx"]["color"], "height": 12, "actor_shadows": false})})
+	mage["flash_t"] = float(MD["fx"]["release_flash"])
 	mage_log.append({"t": t, "what": "release", "frame": int(MAN["actions"]["cast"]["peak_frame"])})
+
+
+func _drop_bolt_light(b: Dictionary) -> void:
+	var l: Variant = b.get("light")
+	if l != null:
+		eng.lights = eng.lights.filter(func(e: Dictionary) -> bool: return e["node"] != l)
+		if is_instance_valid(l):
+			(l as Node).queue_free()
+		b.erase("light")
 
 
 func _bolts_tick(dt: float) -> void:
@@ -247,6 +329,8 @@ func _bolts_tick(dt: float) -> void:
 		var stepv: Vector2 = (b["dir"] as Vector2) * float(B["speed"]) * dt
 		b["pos"] = (b["pos"] as Vector2) + stepv
 		b["left"] = float(b["left"]) - stepv.length()
+		if b.has("light") and is_instance_valid(b["light"]):
+			(b["light"] as PointLight2D).position = b["pos"]
 		var hitm: Dictionary = {}
 		for m: Dictionary in mobs:
 			if m["dead"]:
@@ -257,10 +341,12 @@ func _bolts_tick(dt: float) -> void:
 		if not hitm.is_empty():
 			_damage({"type": "mob", "ref": hitm}, float(B["damage"]))
 			hits.append({"pos": b["pos"], "t0": t, "art": B["art"]})
+			_drop_bolt_light(b)
 			bolts.erase(b)
 			mage_log.append({"t": t, "what": "bolt_hit", "spell": b["spell"]})
 		elif float(b["left"]) <= 0.0 or not walkable_at(b["pos"]):
 			hits.append({"pos": b["pos"], "t0": t, "art": B["art"]})
+			_drop_bolt_light(b)
 			bolts.erase(b)
 
 

@@ -406,7 +406,10 @@ func _update_casters() -> void:
 			# longer when the light is low or far, fore-shortened 3/4 in depth for the 50 deg camera
 			var length := clampf(0.35 + dist / hgt * 0.35, 0.35, 1.6)
 			var away := Vector2(dn.x, dn.y * 0.75) * length
-			s.transform = Transform2D(Vector2(1, 0), -away, foot)
+			# 77.129 follow the actor's own scale and pivot (Will is drawn at 1/3, the colony at 1/2)
+			var sc: float = spr.global_scale.x
+			s.transform = Transform2D(Vector2(sc, 0), -away * sc, foot)
+			s.offset = spr.offset
 			s.region_rect = spr.region_rect
 			s.texture = spr.texture
 			(s.material as ShaderMaterial).set_shader_parameter("opacity", clampf(k * float(rig.get("actor_shadow_strength", 0.7)), 0.0, 0.75))

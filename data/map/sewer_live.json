@@ -1447,6 +1447,29 @@
    "_note": "77.128 (Will): Will is a mage sniper. Standing still, he channels a Seed Shot at the nearest mob in range and fires at it (tracking it while channelling). Moving or taking a hit cancels the channel. 80 damage one-shots every rat and roach up to tier 3 (tier 4-5 roaches, nests and the bosses take more).",
    "on": true,
    "gap": 0.1
+  },
+  "fx": {
+   "_note": "77.129 (Will): green magic while Will channels: rising sparks around him, a green light that swells with the channel (it lights the floor and throws shadows), a flash on release, and a small green glow riding each Seed Shot. He also gets a contact shadow that walks with him.",
+   "color": [
+    0.45,
+    1.0,
+    0.5
+   ],
+   "light_range": [
+    40,
+    120
+   ],
+   "light_energy": [
+    0.25,
+    0.9
+   ],
+   "release_flash": 0.25,
+   "bolt_light": 45,
+   "sparks": 24,
+   "shadow": [
+    22,
+    0.55
+   ]
   }
  },
  "small_scale": {

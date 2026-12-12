@@ -496,7 +496,7 @@ void fragment() {
 		float lane = floor(rp.x / beam_gap);
 		float x = rp.x - (lane + 0.5) * beam_gap + sin(TIME * 0.25 + lane) * 12.0;
 		float on = smoothstep(0.45, 0.75, vn(vec2(lane * 3.1, rp.y / 700.0 + TIME * 0.02)));
-		shaft = exp(-(x * x) / (beam_width * beam_width)) * on;
+		shaft = exp(-(x * x) / (beam_width * beam_width)) * on * smoothstep(0.01, 0.07, glow_lum);   // 77.131: no beams over the black void
 		c += beam_color * shaft * beams * (0.6 + 0.4 * vn(vec2(rp.y / 90.0, TIME * 0.3)));
 	}
 	if (dust > 0.0) {

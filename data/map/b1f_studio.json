@@ -1,0 +1,10 @@
+{
+ "_note": "77.131 Sewer Studio (environment only): which map to draw, Will's walk settings, camera zoom range.",
+ "map": "res://data/map/b1f_blockout.json",
+ "art": "res://art/map_b1f/",
+ "will": {"scale": 0.3333, "speed": 110, "radius": 6},
+ "zoom_start": 2.5,
+ "zoom_min": 0.6,
+ "zoom_max": 5.0,
+ "hint": "SEWER STUDIO (no creatures yet)   WASD walk   wheel or + / - zoom   M whole map   N day / night"
+}

@@ -14,6 +14,7 @@ extends Node2D
 const K1 := "res://art/goddot2_kit_v1/native/"
 const K3 := "res://art/goddot2_kit_v1/native3/"
 const MAP := "res://data/map/sewer_b1_map.json"
+var ART := "res://art/map_b1/"   # 77.131: per-map grid / flow / zone textures (the B1F blockout uses art/map_b1f/)
 const TIERS := "res://data/map/sewer_tiers.json"
 const RIG := "res://data/lighting/sewer_b1.json"
 const PLAY := "res://data/map/sewer_play.json"
@@ -222,8 +223,8 @@ func _ground() -> void:
 	ground_mat.set_shader_parameter("tex_silt", load(K3 + "ground_silt.png"))
 	ground_mat.set_shader_parameter("tex_grime", load(K3 + "ground_grime.png"))
 	ground_mat.set_shader_parameter("tex_moss", load(K3 + "ground_moss.png"))
-	ground_mat.set_shader_parameter("zone_tex", load("res://art/map_b1/zone.png"))
-	ground_mat.set_shader_parameter("grid_tex", load("res://art/map_b1/grid.png"))
+	ground_mat.set_shader_parameter("zone_tex", load(ART + "zone.png"))
+	ground_mat.set_shader_parameter("grid_tex", load(ART + "grid.png"))
 	ground_mat.set_shader_parameter("use_grid", true)
 	ground_mat.set_shader_parameter("cell", Vector2(CW, CD))
 	ground_mat.set_shader_parameter("grid_size", Vector2(cols, rows))
@@ -241,8 +242,8 @@ func _water() -> void:
 	w.z_index = -29
 	water_mat = ShaderMaterial.new()
 	water_mat.shader = load("res://scenes/rt/v12/water_grid.gdshader")
-	water_mat.set_shader_parameter("grid_tex", load("res://art/map_b1/grid.png"))
-	water_mat.set_shader_parameter("flow_tex", load("res://art/map_b1/flow.png"))
+	water_mat.set_shader_parameter("grid_tex", load(ART + "grid.png"))
+	water_mat.set_shader_parameter("flow_tex", load(ART + "flow.png"))
 	water_mat.set_shader_parameter("cell", Vector2(CW, CD))
 	water_mat.set_shader_parameter("grid_size", Vector2(cols, rows))
 	var wd: Dictionary = eng.rig.get("water", {})
@@ -776,7 +777,7 @@ const FXP := "res://art/goddot2_kit_v1/fx/"
 
 
 func _fx_setup() -> void:
-	flow_img = (load("res://art/map_b1/flow.png") as Texture2D).get_image()
+	flow_img = (load(ART + "flow.png") as Texture2D).get_image()
 	water_mat.set_shader_parameter("blood_tex", load(FXP + "blood_diffusion_tint.png"))
 	water_mat.set_shader_parameter("ripple_tex", load(FXP + "water_ripple_mask.png"))
 	# drips: under pipes and wall stains next to canals (falling drip frames; into the water = a ripple)

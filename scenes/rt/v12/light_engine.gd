@@ -38,6 +38,8 @@ var _falloff_cache: Dictionary = {}
 var _normal_cache: Dictionary = {}
 var _blur_shader: Shader
 var _shadow_parent: Node2D
+var post_mat: ShaderMaterial    # 77.130: kept so the fog, beams and dust can follow the camera
+var post_rect: ColorRect
 
 
 func setup(rig_path: String) -> void:
@@ -437,6 +439,32 @@ uniform float exposure = 1.08;
 uniform float band_far = 0.14;    // tilt-shift depth of field: how far the soft top / bottom bands reach
 uniform float band_near = 0.12;
 uniform float dof_lod = 1.8;
+// 77.130 look pass. All default to off, so other rigs look as before.
+uniform vec2 world_origin = vec2(0.0);   // world point at the screen's top-left (set every frame)
+uniform float world_scale = 1.0;         // world units per screen pixel (set every frame)
+uniform vec2 screen_px = vec2(1920.0, 1080.0);
+uniform vec3 shadow_tint = vec3(1.0);    // colour grade: cool darks, warm lights
+uniform vec3 highlight_tint = vec3(1.0);
+uniform float saturation = 1.0;
+uniform float contrast = 1.0;
+uniform float fog = 0.0;                 // drifting haze anchored to the world
+uniform vec3 fog_color = vec3(0.45, 0.5, 0.5);
+uniform float fog_scale = 260.0;
+uniform vec2 fog_drift = vec2(6.0, 2.0);
+uniform float fog_clear = 0.3;           // thinner fog around the screen centre (the hero)
+uniform float fog_light = 0.9;           // how much nearby light brightens the fog
+uniform float beams = 0.0;               // soft diagonal light shafts
+uniform vec3 beam_color = vec3(1.0, 0.85, 0.6);
+uniform float beam_angle = 0.55;
+uniform float beam_width = 70.0;
+uniform float beam_gap = 380.0;
+uniform float dust = 0.0;                // motes that sparkle inside beams and near lights
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) { return vn(p) * 0.55 + vn(p * 2.03 + 7.1) * 0.3 + vn(p * 4.1 + 3.7) * 0.15; }
 vec3 filmic(vec3 x) {
 	x = max(vec3(0.0), x * exposure);
 	return (x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14);
@@ -449,12 +477,50 @@ void fragment() {
 	vec3 b2 = textureLod(screen_tex, uv, 4.5).rgb;
 	vec3 bloom = max(b1 - bloom_threshold, 0.0) * 0.6 + max(b2 - bloom_threshold * 0.8, 0.0) * 0.8;
 	c += bloom * bloom_strength;
+	vec2 wp = world_origin + uv * screen_px * world_scale;
+	float glow_lum = dot(b2, vec3(0.299, 0.587, 0.114));
+	if (fog > 0.0) {
+		vec2 fp = (wp + TIME * fog_drift) / fog_scale;
+		float n = fbm(fp) * 0.7 + fbm(fp * 0.37 - TIME * 0.015) * 0.3;
+		vec2 dc = (uv - 0.5) * vec2(screen_px.x / screen_px.y, 1.0);
+		float open = mix(0.45, 1.0, smoothstep(fog_clear * 0.4, fog_clear * 1.5, length(dc)));
+		float f = fog * smoothstep(0.2, 0.8, n) * open;
+		vec3 fc = fog_color * (0.45 + glow_lum * fog_light * 2.0);
+		float l0 = dot(c, vec3(0.299, 0.587, 0.114));
+		c = mix(mix(c, vec3(l0), f * 0.5), fc, f);
+	}
+	float shaft = 0.0;
+	if (beams > 0.0 || dust > 0.0) {
+		float ca = cos(beam_angle); float sa = sin(beam_angle);
+		vec2 rp = vec2(ca * wp.x - sa * wp.y, sa * wp.x + ca * wp.y);
+		float lane = floor(rp.x / beam_gap);
+		float x = rp.x - (lane + 0.5) * beam_gap + sin(TIME * 0.25 + lane) * 12.0;
+		float on = smoothstep(0.45, 0.75, vn(vec2(lane * 3.1, rp.y / 700.0 + TIME * 0.02)));
+		shaft = exp(-(x * x) / (beam_width * beam_width)) * on;
+		c += beam_color * shaft * beams * (0.6 + 0.4 * vn(vec2(rp.y / 90.0, TIME * 0.3)));
+	}
+	if (dust > 0.0) {
+		vec2 dw = wp + vec2(TIME * 4.0, -TIME * 7.0);
+		vec2 cell = floor(dw / 14.0);
+		float hh = h21(cell);
+		if (hh > 0.9) {
+			vec2 at = (cell + vec2(h21(cell + 1.3), h21(cell + 2.7))) * 14.0;
+			float r = max(0.9, world_scale * 1.2);
+			float dot_ = smoothstep(r, 0.0, length(dw - at));
+			float tw = 0.5 + 0.5 * sin(TIME * (1.5 + hh * 3.0) + hh * 40.0);
+			c += beam_color * dot_ * tw * dust * (shaft * 1.6 + glow_lum * 1.4);
+		}
+	}
 	// depth haze: the far wall top and the near cut-away sink into a soft dark blur
 	float far = smoothstep(band_far, 0.0, uv.y);
 	float near = smoothstep(1.0 - band_near, 1.0, uv.y);
 	vec3 soft = textureLod(screen_tex, uv, dof_lod).rgb;
 	c = mix(c, soft * 0.8, (far + near) * haze);
 	c = filmic(c);
+	float gl = dot(c, vec3(0.299, 0.587, 0.114));
+	c *= mix(shadow_tint, highlight_tint, smoothstep(0.12, 0.75, gl));
+	c = mix(vec3(gl), c, saturation);
+	c = (c - 0.5) * contrast + 0.5;
 	vec2 d = uv - 0.5;
 	d.x *= 1.2;
 	c *= mix(1.0 - vignette, 1.0, smoothstep(0.78, 0.25, length(d)));
@@ -463,10 +529,17 @@ void fragment() {
 """
 	var m := ShaderMaterial.new()
 	m.shader = sh
-	for k in post.keys():
-		m.set_shader_parameter(k, post[k])
+	for k: String in post.keys():
+		if k.begins_with("_"):
+			continue
+		var v = post[k]
+		if v is Array:
+			v = Vector3(v[0], v[1], v[2]) if v.size() == 3 else Vector2(v[0], v[1])
+		m.set_shader_parameter(k, v)
 	r.material = m
 	layer.add_child(r)
+	post_mat = m
+	post_rect = r
 
 
 # ------------------------------------------------------------------ tick
@@ -491,3 +564,15 @@ func _process(dt: float) -> void:
 			var j: float = f["jitter"]
 			ln.position = (L["pos"] as Vector2) + Vector2(noise.get_noise_2d(t * 9.0, L["seed"] + 5.0), noise.get_noise_2d(t * 9.0, L["seed"] + 9.0)) * j
 	_update_casters()
+	_update_post()
+
+
+## 77.130: the fog, beams and dust are pinned to the world, so they need the camera each frame.
+func _update_post() -> void:
+	if post_mat == null or post_rect == null or not post_rect.is_inside_tree():
+		return
+	var vp := post_rect.get_viewport()
+	var inv := vp.get_canvas_transform().affine_inverse()
+	post_mat.set_shader_parameter("world_origin", inv.origin)
+	post_mat.set_shader_parameter("world_scale", inv.x.x)
+	post_mat.set_shader_parameter("screen_px", vp.get_visible_rect().size)

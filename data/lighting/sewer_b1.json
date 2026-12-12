@@ -124,14 +124,50 @@
   "scum": 0.07
  },
  "post": {
-  "bloom_threshold": 0.62,
-  "bloom_strength": 0.8,
+  "bloom_threshold": 0.55,
+  "bloom_strength": 1.1,
   "haze": 0.7,
-  "vignette": 0.5,
+  "vignette": 0.55,
   "exposure": 1.05,
   "band_far": 0.2,
   "band_near": 0.18,
-  "dof_lod": 2.4
+  "dof_lod": 2.4,
+  "_note_77_130": "look pass (Al's reference shots): colour grade, world fog, light shafts, dust. Set any to 0 / 1.0 to turn it off.",
+  "shadow_tint": [
+   0.8,
+   0.93,
+   1.2
+  ],
+  "highlight_tint": [
+   1.1,
+   1.0,
+   0.88
+  ],
+  "saturation": 1.15,
+  "contrast": 1.08,
+  "fog": 0.3,
+  "fog_color": [
+   0.36,
+   0.46,
+   0.46
+  ],
+  "fog_scale": 240,
+  "fog_drift": [
+   7,
+   2.5
+  ],
+  "fog_clear": 0.32,
+  "fog_light": 0.9,
+  "beams": 0.16,
+  "beam_color": [
+   1.0,
+   0.86,
+   0.62
+  ],
+  "beam_angle": 0.55,
+  "beam_width": 60,
+  "beam_gap": 360,
+  "dust": 0.9
  },
  "sky": {
   "_note": "light through the street grates overhead: daylight by day, moonlight at night (N toggles in the map scene)",
